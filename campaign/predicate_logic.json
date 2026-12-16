@@ -4,6 +4,7 @@
   "intro": "If every arrow is red, then arrow 3 is red. What can you prove if you only know that at least one arrow is red?",
   "needs": ["Polymorphism", "PropositionalLogic"],
   "track": "proofs",
+  "matchFamilies": ["Exists"],
   "levels": [
     {
       "id": "pick_claim",

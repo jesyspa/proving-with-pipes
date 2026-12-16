@@ -77,6 +77,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 ### Levels
 
 - A level's board suits what the player does on it: room for what they place, input and output aligned for a direct connection, and pipes that run straight.
+- List in the topic's `matchFamilies` only the input families its playable solutions use where Match is allowed. A placed Match already shows the input shape the player will use, such as `? × ?` for a pair, without waiting for a pipe.
 - Ask for a construction in the level text rather than enforcing a rule the board does not otherwise need, so players aren’t frustrated when another working construction is rejected.
 - Pre-placed material stays where the level puts it.
 - A level is a small JSON file, checked with the test suites.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rootOf, samePort } from '../graph.ts';
+import { spine } from '../../core/terms.ts';
 import { inside } from './canvas/geometry.ts';
 import { aimed } from './canvas/render.ts';
 import { PALETTES } from './canvas/theme.ts';
@@ -105,6 +106,33 @@ test('Build lets arguments go in before the function and only removes an unused 
   game.remove({ kind: 'wire', id: wireTo('fn') });
   assert.ok(plug(1)?.wireable && plug(1)?.pill);
   assert.equal(plug(2), undefined);
+});
+
+test('a pair Match shows its input shape before wiring and opens only for a pair', () => {
+  const shift = new Shift({ id: 'pair_match', title: 'Pair Match', intro: '', matchFamilies: ['Prod'], levels: [{
+    id: 'first_part', title: 'First part', kind: 'def', statement: '(p : Nat × Bool) (n : Nat) : Nat',
+    solution: 'match p with | Prod.mk a b => a', allows: { constants: [], match: true },
+  }] });
+  const game = deferredGame([shift]);
+  game.open(0, 0, true);
+  const [item] = paletteItems(game).flatMap(s => s.items);
+  assert.equal(game.place(item.template, root(game)), undefined);
+  const match = game.scene.nodes.find(n => n.kind === 'match')!;
+  const input = { node: match.id, port: { kind: 'scrutinee' } } as const;
+  const plug = () => game.scene.byId.get(match.id)!.plugs.find(q => q.socket?.kind === 'scrutinee')!;
+  const board = rootOf(game.machine)!;
+  const source = (i: number) => ({ node: board.id, port: { kind: 'port', port: board.ports[i].id } } as const);
+  const socket = game.analysis.sockets.get(match.id)!.find(s => s.socket.kind === 'scrutinee')!;
+  const [head, args] = spine(socket.expected!);
+  assert.deepEqual(head, { tag: 'const', name: 'Prod' });
+  assert.equal(args.length, 2);
+  assert.ok(args.every(a => game.analysis.metas.isUnsolved(a)));
+  assert.ok(plug().type && plug().missing);
+  assert.ok(!game.machine.nodes.some(n => n.kind === 'arm'));
+  assert.equal(game.wireFits(source(1), input), false);
+  assert.equal(game.wireFits(source(0), input), true);
+  assert.equal(game.wire(source(0), input), undefined);
+  assert.ok(game.machine.nodes.some(n => n.kind === 'arm' && n.ctor === 'Prod.mk'));
 });
 
 test('a Match let go just under a block lands below it, close by', () => {

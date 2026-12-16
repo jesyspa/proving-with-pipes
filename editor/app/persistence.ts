@@ -40,7 +40,8 @@ const node = (v: unknown): v is Node => {
     case 'const': return text(v.name) && (v.applyCount === undefined || natural(v.applyCount));
     case 'sort': return natural(v.level);
     case 'build': return v.applyCount === undefined || natural(v.applyCount);
-    case 'match': case 'arrow': case 'self': return true;
+    case 'match': return v.family === undefined || text(v.family);
+    case 'arrow': case 'self': return true;
     default: return false;
   }
 };

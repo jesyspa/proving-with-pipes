@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { Core } from '../core/checker.ts';
+import { spine } from '../core/terms.ts';
 import { behaviorGoal, proofReading } from '../campaign/behavior-goals.mjs';
 import { zoneLabels } from '../campaign/container-implementations.mjs';
 import { leanAccepts } from '../core/lean-batch.ts';
@@ -23,9 +24,10 @@ import { wireWidth } from './app/canvas/routing.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
 import { inline } from './app/interact/dialog.ts';
+import { paletteItems } from './app/interact/palette.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
 import { boardGeometry, stageBoard } from './app/scenes/draw.ts';
-import { portKey, rootOf } from './graph.ts';
+import { portKey, rootOf, samePort } from './graph.ts';
 import { exampleInputs, wireValues } from './values.ts';
 import { addBlock, addWire, freshName } from './edit.ts';
 import { Shift, startMachine } from './level.ts';
@@ -468,6 +470,37 @@ function checkJob(shift: Shift, i: number, game?: ReturnType<typeof deferredGame
     Object.assign(box, findSpot(ctx, zone, layer, box, k));
   }
 }
+
+// Give each chapter only the Match shapes its jobs use, so a player sees the
+// shape of the input as soon as they place the block.
+nightlyTest('campaign Match palettes offer exactly the input families used by the chapter', () => {
+  for (const shift of shiftFixtures(...readManifest().chapters)) {
+    const needed = new Set<string>();
+    for (const [i, job] of shift.chapter.levels.entries()) {
+      if (!job.allows.match) continue;
+      const machine = shift.machine(i, { solution: true });
+      const matches = machine.nodes.filter(n => n.kind === 'match');
+      if (!matches.length) continue;
+      const { core, machines } = shift.check(i, machine);
+      const { analysis } = machines.at(-1)!;
+      for (const match of matches) {
+        const pipe = machine.wires.find(w => w.to.node === match.id && w.to.port.kind === 'scrutinee')!;
+        const input = analysis.outlets.get(pipe.from.node)!.find(o => samePort(o.outlet, pipe.from.port))!;
+        const [family] = spine(core.whnf(analysis.metas.instantiate(input.type!)));
+        assert.ok(family.tag === 'const', `${shift.chapter.id}/${job.id}: unknown reference Match family`);
+        needed.add(family.name);
+        match.family = family.name;
+      }
+      const { verdict } = shift.check(i, machine).machines.at(-1)!;
+      assert.equal(verdict.errors.length, 0, `${shift.chapter.id}/${job.id}: fixed Match shapes must preserve the solution`);
+    }
+    for (const [i, job] of shift.chapter.levels.entries()) {
+      const offered = paletteItems({ shift, i, job }).flatMap(s => s.items)
+        .flatMap(({ template }) => template.kind === 'match' ? [template.family] : []);
+      assert.deepEqual(offered.sort(), job.allows.match ? [...needed].sort() : [], `${shift.chapter.id}/${job.id}`);
+    }
+  }
+});
 
 nightlyTest('every campaign job starts unsolved and has a winning reference board', () => {
   const shifts = shiftFixtures(...readManifest().chapters, ...readManifest('sandbox/').chapters.map(file => `sandbox/${file}`));

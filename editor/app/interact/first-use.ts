@@ -27,10 +27,10 @@ export function pendingHighlights(highlights: readonly string[] | undefined, use
 
 // The page controls that stand for a highlighted name.
 export function controlSelector(name: string) {
-  const palette = name === 'number' ? 'number' : ['match', 'self', 'lambda', 'pi'].includes(name) ? name : null;
+  const palette = ['number', 'self', 'lambda', 'pi'].includes(name) ? name : null;
   return name === 'blueprint' || name === 'input' ? undefined
     : name === 'built' ? '#palette [data-palette="build"]'
-    : name === 'map' || name === 'bind' ? `#palette [data-palette="${name}"], #palette [data-palette^="${name}:"]`
+    : name === 'map' || name === 'bind' || name === 'match' ? `#palette [data-palette="${name}"], #palette [data-palette^="${name}:"]`
     : `#palette [data-palette="${palette ?? `const:${name}`}"]`;
 }
 

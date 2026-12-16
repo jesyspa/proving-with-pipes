@@ -20,6 +20,7 @@
       "constructors": { "nil": ": Vec α 0", "cons": "(n : Nat) (x : α) (xs : Vec α n) : Vec α (n + 1)" }
     }
   ],
+  "matchFamilies": ["Vec", "Nat", "Prod"],
   "levels": [
     {
       "id": "one_item",

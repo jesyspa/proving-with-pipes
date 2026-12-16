@@ -21,6 +21,7 @@
       "constructors": { "paint": "(c : Color) (s : Shape) : Image", "stack": "(top bottom : Image) : Image" }
     }
   ],
+  "matchFamilies": ["Sum", "Bool", "Color"],
   "levels": [
     {
       "id": "wrap",

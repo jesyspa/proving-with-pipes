@@ -30,6 +30,7 @@
       }
     }
   ],
+  "matchFamilies": ["Image", "Design"],
   "levels": [
     {
       "id": "add_on_top",

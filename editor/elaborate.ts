@@ -704,14 +704,26 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
   const generalized = new Map<NodeId, Map<Var, Term>>();
 
   function matchValue(m: MatchNode): Val {
-    const scrutinee = socket(m, { kind: 'scrutinee' }, undefined, 'plain');
+    const input: Socket = { kind: 'scrutinee' };
+    let shape: Term | undefined;
+    if (m.family !== undefined) {
+      const family = core.declaration(m.family);
+      if (family.kind !== 'inductive') throw new Fault({ kind: 'node', node: m.id }, 'Match needs an inductive input family');
+      const ctx = nodeCtx(m, input);
+      shape = app(constant(family.name), ...Array.from({ length: family.arity }, () => M.fresh(ctx, 'Match input argument')));
+    }
+    const scrutinee = socket(m, input, shape, 'plain');
     const p = postponed(m);
     const at: At = { kind: 'node', node: m.id };
     const arms = machine.nodes.filter((a): a is ArmZone => a.kind === 'arm' && a.match === m.id);
     task(at, 'Match has no cases yet: the type of the value it splits is not known.', () => {
+      // The input has a shape immediately, but the pipe still opens the cases.
+      if (shape && !wiresTo.has(endKey({ node: m.id, port: input })) && !isAbstracted(m, input)) return 'stuck';
       const t = M.whnf(scrutinee.type);
       const [head, actual] = spine(t);
       if (M.isUnsolved(head)) return 'stuck';
+      // A pipe of the wrong family is reported by the socket's type check.
+      if (shape && (head.tag !== 'const' || head.name !== m.family)) return 'done';
       let family;
       try { family = head.tag === 'const' ? core.declaration(head.name) : undefined; } catch { /* not a constant */ }
       if (family?.kind !== 'inductive' || actual.length !== family.arity) {

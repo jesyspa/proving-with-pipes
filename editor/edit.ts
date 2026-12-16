@@ -13,7 +13,8 @@ export type Template =
   // `apply`: a job block's inputs are its statement's, though its result may be a function.
   | { kind: 'const'; name: string; apply?: number }
   | { kind: 'sort'; level: number }
-  | { kind: 'match' | 'self' | 'build' | 'arrow' | 'pi' }
+  | { kind: 'match'; family?: string }
+  | { kind: 'self' | 'build' | 'arrow' | 'pi' }
   | { kind: 'lambda'; blueprint?: boolean }
   // A map or bind zone: the implementation block with a λ zone wired into its function.
   | { kind: 'map' | 'bind'; impl: Implementation };
@@ -68,7 +69,8 @@ export function addBlock(m: Machine, t: Template, zone: NodeId): NodeId[] {
   switch (t.kind) {
     case 'const': m.nodes.push({ kind: 'const', id, zone, name: t.name, ...(t.apply === undefined ? {} : { applyCount: t.apply }) }); break;
     case 'sort': m.nodes.push({ kind: 'sort', id, zone, level: t.level }); break;
-    case 'match': case 'self': case 'build': case 'arrow': m.nodes.push({ kind: t.kind, id, zone }); break;
+    case 'match': m.nodes.push({ ...t, id, zone }); break;
+    case 'self': case 'build': case 'arrow': m.nodes.push({ kind: t.kind, id, zone }); break;
     case 'pi': m.nodes.push({ kind: t.kind, id, zone, ports: [newPort(m)] }); break;
     case 'lambda': {
       const port = newPort(m);
@@ -379,7 +381,7 @@ export function syncArms(core: Core, m: Machine, elab: BoardAnalysis, names?: Re
       const entry = head.tag === 'const' ? core.declaration(head.name) : undefined;
       if (entry?.kind === 'inductive') family = entry;
     } catch { continue; }
-    if (!family) continue;
+    if (!family || (match.family !== undefined && family.name !== match.family)) continue;
     const impossible = elab.impossibleArms.get(match.id);
     const arms = () => m.nodes.filter((n): n is Node & { kind: 'arm' } => n.kind === 'arm' && n.match === match.id);
     for (const a of arms()) {

@@ -5,6 +5,7 @@
   "needs": ["Functions", "Products", "Sums"],
   "track": "proofs",
   "layers": false,
+  "matchFamilies": ["Or", "And", "False"],
   "levels": [
     {
       "id": "use_rule",

@@ -64,7 +64,7 @@ const animations = /** @type {const} */ (['deliver', 'run', 'seal']);
 /**
  * @typedef {{
  *   id: string, title: string, intro: string, needs?: string[], track?: Track, levels: Level[], types?: DeclaredType[],
- *   zones?: ZoneConfigurations, scenes?: Scene[], layers?: boolean, library?: LibraryEntry[],
+ *   zones?: ZoneConfigurations, matchFamilies?: string[], scenes?: Scene[], layers?: boolean, library?: LibraryEntry[],
  * }} Chapter
  */
 /**
@@ -455,7 +455,7 @@ function parseScenes(value, at, jobs) {
 
 /** @param {unknown} value @param {string} at @returns {Chapter} */
 export function parseChapter(value, at) {
-  const { id, title, intro, needs, track, levels, types, zones, scenes, layers, library } = object(value, at);
+  const { id, title, intro, needs, track, levels, types, zones, matchFamilies, scenes, layers, library } = object(value, at);
   if (typeof id === 'string') at = `${at} (${id})`;
   const jobs = list(levels, `${at}.levels`, parseLevel);
   if (!jobs.length) invalid(`${at}.levels`, 'expected at least one level');
@@ -471,8 +471,11 @@ export function parseChapter(value, at) {
     const z = object(zones, `${at}.zones`);
     for (const k of CONTAINER_KINDS) if (z[k] !== undefined) containerZones[k] = stringMap(z[k], `${at}.zones.${k}`);
   }
+  const matches = matchFamilies === undefined ? undefined : list(matchFamilies, `${at}.matchFamilies`, text);
+  if (matches && new Set(matches).size !== matches.length) invalid(`${at}.matchFamilies`, 'duplicate Match family');
   return {
     id: text(id, `${at}.id`), title: text(title, `${at}.title`), intro: text(intro, `${at}.intro`),
+    ...(matches === undefined ? {} : { matchFamilies: matches }),
     ...(needs === undefined ? {} : { needs: list(needs, `${at}.needs`, text) }),
     ...(track === undefined ? {} : { track: parseTrack(track, `${at}.track`) }),
     levels: jobs,

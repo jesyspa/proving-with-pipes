@@ -17,6 +17,7 @@
     { "name": "Batch", "signature": ": Nat → Type", "constructors": { "copies": "(n : Nat) (s : Shape) : Batch n" } },
     { "name": "Box", "signature": ": Type", "fields": { "count": "Nat", "batch": "Batch count" } }
   ],
+  "matchFamilies": ["Bool"],
   "levels": [
     {
       "id": "pair_types",

@@ -22,6 +22,7 @@
     },
     { "name": "Order", "signature": ": Type", "fields": { "color": "Color", "shape": "Shape", "count": "Nat" } }
   ],
+  "matchFamilies": ["Prod"],
   "levels": [
     {
       "id": "pack",

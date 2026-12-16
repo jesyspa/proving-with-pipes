@@ -4,6 +4,7 @@
   "intro": "A part can pass inspection whether or not its arrow is red. When you don’t know its color, the “excluded middle” block lets you make a case for each possibility.",
   "needs": ["PropositionalLogic", "PredicateLogic"],
   "track": "proofs",
+  "matchFamilies": ["Or", "False"],
   "levels": [
     {
       "id": "excluded_middle",

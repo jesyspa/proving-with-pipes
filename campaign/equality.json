@@ -4,6 +4,7 @@
   "intro": "Two counters can report the same number of parts. A proof that the counts are equal lets you use what you know about one count for the other, even after both go through the same block.",
   "needs": ["PredicateLogic"],
   "track": "proofs",
+  "matchFamilies": ["Eq", "Exists"],
   "levels": [
     {
       "id": "reflexive",

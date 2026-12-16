@@ -11,6 +11,7 @@
       "constructors": { "zero": ": Even 0", "step": "(n : Nat) (h : Even n) : Even (n + 2)" }
     }
   ],
+  "matchFamilies": ["Nat", "Even", "Exists", "Or", "Eq"],
   "levels": [
     {
       "id": "even_four",

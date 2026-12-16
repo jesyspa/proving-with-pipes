@@ -3,6 +3,8 @@
 import { lambdaTitle } from '../../graph.ts';
 import { zoneLabels } from '../../../campaign/container-implementations.mjs';
 import { blockLabel, blockSymbol } from '../../../core/notation.ts';
+import { show } from '../../../core/show.ts';
+import { app, constant, variable } from '../../../core/terms.ts';
 import { boardDeclaration } from '../../elaborate.ts';
 import type { Template } from '../../edit.ts';
 import type { Machine } from '../../graph.ts';
@@ -40,24 +42,34 @@ const HEADINGS: Record<string, string> = {
 
 // A zone function is offered only where the reference solution needs a zone that
 // the starting board does not already have.
-function needsZone({ shift, i }: Game) {
+function needsZone({ shift, i }: Pick<Game, 'shift' | 'i'>) {
   const zones = (m: Machine) => m.nodes.filter((n) => n.kind === 'lambda').length;
   return zones(shift.machine(i, { solution: true })) > zones(startMachine(shift, i));
 }
 
 // Blocks without a family and Number, each family of blocks, Structure, then
 // Functions.
-export function paletteItems(game: Game): Section[] {
+export function paletteItems(game: Pick<Game, 'shift' | 'i' | 'job'>): Section[] {
   const { allows } = game.job;
   const zones = game.shift.zones[game.i];
-  const constant = (name: string): Item => ({
+  const constantItem = (name: string): Item => ({
     key: `const:${name}`, label: blockLabel(name), symbol: blockSymbol(name), ...(game.shift.index.has(name) ? { job: game.shift.entry(game.shift.index.get(name)!).title } : {}), template: { kind: 'const', name: game.shift.blockName(game.i, name), ...(game.shift.index.has(name) ? { apply: game.shift.arity(name) } : {}) },
   });
   const groups = Map.groupBy(allows.constants, family);
-  const blocks = (groups.get(null) ?? []).map(constant);
+  const blocks = (groups.get(null) ?? []).map(constantItem);
   if (allows.numerals) blocks.push({ key: 'number', label: 'Number', template: { kind: 'const', name: '0' } });
   const structure: Item[] = [];
-  if (allows.match) structure.push({ key: 'match', label: 'Match', template: { kind: 'match' } });
+  if (allows.match) {
+    const families = game.shift.chapter.matchFamilies;
+    if (!families) structure.push({ key: 'match', label: 'Match', template: { kind: 'match' } });
+    else for (const family of families) {
+      const decl = game.shift.core.declaration(family);
+      if (decl.kind !== 'inductive') throw new Error(`${family} is not a Match family`);
+      const shape = () => show(app(constant(family), ...Array.from({ length: decl.arity }, () => variable('?'))), { isHole: () => true });
+      structure.push({ key: families.length === 1 ? 'match' : `match:${family}`,
+        label: families.length === 1 ? 'Match' : `Match: ${shape()}`, template: { kind: 'match', family } });
+    }
+  }
   if (allows.self) structure.push({ key: 'self', label: 'Self', template: { kind: 'self' } });
   const functions: Item[] = [];
   if (allows.build) functions.push({ key: 'build', label: 'Build', template: { kind: 'build' } });
@@ -73,7 +85,7 @@ export function paletteItems(game: Game): Section[] {
   }
   const sections: Section[] = [
     { title: 'Blocks', items: blocks },
-    ...[...groups].filter(([name]) => name).map(([name, names]): Section => ({ title: HEADINGS[name!] ?? name!, family: true, items: names.map(constant) })),
+    ...[...groups].filter(([name]) => name).map(([name, names]): Section => ({ title: HEADINGS[name!] ?? name!, family: true, items: names.map(constantItem) })),
     { title: 'Structure', items: structure },
     { title: 'Functions', items: functions },
   ].filter((s) => s.items.length);
@@ -229,7 +241,10 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
       : `${s.title === 'Blocks' ? '' : `<h3>${esc(s.title)}</h3>`}${s.items.map(button).join('')}`).join('');
   }
   function renderBar() {
-    const rank = (key: string) => { const i = TOOLS_FIRST.indexOf(key); return i < 0 ? TOOLS_FIRST.length : i; };
+    const rank = (key: string) => {
+      const i = TOOLS_FIRST.indexOf(key.startsWith('match:') ? 'match' : key);
+      return i < 0 ? TOOLS_FIRST.length : i;
+    };
     slots = shownSlots(saved, [...items.keys()].sort((a, b) => rank(a) - rank(b)));
     bar.innerHTML = '<span class="hotbar-label">Hotkeys</span>' + slots.map((key, i) => {
       const item = key ? items.get(key) : undefined;
