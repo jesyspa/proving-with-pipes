@@ -183,7 +183,7 @@
       "short": [
         {
           "id": "s1",
-          "text": "A Match opens a pair in one box called a case, with a port for each part. Here the case sends the shape out and leaves the color unused.",
+          "text": "A Match opens a pair into one case, which has a port for each part. Here the case sends the shape out and leaves the color unused.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",
@@ -196,14 +196,13 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Red and the arrow arrive together, but this station wants just the arrow. A Match opens the pair, giving each part its own output port in the inner box, called a case.",
+          "text": "Red and the arrow arrive together, but this station wants just the arrow. A Match opens the pair into a case, which has a port for each part: `c` for the color and `s` for the shape.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",
-            "focus": ["x", "c", "s"],
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
-          "bubble": { "text": "The whole pair goes into Match", "ports": ["x"] }
+          "bubble": { "text": "The pair arrives here", "ports": ["x"] }
         },
         {
           "id": "b2",
@@ -237,11 +236,11 @@
         },
         {
           "id": "b2",
-          "text": "On the right, `Order` is a structure with three named fields: color, shape and count. The “color” block reads its field directly; both routes give red.",
+          "text": "The right pipe carries an `Order`, a structure with three named fields: color, shape and count. The “color” block reads the color field directly; both routes give red.",
           "board": {
             "statement": "(p : (Color × Shape) × Nat) (o : Order) : Color × Color",
             "term": "Prod.mk (match p with | Prod.mk art n => match art with | Prod.mk c s => c) (Order.color o)",
-            "focus": ["o", "Order.color", "output"],
+            "focus": ["o", "Order.color"],
             "play": "deliver",
             "values": { "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3", "o": "Order.mk Color.red Shape.arrow 3" }
           },

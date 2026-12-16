@@ -152,13 +152,12 @@
         },
         {
           "id": "above",
-          "text": "The `Nat` block feeds the upper step with the type, not the number `3`. A port takes a value on one layer and the type of that value on the next layer up.",
+          "text": "On {canvasLevel:1}, the `Nat` block just above “pair” gives it the type `Nat`, not the number `3`. A port takes a value on one layer and the type of that value on the next layer up.",
           "board": {
             "upper": true,
             "statement": "(n : Nat) (b : Bool) : Nat × Bool",
             "term": "Prod.mk (α := Nat) n b",
-            "values": { "n": "3", "b": "Bool.true" },
-            "focus": ["Prod.mk", "n", "b", "Nat"]
+            "values": { "n": "3", "b": "Bool.true" }
           }
         },
         {
@@ -265,7 +264,7 @@
         },
         {
           "id": "branch",
-          "text": "A label of `3` makes the empty port expect `Batch 3`. The outside type is just `Box`: the number has to agree inside, but isn’t part of the box’s type.",
+          "text": "A label of `3` makes the empty port expect `Batch 3`. The output is labeled just `Box`: the number has to agree inside, but it isn’t part of the box’s type.",
           "board": {
             "upper": true,
             "statement": "(stock : Batch 5) : Box",

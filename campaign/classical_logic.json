@@ -150,7 +150,7 @@
         },
         {
           "id": "b1",
-          "text": "Here `Clear n` means tray `n` is free of faults. A Build makes that proposition for the number from the wall. The pipe on the right of `Π` carries the proposition about all the trays, `∀ n, Clear n`.",
+          "text": "Here `Clear n` means tray `n` is free of faults. A Build makes that proposition for the number at the top of the `Π` zone. The pipe on the right of `Π` carries the proposition about all the trays, `∀ n, Clear n`.",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n", "focus": ["output"] }
         },
         {

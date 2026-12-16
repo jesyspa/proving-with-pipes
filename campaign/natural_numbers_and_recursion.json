@@ -126,7 +126,7 @@
         {
           "id": "b0",
           "text": "The “0” block needs no input: it makes the `Nat` for an empty tray.",
-          "board": { "statement": ": Nat", "term": "Nat.zero", "values": {}, "focus": ["Nat.zero", "output"] }
+          "board": { "statement": ": Nat", "term": "Nat.zero", "values": {}, "focus": ["Nat.zero"] }
         },
         {
           "id": "b1",
@@ -141,13 +141,13 @@
         },
         {
           "id": "b2",
-          "text": "The same kind of block works on 1, giving 2. The port’s type is still `Nat`; the value on the pipe has changed.",
+          "text": "The same block works on 1 and gives 2. The ports are still labeled `Nat`; only the values on the pipes have changed.",
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "Nat.succ n",
             "play": "run",
             "values": { "n": "1" },
-            "focus": ["Nat.succ", "output"]
+            "focus": ["n", "output"]
           }
         }
       ]
@@ -159,12 +159,12 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A Match on a `Nat` has one case for each of its two constructors. The “0” case has nothing to hand on: the “0” block needed no input.",
+          "text": "A Match on a `Nat` has one case for each of the two constructors. The “0” case has no ports, because the “0” block takes no input.",
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
             "values": { "n": "0" },
-            "focus": ["n", "Nat.zero"]
+            "focus": ["n"]
           }
         },
         {
@@ -206,7 +206,7 @@
         },
         {
           "id": "b2",
-          "text": "Self runs this same board on the inputs you give it. With 3 at the top, the case port can give Self 2; feeding it the original 3 would just ask for three turns all over again.",
+          "text": "Self runs this same board on the inputs you give it. With 3 at the top, the port in the “+1” case gives Self 2; feeding it the original 3 would just ask for three turns all over again.",
           "board": {
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
@@ -221,7 +221,7 @@
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
             "values": { "n": "0", "s": "Shape.arrow" },
-            "focus": ["s", "output"]
+            "focus": ["output"]
           }
         },
         {

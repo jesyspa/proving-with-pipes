@@ -157,7 +157,7 @@
         },
         {
           "id": "b1",
-          "text": "`Shape ⊕ Color` is a sum: it holds one shape or one color, never both. On the left of `⊕` is `Shape`, so “left” puts the triangle on that side.",
+          "text": "`Shape ⊕ Color` is a sum type: each of its values holds one shape or one color, never both. `Shape` is on the left of `⊕`, so “left” puts the triangle on that side.",
           "board": { "statement": ": Shape ⊕ Color", "term": "Sum.inl Shape.triangle", "play": "run", "values": {} },
           "bubble": { "text": "Left: the triangle", "ports": ["output"] }
         },
@@ -177,7 +177,7 @@
       "short": [
         {
           "id": "s1",
-          "text": "A Match opens `Shape ⊕ Color` in two boxes, called cases, one for each side. Here only the left case runs: its shape port gives the arrow and the station supplies red.",
+          "text": "A Match opens a `Shape ⊕ Color` request into two cases, one for each side. Here only the left case runs: its shape port gives the arrow to “paint”, and the station supplies red.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -188,7 +188,7 @@
         },
         {
           "id": "s2",
-          "text": "A color request runs only the right case: its color port gives blue and the station supplies a square. The case that runs sends its image to the Match output.",
+          "text": "A color request runs only the right case: its color port gives blue to “paint”, and the station supplies a square. The case that runs sends its image out of the Match.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -201,18 +201,18 @@
       "beats": [
         {
           "id": "b3",
-          "text": "The request arrives as `Shape ⊕ Color`, but “paint” needs a shape and a color on separate pipes. A Match opens the request, with one box, called a case, for each side.",
+          "text": "The request arrives on a `Shape ⊕ Color` pipe, but “paint” needs a shape and a color on separate pipes. A Match opens the request into two cases, one for each side.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
-            "focus": ["x", "s", "c"],
+            "focus": ["x"],
             "values": { "x": "Sum.inl Shape.arrow" }
           },
-          "bubble": { "text": "The whole request goes into Match", "ports": ["x"] }
+          "bubble": { "text": "The request arrives here", "ports": ["x"] }
         },
         {
           "id": "b4",
-          "text": "An arrow request runs just the left case. The shape port inside that case gives the arrow, and the station supplies red.",
+          "text": "An arrow request runs only the left case. There the shape port gives the arrow to “paint”, the station supplies red, and a red arrow comes out.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -224,7 +224,7 @@
         },
         {
           "id": "b5",
-          "text": "A blue request runs just the right case: its color port gives blue, and the station supplies a square. Each case keeps its own parts inside and sends one image to the Match output when it runs.",
+          "text": "A blue request runs only the right case, where the color port gives blue to “paint” and the station supplies a square. Whichever case runs sends its image out of the Match.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -243,7 +243,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "A `Bool` is a signal with two possible values: `false` or `true`. A Match gives each its own case, but there’s nothing inside either signal to pass on.",
+          "text": "A `Bool` is a signal with two possible values: `false` or `true`. A Match on a `Bool` has one case for each value, but neither value holds anything for a case to pass on.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
@@ -274,7 +274,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The cutter can be asked for a shape before one is ready. A `Shape` output has no way to reply “none”: when it sends a value, that value has to be a shape.",
+          "text": "The cutter can be asked for a shape before one is ready. An output labeled `Shape` takes only shapes, so it has no way to take the reply “none”.",
           "board": { "statement": ": Shape", "term": "_", "focus": ["output"] },
           "bubble": { "text": "This port requires a shape", "ports": ["output"] }
         },

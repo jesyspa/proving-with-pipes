@@ -268,7 +268,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A list port carries the whole list, not its first number. The Match opens it: `[]` has nothing inside, but a “cons” has a front value and another list.",
+          "text": "A `List Nat` pipe carries the whole list, not its first number. A Match opens the list: the `[]` case has no ports, and the “cons” case has one for the front value and one for the rest of the list.",
           "board": {
             "statement": "(xs : List Nat) : List Nat",
             "term": "match xs with\n  | List.nil => _\n  | List.cons h t => t",

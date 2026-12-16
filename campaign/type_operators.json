@@ -136,7 +136,7 @@
       "beats": [
         {
           "id": "present",
-          "text": "A Match on `Option Nat` can open a reading if one arrives. With `some 2` at its input, the `some` case has a `Nat` port that gives `2`.",
+          "text": "A Match on `Option Nat` can open a reading if one arrives. With `some 2` at its input, the `some` case has a `Nat` port that sends `2` on to the display.",
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
             "term": "match o with | Option.none => _ | Option.some reading => reading",

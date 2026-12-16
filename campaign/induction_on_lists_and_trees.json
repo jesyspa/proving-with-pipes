@@ -233,7 +233,7 @@
           "id": "once",
           "text": "The first “mirror” swaps the two trees and mirrors each of them. The `7` stays in the middle.",
           "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node (mirror Nat r) 7 (mirror Nat l)" },
-          "bubble": { "text": "Now on the right", "ports": ["l"] }
+          "bubble": { "text": "This tree moves to the right", "ports": ["l"] }
         },
         {
           "id": "twice",
@@ -242,7 +242,7 @@
             "statement": "(l r : Tree Nat) : Tree Nat",
             "term": "Tree.node (mirror Nat (mirror Nat l)) 7 (mirror Nat (mirror Nat r))"
           },
-          "bubble": { "text": "Back on the left", "ports": ["l"] }
+          "bubble": { "text": "This tree is back on the left", "ports": ["l"] }
         }
       ]
     }

@@ -43,7 +43,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - The game states each rule of the board as a rule where the player first meets it, such as that a value can feed any number of inputs and a pipe carries one value at a time.
 - Consecutive slides keep the board's scale and position, so only what changes moves, and each step shows its result. Check the parts inside the board too: an empty blueprint can shrink when filled. To explain a finished proof, keep one board and point out its parts in turn.
 - A scene that compares constructions, such as two blueprints and the Builds that use them, shows them all on one board for every beat, so that nothing moves while the captions take them in turn.
-- A scene points at what its caption talks about with the spotlight and with bubbles, and draws no frame around a port or block.
+- A scene points at what its caption talks about with the spotlight and with bubbles, and draws no frame around a port or block. A spotlight marks exactly what the caption talks about, or nothing: a focus on an input or a case's port also lights the pipes and blocks it feeds, so use it only when the caption talks about those too. A bubble's text names what its pointer reaches: a bubble can point only at the board's inputs and output, so it speaks of the value arriving there, not of the Match or block that value feeds.
 - The beat that shows the solution keeps in view the inside of what it explains, rather than folding a zone into a closed box.
 - A scene animates only boards without a blueprint: a blueprint is put on a pipe rather than used, so it takes no values. A test checks this. A board with a blueprint still shows the example values on the pipes outside it, standing still, so its results can be compared.
 
@@ -67,6 +67,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - A level title is a short name, usually one to three words, for what the player builds, such as “Identity”, “Regroup”, “Red?” or “Not both”. The goal line gives the task, so the title need not. A title uses only words the player has met by then.
 - Give a proof goal a reading whenever its formula contains `∧`, `∨`, `→`, `¬`, `∀`, `∃` or `↔`. The goal line shows the reading after the formula so the player can read the notation in words, as in the scenes: `p ∨ q` reads “p or q”. Other proof goals may have a reading too.
 - Give every level an intro that connects the board to the goal: say why something on the board gets the player closer to the result or what is new here, rather than restating the goal line.
+- Every verb has a clear actor and a clear object, so the player can tell what gives what to what: a Match opens a pair into a case, and the case has a port for each part.
 - Every sentence helps the player. Text reads as written by a person for a person: plain, specific and connected, with every phrase meaning something in plain English.
 - Keep an outro only if it names the idea the player just used or connects it to what comes next. Omit explanations of how the solved board works, even when they point out something the player might not have noticed: the outro gives the player a name to remember or a reason to carry the idea forward.
 - Text names things concretely: "red, green, or blue" rather than "one of three colors".

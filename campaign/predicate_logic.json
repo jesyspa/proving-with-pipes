@@ -211,7 +211,7 @@
             "upper": true,
             "statement": "(α : Type) (P : α → Prop) (x : α) (h : P x) : P x",
             "term": "h",
-            "focus": ["α", "x", "P", "h", "output"]
+            "focus": ["x", "h"]
           }
         },
         {

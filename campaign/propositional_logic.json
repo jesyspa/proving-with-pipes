@@ -402,7 +402,7 @@
         },
         {
           "id": "function",
-          "text": "A proof of an “if” is a function from one proof to another. In “Red arrow” we used one in a Build. Here we make one, so the proof of `Red` comes through the blueprint wall.",
+          "text": "A proof of an “if” is a function from one proof to another. In “Red arrow” we used one in a Build. Here we make one, so the proof of `Red` comes in at the blueprint’s input.",
           "board": {
             "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
             "term": "fun arrow => And.intro _ (gate _)",

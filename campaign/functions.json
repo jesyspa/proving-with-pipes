@@ -515,8 +515,7 @@
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
-            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["c"]
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
           },
           "bubble": { "text": "Color from outside", "ports": ["c"] }
         }
@@ -534,12 +533,12 @@
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["zone:x"]
+            "focus": ["s"]
           }
         },
         {
           "id": "b2",
-          "text": "The Make blueprint action puts the zone itself on a pipe. The plug on its right sends the whole zone along like any other value, and its input stays open.",
+          "text": "Make blueprint turns the zone into a blueprint: a pipe from its right side carries the whole zone, called a function. The input at the top stays open, for a Build to fill.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",

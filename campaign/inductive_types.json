@@ -166,17 +166,17 @@
       "beats": [
         {
           "id": "paint_case",
-          "text": "An `Image` pipe alone does not say whether it carries a painted shape or a stack. A Match gives one case for each constructor; the red arrow opens at “paint”, giving back red and the arrow.",
+          "text": "An `Image` pipe alone does not say whether it carries a painted shape or a stack, so a Match has one case for each constructor. The red arrow runs the “paint” case, whose ports give red and the arrow.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
             "values": { "i": "Image.paint Color.red Shape.arrow" },
-            "focus": ["i", "c", "s", "Image.paint"]
+            "focus": ["i"]
           }
         },
         {
           "id": "stack_case",
-          "text": "The three-shape image opens at “stack” instead. Its top port gives the red arrow, and its bottom port gives the square and triangle still stacked together.",
+          "text": "The three-shape image runs the “stack” case instead. Its top port gives the red arrow, and its bottom port gives the square and triangle still stacked together.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
