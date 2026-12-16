@@ -528,7 +528,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The board has two kinds of things: blocks that do work, and values that travel along pipes. This zone works like a block: it stays in place and works on the shape piped into it.",
+          "text": "A board holds blocks, and pipes carry values between them. So far each zone has stood in place like a block, and a pipe has brought it a shape.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -538,7 +538,7 @@
         },
         {
           "id": "b2",
-          "text": "Make blueprint turns the zone into a blueprint: a pipe from its right side carries the whole zone, called a function. The input at the top stays open, for a Build to fill.",
+          "text": "The Make blueprint action puts the zone itself on a pipe, which leaves from the plug on the right. The zone’s input stays empty, because the shape arrives only when the zone is used.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
@@ -548,7 +548,7 @@
         },
         {
           "id": "b3",
-          "text": "A Build turns a value on a pipe back into a block. It takes the zone at its side and a shape at the top, runs the zone on that shape, and sends out the image.",
+          "text": "A Build does the reverse: it turns the zone on the pipe back into a block. The zone comes in at the side and a shape at the top, and the Build sends out the image that the zone makes from that shape.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
@@ -556,10 +556,6 @@
             "focus": ["s"]
           },
           "bubble": { "text": "Shape for the Build", "ports": ["s"] }
-        },
-        {
-          "id": "b4",
-          "text": "So the two kinds are one: a part of the board can travel on a pipe, and what arrives on a pipe can do the work of a block."
         }
       ]
     },
