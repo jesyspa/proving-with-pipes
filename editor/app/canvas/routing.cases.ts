@@ -65,6 +65,15 @@ test('a descending wire crosses tracks rather than returning above its outlet', 
   assert.ok(path.every((p, i) => !i || p.y >= path[i - 1].y));
 });
 
+test('a long parallel run leaves a visible gutter without adding bends', () => {
+  const width = wireWidth('data'), other = { at: { x: -40, y: 85 }, side: 'right' as const };
+  const tracks = remember([other.at, { x: 330, y: 85 }], width, other);
+  const path = routeAround(from(0, 0), to(300, 100), width, [], tracks)!;
+  assert.equal(path.length, 4);
+  assert.equal(path[1].y, path[2].y);
+  assert.ok(85 - path[1].y - width >= 10);
+});
+
 test('parallel paths leave more clearance beside thicker pipes', () => {
   const a = from(0, 0), b = to(150, 100);
   const lane = (kind: 'type' | 'proof') => {

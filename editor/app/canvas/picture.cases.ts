@@ -89,6 +89,28 @@ test('a value tag holds the picture and its tip and grows with a stack', () => {
   assert.match(portValueTags(inputs, new Map([['n|x', 'Shape.arrow']]), PALETTES.light, valueRoom(inputs)), /data-tip="[^"]+"/);
 });
 
+test('a wire value leaves a shared split, a bend and a crossing visible', () => {
+  type Wire = Parameters<typeof valueTag>[0];
+  const view = (id: string, node: string, xy: number[][]): Wire => ({
+    wire: { id, from: { node, port: { kind: 'out' } } },
+    path: xy.map(([x, y]) => ({ x, y })), info: { carries: 'data' },
+  }) as Wire;
+  const main = view('main', 'source', [[0, 40], [160, 40], [160, 60]]);
+  const fork = view('fork', 'source', [[0, 40], [80, 40], [80, 60]]);
+  const cross = view('cross', 'other', [[115, 10], [115, 70]]);
+  const scene = { range: { lower: 0, upper: 0 }, nodes: [], wires: [main, fork, cross] } as unknown as Parameters<typeof valueTag>[1];
+  const room = valueRoom(scene);
+  assert.ok(valueTag(main, scene, 'Shape.arrow', PALETTES.light, room));
+  const [box] = room.tags;
+  assert.equal(box.y + box.h / 2, 40);
+  assert.ok(box.x > 0 && box.x + box.w < 76, 'place the badge on the clear shared trunk');
+  assert.equal(valueTag(fork, scene, 'Shape.arrow', PALETTES.light, room), '', 'label the shared trunk once');
+
+  const blocked = view('short', 'short', [[60, 40], [90, 40], [90, 60]]);
+  const crowded = { ...scene, wires: [blocked] };
+  assert.equal(valueTag(blocked, crowded, 'Shape.arrow', PALETTES.light, valueRoom(crowded)), '', 'do not float beside a bend');
+});
+
 test('a tall value stays inside the floor edge without disappearing', () => {
   const wire = { wire: { id: 'output', from: { node: 'stack', port: { kind: 'out' } } },
     path: [{ x: 30, y: 94 }, { x: 370, y: 94 }], info: { carries: 'data' } } as unknown as Parameters<typeof valueTag>[0];

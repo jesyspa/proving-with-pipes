@@ -58,8 +58,9 @@ const offset = ({ at: { x, y }, side }: Lead, d: number): Pt => ({
   x: x + (side === 'left' ? -d : side === 'right' ? d : 0),
   y: y + (side === 'top' ? -d : side === 'bottom' ? d : 0),
 });
-// Clearance is measured between the visible stroke edges, not between centerlines.
-const separation = (a: number, b: number) => (a + b) / 2 + 2 * Math.max(a, b);
+// Prefer a legible gutter between independent runs, even for the thinnest pipes.
+// This is a soft cost, so fixed sockets can still use narrower lanes.
+const separation = (a: number, b: number) => (a + b) / 2 + 8 + 2 * Math.max(a, b);
 
 export function remember(path: Pt[], width: number, source: Lead): Track[] {
   return path.slice(1).map((p, i) => ({ ...run(path[i], p), width, source }));
@@ -208,7 +209,7 @@ export function* routeSteps(a: Lead, b: Lead, width: number, obstacles: Obstacle
 const SEARCH_MARGIN = 70;
 const REPAIR_MARGIN = 42;
 const SHARED_DISCOUNT = 0.08;
-const BEND_COST = 22;
+const BEND_COST = 32;
 const CROSSING_COST = 128;
 const FINAL_RUN = 24;
 // How far a crossing keeps from a bend.
@@ -421,7 +422,7 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
         const gap = merging(width, a, t.width, t.source);
         if (strict && t.source !== a && withinGap(d, Math.max(0, t.lo - hi, lo - t.hi), gap)) return edges[axis][k] = Infinity;
         const touching = d < gap + epsilon;
-        c += (3 * crowded ** 2 + (touching ? 6 * clashScale : 0)) * together;
+        c += (4 * crowded ** 2 + (touching ? 6 * clashScale : 0)) * together;
       }
     }
     for (const t of across) {

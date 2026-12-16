@@ -6,7 +6,7 @@ import { Shift } from '../../level.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import { shiftFixtures } from '../game-fixture.ts';
 import { bubbleRoom } from './bubble.ts';
-import { drawBoard, sceneLayout, stageBoard } from './draw.ts';
+import { boardGeometry, drawBoard, sceneLayout, stageBoard } from './draw.ts';
 
 const shift = new Shift(readChapter('fixtures/scenes.json'));
 const flat = new Shift({ ...shift.chapter, layers: false });
@@ -53,6 +53,18 @@ test('focus on a zone lights the whole zone and nothing it feeds or holds', () =
     assert.equal([...new Set(lit.map(([, kind, id]) => `${kind}:${id}`))].length, 1, term);
     assert.ok(lit.some(([, , , classes]) => /\blambda\b/.test(classes)), term);
   }
+});
+
+test('a floor input feeding only a plain zone drops straight into its top port', () => {
+  const [pictures] = shiftFixtures('fixtures/pictures.json');
+  const { scene, root } = boardGeometry(pictures, 0, {
+    statement: '(c : Color) (s t : Shape) : Image',
+    term: 'Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)',
+  });
+  const intoZone = scene.wires.find(({ wire }) => wire.from.node === root.id && wire.to.port.kind === 'gap');
+  assert.ok(intoZone);
+  assert.equal(intoZone.path.length, 2);
+  assert.equal(intoZone.path[0].x, intoZone.path[1].x);
 });
 
 test('a spotlight paints its pipe halo behind the pipe and its hit target', () => {

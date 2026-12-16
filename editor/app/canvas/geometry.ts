@@ -1153,7 +1153,8 @@ function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wi
     const inner = to.node !== root && (to.port.kind === 'result' || !!n && 'zone' in n && n.zone !== root);
     (inner ? nested : direct).add(portKey(from.port));
   }
-  for (const { o, at, pill } of zonePortTags(ctx, ctx.parts.byId.get(root)!)) {
+  const tags = zonePortTags(ctx, ctx.parts.byId.get(root)!);
+  for (const { o, at, pill } of tags) {
     if (o.layer !== 0 || !nested.has(o.key) || direct.has(o.key)) continue;
     const left = at.x < span.x + span.w / 2 + 1;
     const x = left ? span.x - FLANK : span.x + span.w + FLANK;
@@ -1163,6 +1164,27 @@ function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wi
     const opening = ctx.p.floorInputs ??= { order: (portLayers(ctx, root).get(0) ?? []).map(p => p.key), width: floor.w };
     const limits = left ? opening.approaches ??= {} : opening.beyond ??= {};
     limits[o.key] = x - floor.x;
+  }
+  // Feed a plain zone's top port straight from the floor rail when possible,
+  // rather than folding that pipe back through the other floor inputs.
+  const holder = ctx.parts.byId.get(holders[0])!;
+  if (!bordered(holder)) return;
+  const inlets = zonePortTags(ctx, holder);
+  for (const [i, tag] of tags.entries()) {
+    if (tag.o.layer !== 0) continue;
+    const uses = board.wires.filter(w => w.from.node === root && portKey(w.from.port) === tag.o.key
+      && w.to.port.kind !== 'type' && w.to.port.kind !== 'resultType');
+    const to = uses[0]?.to;
+    if (uses.length !== 1 || to?.node !== holder.id || to.port.kind !== 'gap') continue;
+    const key = portKey({ kind: 'port', port: to.port.port });
+    const inlet = inlets.find(t => t.o.key === key && t.pill.y < 0);
+    if (!inlet) continue;
+    const x = ctx.p.boxes[holder.id].x + inlet.at.x;
+    if (x >= tag.at.x) continue;
+    const need = tags.slice(0, i).filter(t => t.o.layer === 0).reduce((w, t) => w + t.pill.w + 12, 0);
+    if (tag.pill.x + x - tag.at.x < floor.x + K.TAG_MARGIN + need) continue;
+    const opening = ctx.p.floorInputs ??= { order: tags.filter(t => t.o.layer === 0).map(t => t.o.key), width: floor.w };
+    (opening.approaches ??= {})[tag.o.key] = x - floor.x;
   }
 }
 const FLANK = 18;

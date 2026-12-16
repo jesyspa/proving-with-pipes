@@ -563,25 +563,26 @@ function armDivider(left: Part, right: Part, P: Palette) {
     rect({ x: x - 2, y: y - 8, w: 4, h: 16 }, `fill="${P.edge}" rx="2" pointer-events="none"`) + '</g>';
 }
 
-// The point a fraction of the way along a path.
-function along(path: readonly Pt[], fraction: number): Pt {
-  const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
-  let left = lengths.reduce((a, b) => a + b, 0) * fraction;
-  for (const [i, length] of lengths.entries()) {
-    if (length && left <= length) {
-      const a = path[i], b = path[i + 1], t = left / length;
-      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-    }
-    left -= length;
-  }
-  return path[0];
-}
-
 const covered = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x))
   * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-// From the middle outwards.
-const SPOTS = [.5, .35, .65, .25, .75, .15, .85];
 const VALUE_H = 20;
+const VALUE_GAP = 4;
+const aligned = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+
+// Coalesce straight leads, including the coincident points from aligned plugs.
+function straightRuns(path: readonly Pt[]) {
+  const runs: { a: Pt; b: Pt; level: boolean }[] = [];
+  for (const [i, b] of path.slice(1).entries()) {
+    const a = path[i], dx = b.x - a.x, dy = b.y - a.y;
+    const level = aligned(dy, 0), upright = aligned(dx, 0);
+    if (level === upright) continue;
+    const last = runs.at(-1);
+    if (last?.level === level && aligned(last.b.x, a.x) && aligned(last.b.y, a.y)
+      && (level ? (last.b.x - last.a.x) * dx : (last.b.y - last.a.y) * dy) > 0) last.b = b;
+    else runs.push({ a, b, level });
+  }
+  return runs;
+}
 
 const sourceOf = (w: WireView) => `${w.wire.from.node}|${portKey(w.wire.from.port)}`;
 
@@ -601,12 +602,11 @@ export function valueRoom(scene: Scene, crossings = hops(scene.wires)) {
     const source = sourceOf(w), over = crossings.get(w.wire.id);
     // Use the full-size stroke; a wire on a statement layer may be smaller.
     const r = (wireWidth(w.info.carries) + (w.info.tool ? 3 : 0)) / 2;
-    return w.path.slice(1).flatMap((b, i) => {
-      const a = w.path[i];
-      const straight = { x: Math.min(a.x, b.x) - r, y: Math.min(a.y, b.y) - r, w: Math.abs(b.x - a.x) + 2 * r, h: Math.abs(b.y - a.y) + 2 * r };
-      const curves = (over?.[i] ?? []).map(x => ({ x: x - HOP - r, y: a.y - HOP - r, w: 2 * (HOP + r), h: HOP + 2 * r }));
-      return [straight, ...curves].map(box => ({ source, box }));
-    });
+    const straight = straightRuns(w.path).map(({ a, b, level }) => ({ source, level, lane: level ? a.y : a.x,
+      box: { x: Math.min(a.x, b.x) - r, y: Math.min(a.y, b.y) - r, w: Math.abs(b.x - a.x) + 2 * r, h: Math.abs(b.y - a.y) + 2 * r } }));
+    const curves = over?.flatMap((xs, i) => xs.map(x => ({ source, lane: undefined, level: undefined,
+      box: { x: x - HOP - r, y: w.path[i].y - HOP - r, w: 2 * (HOP + r), h: HOP + 2 * r } }))) ?? [];
+    return [...straight, ...curves];
   });
   const floor = scene.nodes[0] && visibleFloor(scene.nodes[0]);
   return { taken, runs, floor, tags: [] as Rect[], marks: [] as { source: string; at: Pt }[] };
@@ -619,14 +619,68 @@ const onPath = (path: readonly Pt[], p: Pt) => path.slice(1).some((b, i) => {
 
 const tagStroke = ({ x, y, w, h }: Rect): Rect => ({ x: x - 1, y: y - 1, w: w + 2, h: h + 2 });
 
-// A badge can sit on its own pipe but never obscure other work.
-function clearSpot(boxes: readonly { box: Rect; at: Pt }[], room: ReturnType<typeof valueRoom>, source?: string) {
+function clearSpot(boxes: readonly { box: Rect; at: Pt }[], room: ReturnType<typeof valueRoom>) {
   return boxes.find(({ box: drawn }) => {
     const box = tagStroke(drawn);
     return !room.taken.some(r => covered(box, r) > 0)
       && !room.tags.some(r => covered(box, tagStroke(r)) > 0)
-      && !room.runs.some(r => r.source !== source && covered(box, r.box) > 0);
+      && !room.runs.some(r => covered(box, r.box) > 0);
   });
+}
+
+// Project each obstruction onto the run. Collinear branches share its trunk;
+// their turning segments still cut out space for each split.
+function wireSpot(path: readonly Pt[], look: ValueLook, room: ReturnType<typeof valueRoom>, source: string, floor?: Rect) {
+  const runs = straightRuns(path);
+  const total = runs.reduce((n, { a, b }) => n + Math.abs(a.x - b.x) + Math.abs(a.y - b.y), 0);
+  let walked = 0;
+  let best: { box: Rect; at: Pt; score: number } | undefined;
+  for (const { a, b, level } of runs) {
+    const p = level ? a.x : a.y, q = level ? b.x : b.y, lane = level ? a.y : a.x;
+    const half = (level ? look.w : look.h) / 2, across = (level ? look.h : look.w) / 2;
+    const inset = half + VALUE_GAP + 1;
+    let lo = Math.min(p, q) + inset, hi = Math.max(p, q) - inset;
+    let middle = lane;
+    const start = walked;
+    walked += Math.abs(q - p);
+    if (floor) {
+      const u = level ? floor.x : floor.y, v = level ? floor.y : floor.x;
+      lo = Math.max(lo, u + half + 2);
+      hi = Math.min(hi, u + (level ? floor.w : floor.h) - half - 2);
+      const near = v + across + 2, far = v + (level ? floor.h : floor.w) - across - 2;
+      if (near > far) continue;
+      middle = Math.min(far, Math.max(near, lane));
+      // Shift inward at the floor edge only if the wire still passes through the badge.
+      if (Math.abs(middle - lane) > across - VALUE_GAP) continue;
+    }
+    if (lo > hi) continue;
+    const cuts: [number, number][] = [];
+    const cut = (r: Rect, gap: number) => {
+      const from = level ? r.y : r.x, span = level ? r.h : r.w;
+      if (from >= middle + across + gap || from + span <= middle - across - gap) return;
+      const at = level ? r.x : r.y, end = at + (level ? r.w : r.h);
+      if (at - half - gap < hi && end + half + gap > lo) cuts.push([at - half - gap, end + half + gap]);
+    };
+    for (const r of room.taken) cut(r, 3);
+    for (const r of room.tags) cut(r, VALUE_GAP + 2);
+    for (const r of room.runs) if (!(r.source === source && r.level === level && r.lane !== undefined && aligned(r.lane, lane))) cut(r.box, VALUE_GAP + 1);
+    const trySpan = (left: number, right: number) => {
+      if (left > right) return;
+      const u = (left + right) / 2;
+      const score = Math.abs(start + Math.abs(u - p) - total / 2);
+      if (best && score >= best.score) return;
+      const at = level ? { x: u, y: lane } : { x: lane, y: u };
+      const center = level ? { x: u, y: middle } : { x: middle, y: u };
+      best = { at, box: { x: center.x - look.w / 2, y: center.y - look.h / 2, w: look.w, h: look.h }, score };
+    };
+    for (const [from, to] of cuts.sort((a, b) => a[0] - b[0])) {
+      trySpan(lo, Math.min(hi, from));
+      lo = Math.max(lo, to);
+      if (lo > hi) break;
+    }
+    trySpan(lo, hi);
+  }
+  return best;
 }
 
 const inside = (r: Rect, floor: Rect, gap = 0) => r.x >= floor.x + gap && r.y >= floor.y + gap
@@ -652,21 +706,16 @@ function lookOf(value: string, P: Palette): ValueLook {
   return { w: Math.max(28, 12 + parts.reduce((sum, p) => sum + p.w, 0)), h: Math.max(VALUE_H, 2 + Math.max(...parts.map((p) => p.h))), value, parts };
 }
 
-// What a wire carries, written on a tag over its middle, or beside it where
-// something stands there. A wire with no clear place goes without.
+// A wire's value sits on a clear straight stretch, or is left off.
 export function valueTag(w: WireView, scene: Scene, value: string, P: Palette, room: ReturnType<typeof valueRoom>) {
   if (w.info.error || w.info.carries !== 'data' || wireShade(scene, w)) return '';
   // Wires from one outlet that share a run are one value there, tagged once.
   const source = sourceOf(w);
   if (room.marks.some(m => m.source === source && onPath(w.path, m.at))) return '';
   const look = lookOf(value, P);
-  const places = SPOTS.map(t => around(along(w.path, t), look));
-  // Anywhere over the wire is better than anywhere beside it.
-  const choices = [...places.map(p => p[0]), ...places.flatMap(p => p.slice(1))];
-  // A floor wire's value stays inside the floor, including the tag's stroke.
   const floor = room.floor;
   const onFloor = floor && w.path.every(p => inside({ ...p, w: 0, h: 0 }, floor));
-  const spot = clearSpot(onFloor ? choices.filter(({ box }) => inside(box, floor, 2)) : choices, room, source);
+  const spot = wireSpot(w.path, look, room, source, onFloor ? floor : undefined);
   if (!spot) return '';
   room.tags.push(spot.box);
   room.marks.push({ source, at: spot.at });
