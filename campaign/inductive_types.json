@@ -102,7 +102,6 @@
     },
     {
       "id": "packing_trays",
-      "highlights": ["number"],
       "title": "Stack part count",
       "kind": "def",
       "intro": "The board already counts the images on the `top` side. The task is to count the images after splitting the outer stack and the stacks directly inside it, leaving any deeper stack whole. A single painted shape counts as one.",
