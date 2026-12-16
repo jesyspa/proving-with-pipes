@@ -35,7 +35,7 @@
     {
       "id": "pair_values",
       "title": "The values below",
-      "intro": "This “pair” has its types but no values. Only the upper layer is active.",
+      "intro": "This “pair” has its type pipes but no values. Only the upper layer is active.",
       "kind": "def",
       "statement": "(s : Shape) (c : Color) : Color × Shape",
       "layerIntro": "lower",
@@ -62,7 +62,7 @@
     {
       "id": "independent",
       "title": "Two switches",
-      "intro": "Picking an ink doesn’t settle which shape to print. “switch” in Blocks places a copy of the tool you just built. “Pair” can work out its types from its pipes, but each switch needs a type pipe of its own.",
+      "intro": "Picking an ink doesn’t settle which shape to print. “switch” in Blocks places a copy of the tool you just built. “Pair” can work out its type inputs from its other pipes, but each switch needs a type pipe of its own.",
       "kind": "def",
       "statement": "(useRed useArrow : Bool) : Color × Shape",
       "showNames": ["useRed", "useArrow"],

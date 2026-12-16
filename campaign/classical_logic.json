@@ -134,7 +134,7 @@
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
             "term": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
-            "focus": ["Classical.em", "output"]
+            "focus": ["a", "b"]
           }
         }
       ]

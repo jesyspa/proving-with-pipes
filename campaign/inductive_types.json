@@ -149,7 +149,7 @@
           "board": {
             "statement": "(c : Color) (s : Shape) (i : Image) : Image",
             "term": "Image.stack (Image.paint c s) _",
-            "focus": ["Image.stack", "i", "output"],
+            "focus": ["Image.paint", "Image.stack"],
             "values": {
               "c": "Color.yellow",
               "s": "Shape.arrow",

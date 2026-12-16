@@ -251,7 +251,7 @@
             "play": "run",
             "values": { "b": "Bool.false", "s": "Shape.arrow" }
           },
-          "bubble": { "text": "False: blue arrow", "ports": ["output"] }
+          "bubble": { "text": "The signal is false", "ports": ["b"] }
         },
         {
           "id": "b3",

@@ -192,7 +192,7 @@
         },
         {
           "id": "b1",
-          "text": "A batch has its size in its type. A row has both a part type and a length: “empty” sends `Vec Shape 0`, which cannot go to a port that needs `Vec Shape 1`.",
+          "text": "A batch has its size in its type. A row has both a part type and a length: “empty” sends a row of type `Vec Shape 0`, which cannot go to a port labeled `Vec Shape 1`.",
           "board": { "statement": ": Vec Shape 0", "term": "Vec.nil", "values": {} },
           "bubble": { "text": "Only a row of length 0 fits", "ports": ["output"] }
         },

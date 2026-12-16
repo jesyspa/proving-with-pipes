@@ -616,7 +616,7 @@
         },
         {
           "id": "b4",
-          "text": "Both blueprints have the type `Color → Shape → Image`, short for `Color → (Shape → Image)`. A Build on either can take the color alone or both inputs at once."
+          "text": "Both blueprints send out a function of type `Color → Shape → Image`, short for `Color → (Shape → Image)`. A Build on either can take the color alone or both inputs at once."
         }
       ]
     }
