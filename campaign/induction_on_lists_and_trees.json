@@ -131,8 +131,7 @@
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "Eq.symm", "Eq.trans", "append", "reverse", "reverse_append_singleton"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["reverse_append_singleton 1", "reverse_append_singleton 2"],
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α _ _) (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
-      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α (reverse α t) h) (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
-      "highlights": ["reverse"]
+      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α (reverse α t) h) (congrArg (fun r => List.cons h r) (reverse_reverse α t))"
     },
     {
       "id": "mirror_mirror",
@@ -153,7 +152,6 @@
       "intro": "The `empty` case already has its proof. In the open `cons` case, the two lengths are for the whole list, including its first value `h`.",
       "statement": "(α : Type) (xs : List α) : length α (reverse α xs) = length α xs",
       "allows": { "constants": ["List.nil", "List.cons", "Nat.succ", "Nat.add", "Eq.refl", "Eq.trans", "length", "append", "reverse", "length_append", "succ_congr", "add_comm"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
-      "highlights": ["length_append"],
       "noInfer": ["Self 1"],
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => _",
       "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t =>\n    Eq.trans (length_append α (reverse α t) (List.cons h List.nil))\n      (Eq.trans (add_comm _ _) (succ_congr _ _ (length_reverse α t)))"

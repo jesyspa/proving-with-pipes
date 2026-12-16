@@ -51,7 +51,6 @@
       "kind": "def",
       "statement": "(s : Shape) : Shape",
       "start": "Shape.turn _",
-      "highlights": ["Shape.turn"],
       "values": [{ "s": "Shape.arrow" }, { "s": "Shape.square" }],
       "intro": "The result needs two clockwise quarter turns. One `turn` block is already connected to the bottom port.",
       "allows": { "constants": ["Shape.turn"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -65,7 +64,6 @@
       "startingBlocks": [
         { "id": "turned", "kind": "const", "name": "Shape.turn", "x": 0, "y": 0, "inputs": { "arg:0": "@s" } }
       ],
-      "highlights": ["Image.paint"],
       "values": [{ "c": "Color.blue", "s": "Shape.arrow" }, { "c": "Color.yellow", "s": "Shape.triangle" }],
       "allows": { "constants": ["Shape.turn", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.paint c (Shape.turn s)",
@@ -80,8 +78,7 @@
       "values": [{}],
       "intro": "The result needs to be a blue arrow pointing up. The board has no color input, but the `arrow` block already gives the shape without taking an input.",
       "allows": { "constants": ["Color.blue", "Shape.arrow", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "solution": "Image.paint Color.blue Shape.arrow",
-      "highlights": ["Color.blue"]
+      "solution": "Image.paint Color.blue Shape.arrow"
     },
     {
       "id": "shape_and_turn",
@@ -170,8 +167,7 @@
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" },
         { "c": "Color.yellow", "s": "Shape.arrow", "t": "Shape.square" }
       ],
-      "showNames": ["s", "t"],
-      "highlights": ["lambda"]
+      "showNames": ["s", "t"]
     },
     {
       "id": "zone_pipe",
@@ -299,8 +295,7 @@
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.square" },
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" }
       ],
-      "showNames": ["s", "t"],
-      "highlights": ["built"]
+      "showNames": ["s", "t"]
     },
     {
       "id": "send_zone",
@@ -426,7 +421,6 @@
       "intro": "The result needs to be five more than the given number. The `Nat` ports carry the numbers 0, 1, 2, and so on, never below zero. One of the two inputs on `+` already has the given number.",
       "leanNote": "Lean calls a number written out like this a numeral.",
       "allows": { "constants": ["Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
-      "highlights": ["number"],
       "solution": "n + 5",
       "outro": "In Products a pipe can carry a color and a shape together. In Sums it can carry either a color or a shape."
     }

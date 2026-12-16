@@ -1,10 +1,8 @@
 // Compare the starting board with the reference to find what the palette teaches.
-import { boardActionHighlights } from '../campaign/lints.mjs';
-import type { Problem } from '../campaign/lints.mjs';
-import type { Level } from '../campaign/schema.mjs';
+import type { Chapter } from '../campaign/schema.mjs';
 import { paletteItems } from './app/interact/palette.ts';
 import { levelPlacements } from './level-placements.ts';
-import type { Shift } from './level.ts';
+import { Shift } from './level.ts';
 
 export function* palettePlacements(shift: Shift, marked: Set<string>) {
   for (const [i, level] of shift.chapter.levels.entries()) {
@@ -25,17 +23,10 @@ export function* palettePlacements(shift: Shift, marked: Set<string>) {
   }
 }
 
-export function paletteHighlightProblems(level: Level, first: ReadonlySet<string>): Problem[] {
-  const expected = new Set(first);
-  const at = { job: level.id, field: 'highlights' };
-  const problems: Problem[] = [];
-  for (const control of level.highlights ?? []) {
-    if (!boardActionHighlights.has(control) && !expected.delete(control)) {
-      problems.push({ ...at, code: 'not-new-placement', message: `${control} is not a first required palette placement` });
-    }
-  }
-  for (const control of expected) {
-    problems.push({ ...at, code: 'missing-new-placement', message: `${control} is a first required palette placement` });
-  }
-  return problems;
+// A palette block is marked new in the first level, in campaign order, that
+// asks the player to place it. The outline carries the marks, so a level can
+// show them without building every earlier level.
+export function paletteMarks(chapters: readonly Chapter[]): string[][][] {
+  const marked = new Set<string>();
+  return chapters.map(chapter => [...palettePlacements(new Shift(chapter), marked)].map(({ first }) => [...first]));
 }

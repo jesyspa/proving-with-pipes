@@ -30,7 +30,6 @@
       "intro": "The ports have different types: the input gives a `Color`, and the output needs that same color on the right of a `Shape ⊕ Color` value.",
       "statement": "(c : Color) : Shape ⊕ Color",
       "allows": { "constants": ["Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Sum.inr"],
       "solution": "Sum.inr c",
       "values": [{ "c": "Color.yellow" }, { "c": "Color.blue" }]
     },
@@ -56,7 +55,6 @@
       "intro": "The `Match` already gives the shape in the left case and the color in the right case. The output needs those same values on opposite sides, as `Color ⊕ Shape`.",
       "statement": "(x : Shape ⊕ Color) : Color ⊕ Shape",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Sum.inl"],
       "start": "match x with\n  | Sum.inl s => _\n  | Sum.inr c => _",
       "solution": "match x with\n  | Sum.inl s => Sum.inr s\n  | Sum.inr c => Sum.inl c",
       "values": [{ "x": "Sum.inl Shape.arrow" }, { "x": "Sum.inr Color.blue" }]
@@ -78,7 +76,6 @@
       "statement": "(a b : Bool) : Bool",
       "intro": "One `Bool` input already feeds the `Match`, and the other is still free. The output needs to tell whether both inputs are `true`.",
       "allows": { "constants": ["Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Bool.false"],
       "start": "match a with\n  | Bool.false => _\n  | Bool.true => _",
       "solution": "match a with\n  | Bool.false => Bool.false\n  | Bool.true => b",
       "values": [
@@ -90,7 +87,6 @@
     },
     {
       "id": "swap_red_blue",
-      "highlights": ["Color.red"],
       "title": "Red and blue",
       "kind": "def",
       "intro": "This `Match` has one case for each `Color` value. Red already gives blue and yellow stays yellow; blue still needs to give red.",
@@ -107,7 +103,6 @@
       "statement": "(b : Bool) (s : Shape) : Unit ⊕ Shape",
       "intro": "The `true` case already gives the shape on the right of `Unit ⊕ Shape`. For `false`, the output needs a value on the left to mean “no shape.”",
       "allows": { "constants": ["Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Unit.unit"],
       "start": "match b with\n  | Bool.false => Sum.inl _\n  | Bool.true => Sum.inr s",
       "solution": "match b with\n  | Bool.false => Sum.inl Unit.unit\n  | Bool.true => Sum.inr s",
       "values": [
@@ -133,7 +128,6 @@
     },
     {
       "id": "same_side",
-      "highlights": ["Bool.true"],
       "title": "Same side?",
       "kind": "def",
       "statement": "(x y : Shape ⊕ Color) : Bool",

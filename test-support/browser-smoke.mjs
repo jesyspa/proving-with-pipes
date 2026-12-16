@@ -171,10 +171,11 @@ try {
       await play(page, origin);
       await author(page, origin);
       const files = ['functions.json', 'products.json', 'sums.json', 'polymorphism.json'];
+      // The generated outline carries each level's new palette marks.
+      const main = JSON.parse(await readFile(new URL('../campaign/campaign.json', import.meta.url), 'utf8'));
       const chapters = await Promise.all(files.map(async file => {
-        const source = await readFile(new URL(`../campaign/${file}`, import.meta.url), 'utf8');
-        await writeFile(join(campaign, file), source);
-        return outlineOf(JSON.parse(source));
+        await writeFile(join(campaign, file), await readFile(new URL(`../campaign/${file}`, import.meta.url), 'utf8'));
+        return main.outline[main.chapters.indexOf(file)];
       }));
       await writeFile(join(campaign, 'campaign.json'), JSON.stringify({ title: chapter.title, chapters: files, outline: chapters }));
       await walkthrough(page, origin);

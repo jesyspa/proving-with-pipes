@@ -8,7 +8,7 @@ import { behaviorGoal, proofGoal, proofReading } from './behavior-goals.mjs';
 import { declareTypes } from './elaborate.mjs';
 import { hiddenMentions } from './names.mjs';
 import { needsClosure } from './needs.mjs';
-import { allBeats } from './schema.mjs';
+import { allBeats, boardActionHighlights } from './schema.mjs';
 import { floorOf, parseSolution, parseStatement, requirements } from './solution.mjs';
 import { inlineRuns } from './text.mjs';
 
@@ -283,7 +283,7 @@ export function paletteUseProblems(chapter, zones) {
   });
 }
 
-export const boardActionHighlights = new Set(['input', 'blueprint']);
+export { boardActionHighlights };
 
 /** Board action highlights are new to the shifts a job builds on, not to shifts beside it. @param {Chapter[]} chapters */
 export function boardActionHighlightProblems(chapters) {

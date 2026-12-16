@@ -20,7 +20,6 @@
       "intro": "The left case already gives `none`. The right case needs to give an `Option Shape` that holds the shape from its `Shape` port.",
       "statement": "(reply : Unit ⊕ Shape) : Option Shape",
       "allows": { "constants": ["Option.some", "Option.none"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Option.some"],
       "start": "match reply with\n  | Sum.inl u => Option.none\n  | Sum.inr s => _",
       "solution": "match reply with\n  | Sum.inl u => Option.none\n  | Sum.inr s => Option.some s",
       "values": [
@@ -46,7 +45,6 @@
     },
     {
       "id": "split_sides",
-      "highlights": ["Option.none"],
       "title": "Two options",
       "kind": "def",
       "intro": "Each `pair` block already takes the option that holds the number or the `Bool`. The other option in each pair needs to be empty.",
@@ -63,7 +61,6 @@
       "intro": "The `Type` output port on `Prod` gives the type `Nat × Bool`, not a pair value. The board needs the type of an option that holds that whole pair or no pair.",
       "statement": ": Type",
       "allows": { "constants": ["Option", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Option"],
       "start": { "detached": "Nat × Bool" },
       "solution": "Option (Nat × Bool)",
       "outro": "A function from types to types, like `Option`, is called a type operator."

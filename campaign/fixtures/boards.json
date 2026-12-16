@@ -10,8 +10,7 @@
       "kind": "theorem",
       "statement": ": Even 4",
       "solution": "Even.step _ (Even.step _ Even.zero)",
-      "allows": { "constants": ["Even.zero", "Even.step"], "match": false, "self": false, "build": false, "lambda": false, "blueprint": false },
-      "highlights": ["Even.zero", "Even.step"]
+      "allows": { "constants": ["Even.zero", "Even.step"], "match": false, "self": false, "build": false, "lambda": false, "blueprint": false }
     },
     {
       "id": "even_add",
@@ -65,8 +64,7 @@
       "kind": "theorem",
       "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : ∃ n, Q n",
       "solution": "Exists.intro 0 (h 0)",
-      "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "build": true, "lambda": false, "blueprint": false, "numerals": true },
-      "highlights": ["Exists.intro"]
+      "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "build": true, "lambda": false, "blueprint": false, "numerals": true }
     },
     {
       "id": "two_plus_two",

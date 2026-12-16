@@ -44,7 +44,6 @@
       "intro": "The color and shape already arrive as one pair. The output needs that whole pair together with the count.",
       "statement": "(art : Color × Shape) (n : Nat) : (Color × Shape) × Nat",
       "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Prod.mk"],
       "values": [
         { "art": "Prod.mk Color.red Shape.arrow", "n": "3" },
         { "art": "Prod.mk Color.blue Shape.square", "n": "2" }
@@ -70,7 +69,6 @@
       "intro": "The input pair has the color first, but the output port asks for a pair with the shape first.",
       "statement": "(x : Color × Shape) : Shape × Color",
       "allows": { "constants": ["Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["match"],
       "values": [{ "x": "Prod.mk Color.red Shape.square" }, { "x": "Prod.mk Color.yellow Shape.arrow" }],
       "solution": "match x with\n  | Prod.mk c s => Prod.mk s c"
     },
@@ -124,7 +122,6 @@
       "title": "Paint from fields",
       "kind": "def",
       "intro": "The output needs the `Order` value’s shape painted in its color. The `color` block already feeds the color to `paint`.",
-      "highlights": ["Order.shape"],
       "statement": "(o : Order) : Image",
       "allows": { "constants": ["Order.color", "Order.shape", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
@@ -143,7 +140,6 @@
       "intro": "The result needs the input’s shape and count with a new color. The `order` block already takes that color from the `Color` port.",
       "statement": "(o : Order) (c : Color) : Order",
       "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Order.count"],
       "values": [
         { "o": "Order.mk Color.yellow Shape.triangle 2", "c": "Color.blue" },
         { "o": "Order.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
@@ -153,7 +149,6 @@
     },
     {
       "id": "merge_orders",
-      "highlights": ["Nat.add"],
       "title": "Combined count",
       "kind": "def",
       "intro": "The result needs the color from `first`, the shape from `second`, and the total of their counts. The color from `first` is already piped in. The `+` block adds two `Nat` values.",

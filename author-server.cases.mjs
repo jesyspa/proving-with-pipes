@@ -84,14 +84,16 @@ test('author saves only openable, unsolved wired starts', async (t) => {
   });
   const partial = { id: 'step', kind: 'built', x: 0, y: 0, inputs: { fn: '@h' }, delivers: true };
   const withStart = (block, highlights) => ({ ...chapter, levels: [{ ...chapter.levels[0], startingBlocks: [block], highlights }] });
-  const unmarked = await put('apply.json', chapter);
-  assert.equal(unmarked.status, 422);
-  assert.equal((await unmarked.json()).code, 'missing-new-placement');
-  const alreadySupplied = await put('apply.json', withStart(partial, ['built']));
-  assert.equal(alreadySupplied.status, 422);
-  assert.equal((await alreadySupplied.json()).code, 'not-new-placement');
+  // Saving derives the level's new palette marks into the outline.
+  const marks = async () => JSON.parse(await (await fetch(`${origin}/author/api/file/campaign/campaign.json`)).text()).outline[0].levels[0].marks;
+  const placed = await put('apply.json', chapter);
+  assert.equal(placed.status, 200, await placed.text());
+  assert.deepEqual(await marks(), ['built']);
+  const handMarked = await put('apply.json', withStart(partial, ['built']));
+  assert.equal(handMarked.status, 422);
   const response = await put('apply.json', withStart(partial));
   assert.equal(response.status, 200, await response.text());
+  assert.equal(await marks(), undefined);
   const reloaded = await fetch(`${origin}/author/api/file/campaign/apply.json`);
   assert.equal(reloaded.status, 200);
   assert.equal(reloaded.headers.get('etag'), response.headers.get('etag'));

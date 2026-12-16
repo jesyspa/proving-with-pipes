@@ -48,7 +48,7 @@ export function setupFirstUse(ctx: Ctx) {
         before = controlUses(game.start(), families());
       }
       const uses = controlUses(game.machine, families());
-      pending = game.solved ? [] : pendingHighlights(game.job.highlights, uses, before);
+      pending = game.solved ? [] : pendingHighlights(game.highlights, uses, before);
     },
     draw() {
       const lit = new Set(pending.flatMap(c => {

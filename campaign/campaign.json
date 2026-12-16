@@ -28,21 +28,21 @@
       "levels": [
         { "id": "pick_shape", "title": "The same shape" },
         { "id": "turn_shape", "title": "One turn" },
-        { "id": "turn_twice", "title": "Two turns" },
-        { "id": "first_floor", "title": "First image" },
-        { "id": "blue_arrow", "title": "Blue arrow" },
+        { "id": "turn_twice", "title": "Two turns", "marks": ["Shape.turn"] },
+        { "id": "first_floor", "title": "First image", "marks": ["Image.paint"] },
+        { "id": "blue_arrow", "title": "Blue arrow", "marks": ["Color.blue"] },
         { "id": "shape_and_turn", "title": "Before and after" },
         { "id": "zone_part", "title": "A zone for `s`" },
-        { "id": "zone_make", "title": "A zone for `t`" },
+        { "id": "zone_make", "title": "A zone for `t`", "marks": ["lambda"] },
         { "id": "zone_pipe", "title": "Zone on a pipe" },
-        { "id": "zone_twice", "title": "Two `Apply` blocks" },
+        { "id": "zone_twice", "title": "Two `Apply` blocks", "marks": ["built"] },
         { "id": "send_zone", "title": "Blueprint as output" },
         { "id": "apply", "title": "A function input" },
         { "id": "twice", "title": "Two uses" },
         { "id": "pick_color", "title": "Only the color" },
         { "id": "paint_any", "title": "Yellow backing" },
         { "id": "paint_blueprint", "title": "Paint function" },
-        { "id": "plus_five", "title": "Five more" }
+        { "id": "plus_five", "title": "Five more", "marks": ["number"] }
       ],
       "scenes": [
         { "id": "opening", "before": "pick_shape" },
@@ -62,15 +62,15 @@
       ],
       "levels": [
         { "id": "pack", "title": "Pair" },
-        { "id": "tag_batch", "title": "Pair in a pair" },
+        { "id": "tag_batch", "title": "Pair in a pair", "marks": ["Prod.mk"] },
         { "id": "paint_pair", "title": "Painted pair" },
-        { "id": "swap", "title": "Shape first" },
+        { "id": "swap", "title": "Shape first", "marks": ["match"] },
         { "id": "uncurry", "title": "Pair input" },
         { "id": "curry", "title": "Separate inputs" },
         { "id": "batch_shape", "title": "Shape inside" },
-        { "id": "order_part", "title": "Paint from fields" },
-        { "id": "recolor_order", "title": "New color" },
-        { "id": "merge_orders", "title": "Combined count" }
+        { "id": "order_part", "title": "Paint from fields", "marks": ["Order.shape"] },
+        { "id": "recolor_order", "title": "New color", "marks": ["Order.count"] },
+        { "id": "merge_orders", "title": "Combined count", "marks": ["Nat.add"] }
       ],
       "scenes": [
         { "id": "pairs", "before": "pack" },
@@ -87,15 +87,15 @@
         "Functions"
       ],
       "levels": [
-        { "id": "wrap", "title": "Color on the right" },
+        { "id": "wrap", "title": "Color on the right", "marks": ["Sum.inr"] },
         { "id": "fill_part", "title": "Shape or color" },
-        { "id": "mirror", "title": "Swapped sides" },
+        { "id": "mirror", "title": "Swapped sides", "marks": ["Sum.inl"] },
         { "id": "turn_if", "title": "A turn if true" },
-        { "id": "both_true", "title": "Both true" },
-        { "id": "swap_red_blue", "title": "Red and blue" },
-        { "id": "nothing", "title": "No shape" },
+        { "id": "both_true", "title": "Both true", "marks": ["Bool.false"] },
+        { "id": "swap_red_blue", "title": "Red and blue", "marks": ["Color.red"] },
+        { "id": "nothing", "title": "No shape", "marks": ["Unit.unit"] },
         { "id": "regroup", "title": "Regroup" },
-        { "id": "same_side", "title": "Same side?" }
+        { "id": "same_side", "title": "Same side?", "marks": ["Bool.true"] }
       ],
       "scenes": [
         { "id": "sums", "before": "wrap", "title": "A shape or a color" },
@@ -115,8 +115,8 @@
       ],
       "levels": [
         { "id": "add_on_top", "title": "One more shape" },
-        { "id": "swap_stack", "title": "Swapped stack" },
-        { "id": "two_inks", "title": "Two colors" },
+        { "id": "swap_stack", "title": "Swapped stack", "marks": ["Image.stack"] },
+        { "id": "two_inks", "title": "Two colors", "marks": ["Design.duo"] },
         { "id": "print_design", "title": "Design to image" },
         { "id": "packing_trays", "title": "Stack part count" }
       ],
@@ -134,14 +134,14 @@
         "InductiveTypes"
       ],
       "levels": [
-        { "id": "two", "title": "Two" },
+        { "id": "two", "title": "Two", "marks": ["Nat.succ"] },
         { "id": "pred", "title": "One back" },
         { "id": "try_pred", "title": "Maybe one back" },
-        { "id": "double", "title": "Double" },
+        { "id": "double", "title": "Double", "marks": ["self"] },
         { "id": "add", "title": "Addition" },
         { "id": "iterate", "title": "Repeat" },
-        { "id": "half", "title": "Half" },
-        { "id": "try_sub", "title": "Maybe subtract" }
+        { "id": "half", "title": "Half", "marks": ["Nat.zero"] },
+        { "id": "try_sub", "title": "Maybe subtract", "marks": ["try_pred"] }
       ],
       "scenes": [
         { "id": "counting", "before": "two", "title": "How counts are made" },
@@ -159,13 +159,13 @@
         "Sums"
       ],
       "levels": [
-        { "id": "pair_types", "title": "Two layers" },
+        { "id": "pair_types", "title": "Two layers", "marks": ["Bool"] },
         { "id": "pair_values", "title": "The values below" },
         { "id": "switch", "title": "Switch" },
-        { "id": "independent", "title": "Two switches" },
-        { "id": "whole_pair", "title": "One switch" },
+        { "id": "independent", "title": "Two switches", "marks": ["switch"] },
+        { "id": "whole_pair", "title": "One switch", "marks": ["Prod"] },
         { "id": "batch", "title": "Copies of a shape" },
-        { "id": "batch_switch", "title": "Two sizes" }
+        { "id": "batch_switch", "title": "Two sizes", "marks": ["Nat"] }
       ],
       "scenes": [
         { "id": "layers", "before": "pair_types" },
@@ -183,10 +183,10 @@
         "Polymorphism"
       ],
       "levels": [
-        { "id": "shape_reply", "title": "Optional shape" },
+        { "id": "shape_reply", "title": "Optional shape", "marks": ["Option.some"] },
         { "id": "with_default", "title": "Fallback" },
-        { "id": "split_sides", "title": "Two options" },
-        { "id": "MaybePair", "title": "Maybe a pair" },
+        { "id": "split_sides", "title": "Two options", "marks": ["Option.none"] },
+        { "id": "MaybePair", "title": "Maybe a pair", "marks": ["Option"] },
         { "id": "MaybeTwo", "title": "Maybe two" },
         { "id": "ReportTypes", "title": "Two optional pairs" },
         { "id": "TwoDeep", "title": "Two deep" }
@@ -206,13 +206,13 @@
         "TypeOperators"
       ],
       "levels": [
-        { "id": "two_list", "title": "Two-number list" },
+        { "id": "two_list", "title": "Two-number list", "marks": ["List.cons"] },
         { "id": "first_or", "title": "First value" },
         { "id": "length", "title": "Count" },
         { "id": "append", "title": "Join" },
-        { "id": "map", "title": "List of results" },
-        { "id": "reverse", "title": "Reverse" },
-        { "id": "single", "title": "One-value tree" },
+        { "id": "map", "title": "List of results", "marks": ["List.nil"] },
+        { "id": "reverse", "title": "Reverse", "marks": ["append"] },
+        { "id": "single", "title": "One-value tree", "marks": ["Tree.leaf"] },
         { "id": "mirror", "title": "Mirror" },
         { "id": "flatten", "title": "Flatten" },
         { "id": "zip", "title": "Zip" }
@@ -236,15 +236,15 @@
       "levels": [
         { "id": "option_map", "title": "Optional value" },
         { "id": "and_then", "title": "Another option" },
-        { "id": "three_steps", "title": "Three steps" },
-        { "id": "pair_maybe", "title": "Pair, if present" },
+        { "id": "three_steps", "title": "Three steps", "marks": ["bind"] },
+        { "id": "pair_maybe", "title": "Pair, if present", "marks": ["map"] },
         { "id": "all_or_nothing", "title": "All or nothing" },
         { "id": "for_each", "title": "Joined lists" },
         { "id": "all_pairs", "title": "Every pair" },
         { "id": "tick", "title": "Current and next" },
-        { "id": "two_readings", "title": "Two results" },
+        { "id": "two_readings", "title": "Two results", "marks": ["State.run"] },
         { "id": "pass_count", "title": "Pass the count" },
-        { "id": "count_twice", "title": "Both results" },
+        { "id": "count_twice", "title": "Both results", "marks": ["State.mk"] },
         { "id": "number_all", "title": "Number the list" }
       ],
       "scenes": [
@@ -268,10 +268,10 @@
       "track": "proofs",
       "levels": [
         { "id": "use_rule", "title": "From Red" },
-        { "id": "use_true", "title": "From True" },
-        { "id": "both", "title": "Both proofs" },
-        { "id": "end_signals", "title": "Second proof" },
-        { "id": "both_panels", "title": "Paired alternatives" },
+        { "id": "use_true", "title": "From True", "marks": ["True.intro"] },
+        { "id": "both", "title": "Both proofs", "marks": ["And.intro"] },
+        { "id": "end_signals", "title": "Second proof", "marks": ["And.right"] },
+        { "id": "both_panels", "title": "Paired alternatives", "marks": ["Or.inl"] },
         { "id": "cases", "title": "Either way" },
         { "id": "signal_rule", "title": "If it’s red" },
         { "id": "compose", "title": "Chained ifs" },
@@ -281,11 +281,11 @@
         { "id": "double_negation", "title": "Not not" },
         { "id": "explosion", "title": "From False" },
         { "id": "contradiction", "title": "Contradictory inputs" },
-        { "id": "not_or_to_and_not", "title": "Neither" },
-        { "id": "or_not_to_not_and", "title": "Not both" },
+        { "id": "not_or_to_and_not", "title": "Neither", "marks": ["Or.inr"] },
+        { "id": "or_not_to_not_and", "title": "Not both", "marks": ["And.left"] },
         { "id": "and_or", "title": "Distribute" },
-        { "id": "sensor_rule", "title": "Both directions" },
-        { "id": "not_iff", "title": "Both negations" }
+        { "id": "sensor_rule", "title": "Both directions", "marks": ["Iff.intro"] },
+        { "id": "not_iff", "title": "Both negations", "marks": ["Iff.mp"] }
       ],
       "scenes": [
         { "id": "claims", "before": "use_rule" },
@@ -318,7 +318,7 @@
         { "id": "generalize", "title": "For every number" },
         { "id": "forall_trans", "title": "Same input" },
         { "id": "some_number", "title": "At least one number" },
-        { "id": "witness", "title": "Both at one value" },
+        { "id": "witness", "title": "Both at one value", "marks": ["Exists.intro"] },
         { "id": "match_exists_build", "title": "A number and proof" },
         { "id": "match_exists", "title": "Same value" },
         { "id": "not_exists", "title": "No such value" },
@@ -346,10 +346,10 @@
         { "id": "excluded_middle", "title": "Whether or not" },
         { "id": "by_contrapositive", "title": "Red after all" },
         { "id": "de_morgan", "title": "One fails" },
-        { "id": "not_not_elim", "title": "Without the two nots" },
-        { "id": "forall_em", "title": "All or not" },
+        { "id": "not_not_elim", "title": "Without the two nots", "marks": ["Classical.em"] },
+        { "id": "forall_em", "title": "All or not", "marks": ["Not"] },
         { "id": "no_counterexample", "title": "No counterexample" },
-        { "id": "exists_counterexample", "title": "Counterexample" }
+        { "id": "exists_counterexample", "title": "Counterexample", "marks": ["no_counterexample"] }
       ],
       "scenes": [
         { "id": "either_way", "before": "excluded_middle", "title": "Two cases for a proposition" },
@@ -365,14 +365,14 @@
       ],
       "track": "proofs",
       "levels": [
-        { "id": "reflexive", "title": "Equal to itself" },
+        { "id": "reflexive", "title": "Equal to itself", "marks": ["Eq.refl"] },
         { "id": "substitute", "title": "Substitution" },
         { "id": "symmetric", "title": "Reversed equality" },
-        { "id": "flip_rule", "title": "Reversed rule" },
-        { "id": "chain_two", "title": "Chain" },
+        { "id": "flip_rule", "title": "Reversed rule", "marks": ["Eq.symm"] },
+        { "id": "chain_two", "title": "Chain", "marks": ["Eq.trans"] },
         { "id": "equation_chain", "title": "Opposite ends" },
         { "id": "congruence", "title": "Equal outputs" },
-        { "id": "congr_chain", "title": "Through a function" },
+        { "id": "congr_chain", "title": "Through a function", "marks": ["congrArg"] },
         { "id": "both_arguments", "title": "Both arguments" },
         { "id": "through_witness", "title": "Through a witness" }
       ],
@@ -419,11 +419,11 @@
         { "id": "add_succ", "title": "One more" },
         { "id": "succ_congr", "title": "+1 both sides" },
         { "id": "zero_add", "title": "Zero plus" },
-        { "id": "succ_add", "title": "`+1` out" },
+        { "id": "succ_add", "title": "`+1` out", "marks": ["succ_congr"] },
         { "id": "add_assoc", "title": "Regroup" },
-        { "id": "mul_one", "title": "Times one" },
-        { "id": "add_comm", "title": "Swapped sum" },
-        { "id": "add_right_comm", "title": "Later numbers swapped" },
+        { "id": "mul_one", "title": "Times one", "marks": ["zero_add"] },
+        { "id": "add_comm", "title": "Swapped sum", "marks": ["succ_add"] },
+        { "id": "add_right_comm", "title": "Later numbers swapped", "marks": ["add_comm"] },
         { "id": "double_is_sum", "title": "Double is sum" }
       ],
       "scenes": [
@@ -447,9 +447,9 @@
         { "id": "length_append", "title": "Joined length" },
         { "id": "append_nil", "title": "Joining an empty list" },
         { "id": "reverse_append_singleton", "title": "Last comes first" },
-        { "id": "reverse_reverse", "title": "Double reversal" },
+        { "id": "reverse_reverse", "title": "Double reversal", "marks": ["reverse"] },
         { "id": "mirror_mirror", "title": "Double mirror" },
-        { "id": "length_reverse", "title": "Reversed length" }
+        { "id": "length_reverse", "title": "Reversed length", "marks": ["length_append"] }
       ],
       "scenes": [
         { "id": "lists", "before": "length_append", "title": "Lists of any length" },
@@ -467,12 +467,12 @@
       ],
       "track": "proofs",
       "levels": [
-        { "id": "even_four", "title": "Four is even" },
+        { "id": "even_four", "title": "Four is even", "marks": ["Even.step"] },
         { "id": "even_double", "title": "Even doubles" },
         { "id": "even_add", "title": "Even sum" },
         { "id": "even_half", "title": "Half" },
         { "id": "even_or_next", "title": "Even or next" },
-        { "id": "even_iff_double", "title": "Even means double" }
+        { "id": "even_iff_double", "title": "Even means double", "marks": ["even_double"] }
       ],
       "scenes": [
         { "id": "even", "before": "even_four", "title": "Proofs that a number is even" },
@@ -489,15 +489,15 @@
         "InductionOnNumbers"
       ],
       "levels": [
-        { "id": "one_item", "title": "One-value row" },
+        { "id": "one_item", "title": "One-value row", "marks": ["Vec.nil"] },
         { "id": "first_item", "title": "First value" },
         { "id": "copies", "title": "Copies" },
         { "id": "count", "title": "Row length" },
         { "id": "count_is_index", "title": "Length equals index" },
         { "id": "join", "title": "Joined rows" },
         { "id": "pair_up", "title": "Paired rows" },
-        { "id": "unpair", "title": "Unpaired rows" },
-        { "id": "flatten", "title": "Flatten rows" }
+        { "id": "unpair", "title": "Unpaired rows", "marks": ["Vec.cons"] },
+        { "id": "flatten", "title": "Flatten rows", "marks": ["Nat.mul"] }
       ],
       "scenes": [
         { "id": "vec", "before": "one_item", "title": "A length on the label" },

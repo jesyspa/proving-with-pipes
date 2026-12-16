@@ -111,7 +111,7 @@ function sceneText(chapter, scene) {
  * @typedef {{
  *   kind: 'scene' | 'level', id: string, star: boolean, text: Said[],
  *   placed: string[], newPlaced: string[], newTypes: string[], newTerms: string[],
- *   newControls: string[], marked: string[],
+ *   newControls: string[],
  * }} Step
  * @typedef {{ placed: Set<string>, types: Set<string>, terms: Set<string>, controls: Set<string> }} Known
  */
@@ -147,7 +147,7 @@ export function curriculum(chapters) {
     /** @param {Scene} scene */
     const scene = (scene) => add({
       kind: 'scene', id: scene.id, star: false, text: sceneText(chapter, scene),
-      placed: [], newPlaced: [], newControls: [], marked: [],
+      placed: [], newPlaced: [], newControls: [],
     }, scene.beats.flatMap((b) => (b.board ? [b.board.statement] : [])));
     chapter.levels.forEach((level, i) => {
       for (const s of scenes.filter((s) => s.before === level.id)) scene(s);
@@ -155,7 +155,7 @@ export function curriculum(chapters) {
       const newControls = Object.entries(controls).filter(([c, at]) => at === i && !known.controls.has(c)).map(([c]) => c);
       add({
         kind: 'level', id: level.id, star: !!level.star, text: levelText(chapter, level),
-        placed, newPlaced: placed.filter((p) => !known.placed.has(p)), newControls, marked: level.highlights ?? [],
+        placed, newPlaced: placed.filter((p) => !known.placed.has(p)), newControls,
       }, [level.statement]);
       if (!level.star) for (const p of placed) known.placed.add(p);
       for (const c of newControls) known.controls.add(c);

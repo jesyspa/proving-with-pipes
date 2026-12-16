@@ -13,7 +13,6 @@
       "intro": "The board supplies the number `3` on {canvasLevel:1}. The result port on {canvasLevel} needs a proof that `3` equals itself.",
       "statement": ": 3 = 3",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
-      "highlights": ["Eq.refl"],
       "startingBlocks": [{ "kind": "const", "name": "3", "id": "three", "x": 0, "y": 0, "level": 1 }],
       "noInfer": ["Eq.refl 1"],
       "solution": "Eq.refl 3"
@@ -46,7 +45,6 @@
       "kind": "theorem",
       "statement": "(α : Type) (f : α → α) (h : ∀ x, f x = x) (a : α) : a = f a",
       "allows": { "constants": ["Eq.symm"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "highlights": ["Eq.symm"],
       "noInfer": ["Build 0"],
       "start": { "detached": "h a" },
       "solution": "Eq.symm (h a)",
@@ -59,7 +57,6 @@
       "kind": "theorem",
       "statement": "(α : Type) (a b c : α) (hab : a = b) (hbc : b = c) : a = c",
       "allows": { "constants": ["Eq.trans"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Eq.trans"],
       "solution": "Eq.trans hab hbc",
       "outro": "Chaining equalities is called transitivity."
     },
@@ -86,7 +83,6 @@
     },
     {
       "id": "congr_chain",
-      "highlights": ["congrArg"],
       "title": "Through a function",
       "intro": "The result port needs a proof of `g a = c`. The `trans` block already has a proof of `g b = c`, but the other input proof is about `a` and `b`, not the results of `g`.",
       "kind": "theorem",

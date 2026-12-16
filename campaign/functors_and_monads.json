@@ -84,7 +84,6 @@
       "kind": "def",
       "statement": "(step : Nat → Option Nat) (n : Nat) : Option Nat",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "bind": true },
-      "highlights": ["bind"],
       "start": { "detached": "and_then _ _ (step n) (fun x => step x)" },
       "solution": "and_then _ _ (and_then _ _ (step n) (fun x => step x)) (fun y => step y)",
       "values": [
@@ -101,7 +100,6 @@
       "statement": "(a b : Option Nat) : Option (Nat × Nat)",
       "showNames": ["a", "b"],
       "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "bind": true, "map": true },
-      "highlights": ["map"],
       "start": "and_then _ _ a (fun x => _)",
       "solution": "and_then _ _ a (fun x => option_map _ _ b (fun y => Prod.mk x y))",
       "values": [
@@ -205,7 +203,6 @@
       "kind": "def",
       "statement": "(meter : State Nat) (n : Nat) : Nat × Nat",
       "allows": { "constants": ["State.run", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["State.run"],
       "start": "match State.run meter n with\n  | Prod.mk a m => _",
       "solution": "match State.run meter n with\n  | Prod.mk a m => match State.run meter m with\n    | Prod.mk b _ => Prod.mk a b",
       "values": [
@@ -232,7 +229,6 @@
       "kind": "def",
       "statement": ": State (Nat × Nat)",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true, "bind": true },
-      "highlights": ["State.mk"],
       "start": "pass_count _ _ tick (fun before => pass_count _ _ tick (fun after => _))",
       "solution": "pass_count _ _ tick (fun before =>\n  pass_count _ _ tick (fun after =>\n    State.mk (fun n => Prod.mk (Prod.mk before after) n)))",
       "outro": "Returning a result without changing the count is called `pure` for `State`.",

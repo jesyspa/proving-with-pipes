@@ -29,7 +29,6 @@
       "kind": "def",
       "statement": "(α : Type) (x : α) : Vec α 1",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Nat.zero"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Vec.nil"],
       "noInfer": ["Vec.cons 1"],
       "start": "Vec.cons _ x _",
       "solution": "Vec.cons Nat.zero x Vec.nil",
@@ -133,7 +132,6 @@
     },
     {
       "id": "unpair",
-      "highlights": ["Vec.cons"],
       "title": "Unpaired rows",
       "kind": "def",
       "intro": "The result needs one row of first values and one row of second values. The result port takes the two rows as a pair, both with the same length as the input.",
@@ -159,7 +157,6 @@
       "statement": "(α : Type) (m n : Nat) (v : Vec (Vec α m) n) : Vec α (m * n)",
       "showNames": ["v"],
       "allows": { "constants": ["Vec.nil", "Nat.mul", "join"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Nat.mul"],
       "noInfer": ["join 2"],
       "start": "match v with\n  | Vec.nil => Vec.nil\n  | Vec.cons k row rest => join α m _ _ (flatten α m k _)",
       "solution": "match v with\n  | Vec.nil => Vec.nil\n  | Vec.cons k row rest => join α m (m * k) row (flatten α m k rest)",

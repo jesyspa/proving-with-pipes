@@ -6,7 +6,8 @@ import { leanCore } from '../core/prelude.ts';
 import { PALETTES } from '../editor/app/canvas/theme.ts';
 import { drawBoard, stageBoard } from '../editor/app/scenes/draw.ts';
 import { Shift, startMachine } from '../editor/level.ts';
-import { paletteHighlightProblems, palettePlacements } from '../editor/palette-placements.ts';
+import { levelPlacements } from '../editor/level-placements.ts';
+import { paletteMarks, palettePlacements } from '../editor/palette-placements.ts';
 import { declareTypes } from './elaborate.mjs';
 import { boardActionHighlightProblems, isGoalTask, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
 import { inferable, parseNoInfer } from './no-infer.mjs';
@@ -60,26 +61,42 @@ test('campaigns highlight newly introduced board actions once', () => {
   assert.deepEqual(boardActionHighlightProblems(chapters), []);
 });
 
-// Mark only the first required palette placement in campaign order. A badge
-// on a familiar, supplied, or unused block doesn't teach the player a move.
-// Practice means placing the block, so keep first placements separate.
-test('first block placements are taught separately and marked once', () => {
+// Practice means placing a block, so a level asks the player to place at most
+// one block they have not placed before.
+test('first block placements are taught separately', () => {
   const practiced = new Map();
-  const marked = new Set();
   const problems = [];
   for (const [j, chapter] of chapters.entries()) {
     const shift = new Shift(chapter);
     const seen = new Set([...needsClosure(chapters, j)].flatMap(id => [...practiced.get(id)]));
-    for (const { level, placed, first } of palettePlacements(shift, marked)) {
-      const at = `${chapter.id}/${level.id}`;
+    for (const { level, placed } of palettePlacements(shift, new Set())) {
       const unfamiliar = [...placed].filter(kind => !seen.has(kind));
-      if (unfamiliar.length > 1) problems.push(`${at}: ${unfamiliar.join(', ')}`);
+      if (unfamiliar.length > 1) problems.push(`${chapter.id}/${level.id}: ${unfamiliar.join(', ')}`);
       if (!level.star) for (const kind of placed) seen.add(kind);
-      for (const { message } of paletteHighlightProblems(level, first)) problems.push(`${at}: ${message}`);
     }
     practiced.set(chapter.id, seen);
   }
   assert.deepEqual(problems, []);
+});
+
+// The outline marks a palette block new only in the first level, in campaign
+// order, that asks the player to place it. A badge on a familiar, supplied or
+// unused block doesn't teach the player a move.
+test('the outline marks each palette block once, where the player first places it', () => {
+  const marks = paletteMarks(chapters);
+  const seen = new Set();
+  for (const [c, chapter] of chapters.entries()) {
+    const shift = new Shift(chapter);
+    for (const [i, level] of chapter.levels.entries()) {
+      const placed = new Set([...levelPlacements(shift, i)].map(key => key.split(':')[0]).map(part => part === 'build' ? 'built' : part));
+      for (const mark of marks[c][i]) {
+        assert.ok(placed.has(mark), `${chapter.id}/${level.id}: ${mark} is marked but not placed`);
+        assert.ok(!seen.has(mark), `${chapter.id}/${level.id}: ${mark} is marked twice`);
+        seen.add(mark);
+      }
+    }
+  }
+  assert.ok(seen.size > 0);
 });
 
 test('palettes are complete and offer the relevant proof machines', () => {

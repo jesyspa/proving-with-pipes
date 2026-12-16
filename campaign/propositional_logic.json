@@ -25,7 +25,6 @@
       "intro": "The output still needs a proof of `Lit`, but this time the function needs a proof of `True`. No board input supplies one.",
       "statement": "(Lit : Prop) (test : True → Lit) : Lit",
       "allows": { "constants": ["True.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "highlights": ["True.intro"],
       "start": "test _",
       "solution": "test True.intro"
     },
@@ -36,13 +35,11 @@
       "intro": "The board supplies proofs of `Red` and `Lit` separately. The output needs one proof of `Red ∧ Lit` on a single pipe.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["And.intro"],
       "solution": "And.intro arrow lamp",
       "leanNote": "Lean calls the `both` block `And.intro`."
     },
     {
       "id": "end_signals",
-      "highlights": ["And.right"],
       "title": "Second proof",
       "kind": "theorem",
       "intro": "The result needs a proof of `Red ∧ Open`. The `Red` input of `both` is already connected; the available proof of `Open` is part of `Lit ∧ Open`.",
@@ -59,7 +56,6 @@
       "intro": "The parentheses in `(Red ∨ Lit) ∧ (Lit ∨ Open)` mark the two propositions joined by `∧`. The first proof is already connected to `both`; the open port needs a proof of `Lit ∨ Open`.",
       "statement": "(Red Lit Open : Prop) (lamp : Lit) : (Red ∨ Lit) ∧ (Lit ∨ Open)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Or.inl"],
       "start": "And.intro (Or.inr lamp) _",
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
       "leanNote": "Lean calls `left` and `right` `Or.inl` and `Or.inr`."
@@ -158,7 +154,6 @@
     },
     {
       "id": "not_or_to_and_not",
-      "highlights": ["Or.inr"],
       "title": "Neither",
       "kind": "theorem",
       "intro": "The result needs proofs of both `¬p` and `¬q`. The first blueprint already supplies `¬p`; the second blueprint is unfinished.",
@@ -169,7 +164,6 @@
     },
     {
       "id": "or_not_to_not_and",
-      "highlights": ["And.left"],
       "title": "Not both",
       "kind": "theorem",
       "intro": "The result has to rule out the combined proof of `p ∧ q`. The `¬q` case already supplies a proof of `False`; the `¬p` case still needs one.",
@@ -197,8 +191,7 @@
       "statement": "(Red Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit",
       "allows": { "constants": ["Iff.intro"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Iff.intro sensor onlyRed",
-      "leanNote": "Lean calls `both ways` `Iff.intro`. Its inputs are implications in opposite directions.",
-      "highlights": ["Iff.intro"]
+      "leanNote": "Lean calls `both ways` `Iff.intro`. Its inputs are implications in opposite directions."
     },
     {
       "id": "not_iff",
@@ -207,7 +200,6 @@
       "intro": "The result needs a proof of `¬Red ↔ ¬Lit`. The `¬Red → ¬Lit` direction is already connected; the `¬Lit → ¬Red` blueprint is unfinished.",
       "statement": "(Red Lit : Prop) (sensor : Red ↔ Lit) : ¬Red ↔ ¬Lit",
       "allows": { "constants": ["Iff.intro", "Iff.mp", "Iff.mpr"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
-      "highlights": ["Iff.mp"],
       "start": "Iff.intro (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor lit)) (fun (off : ¬Lit) => fun red => off _)",
       "solution": "Iff.intro\n  (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor lit))\n  (fun (off : ¬Lit) => fun red => off (Iff.mp sensor red))",
       "leanNote": "For a proof `h` of `p ↔ q`, Lean writes `Iff.mp h` for the implication `p → q` and `Iff.mpr h` for `q → p`."

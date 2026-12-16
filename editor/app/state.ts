@@ -170,6 +170,11 @@ export class Game {
   get machine() { return this.board.machine; }
   get presentation() { return this.board.presentation; }
   get job() { return this.shift.level(this.i); }
+  // What the level marks new: its board actions, and the palette blocks the
+  // outline marks because the player first places them here.
+  get highlights(): readonly string[] {
+    return [...this.outline[this.c]?.levels[this.i]?.marks ?? [], ...this.job.highlights ?? []];
+  }
   private get zoneNames() { return zoneLabels(this.shift.zones[this.i]); }
   // The shift shows layer 0 alone, and nothing in it stands higher by choice.
   get flat() { return this.shift.chapter.layers === false; }

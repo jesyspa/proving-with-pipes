@@ -52,7 +52,6 @@
     },
     {
       "id": "swap_stack",
-      "highlights": ["Image.stack"],
       "title": "Swapped stack",
       "kind": "def",
       "intro": "The `paint` case already leaves a painted shape unchanged. The task is to swap the two images of a stack without changing either image.",
@@ -77,7 +76,6 @@
       "statement": "(upper lower : Color) (s : Shape) : Design",
       "showNames": ["upper", "lower"],
       "allows": { "constants": ["Design.duo"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Design.duo"],
       "solution": "Design.duo upper lower s",
       "values": [
         { "upper": "Color.blue", "lower": "Color.red", "s": "Shape.arrow" },

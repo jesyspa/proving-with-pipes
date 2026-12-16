@@ -52,7 +52,6 @@
     },
     {
       "id": "witness",
-      "highlights": ["Exists.intro"],
       "title": "Both at one value",
       "kind": "theorem",
       "intro": "The output needs a proof that `P` and `Q` both hold for the same value. The input labels show which proofs are about `a` and which are about `b`.",

@@ -74,7 +74,7 @@ const animations = /** @type {const} */ (['deliver', 'run', 'seal']);
  */
 /** @typedef {'programs' | 'proofs'} Track */
 /**
- * @typedef {{ id: string, title: string, star?: boolean }} JobOutline
+ * @typedef {{ id: string, title: string, star?: boolean, marks?: string[] }} JobOutline
  * @typedef {{ id: string, before: string, title?: string }} SceneOutline
  * @typedef {{ id: string, title: string, needs?: string[], track?: Track, levels: JobOutline[], scenes?: SceneOutline[], controls?: ControlIntroductions }} ChapterOutline
  * @typedef {{ title: string, chapters: string[], outline: ChapterOutline[], stars?: boolean, hint?: boolean }} CampaignManifest
@@ -127,8 +127,11 @@ function parseTrack(value, at) {
 function parseChapterOutline(value, at) {
   const { id, title, needs, track, levels, scenes, controls } = object(value, at);
   const jobs = list(levels, `${at}.levels`, (value, at) => {
-    const { id, title, star } = object(value, at);
-    return { id: text(id, `${at}.id`), title: text(title, `${at}.title`), ...(star === undefined ? {} : { star: bool(star, `${at}.star`) }) };
+    const { id, title, star, marks } = object(value, at);
+    return {
+      id: text(id, `${at}.id`), title: text(title, `${at}.title`), ...(star === undefined ? {} : { star: bool(star, `${at}.star`) }),
+      ...(marks === undefined ? {} : { marks: list(marks, `${at}.marks`, text) }),
+    };
   });
   if (!jobs.length) invalid(`${at}.levels`, 'expected at least one level');
   /** @type {ControlIntroductions} */
@@ -274,20 +277,21 @@ function noInferEntry(value, at) {
   return entry;
 }
 
-// The allows field that puts each highlighted control on a job's screen.
-const controls = new Map(/** @type {[string, keyof Allows][]} */ ([
-  ['built', 'build'], ['lambda', 'lambda'], ['input', 'lambda'], ['blueprint', 'blueprint'], ['match', 'match'],
-  ['self', 'self'], ['pi', 'pi'], ['map', 'map'], ['bind', 'bind'], ['number', 'numerals'],
-]));
+// Board actions a level can highlight, with the allows field that enables
+// each. New palette blocks are marked from the curriculum instead: see
+// `paletteMarks` in `editor/palette-placements.ts`.
+const controls = new Map(/** @type {[string, keyof Allows][]} */ ([['input', 'lambda'], ['blueprint', 'blueprint']]));
+export const boardActionHighlights = new Set(controls.keys());
 
 /** What a job with this palette can highlight. @param {Allows} allows */
-export const highlightable = (allows) => [...[...controls].filter(([, key]) => allows[key]).map(([name]) => name), ...allows.constants];
+export const highlightable = (allows) => [...controls].filter(([, key]) => allows[key]).map(([name]) => name);
 
 /** @param {unknown} value @param {string} at @param {Allows} allows @returns {string} */
 function parseHighlight(value, at, allows) {
   const name = text(value, at);
   const control = controls.get(name);
-  if (control ? !allows[control] : !allows.constants.includes(name)) invalid(at, `${name} is not enabled`);
+  if (!control) invalid(at, `${name} is not a board action; the outline marks new palette blocks`);
+  else if (!allows[control]) invalid(at, `${name} is not enabled`);
   return name;
 }
 
