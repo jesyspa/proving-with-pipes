@@ -61,6 +61,20 @@ test('staying on a topic\'s last level leaves the closing scene for Next level',
   assert.deepEqual([moved.played, moved.mapped], [['closing', 'end of A'], [{ landing: 0 }]]);
 });
 
+test('leaving the last level returns to its topic on the map even when the next topic is open', async (t) => {
+  const had = 'window' in globalThis;
+  if (!had) Object.assign(globalThis, { window: { requestIdleCallback() {} } });
+  t.after(() => { if (!had) delete (globalThis as { window?: unknown }).window; });
+  const direct = await lastJob([]);
+  await direct.choose('Next level');
+  assert.deepEqual(direct.mapped, [{ landing: 0 }]);
+  const stayed = await lastJob([]);
+  await stayed.choose('Stay here');
+  stayed.next.onclick!({} as PointerEvent);
+  await stayed.settle();
+  assert.deepEqual(stayed.mapped, [{ landing: 0 }]);
+});
+
 test('the opening slides can be played again from the level', async (t) => {
   const had = 'window' in globalThis;
   if (!had) Object.assign(globalThis, { window: { requestIdleCallback() {} } });

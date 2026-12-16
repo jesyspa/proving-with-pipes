@@ -191,7 +191,7 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
   // `stay`, nowhere.
   async function finish(next: (from?: BoardPose) => void, stay = false) {
     const scene = closing(), title = owed, c = game.c;
-    const then = title && !stay ? () => levels({ landing: c }) : next;
+    const then = game.i === game.shift.length - 1 && !stay ? () => levels({ landing: c }) : next;
     owed = null;
     dialog.close();
     if (!scene) { hooks.afterOutro(title, then); return; }
