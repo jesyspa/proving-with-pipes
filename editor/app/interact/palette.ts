@@ -8,8 +8,7 @@ import { show } from '../../../core/show.ts';
 import { app, constant, variable } from '../../../core/terms.ts';
 import { boardDeclaration } from '../../elaborate.ts';
 import type { Template } from '../../edit.ts';
-import type { Machine } from '../../graph.ts';
-import { startMachine } from '../state.ts';
+import { levelPlacements } from '../../level-placements.ts';
 import type { Game } from '../state.ts';
 import { esc } from '../canvas/render.ts';
 import { PALETTES } from '../canvas/theme.ts';
@@ -41,46 +40,47 @@ const HEADINGS: Record<string, string> = {
   Even: 'Even numbers', Vec: 'Rows', Light: 'Lights', Tree: 'Trees', Point: 'Points', Counter: 'Counters', State: 'State',
 };
 
-// A zone function is offered only where the reference solution needs a zone that
-// the starting board does not already have.
-function needsZone({ shift, i }: Pick<Game, 'shift' | 'i'>) {
-  const zones = (m: Machine) => m.nodes.filter((n) => n.kind === 'lambda').length;
-  return zones(shift.machine(i, { solution: true })) > zones(startMachine(shift, i));
-}
-
 // Blocks without a family and Number, each family of blocks, Structure, then
 // Functions.
 export function paletteItems(game: Pick<Game, 'shift' | 'i' | 'job'>): Section[] {
-  const { allows } = game.job;
-  const zones = game.shift.zones[game.i];
+  const { allows, hideBlocks } = game.job;
+  if (hideBlocks) return [];
+  const { shift, i } = game;
+  const needed = shift.openPalette ? null : levelPlacements(shift, i);
+  const offers = (part: string) => !needed || needed.has(part);
+  const zones = shift.zones[i];
   const constantItem = (name: string): Item => ({
     key: `const:${name}`, label: blockLabel(name), symbol: blockSymbol(name), ...(game.shift.index.has(name) ? { job: game.shift.entry(game.shift.index.get(name)!).title } : {}), template: { kind: 'const', name: game.shift.blockName(game.i, name), ...(game.shift.index.has(name) ? { apply: game.shift.arity(name) } : {}) },
   });
-  const groups = Map.groupBy(allows.constants, family);
+  const groups = Map.groupBy(allows.constants.filter(name => offers(shift.blockName(i, name))), family);
   const blocks = (groups.get(null) ?? []).map(constantItem);
-  if (allows.numerals) blocks.push({ key: 'number', label: 'Number', template: { kind: 'const', name: '0' } });
+  if (allows.numerals && offers('number')) blocks.push({ key: 'number', label: 'Number', template: { kind: 'const', name: '0' } });
   const structure: Item[] = [];
   if (allows.match) {
-    const families = game.shift.chapter.matchFamilies;
+    const configured = shift.chapter.matchFamilies;
+    const families = needed
+      ? [...needed].filter(key => key.startsWith('match:')).map(key => key.slice('match:'.length))
+      : configured;
     if (!families) structure.push({ key: 'match', label: 'Match', template: { kind: 'match' } });
     else for (const family of families) {
-      const decl = game.shift.core.declaration(family);
+      const decl = shift.core.declaration(family);
       if (decl.kind !== 'inductive') throw new Error(`${family} is not a Match family`);
       const shape = () => show(app(constant(family), ...Array.from({ length: decl.arity }, () => variable('?'))), { isHole: () => true });
-      structure.push({ key: families.length === 1 ? 'match' : `match:${family}`,
-        label: families.length === 1 ? 'Match' : `Match: ${shape()}`, template: { kind: 'match', family } });
+      structure.push({ key: configured?.length === 1 && configured[0] === family ? 'match' : `match:${family}`,
+        label: (configured?.length ?? families.length) === 1 && families.length === 1 ? 'Match' : `Match: ${shape()}`, template: { kind: 'match', family } });
     }
   }
-  if (allows.self) structure.push({ key: 'self', label: 'Self', template: { kind: 'self' } });
+  if (allows.self && offers('self')) structure.push({ key: 'self', label: 'Self', template: { kind: 'self' } });
   const functions: Item[] = [];
-  if (allows.build) functions.push({ key: 'build', label: 'Apply', template: { kind: 'build' } });
-  if (allows.lambda && needsZone(game)) functions.push({ key: 'lambda', label: lambdaTitle(allows.blueprint), template: { kind: 'lambda', blueprint: allows.blueprint } });
-  if (allows.pi) functions.push({ key: 'pi', label: 'Zone for a function type', template: { kind: 'pi' } });
+  if (allows.build && offers('build')) functions.push({ key: 'build', label: 'Apply', template: { kind: 'build' } });
+  if (allows.lambda && offers('lambda')) functions.push({ key: 'lambda', label: lambdaTitle(allows.blueprint), template: { kind: 'lambda', blueprint: allows.blueprint } });
+  if (allows.pi && offers('pi')) functions.push({ key: 'pi', label: 'Zone for a function type', template: { kind: 'pi' } });
   // One zone per container family the job offers, named by its family when there are several.
   const labels = zoneLabels(zones);
   for (const kind of ['map', 'bind'] as const) {
     const impls = zones[kind] ?? [];
     for (const impl of impls) {
+      if (!offers(`${kind}:${impl.family}`)) continue;
       functions.push({ key: impls.length > 1 ? `${kind}:${impl.family}` : kind, label: labels.get(impl.name)!, template: { kind, impl } });
     }
   }
@@ -274,8 +274,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
     connect(target: BoardDrop) { board = target; },
     // A new job: its blocks.
     reset() {
-      // A job that starts with its only block placed hides the palette and hotkeys.
-      sections = ctx.game.job.hideBlocks ? [] : paletteItems(ctx.game);
+      sections = paletteItems(ctx.game);
       items = new Map(sections.flatMap((s) => s.items).map((i) => [i.key, i]));
       renderBar();
       el.innerHTML = '';

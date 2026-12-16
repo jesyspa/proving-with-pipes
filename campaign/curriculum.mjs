@@ -6,7 +6,7 @@
 // The whole-campaign checks in `curriculum.cases.mjs` read this model; run
 // `node campaign/curriculum.mjs` for the table, and see `curriculum.md` for
 // the plan built on it.
-import { palettePlacements } from '../editor/palette-placements.ts';
+import { levelPlacements } from '../editor/level-placements.ts';
 import { Shift } from '../editor/level.ts';
 import { behaviorGoal, proofReading } from './behavior-goals.mjs';
 import { controlIntroductions } from './control-features.mjs';
@@ -110,19 +110,11 @@ function sceneText(chapter, scene) {
 /**
  * @typedef {{
  *   kind: 'scene' | 'level', id: string, star: boolean, text: Said[],
- *   placed: string[], newPlaced: string[], matchShapes: string[], newTypes: string[], newTerms: string[],
+ *   placed: string[], newPlaced: string[], newTypes: string[], newTerms: string[],
  *   newControls: string[], marked: string[],
  * }} Step
  * @typedef {{ placed: Set<string>, types: Set<string>, terms: Set<string>, controls: Set<string> }} Known
  */
-
-/** The family a Match opens, read from its first case. @param {import('../core/machine.ts').Machine} m */
-const matchShapes = (m) => m.nodes.flatMap((n) => {
-  if (n.kind !== 'match') return [];
-  const arm = m.nodes.find((a) => a.kind === 'arm' && a.match === n.id);
-  const ctor = arm && 'ctor' in arm ? String(arm.ctor) : '';
-  return [`match:${ctor.slice(0, ctor.lastIndexOf('.')) || 'no cases'}`];
-});
 
 /**
  * Each topic's steps in play order: a scene comes just before the level it
@@ -139,7 +131,6 @@ export function curriculum(chapters) {
     for (const id of needsClosure(chapters, j)) for (const [k, s] of Object.entries(after.get(id) ?? {})) for (const x of s) known[/** @type {keyof Known} */ (k)].add(x);
     const chapterTypes = (chapter.types ?? []).map((t) => t.name);
     const controls = controlIntroductions(chapter);
-    const placements = [...palettePlacements(shift, new Set())];
     /** @type {Step[]} */
     const steps = [];
     /** @param {Omit<Step, 'newTypes' | 'newTerms'>} step @param {string[]} statements */
@@ -156,16 +147,15 @@ export function curriculum(chapters) {
     /** @param {Scene} scene */
     const scene = (scene) => add({
       kind: 'scene', id: scene.id, star: false, text: sceneText(chapter, scene),
-      placed: [], newPlaced: [], matchShapes: [], newControls: [], marked: [],
+      placed: [], newPlaced: [], newControls: [], marked: [],
     }, scene.beats.flatMap((b) => (b.board ? [b.board.statement] : [])));
     chapter.levels.forEach((level, i) => {
       for (const s of scenes.filter((s) => s.before === level.id)) scene(s);
-      const shapes = matchShapes(shift.machine(i, { solution: true, locked: true }));
-      const placed = [...new Set([...placements[i].placed].flatMap((p) => (p === 'match' ? shapes : [p])))];
+      const placed = [...levelPlacements(shift, i)];
       const newControls = Object.entries(controls).filter(([c, at]) => at === i && !known.controls.has(c)).map(([c]) => c);
       add({
         kind: 'level', id: level.id, star: !!level.star, text: levelText(chapter, level),
-        placed, newPlaced: placed.filter((p) => !known.placed.has(p)), matchShapes: shapes, newControls, marked: level.highlights ?? [],
+        placed, newPlaced: placed.filter((p) => !known.placed.has(p)), newControls, marked: level.highlights ?? [],
       }, [level.statement]);
       if (!level.star) for (const p of placed) known.placed.add(p);
       for (const c of newControls) known.controls.add(c);

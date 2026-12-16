@@ -28,6 +28,12 @@ export class Shift extends ChapterJobs {
   private references = new Map<number, Definition | null>();
   private targets = new Map<number, ReturnType<Shift['findTarget']>>();
 
+  readonly openPalette: boolean;
+  constructor(chapter: ConstructorParameters<typeof ChapterJobs>[0], openPalette = false) {
+    super(chapter);
+    this.openPalette = openPalette;
+  }
+
   // A shift builds a job only when it is opened; `prepare` builds one ahead.
   // Validation also checks that authored starts open without solving their jobs.
   override validate() {

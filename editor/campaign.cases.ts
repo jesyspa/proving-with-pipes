@@ -6,6 +6,7 @@ import type { Core } from '../core/checker.ts';
 import { spine } from '../core/terms.ts';
 import { behaviorGoal, proofReading } from '../campaign/behavior-goals.mjs';
 import { zoneLabels } from '../campaign/container-implementations.mjs';
+import { curriculum } from '../campaign/curriculum.mjs';
 import { leanAccepts } from '../core/lean-batch.ts';
 import { checkLean } from '../core/run-lean.ts';
 import { parseManifest } from '../campaign/schema.mjs';
@@ -503,11 +504,29 @@ function checkJob(shift: Shift, i: number, game?: ReturnType<typeof deferredGame
   }
 }
 
-// Give each chapter only the Match shapes its jobs use, so a player sees the
-// shape of the input as soon as they place the block.
-nightlyTest('campaign Match palettes offer exactly the input families used by the chapter', () => {
+// Offer only what this level teaches or practises placing. A supplied block
+// or a Match shape taught in a later level would give away the wrong move.
+nightlyTest('each campaign palette offers exactly the curriculum placements for that level', () => {
+  const shifts = shiftFixtures(...readManifest().chapters);
+  const model = curriculum(shifts.map(shift => shift.chapter));
+  for (const [j, shift] of shifts.entries()) {
+    const steps = model[j].steps.filter(step => step.kind === 'level');
+    for (const [i, job] of shift.chapter.levels.entries()) {
+      const offered = paletteItems({ shift, i, job }).flatMap(s => s.items).map(({ key, template }) => {
+        switch (template.kind) {
+          case 'const': return key === 'number' ? 'number' : template.name;
+          case 'match': return `match:${template.family}`;
+          case 'map': case 'bind': return `${template.kind}:${template.impl.family}`;
+          default: return template.kind;
+        }
+      });
+      assert.deepEqual(offered.sort(), [...steps[i].placed].sort(), `${shift.chapter.id}/${job.id}`);
+    }
+  }
+});
+
+nightlyTest('fixed Match shapes preserve the campaign reference solutions', () => {
   for (const shift of shiftFixtures(...readManifest().chapters)) {
-    const needed = new Set<string>();
     for (const [i, job] of shift.chapter.levels.entries()) {
       if (!job.allows.match) continue;
       const machine = shift.machine(i, { solution: true });
@@ -520,16 +539,10 @@ nightlyTest('campaign Match palettes offer exactly the input families used by th
         const input = analysis.outlets.get(pipe.from.node)!.find(o => samePort(o.outlet, pipe.from.port))!;
         const [family] = spine(core.whnf(analysis.metas.instantiate(input.type!)));
         assert.ok(family.tag === 'const', `${shift.chapter.id}/${job.id}: unknown reference Match family`);
-        needed.add(family.name);
         match.family = family.name;
       }
       const { verdict } = shift.check(i, machine).machines.at(-1)!;
       assert.equal(verdict.errors.length, 0, `${shift.chapter.id}/${job.id}: fixed Match shapes must preserve the solution`);
-    }
-    for (const [i, job] of shift.chapter.levels.entries()) {
-      const offered = paletteItems({ shift, i, job }).flatMap(s => s.items)
-        .flatMap(({ template }) => template.kind === 'match' ? [template.family] : []);
-      assert.deepEqual(offered.sort(), job.allows.match ? [...needed].sort() : [], `${shift.chapter.id}/${job.id}`);
     }
   }
 });

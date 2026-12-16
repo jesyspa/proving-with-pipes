@@ -84,7 +84,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 ### Levels
 
 - A level's board suits what the player does on it: room for what they place, input and output aligned for a direct connection, and pipes that run straight.
-- List in the topic's `matchFamilies` only the input families its playable solutions use where Match is allowed. A placed Match already shows the input shape the player will use, such as `? × ?` for a pair, without waiting for a pipe.
+- A placed Match shows its input shape, such as `? × ?` for a pair, before the player connects a pipe. The [Blocks palette](../editor/README.md#principles-for-the-look-and-interface) takes Match shapes from the level's required placements, not from the topic's `matchFamilies` list.
 - Ask for a construction in the level text rather than enforcing a rule the board does not otherwise need, so players aren’t frustrated when another working construction is rejected.
 - Pre-placed material stays where the level puts it.
 - A level is a small JSON file, checked with the test suites.
@@ -154,7 +154,7 @@ Use blank lines (`\n\n` in JSON) between paragraphs and backticks for formulas. 
 
 `allows` has these fields:
 
-- `constants`: the palette. Each entry is a `core/prelude.ts` constant or an earlier job of the same shift. Docks are always available. If the statement or reference solution uses conjunction, include `And.intro`, `And.left`, and `And.right`; otherwise omit all three. If it uses disjunction (including the output of `Classical.em`), include `Or.inl` and `Or.inr`; otherwise omit both. Match handles disjunction elimination.
+- `constants`: the allowed blocks, before filtering the palette by required placements. Each entry is a `core/prelude.ts` constant or an earlier job of the same shift. Docks are always available. If the statement or reference solution uses conjunction, include `And.intro`, `And.left`, and `And.right`; otherwise omit all three. If it uses disjunction (including the output of `Classical.em`), include `Or.inl` and `Or.inr`; otherwise omit both. Match handles disjunction elimination.
 - `match`: Match, including a Match with no arms (`nomatch`).
 - `self`: Self, the recursive call.
 - `build`: Apply, which applies a function to its arguments.
@@ -264,7 +264,7 @@ Set `zones` on the shift to map a zone kind and a unary type constructor to an i
 
 A Map or Bind zone takes `F α` and exposes one value `x : α` inside. Map's inner result wants `β`; Bind's wants `F β`. Both deliver `F β`. Pipe the container to select `F`; each mapping applies only to its named type, including a type from this shift's `types`. No typeclass is involved.
 
-Each implementation is a prelude constant or a job in the same shift. A job that enables a zone sees only implementations from the prelude or from strictly earlier jobs; the zone appears in its palette once at least one implementation is available. The implementations do not need to be listed in `allows.constants`.
+Each implementation is a prelude constant or a job in the same shift. A job that enables a zone sees only implementations from the prelude or from strictly earlier jobs; the palette offers the zone for each family whose zone the player needs to place in that level. The implementations do not need to be listed in `allows.constants`.
 
 An implementation's first two arguments are `α β : Type`, followed by the container `F α` and a callback (in either order). The callback's type is `α → β` for Map or `α → F β` for Bind, and the implementation returns `F β`.
 

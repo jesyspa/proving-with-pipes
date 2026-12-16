@@ -4,6 +4,7 @@ import { portKey, samePort } from '../../graph.ts';
 import type { End, Outlet, Port } from '../../graph.ts';
 import { hintSources, nextJobHint, partLabel, strayText } from '../../job-hint.ts';
 import type { HintStep } from '../../job-hint.ts';
+import { matchFamily } from '../../level-placements.ts';
 import { MIN_SCALE, toScreen } from '../camera.ts';
 import type { Aim } from '../state.ts';
 import type { Ctx } from '../view.ts';
@@ -19,7 +20,7 @@ const inspectOnly = (step: HintStep) => step.kind === 'output' || step.kind === 
 
 export function setupHint(ctx: Ctx, button: HTMLButtonElement, enabled: () => boolean, log: (action: HintAction) => void) {
   const { game, view, svg } = ctx;
-  let pending: { step: HintStep; board: typeof game.machine; job: string; sources: End<Outlet>[]; landing?: Aim } | undefined;
+  let pending: { step: HintStep; board: typeof game.machine; job: string; sources: End<Outlet>[]; landing?: Aim; matchKey?: string } | undefined;
   let reference: { job: string; ref: typeof game.machine; starter: typeof game.machine; unseen: Set<string> } | undefined;
   let paletteMark: Element | null = null;
   const overlay = document.createElementNS(NS, 'g');
@@ -116,7 +117,7 @@ export function setupHint(ctx: Ctx, button: HTMLButtonElement, enabled: () => bo
       const r = step.ref;
       const item = step.container && paletteItems(game).flatMap(s => s.items).find(i =>
         (i.template.kind === 'map' || i.template.kind === 'bind') && i.template.impl.name === step.container!.impl.name);
-      const key = item ? item.key : r.kind === 'const' ? (numeral(r.name) && !game.job.allows.constants.includes(r.name) ? 'number' : `const:${r.name}`) : r.kind;
+      const key = item?.key ?? pending.matchKey ?? (r.kind === 'const' ? (numeral(r.name) && !game.job.allows.constants.includes(r.name) ? 'number' : `const:${r.name}`) : r.kind);
       if (!step.reuse) paletteMark = document.querySelector(`#palette ${selector('palette', key)}`);
       const label = item ? item.label : partLabel(r);
       const spot = pending.landing?.box;
@@ -218,7 +219,13 @@ export function setupHint(ctx: Ctx, button: HTMLButtonElement, enabled: () => bo
     if (step.kind === 'socket' && sources.length) step.stray = undefined;
     else if (inspectOnly(step) && step.stray) sources = [];
     const landing = step.kind === 'block' ? game.hintLanding(step) : undefined;
-    pending = { step, board: game.machine, job, sources, landing };
+    let matchKey: string | undefined;
+    if (step.kind === 'block' && step.ref.kind === 'match' && !step.reuse) {
+      const matches = paletteItems(game).flatMap(s => s.items).filter(item => item.template.kind === 'match');
+      const family = matches.length > 1 ? matchFamily(game.shift, game.i, reference.ref, step.ref) : undefined;
+      matchKey = family ? matches.find(item => item.template.kind === 'match' && item.template.family === family)?.key : matches[0]?.key;
+    }
+    pending = { step, board: game.machine, job, sources, landing, matchKey };
     log(inspectOnly(step) ? 'output' : 'highlight');
     reveal(step);
   };

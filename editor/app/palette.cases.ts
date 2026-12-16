@@ -105,13 +105,15 @@ test('Build lets arguments go in before the function and only removes an unused 
 });
 
 test('a pair Match shows its input shape before wiring and opens only for a pair', () => {
-  const shift = new Shift({ id: 'pair_match', title: 'Pair Match', intro: '', matchFamilies: ['Prod'], levels: [{
+  const shift = new Shift({ id: 'pair_match', title: 'Pair Match', intro: '', matchFamilies: ['Prod', 'Bool'], levels: [{
     id: 'first_part', title: 'First part', kind: 'def', statement: '(p : Nat × Bool) (n : Nat) : Nat',
-    solution: 'match p with | Prod.mk a b => a', allows: { constants: [], match: true },
+    solution: 'match p with | Prod.mk a b => a', allows: { constants: ['Nat.succ'], match: true },
   }] });
   const game = deferredGame([shift]);
   game.open(0, 0, true);
-  const [item] = paletteItems(game).flatMap(s => s.items);
+  const items = paletteItems(game).flatMap(s => s.items);
+  assert.equal(items.length, 1);
+  const [item] = items;
   assert.equal(game.place(item.template, root(game)), undefined);
   const match = game.scene.nodes.find(n => n.kind === 'match')!;
   const input = { node: match.id, port: { kind: 'scrutinee' } } as const;
@@ -129,6 +131,16 @@ test('a pair Match shows its input shape before wiring and opens only for a pair
   assert.equal(game.wireFits(source(0), input), true);
   assert.equal(game.wire(source(0), input), undefined);
   assert.ok(game.machine.nodes.some(n => n.kind === 'arm' && n.ctor === 'Prod.mk'));
+});
+
+test('a supplied Match does not take a palette slot', () => {
+  const shift = new Shift({ id: 'supplied_match', title: 'Supplied Match', intro: '', levels: [{
+    id: 'next', title: 'Next', kind: 'def', statement: '(p : Nat × Bool) : Nat',
+    start: 'match p with | Prod.mk a b => _', solution: 'match p with | Prod.mk a b => Nat.succ a',
+    allows: { constants: ['Nat.succ'], match: true },
+  }] });
+  const items = paletteItems({ shift, i: 0, job: shift.level(0) }).flatMap(s => s.items);
+  assert.deepEqual(items.map(item => item.template), [{ kind: 'const', name: 'Nat.succ' }]);
 });
 
 function placing(tool: Placement) {
