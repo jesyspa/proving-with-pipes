@@ -65,6 +65,7 @@ Follow these when changing how the board looks or responds to the player.
 - A window narrower than 600 px or shorter than 450 px, such as a phone, shows a notice that the screen is too small instead of the game, because the board and its panels do not fit.
 - Keep the screen spacious and calm: decoration stays muted, what the player works on stands out, and each control sits beside what it affects. The example picker stands above the board's inputs.
 - A button is drawn at the size of the others. To make one easier to hit, enlarge only its unseen press area.
+- Menu and button labels carry no parenthetical recommendation. The highlighted button signals the default.
 - Everything on screen follows one style: text and pictures are smooth, readable and consistent in size, and inactive parts are drawn in that style too.
 - Use color sparingly: red marks errors, and build and blueprint each pair a color with a second cue.
 - The screen shows where the player is: the topic, the level, and how far through the topic.

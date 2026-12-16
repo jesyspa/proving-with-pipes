@@ -25,7 +25,7 @@ async function play(page, origin) {
   await page.goto(`${origin}/editor/`, { waitUntil: 'domcontentloaded' });
   const button = name => page.getByRole('button', { name, exact: true });
   await page.locator('#privacy-dismiss').press('Enter');
-  await button('Campaign (suggested)').press('Enter');
+  await button('Campaign').press('Enter');
   await button('Start').press('Enter');
   await page.locator('html[data-solved="false"]').waitFor({ state: 'attached' });
   const [from, to] = await Promise.all([

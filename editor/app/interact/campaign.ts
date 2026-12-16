@@ -143,7 +143,7 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
 
   function welcome() {
     dialog.show('Proving with Pipes', themeChoice(), [
-      [started || game.returning ? 'Continue' : 'Campaign (suggested)', () => started ? dialog.close() : game.returning ? enter() : intro()],
+      [started || game.returning ? 'Continue' : 'Campaign', () => started ? dialog.close() : game.returning ? enter() : intro()],
       ['Sandbox', hooks.openSandbox],
       ['About', about],
     ], { primary: true, stacked: true, below: true, escape: started ? undefined : false, screen: !started });
