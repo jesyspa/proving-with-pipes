@@ -3,7 +3,7 @@ import type { Pt, Rect, Size } from '../board.ts';
 export type LandingGesture = { kind: 'click' | 'auto'; at: Pt }
   | { kind: 'move'; at: Pt; grab: Pt }
   | { kind: 'draw'; box: Rect };
-export type LandingRefusal = 'edge' | 'overlap' | 'too-small' | 'invalid-size';
+export type LandingRefusal = 'edge' | 'overlap' | 'no-room' | 'too-small' | 'invalid-size';
 export type LandingAim = { box: Rect; refused?: LandingRefusal };
 export type LandingShape = { size: Size; sizable: boolean; footprint: (size: Size) => readonly Rect[] };
 
@@ -125,7 +125,8 @@ export function landingGeometry(room: Rect, blocked: readonly Rect[], shape: Lan
       const refused = spots.refusal(box);
       if (!refused || (gesture.kind !== 'auto' && (!sizable || gesture.kind !== 'click'))) return { box, refused };
       const fit = nearest(spots.cells(), at, size, gesture.kind === 'click');
-      return fit ? { box: { ...box, ...fit } } : { box, refused };
+      // A zone clicked where none of its least size covers the click has no room there.
+      return fit ? { box: { ...box, ...fit } } : { box, refused: gesture.kind === 'click' ? 'no-room' : refused };
     },
     wash: () => wash ??= mergeWash(spots.cells().map(b => ({ ...b, w: b.w + size.w, h: b.h + size.h }))),
   };

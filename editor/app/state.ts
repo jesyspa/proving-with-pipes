@@ -59,7 +59,7 @@ export type LandingPlan = {
 };
 const NO_VALUES: readonly LandingValue[] = [];
 const landingMessage: Record<LandingRefusal, string> = {
-  edge: 'The part would cross an edge', overlap: 'The part would overlap something',
+  edge: 'The part would cross an edge', overlap: 'The part would overlap something', 'no-room': 'No room for it here',
   'too-small': 'The zone is too small', 'invalid-size': 'This part cannot be drawn to a size',
 };
 

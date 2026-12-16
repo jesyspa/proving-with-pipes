@@ -28,6 +28,9 @@ test('zone click is nearest center while covering the click; draw validates exac
   assert.equal(wash, plan.wash());
   assert.deepEqual(plan.land({ kind: 'click', at: { x: 4.5, y: 1 } }).box, { x: 1, y: 0, ...shape.size });
   assert.equal(plan.land({ kind: 'draw', box: { x: 6, y: 0, w: 3, h: 2 } }).refused, 'too-small');
+  // A click where no zone of the least size covers it says there is no room, whatever stops the centered one.
+  const strip = landingGeometry({ x: 0, y: 0, w: 5, h: 6 }, [{ x: 0, y: 2, w: 5, h: 2 }], shape);
+  assert.equal(strip.land({ kind: 'click', at: { x: 2.5, y: 3 } }).refused, 'no-room');
   assert.equal(plan.land({ kind: 'draw', box: { x: 4, y: 0, w: 4, h: 3 } }).refused, 'overlap');
   const box = { x: 6.25, y: .5, w: 5, h: 3 };
   assert.deepEqual(plan.land({ kind: 'draw', box }), { box, refused: undefined });

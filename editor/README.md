@@ -91,6 +91,7 @@ Follow these when changing how the board looks or responds to the player.
 - Zooming out removes detail smoothly: at a middle zoom an ordinary block shows its input and output types, and further out only its output.
 - Fit scenes and opening level views at no more than one CSS pixel per board unit, so extra screen space does not make blocks bulky beside the panel text. Zoom out further when the board needs more room; let the player zoom in manually. When a scene ends on the same size floor as the level, leave room for the incoming controls in the scene and keep the floor in place at the cut. Fit a different floor as if the level opened directly.
 - Keep type information whole: inference fills in only what was unknown.
+- The board uses few text sizes. Blocks on layer 1 and above are drawn smaller on purpose, and their text shrinks with them.
 
 ### Interaction
 
