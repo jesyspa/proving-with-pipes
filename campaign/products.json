@@ -38,6 +38,20 @@
       "leanNote": "Lean writes a pair as `(a, b)`, and “pair” is the constant `Prod.mk`."
     },
     {
+      "id": "tag_batch",
+      "title": "Batch label",
+      "kind": "def",
+      "intro": "The design already carries a color and a shape together. A second pair can carry that whole design beside the print count.",
+      "statement": "(art : Color × Shape) (n : Nat) : (Color × Shape) × Nat",
+      "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "highlights": ["Prod.mk"],
+      "values": [
+        { "art": "Prod.mk Color.red Shape.arrow", "n": "3" },
+        { "art": "Prod.mk Color.blue Shape.square", "n": "2" }
+      ],
+      "solution": "Prod.mk art n"
+    },
+    {
       "id": "paint_pair",
       "title": "Painted pair",
       "kind": "def",
@@ -56,7 +70,7 @@
       "intro": "A Match opens the pair so its color and shape are available on separate ports. The sorting station files by the first part, so the shape comes before the color.",
       "statement": "(x : Color × Shape) : Shape × Color",
       "allows": { "constants": ["Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["match", "Prod.mk"],
+      "highlights": ["match"],
       "values": [{ "x": "Prod.mk Color.red Shape.square" }, { "x": "Prod.mk Color.yellow Shape.arrow" }],
       "solution": "match x with\n  | Prod.mk c s => Prod.mk s c"
     },
@@ -142,7 +156,7 @@
       "id": "merge_orders",
       "title": "One print run",
       "kind": "def",
-      "intro": "There will be one design on this print run, but both customers still need their copies.",
+      "intro": "There will be one design on this print run, but both customers still need their copies. The combined order already takes its color from the first order.",
       "statement": "(first : Order) (second : Order) : Order",
       "showNames": ["first", "second"],
       "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count", "Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -150,6 +164,7 @@
         { "first": "Order.mk Color.red Shape.arrow 3", "second": "Order.mk Color.blue Shape.square 2" },
         { "first": "Order.mk Color.yellow Shape.triangle 1", "second": "Order.mk Color.red Shape.arrow 6" }
       ],
+      "start": "Order.mk (Order.color first) _ _",
       "solution": "Order.mk (Order.color first) (Order.shape second) (Order.count first + Order.count second)"
     }
   ],

@@ -61,6 +61,7 @@ const only = (table, ...ids) => Object.fromEntries(ids.map((id) => [id, table[id
 const goals = {
   Products: {
     pack: 'Pair the color and shape, with the color first.',
+    tag_batch: 'Pair the whole design with the print count.',
     paint_pair: 'Paint the pair’s shape in its color.',
     swap: 'Swap the two values so the shape comes first.',
     uncurry: 'Make a function that takes the color and shape as a pair and gives the same image as the original function.',

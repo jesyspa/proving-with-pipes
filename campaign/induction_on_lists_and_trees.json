@@ -127,10 +127,10 @@
       "title": "Double reversal",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) : reverse α (reverse α xs) = xs",
-      "intro": "The first “reverse” leaves `h` at the end, just as it did with `7`. The second step of the proof already handles reversing the tail twice. What list comes before `h` when the second “reverse” starts?",
+      "intro": "The first “reverse” leaves `h` at the end, just as it did with `7`. The board has the rule for reversing a list with one more value at the end. What list comes before `h` when the second “reverse” starts?",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "Eq.symm", "Eq.trans", "append", "reverse", "reverse_append_singleton"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["reverse_append_singleton 1", "reverse_append_singleton 2"],
-      "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans _ (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
+      "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α _ _) (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
       "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α (reverse α t) h) (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
       "highlights": ["reverse_append_singleton"]
     },

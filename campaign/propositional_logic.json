@@ -37,7 +37,6 @@
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["And.intro", "And.left", "And.right"],
-      "start": "And.intro arrow _",
       "solution": "And.intro arrow lamp",
       "leanNote": "Lean calls the “both” block `And.intro`."
     },
@@ -45,10 +44,10 @@
       "id": "end_signals",
       "title": "Overlapping reports",
       "kind": "theorem",
-      "intro": "The two reports overlap: they both tell you the lamp is lit. The inspector wants the other two facts together on one pipe.",
+      "intro": "The two reports overlap: they both tell you the lamp is lit. The red-arrow proof is already piped, but the inspector needs the open-gate proof from the other report too.",
       "statement": "(Red Lit Open : Prop) (front : Red ∧ Lit) (back : Lit ∧ Open) : Red ∧ Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "start": "And.intro _ _",
+      "start": "And.intro (And.left front) _",
       "solution": "And.intro (And.left front) (And.right back)",
       "leanNote": "Lean writes “first” and “second” as `And.left` and `And.right`."
     },
@@ -56,10 +55,11 @@
       "id": "both_panels",
       "title": "Two panels",
       "kind": "theorem",
-      "intro": "The only report says the lamp is lit. The two panels list the lamp in different places. Can that one report serve them both?",
+      "intro": "The only report says the lamp is lit. It already serves the first panel; the other panel lists the lamp on the opposite side.",
       "statement": "(Red Lit Open : Prop) (lamp : Lit) : (Red ∨ Lit) ∧ (Lit ∨ Open)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Or.inl", "Or.inr"],
+      "start": "And.intro (Or.inr lamp) _",
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
       "outro": "The next level starts with a proof of an “or” instead of asking you to make one.",
       "leanNote": "Lean calls “left” and “right” `Or.inl` and `Or.inr`."
@@ -209,7 +209,7 @@
       "statement": "(Red Lit : Prop) (sensor : Red ↔ Lit) : ¬Red ↔ ¬Lit",
       "allows": { "constants": ["Iff.intro", "Iff.mp", "Iff.mpr"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "highlights": ["Iff.mp", "Iff.mpr"],
-      "start": "Iff.intro (fun (other : ¬Red) => fun lit => other _) (fun (off : ¬Lit) => _)",
+      "start": "Iff.intro (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor _)) (fun (off : ¬Lit) => _)",
       "solution": "Iff.intro\n  (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor lit))\n  (fun (off : ¬Lit) => fun red => off (Iff.mp sensor red))",
       "leanNote": "For a proof `h` of `p ↔ q`, Lean writes `Iff.mp h` for the implication `p → q` and `Iff.mpr h` for `q → p`."
     }

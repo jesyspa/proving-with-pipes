@@ -97,13 +97,13 @@
     {
       "id": "add_right_comm",
       "title": "Later numbers swapped",
-      "intro": "The first step groups `b` and `c` together. Swapping them gives you an equality about two trays, but the result needs to count all three. Where does `a` belong on each side?",
+      "intro": "The board groups `b` and `c` together before the swap, then restores the original grouping after it. Swapping gives an equality about two trays, but the middle step must count all three. Where does `a` belong on each side?",
       "kind": "theorem",
       "statement": "(a b c : Nat) : a + b + c = a + c + b",
       "allows": { "constants": ["Nat.add", "add_assoc", "add_comm", "Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
       "highlights": ["add_assoc", "add_comm"],
       "noInfer": ["congrArg 4"],
-      "start": "Eq.trans (add_assoc a b c) _",
+      "start": "Eq.trans (add_assoc a b c) (Eq.trans _ (Eq.symm (add_assoc a c b)))",
       "solution": "Eq.trans (add_assoc a b c) (Eq.trans (congrArg (fun x => a + x) (add_comm b c)) (Eq.symm (add_assoc a c b)))"
     },
     {

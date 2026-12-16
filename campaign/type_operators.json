@@ -17,11 +17,11 @@
       "id": "shape_reply",
       "title": "Shape reply",
       "kind": "def",
-      "intro": "The Match already opens the old sum reply. The “some” block takes a shape, and the “none” block takes no shape input.",
+      "intro": "The Match already opens the old sum reply. The left case sends “none”; the right case has a shape for the “some” block.",
       "statement": "(reply : Unit ⊕ Shape) : Option Shape",
       "allows": { "constants": ["Option.some", "Option.none"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Option.some", "Option.none"],
-      "start": "match reply with\n  | Sum.inl u => _\n  | Sum.inr s => _",
+      "start": "match reply with\n  | Sum.inl u => Option.none\n  | Sum.inr s => _",
       "solution": "match reply with\n  | Sum.inl u => Option.none\n  | Sum.inr s => Option.some s",
       "values": [
         { "reply": "Sum.inl Unit.unit" },

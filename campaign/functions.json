@@ -62,11 +62,8 @@
       "title": "First image",
       "kind": "def",
       "statement": "(c : Color) (s : Shape) : Image",
-      "hideBlocks": true,
-      "startingBlocks": [
-        { "kind": "const", "name": "Shape.turn", "x": 0, "y": 0 },
-        { "kind": "const", "name": "Image.paint", "x": 0, "y": 0 }
-      ],
+      "startingBlocks": [{ "kind": "const", "name": "Shape.turn", "x": 0, "y": 0 }],
+      "highlights": ["Image.paint"],
       "values": [{ "c": "Color.blue", "s": "Shape.arrow" }, { "c": "Color.yellow", "s": "Shape.triangle" }],
       "allows": { "constants": ["Shape.turn", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.paint c (Shape.turn s)",
@@ -77,20 +74,12 @@
       "title": "Blue arrow",
       "kind": "def",
       "statement": ": Image",
-      "start": "Image.paint _ _",
+      "start": "Image.paint _ Shape.arrow",
       "values": [{}],
-      "intro": "This board has no inputs of its own. Blocks such as “blue” and “arrow” send out a value without taking one in.",
+      "intro": "The arrow is already piped to “paint”. The “blue” block supplies the color without taking an input.",
       "allows": { "constants": ["Color.red", "Color.blue", "Color.yellow", "Shape.triangle", "Shape.square", "Shape.arrow", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.paint Color.blue Shape.arrow",
-      "highlights": [
-        "Color.red",
-        "Color.blue",
-        "Color.yellow",
-        "Shape.triangle",
-        "Shape.square",
-        "Shape.arrow",
-        "Image.paint"
-      ]
+      "highlights": ["Color.red", "Color.blue", "Color.yellow", "Shape.triangle", "Shape.square", "Shape.arrow"]
     },
     {
       "id": "shape_and_turn",

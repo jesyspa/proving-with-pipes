@@ -62,6 +62,7 @@
       ],
       "levels": [
         { "id": "pack", "title": "Pair" },
+        { "id": "tag_batch", "title": "Batch label" },
         { "id": "paint_pair", "title": "Painted pair" },
         { "id": "swap", "title": "Shape first" },
         { "id": "uncurry", "title": "Pair input" },
@@ -76,7 +77,7 @@
         { "id": "open_pair", "before": "paint_pair", "title": "Opening a pair" },
         { "id": "opening", "before": "order_part", "title": "Named fields" }
       ],
-      "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 0, "size-part": 1, "blocks": 2, "rename-input": 3, "build": 3, "step-count": 3, "blueprint": 3 }
+      "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 0, "blocks": 1, "size-part": 2, "rename-input": 4, "build": 4, "step-count": 4, "blueprint": 4 }
     },
     {
       "id": "Sums",

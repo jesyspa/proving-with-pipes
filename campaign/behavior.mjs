@@ -355,6 +355,7 @@ const suiteTable = {
   },
   Products: {
     pack: examples([[red, arrow], [yellow, turn(square)]]),
+    tag_batch: examples([[pair(colorType, shapeType, red, arrow), three], [pair(colorType, shapeType, blue, square), two]]),
     paint_pair: examples(paintPairs), swap: examples(paintPairs),
     uncurry: paintPairs.flatMap(([p]) => examples([[paintAnyFn], [stackBoth]], (f) => app(f, p))),
     curry: paintInputs.flatMap((xs) => examples(pairPainters.map(painter => [painter]), (f) => app(f, ...xs))),

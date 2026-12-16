@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { implicitInfo } from '../core/lean.ts';
+import { numeral } from '../core/notation.ts';
 import { leanCore } from '../core/prelude.ts';
-import { Shift } from '../editor/level.ts';
+import { blockBlueprintReference, starterParts } from '../editor/job-hint.ts';
+import { Shift, startMachine } from '../editor/level.ts';
 import { declareTypes } from './elaborate.mjs';
 import { highlightProblems, isGoalTask, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
 import { inferable, parseNoInfer } from './no-infer.mjs';
@@ -56,6 +58,48 @@ test('every campaign level has an intro', () => {
 // Mark every first-visible palette block, not just a solution choice.
 test('campaigns highlight newly introduced controls that the job makes available', () => {
   assert.deepEqual(highlightProblems(chapters), []);
+});
+
+// Practice means placing the block, not just seeing it in a scene, starter
+// board, or palette. Keep first placements separate so each gets its own turn.
+test('each campaign level asks for at most one new block placement', () => {
+  const practiced = new Map();
+  const problems = [];
+  for (const [j, chapter] of chapters.entries()) {
+    const shift = new Shift(chapter);
+    const seen = new Set([...needsClosure(chapters, j)].flatMap(id => [...practiced.get(id)]));
+    for (const [i, level] of chapter.levels.entries()) {
+      const at = `${chapter.id}/${level.id}`;
+      const start = startMachine(shift, i);
+      let ref = shift.machine(i, { solution: true, locked: true });
+      if (level.allows.blueprint && !level.allows.lambda) ref = blockBlueprintReference(ref, start);
+      const supplied = starterParts(start, ref);
+      assert.ok(supplied, `${at}: starter parts must fit the reference solution`);
+      const missing = new Map(ref.nodes.filter(n => !n.locked && n.kind !== 'arm' && !supplied.has(n.id))
+        .map(n => [n.id, n.kind === 'const' ? numeral(n.name) ? 'number' : n.name : n.kind]));
+      // A Map or Bind palette block places its implementation and callback
+      // zone together. The callback's body still needs its own blocks.
+      const nodes = new Map(ref.nodes.map(n => [n.id, n]));
+      const incoming = Map.groupBy(ref.wires, w => w.to.node);
+      for (const kind of ['map', 'bind']) for (const impl of shift.zones[i][kind] ?? []) {
+        for (const [id, name] of missing) {
+          if (nodes.get(id).kind !== 'const' || name !== impl.name) continue;
+          const fn = incoming.get(id)?.find(w => w.to.port.kind === 'arg' && w.to.port.index === (impl.first ? 3 : 2));
+          const callback = fn?.from.port.kind === 'out' && nodes.get(fn.from.node);
+          if (callback?.kind !== 'lambda' || callback.zone !== nodes.get(id).zone ||
+              callback.ports.length !== 1 || callback.blueprint?.abstract.length !== 1) continue;
+          missing.set(id, kind);
+          missing.delete(callback.id);
+        }
+      }
+      const placed = new Set(missing.values());
+      const first = [...placed].filter(kind => !seen.has(kind));
+      if (first.length > 1) problems.push(`${at}: ${first.join(', ')}`);
+      if (!level.star) for (const kind of placed) seen.add(kind);
+    }
+    practiced.set(chapter.id, seen);
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('block introductions follow visible palettes and shift dependencies', () => {

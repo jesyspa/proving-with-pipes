@@ -24,6 +24,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - Motivate each idea: the level that introduces it sets a task in which the idea is what the player needs.
 - Let the player finish the concrete example on a half-built board before generalizing it. If the scene does all the work with a red arrow and the level opens on `p` and `q`, the player never gets to reason about the arrow.
 - Introduce a block when the player needs it. Check the move left to the player, not just the solution: a supplied block, a Match or inference can do the very thing the scene meant to teach. If a scene introduces two tools together, give the player a use for each.
+- Ask the player to place at most one new kind of block per level, so they can learn that placement on its own. Count only blocks the player places in the reference solution; seeing a block in a scene, starter board or palette is not practice. A placement is familiar if required by an earlier non-star level in the same topic or in its needs-closure.
 - Start gently. An early level's board is partly built and partly connected, so the player fills in what is missing. An idea that is hard to grasp waits until the player is at ease with what it builds on, and gets extra care.
 - A level relies only on what the player has met: every idea, type, word, control and move it uses is introduced earlier or in that level.
 - Each level keeps the expectations earlier levels set: it uses the construction the player was just shown and adds one thing to it.

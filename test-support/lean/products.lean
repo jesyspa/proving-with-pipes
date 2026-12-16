@@ -23,6 +23,9 @@ structure Order : Type where
 def pack (c : Color) (s : Shape) : Color × Shape :=
   Prod.mk c s
 
+def tag_batch (art : Color × Shape) (n : Nat) : (Color × Shape) × Nat :=
+  Prod.mk art n
+
 def paint_pair (x : Color × Shape) : Image :=
   match x with
   | Prod.mk c s => Image.paint c s

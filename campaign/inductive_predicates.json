@@ -16,11 +16,12 @@
     {
       "id": "even_four",
       "title": "Four is even",
-      "intro": "The tray holds four parts. You have a proof for an empty tray and a rule for adding one pair at a time. How many steps will the proof need?",
+      "intro": "The tray holds four parts. The proof for an empty tray is already on the board, and each “n + 2 is even” adds one pair. How many steps will the proof need?",
       "kind": "theorem",
       "statement": ": Even 4",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Even.zero", "Even.step"],
+      "start": { "detached": "Even.zero" },
       "solution": "Even.step _ (Even.step _ Even.zero)",
       "leanNote": "`Even` is an inductive predicate: its proofs are made from the two rules shown here. The number a proof is about is called its index."
     },
@@ -72,10 +73,11 @@
       "id": "even_iff_double",
       "title": "Even means double",
       "kind": "theorem",
-      "intro": "You can show a count is even by adding pairs, or by naming the number of pairs and proving they give exactly that count. If you prove that `2 * k` is even, what lets you use that proof for `n`?",
+      "intro": "The first blueprint turns a proof of `Even n` into a proof that some number of pairs gives exactly `n` parts. In the other direction, if you prove that `2 * k` is even, what lets you use that proof for `n`?",
       "statement": "(n : Nat) : Even n ↔ ∃ k, 2 * k = n",
       "allows": { "constants": ["Iff.intro", "even_double", "even_half"], "match": true, "self": false, "blueprint": true, "build": false, "lambda": true },
       "highlights": ["even_double", "even_half"],
+      "start": "Iff.intro (fun h => even_half n h) (fun e => _)",
       "solution": "Iff.intro (fun h => even_half n h)\n  (fun e =>\n    match e with\n    | Exists.intro k hk =>\n      match hk with\n      | Eq.refl _ => even_double k)"
     }
   ],

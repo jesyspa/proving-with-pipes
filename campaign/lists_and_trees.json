@@ -15,13 +15,13 @@
     {
       "id": "two_list",
       "title": "Two-number list",
-      "intro": "The “cons” on the board already gets `m` at its first input port. Its open port takes a list, but `n` is still a single number.",
+      "intro": "The “cons” on the board already puts `n` in front of the empty list. Another “cons” can put `m` in front of that list.",
       "kind": "def",
       "statement": "(m n : Nat) : List Nat",
       "allows": { "constants": ["List.nil", "List.cons"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "showNames": ["m", "n"],
       "highlights": ["List.nil", "List.cons"],
-      "start": "List.cons m _",
+      "start": { "detached": "List.cons n List.nil" },
       "solution": "List.cons m (List.cons n List.nil)",
       "values": [{ "m": "3", "n": "5" }, { "m": "5", "n": "3" }]
     },
