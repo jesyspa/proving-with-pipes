@@ -204,23 +204,28 @@ test('a callout wraps narrower when full-width placements are blocked', () => {
   assert.equal(route.path.at(-1)!.y, target.box.y);
 });
 
-test('the standalone picture and scene stage share a kept beat’s subject and frame', () => {
+test('standalone pictures keep the stage board, examples and each beat’s own subject', () => {
   const file = 'fixtures/scenes.json';
-  const board = { statement, term: apply };
+  const board = { statement, term: apply, values: { n: '2' } };
   const subject = { at: 'n', callout: '`n` — {control:Open < menu}' };
   const scene = { id: 'picture', title: 'Picture', before: 'end', beats: [
-    { id: 'first', text: 'Board.', board }, { id: 'kept', text: 'Same board.', subject }, { id: 'quiet', text: 'Same board.' },
+    { id: 'lead', text: 'No board yet.' }, { id: 'first', text: 'Board.', board },
+    { id: 'kept', text: 'Same board.', subject }, { id: 'quiet', text: 'Same board.' },
   ] };
   const chapter = { ...readChapter(file), layers: false, scenes: [scene] };
   const shift = new Shift(chapter), i = shift.anchor(scene.before);
   const layout = sceneLayout(shift, i, scene.beats);
-  const [first, kept, quiet] = layout.beats;
+  const picture = (beat: string) => anchorSvg({ campaign: 'main', file, scene: scene.id, beat }, chapter);
+  const [lead, first, kept, quiet] = layout.beats;
+  assert.equal(lead, undefined);
+  assert.equal(picture('lead'), null);
   assert.ok(first && kept && quiet);
   assert.ok(kept.calloutBox && fits(kept.calloutBox, kept.viewBox));
   assert.equal(first.viewBox, kept.viewBox);
   assert.equal(quiet.viewBox, kept.viewBox);
   const drawing = drawBoard(shift, i, kept.board, PALETTES.light, { subject });
-  const svg = anchorSvg({ campaign: 'main', file, scene: scene.id, beat: 'kept' }, chapter)!;
+  const svg = picture('kept')!;
+  assert.ok(svg.includes(drawing.markup));
   assert.ok(svg.includes(drawing.callout));
   assert.match(drawing.callout, /<tspan font-family="[^"]*JetBrains Mono/);
   assert.match(drawing.callout, /<rect class="control-outline"/);
@@ -228,8 +233,14 @@ test('the standalone picture and scene stage share a kept beat’s subject and f
   assert.equal(svg.match(/viewBox="([^"]*)"/)![1], kept.viewBox);
   assert.deepEqual(haloKinds(svg), ['outlet', 'wire']);
   const plain = drawBoard(shift, i, quiet.board, PALETTES.light);
-  assert.deepEqual(haloKinds(plain.markup), []);
-  assert.equal(plain.callout, '');
+  assert.match(plain.markup, /data-value=/);
+  for (const id of ['first', 'quiet']) {
+    const svg = picture(id)!;
+    assert.ok(svg.includes(plain.markup));
+    assert.equal(svg.match(/viewBox="([^"]*)"/)![1], quiet.viewBox);
+    assert.deepEqual(haloKinds(svg), []);
+    assert.doesNotMatch(svg, /class="scene-callout"/);
+  }
 });
 
 const steps = (animation: string) => [...animation.matchAll(/class="scene-lit" d="([^"]*)"[^>]*style="--delay:([\d.]+)s/g)]
@@ -328,7 +339,7 @@ test('standalone scene pictures show the callout and layers without playing the 
   const subject = { at: 'n', callout: 'Input' };
   const board = { statement: '(n : Nat) : Nat', term: 'n' };
   const pictureScene = { id: 'picture', title: 'Picture', before: 'end', introduces: 'picture',
-    beats: [{ id: 'full', text: 'Board.', board: { ...board, play: 'deliver' as const }, subject }],
+    beats: [{ id: 'full', text: 'Board.', board: { ...board, play: 'deliver' as const, values: { n: '2' } }, subject }],
     short: [{ id: 'setup', text: 'Board.', board: { ...board, upper: true } }, { id: 'kept', text: 'Same board.', subject }] };
   const file = 'fixtures/scenes.json';
   const chapter = { ...readChapter(file), scenes: [pictureScene] };
@@ -337,6 +348,7 @@ test('standalone scene pictures show the callout and layers without playing the 
   const blocks = (svg: string) => [...svg.matchAll(/data-node=/g)].length;
   assert.ok(blocks(floor) > 0 && blocks(upper) > blocks(floor));
   assert.doesNotMatch(upper, /class="context"/);
+  assert.match(floor, /data-value=/);
   for (const svg of [floor, upper]) {
     const callout = svg.slice(svg.indexOf('class="scene-callout"'));
     const [x, y, w, h] = callout.match(/<rect x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)"/)!.slice(1).map(Number);

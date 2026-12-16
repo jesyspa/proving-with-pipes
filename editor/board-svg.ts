@@ -2,14 +2,13 @@
 // renderer without a browser.
 import type { Anchor } from '../campaign/comments.mjs';
 import { parseChapter } from '../campaign/schema.mjs';
-import type { Beat, SceneBoard } from '../campaign/schema.mjs';
 import type { Core } from '../core/checker.ts';
 import { renderScene } from './app/canvas/render.ts';
 import type { Scene } from './app/canvas/scene.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import type { Palette, Scheme } from './app/canvas/theme.ts';
 import { decodeBoard, LAYOUT_VERSION } from './app/persistence.ts';
-import { drawBoard, sceneLayout, stageBoard } from './app/scenes/draw.ts';
+import { drawBoard, sceneLayout, stillBoard } from './app/scenes/draw.ts';
 import { Game } from './app/state.ts';
 import { Shift } from './level.ts';
 
@@ -40,15 +39,8 @@ function jobSvg(shift: Shift, i: number, colors: Scheme) {
   return svgOf(game.scene, game.result.core, colors);
 }
 
-function beatSvg(shift: Shift, i: number, board: SceneBoard, { subject }: Beat, colors: Scheme, viewBox?: string) {
-  const palette = PALETTES[colors];
-  const { values: _, play: __, ...still } = board;
-  const drawing = drawBoard(shift, i, subject ? board : still, palette, { subject });
-  return standaloneSvg(viewBox ?? drawing.viewBox, palette, () => drawing.markup + drawing.callout);
-}
-
-// The anchored board, or null when the anchor names none. A subject can name
-// part of an inherited board; a scene anchored without a beat shows its first board.
+// The anchored board, or null when the player has no board on stage.
+// A scene anchored without a beat shows its first authored board.
 export function anchorSvg({ file, job, scene, beat }: Anchor, chapter: unknown, colors: Scheme = 'light'): string | null {
   const shift = new Shift(parseChapter(chapter, file));
   if (job !== undefined) {
@@ -60,12 +52,12 @@ export function anchorSvg({ file, job, scene, beat }: Anchor, chapter: unknown, 
   for (const beats of beat === undefined ? [found.beats] : [found.beats, found.short ?? []]) {
     const i = beats.findIndex((b) => beat === undefined ? !!b.board : b.id === beat);
     if (i === -1) continue;
-    const frame = beats[i];
-    const board = frame.subject ? stageBoard(beats, i) : frame.board;
-    if (!board) return null;
     const index = shift.anchor(found.before);
-    const layout = sceneLayout(shift, index, beats, found.card);
-    return beatSvg(shift, index, board, frame, colors, layout.beats[i]?.viewBox);
+    const placed = sceneLayout(shift, index, beats, found.card).beats[i];
+    if (!placed) return null;
+    const palette = PALETTES[colors];
+    const drawing = drawBoard(shift, index, stillBoard(placed.board), palette, beats[i]);
+    return standaloneSvg(placed.viewBox, palette, () => drawing.markup + drawing.callout);
   }
   return null;
 }

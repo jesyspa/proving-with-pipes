@@ -105,10 +105,13 @@ test('the command line lists, claims and resolves under XDG_DATA_HOME', async ()
   assert.equal(find('c1', dir).resolution.landed, 'fed');
 });
 
-nightlyTest('a beat anchor draws its board, or nothing where the beat has none', () => {
+nightlyTest('a beat anchor draws its board, including a title card’s backdrop', () => {
   const shift = JSON.parse(readFileSync(new URL('fixtures/scenes.json', import.meta.url), 'utf8'));
   const scene = { campaign: 'main', file: 'scenes.json', scene: 'workshop' };
   assert.match(anchorSvg({ ...scene, beat: 'b2' }, shift), /class="part zone lambda".*class="part block build"/s);
-  assert.equal(anchorSvg({ campaign: 'main', file: 'scenes.json', scene: 'opening', beat: 'b1' }, shift), null);
+  const opening = { ...scene, scene: 'opening' };
+  assert.match(anchorSvg({ ...opening, beat: 'b1' }, shift), /data-node=/);
+  assert.doesNotMatch(anchorSvg({ ...opening, beat: 'b1' }, shift), /scene-halo/);
+  assert.match(anchorSvg({ ...opening, beat: 'b2' }, shift), /scene-halo/);
 });
 

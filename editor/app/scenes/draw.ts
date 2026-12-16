@@ -27,20 +27,19 @@ const MARGIN = 12;
 // the board stands still as `markup` draws it.
 export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; callout: string; calloutBox?: Rect }
 
+export function stillBoard({ play: _, ...board }: SceneBoard): SceneBoard {
+  return board;
+}
+
 // The board on the stage at beat i: its own, or else the last one before it,
-// standing still. None before the scene's first board.
+// standing still. None before the scene's first board except behind a title card.
 export function stageBoard(beats: readonly { board?: SceneBoard }[], i: number, card = false): SceneBoard | undefined {
   if (beats[i].board) return beats[i].board;
   const board = beats.slice(0, i).findLast((b) => b.board)?.board;
-  if (board) {
-    const { play: _, ...still } = board;
-    return still;
-  }
+  if (board) return stillBoard(board);
   // A title card stands over the board the scene opens on, whole and still.
   const first = card && i === 0 ? beats.find((b) => b.board)?.board : undefined;
-  if (!first) return;
-  const { play: _, ...whole } = first;
-  return whole;
+  return first && stillBoard(first);
 }
 
 // The shared frame is in coordinates relative to the floor's upper-left corner.
