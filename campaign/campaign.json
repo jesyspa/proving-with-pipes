@@ -233,12 +233,12 @@
         "ListsAndTrees"
       ],
       "levels": [
-        { "id": "option_map", "title": "Change what’s inside" },
-        { "id": "and_then", "title": "An optional step" },
-        { "id": "three_steps", "title": "Three steps back" },
+        { "id": "option_map", "title": "Optional value" },
+        { "id": "and_then", "title": "Another option" },
+        { "id": "three_steps", "title": "Three steps" },
         { "id": "pair_maybe", "title": "Pair, if present" },
         { "id": "all_or_nothing", "title": "All or nothing" },
-        { "id": "for_each", "title": "Join the results" },
+        { "id": "for_each", "title": "Joined lists" },
         { "id": "all_pairs", "title": "Every pair" },
         { "id": "tick", "title": "Current and next" },
         { "id": "two_readings", "title": "Two results" },
@@ -248,10 +248,10 @@
       ],
       "scenes": [
         { "id": "opening", "before": "and_then", "title": "Two kinds of step" },
-        { "id": "several", "before": "for_each", "title": "Zero or two results" },
+        { "id": "several", "before": "for_each", "title": "One list" },
         { "id": "many", "before": "all_pairs", "title": "Groups in order" },
         { "id": "state", "before": "tick", "title": "A count passed along" },
-        { "id": "handoff", "before": "count_twice", "title": "Two handoffs" },
+        { "id": "handoff", "before": "count_twice", "title": "Unchanged count" },
         { "id": "closing", "before": "end", "title": "One step after another" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 0, "build": 0, "step-count": 0, "rename-input": 2, "blueprint": 7 }
