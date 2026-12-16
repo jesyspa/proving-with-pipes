@@ -1,18 +1,24 @@
 import type { Subject } from '../../../campaign/schema.mjs';
-import { portKey } from '../../graph.ts';
-import type { Machine } from '../../graph.ts';
+import { portKey, rootOf, socketScope, zonesBetween } from '../../graph.ts';
+import type { Machine, Node } from '../../graph.ts';
 import type { Pt, Rect } from '../board.ts';
 import { passesThrough, tagOutline } from '../canvas/geometry.ts';
 import { esc } from '../canvas/render.ts';
 import { drawSceneText, layoutSceneText } from './scene-text.ts';
+import { wallsOf } from '../canvas/scene.ts';
 import type { Scene, Side } from '../canvas/scene.ts';
 import type { Palette } from '../canvas/theme.ts';
 
 const result = portKey({ kind: 'result' });
 
-interface Target { kind: 'node' | 'outlet' | 'socket'; id: string; box?: Rect; constant?: string; sides?: readonly Side[]; outline?: Pt[] }
+interface Contact { at: Pt; source: string; level: boolean }
+interface Target { kind: 'node' | 'outlet' | 'socket' | 'wire'; id: string; box?: Rect; constant?: string; sides?: readonly Side[]; outline?: Pt[]; contact?: Contact }
+
+const namedZone = (node: Node, name: string) => (node.kind === 'lambda' || node.kind === 'pi') && node.ports.some(p => p.name === name);
 
 export function resolveSubject({ at, callout }: Subject, machine: Machine, scene: Scene, frame: Rect, blockName: (name: string) => string) {
+  const entry = /^(.+)@zone:(.+)$/.exec(at);
+  if (entry) return resolveEntry(at, entry[1], entry[2], machine, scene, frame);
   const root = scene.nodes[0];
   const candidates: Target[] = [];
   const shown = new Map(scene.nodes.map(part => [part.id, part]));
@@ -29,7 +35,7 @@ export function resolveSubject({ at, callout }: Subject, machine: Machine, scene
   for (const n of machine.nodes) {
     const part = shown.get(n.id);
     if (at.startsWith('zone:')) {
-      if ((n.kind === 'lambda' || n.kind === 'pi') && n.ports.some(p => `zone:${p.name}` === at))
+      if (namedZone(n, at.slice('zone:'.length)))
         candidates.push({ kind: 'node', id: n.id, box: part?.sheet ?? part, sides: part?.steps ? ['left', 'bottom'] : undefined });
       continue;
     }
@@ -45,7 +51,53 @@ export function resolveSubject({ at, callout }: Subject, machine: Machine, scene
   if (!targets.length) throw new Error(`subject.at ${at}: no visible target`);
   const lit = new Set(targets.map(t => `${t.kind}:${t.id}`));
   for (const { wire } of scene.wires) if (lit.has(`outlet:${wire.from.node}|${portKey(wire.from.port)}`)) lit.add(`wire:${wire.id}`);
-  return { target: targets[0], picked: (kind: string, id: string) => lit.has(`${kind}:${id}`) };
+  return { targets, picked: (kind: string, id: string) => lit.has(`${kind}:${id}`) };
+}
+
+function resolveEntry(at: string, inputName: string, zoneName: string, machine: Machine, scene: Scene, frame: Rect) {
+  const root = rootOf(machine)!;
+  const inputs = root.ports.filter(p => p.name === inputName);
+  const zones = machine.nodes.filter(n => namedZone(n, zoneName));
+  if (inputs.length > 1 || zones.length > 1) throw new Error(`subject.at ${at}: ambiguous input or zone`);
+  const zone = scene.nodes.find(p => p.id === zones[0]?.id);
+  const input = inputs[0];
+  if (!input || !zone) throw new Error(`subject.at ${at}: no visible target`);
+  const nodes = new Map(machine.nodes.map(n => [n.id, n]));
+  const walls = wallsOf(zone);
+  const source = `${root.id}|${portKey({ kind: 'port', port: input.id })}`;
+  const lit = new Set<string>();
+  const entries: { id: string; contact: Contact; distance: number }[] = [];
+  for (const { wire, path } of scene.wires) {
+    if (wire.from.node !== root.id || wire.from.port.kind !== 'port' || wire.from.port.port !== input.id) continue;
+    if (!zonesBetween(nodes, socketScope(nodes.get(wire.to.node)!, wire.to.port), root.id)?.includes(zone.id)) continue;
+    let distance = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], level = a.y === b.y;
+      const length = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+      let first: { at: Pt; travel: number } | undefined;
+      for (const wall of walls) {
+        const tip = level && !wall.w && a.y > wall.y && a.y < wall.y + wall.h ? { x: wall.x, y: a.y }
+          : !level && !wall.h && a.x > wall.x && a.x < wall.x + wall.w ? { x: a.x, y: wall.y } : undefined;
+        if (!tip || !overlaps(bounds(a, b), bounds(tip, tip))) continue;
+        const travel = Math.abs(a.x - tip.x) + Math.abs(a.y - tip.y);
+        if (travel > 0 && travel < length && (!first || travel < first.travel)) first = { at: tip, travel };
+      }
+      // The pipe starts outside the zone, so its first crossing is an entry.
+      if (first) {
+        if (overlaps(bounds(first.at, first.at), frame)) {
+          lit.add(wire.id);
+          entries.push({ id: wire.id, contact: { at: first.at, source, level }, distance: distance + first.travel });
+        }
+        break;
+      }
+      distance += length;
+    }
+  }
+  if (!entries.length) throw new Error(`subject.at ${at}: no visible target`);
+  const targets = entries.sort((a, b) => a.distance - b.distance).map(({ contact, id }): Target => ({
+    kind: 'wire', id, contact, box: bounds(contact.at, contact.at), sides: contact.level ? ['top', 'bottom'] : ['left', 'right'],
+  }));
+  return { targets, picked: (kind: string, id: string) => kind === 'wire' && lit.has(id) };
 }
 
 const CLEAR = 3, HEAD = 7, HALF = 4;
@@ -58,11 +110,11 @@ const bounds = (a: Pt, b: Pt): Rect => ({ x: Math.min(a.x, b.x), y: Math.min(a.y
 
 // Search outward from each usable edge. Every segment is orthogonal, so its
 // bounding rectangle (with clearance) also tests the entire segment.
-export function placeCallout(text: string, target: Target, obstacles: Rect[], frame: Rect) {
+export function placeCallout(text: string, target: Target, obstacles: Rect[], frame: Rect, contactRuns: Rect[] = []) {
   const hit = target.box!;
   const layout = layoutSceneText(text, 23, 10), { w, h } = layout;
   const blocked = obstacles.filter(box => box !== hit);
-  const clear = [hit, ...blocked];
+  const clear = [hit, ...blocked, ...contactRuns];
   let best: { box: Rect; path: Pt[]; head: Pt[]; score: number } | undefined;
   for (const side of target.sides ?? sides) {
     const horizontal = side === 'top' || side === 'bottom';
@@ -73,7 +125,7 @@ export function placeCallout(text: string, target: Target, obstacles: Rect[], fr
     const across = outline.map(tangent), lo = Math.min(...across), span = Math.max(...across) - lo;
     const normalSize = horizontal ? h : w, tangentSize = horizontal ? w : h;
     const pt = (u: number, v: number): Pt => horizontal ? { x: u, y: v } : { x: v, y: u };
-    for (const fraction of [.5, .3, .7, .15, .85]) {
+    for (const fraction of target.contact ? [.5] : [.5, .3, .7, .15, .85]) {
       const u = lo + span * fraction;
       // Intersect the tag's outline, including its slant, from this direction.
       const edges = outline.flatMap((a, i) => {
@@ -81,7 +133,7 @@ export function placeCallout(text: string, target: Target, obstacles: Rect[], fr
         return l !== r && u >= Math.min(l, r) && u <= Math.max(l, r)
           ? [normal(a) + (normal(b) - normal(a)) * (u - l) / (r - l)] : [];
       });
-      const edge = dir < 0 ? Math.min(...edges) : Math.max(...edges);
+      const edge = target.contact ? normal(target.contact.at) : dir < 0 ? Math.min(...edges) : Math.max(...edges);
       const tip = pt(u, edge);
       if (!overlaps(bounds(tip, tip), frame)) continue;
       const base = edge + dir * HEAD;
@@ -90,6 +142,8 @@ export function placeCallout(text: string, target: Target, obstacles: Rect[], fr
       for (const rise of [16, 24, 36, 52, 72, 100, 140]) {
         const v = edge + dir * rise, elbow = pt(u, v);
         if (blocked.some(b => overlaps(bounds(elbow, tip), b, 1))) break;
+        // Only the arrowhead may touch the target pipe; the shaft must stay clear.
+        if (contactRuns.some(b => overlaps(bounds(elbow, pt(u, base)), b, 1))) break;
         for (const run of [0, -12, 12, -24, 24, -40, 40, -64, 64, -96, 96]) {
           const score = rise + Math.abs(run) + (run ? 8 : 0) + Math.abs(fraction - .5) * 8;
           if (best && score >= best.score) continue;

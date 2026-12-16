@@ -183,7 +183,7 @@ A beat's `subject` applies only to that beat, including when it keeps a board. W
 
 | `subject` field | meaning |
 | --- | --- |
-| `at` | `output`, a named board input, a case or zone binder, a constant's name (use the job id for an earlier job), or `zone:x` for the whole zone that binds `x`. The name must identify one visible thing. Without a callout, a constant name can highlight all copies of that block. Inputs and binders highlight their own ports and outgoing pipes, not the parts they feed. |
+| `at` | `output`, a named board input, a case or zone binder, a constant's name (use the job id for an earlier job), `zone:x` for the whole zone that binds `x`, or `c@zone:x` for the pipe from board input `c` entering that zone. With `c@zone:x`, only branches that cross into the zone light up, and the callout points at the first crossing with room for it. The name must identify one visible subject. Without a callout, a constant name can highlight all copies of that block. Inputs and binders highlight their own ports and outgoing pipes, not the parts they feed. |
 | `callout` | Optional. Up to 48 visible characters on one line, with an arrow to the subject. The tests reject a callout with no clear place near its target. |
 
 A `board` has:

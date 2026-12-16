@@ -148,12 +148,24 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   markup = `${picked ? subjectHalo(P) : ''}<clipPath id="scene-frame"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#scene-frame)">${markup}</g>`;
   let callout = '', calloutBox: Rect | undefined;
   if (subject?.callout && picked) {
-    const { taken, runs } = valueRoom(visible, undefined, true), hit = picked.target.box!;
-    // A blueprint's sheet is a background for the things drawn inside it.
-    const backgrounds = new Set(nodes.flatMap(({ sheet }) => sheet && contains(sheet, hit) ? [sheet] : []));
-    const obstacles = [...taken.filter(box => !backgrounds.has(box)), ...runs.map(r => r.box), ...(roomForValues ? roomForValues.tags : [])]
-      .flatMap(box => box.x === hit.x && box.y === hit.y && box.w === hit.w && box.h === hit.h ? [] : clipped(box, frame));
-    const placed = placeCallout(subject.callout, picked.target, obstacles, frame);
+    const { taken, runs } = valueRoom(visible, undefined, true);
+    const tags = roomForValues?.tags ?? [];
+    let placed: ReturnType<typeof placeCallout>;
+    for (const target of picked.targets) {
+      const { contact } = target, hit = target.box!;
+      // A blueprint's sheet is a background for the things drawn inside it.
+      const backgrounds = new Set(nodes.flatMap(({ sheet }) => sheet && contains(sheet, hit) ? [sheet] : []));
+      const obstacles = [...taken.filter(box => !backgrounds.has(box)), ...tags]
+        .flatMap(box => box.x === hit.x && box.y === hit.y && box.w === hit.w && box.h === hit.h ? [] : clipped(box, frame));
+      const contactRuns: Rect[] = [];
+      for (const { source, level, lane, box } of runs) {
+        const touches = contact && source === contact.source && level === contact.level
+          && lane === (level ? contact.at.y : contact.at.x) && contains(box, hit);
+        (touches ? contactRuns : obstacles).push(...clipped(box, frame));
+      }
+      placed = placeCallout(subject.callout, target, obstacles, frame, contactRuns);
+      if (placed) break;
+    }
     if (!placed) throw new Error(`subject.callout ${subject.at}: no clear placement`);
     calloutBox = placed.box;
     callout = drawCallout(subject.at, placed, P);

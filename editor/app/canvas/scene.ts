@@ -533,7 +533,7 @@ export const headerWidth = (v: Part) => v.steps?.at(-1)!.w ?? (v.islands[0]?.y =
 export const shoulder = (v: Part) => Math.max(v.steps![0].y, v.floor!.y - K.BAND);
 
 // A zone's walls: its box's, or the outline it steps along.
-function wallsOf(v: Part): Rect[] {
+export function wallsOf(v: Part): Rect[] {
   if (!v.steps || !v.floor) return edges(v);
   const right = v.x + v.w, bottom = v.y + v.h;
   const low = shoulder(v);

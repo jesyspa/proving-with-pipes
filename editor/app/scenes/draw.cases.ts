@@ -44,12 +44,14 @@ test('a zone subject lights one whole zone, plain or blueprint', () => {
   }
 });
 
+const capturedColor = {
+  statement: '(c : Color) (s t : Shape) : Image',
+  term: 'Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)',
+};
+
 test('a floor input feeding only a plain zone drops straight into its top port', () => {
   const [pictures] = shiftFixtures('fixtures/pictures.json');
-  const { scene, root } = boardGeometry(pictures, 0, {
-    statement: '(c : Color) (s t : Shape) : Image',
-    term: 'Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)',
-  });
+  const { scene, root } = boardGeometry(pictures, 0, capturedColor);
   const intoZone = scene.wires.find(({ wire }) => wire.from.node === root.id && wire.to.port.kind === 'gap');
   assert.ok(intoZone);
   assert.equal(intoZone.path.length, 2);
@@ -86,6 +88,31 @@ test('a subject lights only the port and its own outgoing pipes, or the named bl
   assert.throws(() => subject('Nat.succ', 'Nat.succ (Nat.succ n)', 'Adds one'), /subject\.at/);
   assert.throws(() => subject('missing'), /subject\.at/);
   assert.throws(() => subject('n', '(fun n => Nat.succ n) n'), /subject\.at/);
+});
+
+test('a zone entry callout points at the wall crossing and lights only the branches that enter', () => {
+  const [pictures] = shiftFixtures('fixtures/pictures.json');
+  const board = { ...capturedColor, values: { c: 'Color.red', s: 'Shape.arrow', t: 'Shape.triangle' } };
+  const { scene } = boardGeometry(pictures, 0, board);
+  const zone = scene.nodes.find(p => p.kind === 'lambda')!;
+  const drawEntry = (at: string) => drawBoard(pictures, 0, board, PALETTES.light, { subject: { at, callout: 'This color' } });
+  const { markup, callout } = drawEntry('c@zone:x');
+  const paths = [...callout.matchAll(/<path d="([^"]*)"/g)].map(([, d]) => points(d));
+  const [x, y] = paths[1][0];
+  const rounded = (value: number) => +value.toFixed(1);
+  assert.equal(x, rounded(zone.x));
+  assert.deepEqual(paths[0].at(-1), [x, y]);
+  const inked = [...markup.matchAll(/data-wire="([^"]*)" class="[^"]*scene-halo/g)].map(([, id]) => id);
+  assert.deepEqual(haloKinds(markup), ['wire', 'wire']);
+  const lit = scene.wires.filter(w => inked.includes(w.wire.id));
+  assert.ok(lit.every(w => scene.byId.get(w.wire.to.node)?.holder === zone.id));
+  assert.ok(lit.some(({ path }) => path.slice(1).some((b, i) => {
+    const a = path[i];
+    return a.y === b.y && rounded(a.y) === y && (a.x < zone.x) !== (b.x < zone.x);
+  })));
+  for (const at of ['missing@zone:x', 'c@zone:missing', 't@zone:x']) assert.throws(() => drawEntry(at), /subject\.at/);
+  assert.throws(() => drawBoard(flat, 0, { statement, term: '(fun x => (fun x => Nat.succ n) x) n' }, PALETTES.light,
+    { subject: { at: 'n@zone:x' } }), /subject\.at/);
 });
 
 test('a callout can bend once to avoid a pipe but refuses a boxed-in target', () => {
