@@ -1,7 +1,7 @@
 {
   "id": "InductionOnNumbers",
   "title": "Induction on numbers",
-  "intro": "To prove a goal for any number, a `Match` splits the proof into a zero case and a `+1` case. In the `+1` case, `Self` proves the goal for the smaller number, which helps prove it for the original number.",
+  "intro": "A `Match` on a number gives a `0` case and a `+1` case. When the result is a proof, what does `Self` give for the smaller number?",
   "needs": ["NaturalNumbersAndRecursion", "ComputationAndCases"],
   "track": "proofs",
   "library": [
@@ -19,42 +19,42 @@
     {
       "id": "add_succ",
       "title": "One more",
-      "intro": "The `+1` on the second input lets `+` take one step without knowing `m` or `n`. Is that enough for `refl` to prove the equality?",
+      "intro": "The output needs a proof that increasing the second input by one increases the sum by one. The values of `m` and `n` are unknown.",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "start": { "detached": "Eq.refl _" },
       "solution": "Eq.refl _"
     },
     {
       "id": "succ_congr",
       "title": "+1 both sides",
-      "intro": "The `congrArg` block already has the proof that `a = b`, but its function port is empty. The {control:Make blueprint} button turns the `+1` block on {canvasLevel:1} into a blueprint whose output fits that port.",
+      "intro": "The output needs a proof that the numbers after `a` and `b` are equal. The proof input gives the equality of `a` and `b` before adding one.",
       "kind": "theorem",
       "statement": "(a b : Nat) (h : a = b) : Nat.succ a = Nat.succ b",
       "allows": { "constants": ["Nat.succ", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["congrArg 4"],
       "startingBlocks": [{ "kind": "const", "name": "Nat.succ", "x": 220, "y": 200, "level": 1 }],
       "start": "congrArg _ h",
-      "solution": "congrArg (fun x => Nat.succ x) h",
-      "outro": "The next level uses this block to prove an equality for the next number from an equality for the smaller number."
+      "solution": "congrArg (fun x => Nat.succ x) h"
     },
     {
       "id": "zero_add",
       "title": "Zero plus",
-      "intro": "The zero case is already proved. The block in the `+1` case needs a proof of `0 + k = k` so it can add one to both sides. `Self` can prove the goal for the smaller number `k`.",
+      "intro": "The goal is to prove that adding `n` to zero gives `n`. The `0` case is complete; the block that adds one to both sides of an equality still needs a proof in the `+1` case.",
       "kind": "theorem",
       "statement": "(n : Nat) : 0 + n = n",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
       "start": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
       "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (zero_add k)",
-      "leanNote": "This is proof by induction. The proposition `Self` proves for the smaller number is called the induction hypothesis. The `P` in the `Match` header shows the motive: a function that takes the count and gives the proposition to prove for that count."
+      "leanNote": "This is proof by induction. The proof for the smaller number is the induction hypothesis. The `P` in the `Match` header shows the motive: a function from a number to the proposition to prove for that number."
     },
     {
       "id": "succ_add",
       "highlights": ["succ_congr"],
       "title": "`+1` out",
-      "intro": "The `+1` is on `m`, but addition takes a step based on its second input, `n`. The `Match` gives a smaller `k` in place of `n`. Which input to `Self` stays the same?",
+      "intro": "The output needs a proof that increasing the first input by one increases the sum by one. This time the two cases are for `n`, but the extra one is on `m`.",
       "kind": "theorem",
       "statement": "(m n : Nat) : Nat.succ m + n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -65,7 +65,7 @@
     {
       "id": "add_assoc",
       "title": "Regroup",
-      "intro": "On the left, the outer `+` is waiting for its second input. On the right, one sum has to run before the other can start. Which number would let both sides take a step?",
+      "intro": "The goal is to prove that grouping the three numbers differently leaves the sum unchanged. On both sides of the equality, one `+` block feeds another.",
       "kind": "theorem",
       "statement": "(a b c : Nat) : (a + b) + c = a + (b + c)",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -75,7 +75,7 @@
     {
       "id": "mul_one",
       "title": "Times one",
-      "intro": "Multiplication counts down its second number: `n * 0` is 0, and each `+1` adds one more `n`. Here the second number is known, so the multiplication can run even though the sum it leaves behind can’t.",
+      "intro": "The output needs a proof that multiplying `n` by 1 gives `n`. The `*` block has 1 at its second input and an unknown number at its first.",
       "kind": "theorem",
       "statement": "(n : Nat) : n * 1 = n",
       "allows": { "constants": ["Eq.refl", "zero_add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -86,18 +86,18 @@
     {
       "id": "add_comm",
       "title": "Swapped sum",
-      "intro": "At zero, one sum can run and the other needs an earlier proof. In the `+1` case `Self` has already swapped the smaller sum. What earlier proof connects `+1 (k + m)` to `+1 k + m`?",
+      "intro": "The goal is to prove that swapping `m` and `n` leaves the sum unchanged. Each case has a `symm` block in place, but neither has a proof to reverse yet.",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + n = n + m",
       "allows": { "constants": ["Eq.refl", "succ_congr", "zero_add", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["succ_add"],
-      "start": "match n with\n  | Nat.zero => _\n  | Nat.succ k => Eq.trans (succ_congr _ _ (add_comm m k)) _",
+      "start": "match n with\n  | Nat.zero => Eq.symm _\n  | Nat.succ k => Eq.trans (succ_congr _ _ (add_comm m k)) (Eq.symm _)",
       "solution": "match n with\n  | Nat.zero => Eq.symm (zero_add m)\n  | Nat.succ k => Eq.trans (succ_congr _ _ (add_comm m k)) (Eq.symm (succ_add k m))"
     },
     {
       "id": "add_right_comm",
       "title": "Later numbers swapped",
-      "intro": "The proofs already on the board group `b` and `c` together before the swap and restore the original grouping after it. The missing proof needs to keep `a` on both sides while `b` and `c` swap places.",
+      "intro": "The output needs a proof that swapping the last two numbers leaves the sum unchanged. The open port is for the equality between the two regrouped sums.",
       "kind": "theorem",
       "statement": "(a b c : Nat) : a + b + c = a + c + b",
       "allows": { "constants": ["Nat.add", "add_assoc", "add_comm", "Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
@@ -109,11 +109,12 @@
     {
       "id": "double_is_sum",
       "title": "Double is sum",
-      "intro": "In the `+1` case, `double` puts two `+1`s on its result for `k`. The sum starts with one `+1` on each input. To use `Self`’s proof for `k`, both sides need those two `+1`s on the outside.",
+      "intro": "The output needs a proof that `double n` equals `n + n`. The two sides use the same input but different blocks: `double` on the left and `+` on the right.",
       "kind": "theorem",
       "statement": "(n : Nat) : double n = n + n",
       "allows": { "constants": ["double", "Eq.refl", "succ_congr", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
+      "start": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => _",
       "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Eq.trans (succ_congr _ _ (double_is_sum k)) (Eq.symm (succ_add k k)))"
     }
   ],
@@ -125,22 +126,18 @@
       "beats": [
         {
           "id": "two_trays",
-          "text": "The two calculations start with `4` and `2`. Does adding one to `2` before the sum give the same result as adding one after the sum?",
-          "board": {
-            "statement": "(m n : Nat) : Nat × Nat",
-            "term": "Prod.mk (m + Nat.succ n) (Nat.succ (m + n))",
-            "values": { "m": "4", "n": "2" },
-            "play": "run"
-          }
+          "text": "The `pair` block gets the results of `4 + (+1 2)` and `+1 (4 + 2)`. Do the calculations give the same number?",
+          "board": { "statement": ": Nat × Nat", "term": "Prod.mk (4 + Nat.succ 2) (Nat.succ (4 + 2))" }
         },
         {
           "id": "step",
-          "text": "In `4 + 3`, the `+` block sees `3` as one more than `2`. It adds `4` and `2` and then adds one, just like the other calculation."
+          "text": "Both calculations give 7: an extra one at the second input to `+` gives an extra one in its result."
         },
         {
           "id": "general",
-          "text": "The same step works for unknown numbers `m` and `n`: `+` can take a step as soon as it sees `+1` on its second input.",
-          "board": { "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)", "term": "_", "upper": true }
+          "text": "The output now asks whether the two calculations are equal even when `m` and `n` are unknown.",
+          "board": { "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)", "term": "_", "upper": true },
+          "subject": { "at": "output" }
         }
       ]
     },
@@ -151,49 +148,101 @@
       "beats": [
         {
           "id": "stalled",
-          "text": "The goal says adding zero to `n` gives `n`. But `0 + n` can’t run until `+` sees whether its second input is `0` or one more than a smaller number.",
+          "text": "The output needs a proof of `0 + n = n`. The sum can’t take a step while its second input `n` is unknown.",
           "board": { "statement": "(n : Nat) : 0 + n = n", "term": "_", "upper": true },
-          "subject": { "at": "output", "callout": "The equality to prove" }
+          "subject": { "at": "output" }
         },
         {
           "id": "b1",
-          "text": "A `Match` on `n` lets `+` run in each case. In the zero case, `0 + 0` runs to `0`, so `refl` fits.",
+          "text": "The `Match` on `n` gives `+` a second input it can use in each case.",
           "board": {
             "statement": "(n : Nat) : 0 + n = n",
-            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
+            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Self _)",
             "upper": true
           }
         },
         {
+          "id": "at_zero",
+          "text": "In the `0` case, `refl` fits because `0 + 0` gives 0.",
+          "subject": { "at": "Eq.refl" }
+        },
+        {
           "id": "one_more",
-          "text": "In the `+1` case, `n` is one more than `k`. The sum takes one step, leaving `+1 (0 + k) = +1 k`."
+          "text": "In the `+1` case, the port `k` gives the number one smaller than `n`.",
+          "subject": { "at": "k" }
         },
         {
           "id": "smaller",
-          "text": "The block you just made can prove this equality with `+1` on both sides if it gets a proof of `0 + k = k`.",
-          "board": {
-            "statement": "(n : Nat) : 0 + n = n",
-            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
-            "upper": true
-          },
+          "text": "The block that adds one to both sides of an equality needs a proof of `0 + k = k`, the same goal with `k` in place of `n`.",
           "subject": { "at": "succ_congr" }
         },
         {
           "id": "why_self",
-          "text": "`0 + k = k` is the board’s own goal for the smaller number `k`. `Self` gives the proof for `k`, just as it would give the result for `k` on a board that makes numbers."
+          "text": "Here `Self` gives a proof, not a number. Its output proves `0 + k = k` once its input gets `k`.",
+          "subject": { "at": "Self" }
         }
+      ]
+    },
+    {
+      "id": "sum_grouping",
+      "before": "add_assoc",
+      "title": "Grouping sums",
+      "beats": [
+        {
+          "id": "left_first",
+          "text": "On the left of the output equality, `2 + 3 + 4` means `(2 + 3) + 4`: the first two numbers group together.",
+          "board": { "statement": ": (2 + 3) + 4 = 2 + (3 + 4)", "term": "_", "upper": true },
+          "subject": { "at": "output" }
+        },
+        {
+          "id": "right_first",
+          "text": "On the right of that equality, the parentheses in `2 + (3 + 4)` group the last two numbers instead.",
+          "subject": { "at": "output" }
+        }
+      ]
+    },
+    {
+      "id": "multiplying",
+      "before": "mul_one",
+      "title": "Multiplying by one",
+      "beats": [
+        {
+          "id": "none",
+          "text": "The second input of `*` says how many copies of the first number to add. The left calculation, `4 * 0`, adds no copies of 4 and gives 0.",
+          "board": { "statement": ": Nat × Nat", "term": "Prod.mk (4 * 0) (4 * 1)" }
+        },
+        { "id": "one", "text": "On the right, `4 * 1` gives `0 + 4`: it adds one copy of 4 to that starting sum." }
       ]
     },
     {
       "id": "closing",
       "before": "add_right_comm",
-      "title": "Every number",
+      "title": "Swapping inside a sum",
       "beats": [
         {
+          "id": "fixed_first",
+          "text": "The output needs a proof that swaps `b` and `c` without changing the 5 on either side.",
+          "board": {
+            "statement": "(b c : Nat) : 5 + (b + c) = 5 + (c + b)",
+            "term": "congrArg (fun x => 5 + x) (add_comm b c)",
+            "upper": true
+          },
+          "subject": { "at": "output" }
+        },
+        {
           "id": "b1",
-          "text": "“Swapped sum” gives a proof that two numbers can trade places in a sum. The same block can prove the swap for the last two numbers in a sum of three.",
-          "board": { "statement": "(m n : Nat) : m + n = n + m", "term": "add_comm m n", "upper": true },
+          "text": "The proof piped into `congrArg` shows that `b + c` equals `c + b` before adding the 5.",
           "subject": { "at": "add_comm" }
+        },
+        {
+          "id": "add_five",
+          "text": "The blueprint on the other pipe adds 5 to whichever sum it gets.",
+          "subject": { "at": "zone:x" }
+        },
+        {
+          "id": "same_first",
+          "text": "The output of `congrArg` shows the same swap with 5 added on both sides.",
+          "subject": { "at": "congrArg" }
         }
       ]
     }

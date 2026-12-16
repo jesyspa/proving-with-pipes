@@ -429,7 +429,9 @@
       "scenes": [
         { "id": "extra_part", "before": "add_succ", "title": "Where the +1 goes" },
         { "id": "self_proof", "before": "zero_add", "title": "Starting from zero" },
-        { "id": "closing", "before": "add_right_comm", "title": "Every number" }
+        { "id": "sum_grouping", "before": "add_assoc", "title": "Grouping sums" },
+        { "id": "multiplying", "before": "mul_one", "title": "Multiplying by one" },
+        { "id": "closing", "before": "add_right_comm", "title": "Swapping inside a sum" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "layers": 0, "size-part": 1, "blueprint": 1 }
     },
