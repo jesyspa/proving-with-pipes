@@ -287,9 +287,10 @@ function main() {
   }, $('menu-btn'), $('help-btn'), $('next-level'), $('intro-btn'));
 
   palette.connect(setupBoard(ctx, selection.renameInput));
-  const examples = setupExamples(ctx, $('examples'));
+  const examplePicker = $('examples');
+  const examples = setupExamples(ctx, examplePicker);
   const board = setupBoardFocus(ctx, sceneLayer);
-  const notes = setupBoardNotes(ctx, $('board-notes'));
+  const notes = setupBoardNotes(ctx, $('board-notes'), examplePicker);
   const tips = setupTooltips(ctx);
   function drawNotes() {
     // A player who has finished no job has yet to learn what an orange dot asks.

@@ -40,6 +40,7 @@ body { overflow: hidden; }
   flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
   background: var(--bad); color: var(--panel); font-weight: 800;
 }
+#board-notes .tip-note { max-width: none; white-space: nowrap; }
 .tip-note[data-note="open"]::after { content: ''; order: -1; flex: none; width: 10px; height: 10px; margin-top: 5px; background: var(--open); border-radius: 50%; }
 .tip-close { pointer-events: auto; margin: -4px -6px -4px 0; padding: 0 5px; min-height: 26px; border-color: transparent; background: transparent; color: var(--quiet); font-size: 18px; }
 .tip-step { max-width: min(18rem, calc(100vw - 16px)); padding: 10px 14px; pointer-events: auto; }

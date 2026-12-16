@@ -68,9 +68,9 @@ export function setupWalkthrough(ctx: Ctx, dialog: HTMLDialogElement, enabled: b
   const mask = art.querySelector('mask')!, ring = art.querySelector('g')!;
   const intro = () => document.querySelector('#level-intro.shown');
   const topModal = () => document.activeElement?.closest('dialog:modal') ?? document.querySelector('dialog:modal');
-  const bounds = (el: Element): ScreenBox | undefined => {
+  const bounds = (el: Element, includeTag: boolean): ScreenBox | undefined => {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('.layer-obscured')) return;
-    const r = el.matches('[data-socket], [data-outlet]') ? plugBounds(el) : el.getBoundingClientRect();
+    const r = !includeTag && el.matches('[data-socket], [data-outlet]') ? plugBounds(el) : el.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const left = Math.max(2, r.left - 4), right = Math.min(innerWidth - 2, r.right + 4);
     const top = Math.max(2, r.top - 4), bottom = Math.min(innerHeight - 2, r.bottom + 4);
@@ -83,7 +83,7 @@ export function setupWalkthrough(ctx: Ctx, dialog: HTMLDialogElement, enabled: b
     let build: string | null = null;
     const boxes = targetSelectors(id, root, selected).map(selector =>
       [...document.querySelectorAll(selector)].flatMap(el => {
-        const box = bounds(el);
+        const box = bounds(el, id === 'pipes');
         if (!box) return [];
         if (id === 'count') {
           const owner = el.getAttribute('data-stepbuild');

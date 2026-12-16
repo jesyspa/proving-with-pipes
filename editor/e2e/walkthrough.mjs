@@ -50,7 +50,18 @@ export async function walkthrough(page, origin) {
   await shown('level');
   await page.mouse.click(4, 4);
   await advance('level');
-  await advance('pipes', 2);
+  await shown('pipes', 2);
+  assert.ok(await dialog.evaluate(el => {
+    const tags = [...document.querySelectorAll('#board [data-plug-hit]:not([fill="transparent"])')];
+    return [...el.querySelectorAll('svg > g > rect')].every(ring => {
+      const a = ring.getBoundingClientRect();
+      return tags.some(tag => {
+        const b = tag.getBoundingClientRect();
+        return a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom;
+      });
+    });
+  }), 'each Pipes spotlight contains a port tag');
+  await page.keyboard.press('Enter');
   await advance('example');
   await advance('problems');
   await advance('hint', 3);

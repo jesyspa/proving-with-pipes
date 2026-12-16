@@ -12,7 +12,7 @@ const walls = ({ x, y, w, h }: Rect): Rect[] => [
   { x: x - 2, y, w: 4, h }, { x: x + w - 2, y, w: 4, h },
 ];
 
-export function setupBoardNotes({ game, view, svg, draw }: Ctx, overlay: HTMLElement) {
+export function setupBoardNotes({ game, view, svg, draw }: Ctx, overlay: HTMLElement, picker: HTMLElement) {
   const note = (kind: string, text: string) => {
     const { element, body } = tipCard('note');
     element.dataset.note = kind;
@@ -56,30 +56,45 @@ export function setupBoardNotes({ game, view, svg, draw }: Ctx, overlay: HTMLEle
     }
     const anchor = (q: Plug) => screen(q.pill ?? { x: q.at.x - 6, y: q.at.y - 6, w: 12, h: 12 });
     const shown = [...document.querySelectorAll('.float, #board :is([data-value], [data-outcome]) > rect:first-child')]
-      .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
-    const avoid = [...shown, ...taken.map(screen)].filter(b => overlap(frame, b));
+      .filter(el => el !== picker).map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+    const avoid = [...shown, ...taken.map(screen)].filter(b => overlap(viewBox, b));
+    let example: ScreenBox | undefined = picker.hidden ? undefined : picker.getBoundingClientRect();
     const show = (card: HTMLElement, targets: Plug[], sides: Side[]) => {
       const visible = targets.map(anchor).filter(target => overlap(frame, target));
       if (!visible.length) return;
       card.hidden = false;
-      let best: { spot: NonNullable<ReturnType<typeof noteSpot>>; target: ScreenBox; maxWidth: string; cost: number } | undefined;
-      // Prefer one line. Wrap a long note rather than send it far from its tag.
-      for (const maxWidth of ['', '160px', '128px']) {
-        card.style.maxWidth = maxWidth;
-        const { width: w, height: h } = card.getBoundingClientRect();
+      const { width: w, height: h } = card.getBoundingClientRect();
+      const place = (spot: NonNullable<ReturnType<typeof noteSpot>>, target: ScreenBox) => {
+        const { box, side, at } = spot;
+        positionTip(card, box.left, box.top, target, side, at);
+        avoid.push(card.getBoundingClientRect());
+      };
+      const taken = example ? [...avoid, example] : avoid;
+      for (const area of [frame, viewBox]) {
+        let best: { spot: NonNullable<ReturnType<typeof noteSpot>>; target: ScreenBox } | undefined;
         for (const target of visible) {
-          const spot = noteSpot(target, { w, h }, frame, avoid, sides);
-          if (!spot) continue;
-          const cost = Math.sqrt(spot.distance) + (maxWidth ? 36 : 0);
-          if (!best || cost < best.cost) best = { spot, target, maxWidth, cost };
-          if (cost === 0) break;
+          const spot = noteSpot(target, { w, h }, area, taken, sides);
+          if (spot && (!best || spot.distance < best.spot.distance)) best = { spot, target };
+          if (best?.spot.distance === 0) break;
         }
-        if (best && best.cost <= 36) break;
+        if (!best) continue;
+        place(best.spot, best.target);
+        return;
       }
-      if (!best) { card.hidden = true; return; }
-      card.style.maxWidth = best.maxWidth;
-      positionTip(card, best.spot.box.left, best.spot.box.top, best.target, best.spot.side);
-      avoid.push(card.getBoundingClientRect());
+      // The example picker stands above these inputs too. If there's room,
+      // stack it above the name note rather than disconnecting the note.
+      if (card === name && example) for (const target of visible) {
+        const spot = noteSpot(target, { w, h }, viewBox, avoid, ['above']);
+        if (!spot || !overlap(spot.box, example)) continue;
+        const bottom = spot.box.top - 6;
+        const raised = { ...example, top: bottom - (example.bottom - example.top), bottom };
+        if (raised.top < viewBox.top || avoid.some(b => overlap(b, raised))) continue;
+        picker.style.top = `${raised.top}px`;
+        example = raised;
+        place(spot, target);
+        return;
+      }
+      card.hidden = true;
     };
     if (nameNote) show(name, root.plugs.filter(q => q.outlet?.kind === 'port' && q.showName && q.label && q.pill && clear(q)), ['below', 'right', 'left', 'above']);
     if (labelOpen) show(open, plugs.filter(needsWire).sort((a, b) => a.at.y - b.at.y), ['above', 'left', 'right', 'below']);

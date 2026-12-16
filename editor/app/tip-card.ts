@@ -40,12 +40,12 @@ export function stepCard(step: { pager: string; title: string; text: string; nex
   return { element, next };
 }
 
-export function positionTip(card: HTMLElement, left: number, top: number, target: ScreenBox, side: Side) {
+export function positionTip(card: HTMLElement, left: number, top: number, target: ScreenBox, side: Side, notchAt?: number) {
   const across = side === 'above' || side === 'below';
   card.dataset.side = side;
   card.style.left = `${left}px`;
   card.style.top = `${top}px`;
-  card.style.setProperty('--notch-at', `${clamp(across ? midX(target) - left : midY(target) - top, 12, (across ? card.offsetWidth : card.offsetHeight) - 12)}px`);
+  card.style.setProperty('--notch-at', `${notchAt ?? clamp(across ? midX(target) - left : midY(target) - top, 12, (across ? card.offsetWidth : card.offsetHeight) - 12)}px`);
 }
 
 export function placeTip(card: HTMLElement, target: ScreenBox, {
