@@ -95,7 +95,7 @@
     },
     {
       "id": "zone_part",
-      "title": "Part in a zone",
+      "title": "A zone for `s`",
       "kind": "def",
       "statement": "(c : Color) (s t : Shape) : Image",
       "solution": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -148,7 +148,7 @@
           "delivers": true
         }
       ],
-      "intro": "The zone has its color but still needs `s`. The “stack” outside the zone already has the painted `t`.",
+      "intro": "Both “paint” blocks inside the zone already have the color. The zone still needs `s` to make the image that goes above the painted `t`.",
       "values": [
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
         { "c": "Color.blue", "s": "Shape.triangle", "t": "Shape.arrow" }
@@ -158,13 +158,13 @@
     },
     {
       "id": "zone_make",
-      "title": "Your own zone",
+      "title": "A zone for `t`",
       "kind": "def",
       "statement": "(c : Color) (s t : Shape) : Image",
       "solution": "Image.stack (Image.paint c s) ((fun x => Image.paint c (Shape.turn (Shape.turn x))) t)",
       "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": true },
       "start": "Image.stack (Image.paint c s) _",
-      "intro": "The painted `s` already reaches the “stack”. The other image should come from a zone of your own that turns `t` twice and paints it in the color from outside.",
+      "intro": "The “stack” already has the painted `s`. A new zone can make the lower image by turning `t` twice and painting the result in the same color.",
       "values": [
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" },
         { "c": "Color.yellow", "s": "Shape.arrow", "t": "Shape.square" }
@@ -174,7 +174,7 @@
     },
     {
       "id": "zone_pipe",
-      "title": "On a pipe",
+      "title": "Zone on a pipe",
       "kind": "def",
       "statement": "(c : Color) (s t : Shape) : Image",
       "solution": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
@@ -228,17 +228,18 @@
           "delivers": true
         }
       ],
-      "intro": "The Build already has `s` at the top. Its side input takes a function: the zone after Make blueprint puts it on a pipe.",
+      "intro": "The Build already has `s` at the top, but it still needs the zone at its left input. The Make blueprint button gives the zone an output port on the right.",
       "values": [
         { "c": "Color.yellow", "s": "Shape.triangle", "t": "Shape.arrow" },
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
       ],
       "showNames": ["s", "t"],
-      "highlights": ["blueprint"]
+      "highlights": ["blueprint"],
+      "leanNote": "In Lean, the zone is a function from shapes to images whether you use it in place or send it along a pipe."
     },
     {
       "id": "zone_twice",
-      "title": "Two places",
+      "title": "Two Builds",
       "kind": "def",
       "statement": "(c : Color) (s t : Shape) : Image",
       "solution": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (f t)",
@@ -283,7 +284,7 @@
         },
         { "id": "top", "kind": "const", "name": "Image.stack", "x": 0, "y": 0, "delivers": true }
       ],
-      "intro": "The same blueprint can feed two Builds, each with a different shape.",
+      "intro": "This blueprint can feed two Builds at once. One can use the zone with `s` and the other with `t`.",
       "values": [
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.square" },
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" }
@@ -293,7 +294,7 @@
     },
     {
       "id": "send_zone",
-      "title": "Send it out",
+      "title": "Blueprint as output",
       "kind": "def",
       "statement": "(c : Color) : Shape → Image",
       "solution": "fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))",
@@ -329,7 +330,7 @@
           "inputs": { "arg:0": "p1", "arg:1": "p2" }
         }
       ],
-      "intro": "The output port takes a function of type `Shape → Image`: the function takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until a Build runs the function.",
+      "intro": "This board asks for a function of type `Shape → Image`, which takes a shape and gives an image. The zone already has the color, so its blueprint can go straight to the board’s output. A Build can supply the shape later.",
       "values": [{ "c": "Color.blue" }, { "c": "Color.red" }],
       "toolValues": ["Shape.arrow"]
     },
@@ -490,7 +491,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "This zone frames one part of the board: two “paint” blocks, a “turn” and a “stack”. The shape comes in through the port at the top of the zone, and the stacked image leaves through the port at the bottom.",
+          "text": "A zone groups blocks so you can use them like a single block. Here the arrow enters the zone at the top, and the zone sends out an image of the arrow above its turned copy.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -500,13 +501,13 @@
         },
         {
           "id": "b2",
-          "text": "The color pipe comes from outside the zone and runs straight to both “paint” blocks inside it. Pipes can come into a zone this way, but a value made inside the zone leaves only through the port at its bottom.",
+          "text": "Pipes can run straight into a zone from outside, like the pipes that bring red to the two “paint” blocks in this zone. A value made inside a zone can leave only through the zone’s output port.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
           },
-          "bubble": { "text": "Color from outside", "ports": ["c"] }
+          "bubble": { "text": "Red for all three “paint” blocks", "ports": ["c"] }
         }
       ]
     },
@@ -517,17 +518,26 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Every board holds blocks, and pipes that carry values between them. On this board the zone stands in place like a block, and a pipe brings it its shape.",
+          "text": "This zone works like a block: it takes the arrow and gives back an image. Could a pipe carry the whole zone to another part of the board?",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["s"]
+            "focus": ["zone:x"]
+          }
+        },
+        {
+          "id": "values",
+          "text": "In the game, you place blocks and send values along pipes. In the language behind the game, blocks are values too: this zone is a function that takes a shape and gives an image.",
+          "board": {
+            "statement": "(c : Color) (s t : Shape) : Image",
+            "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
           }
         },
         {
           "id": "b2",
-          "text": "Here the Make blueprint action has turned the zone into a blueprint, and a pipe from the plug on its right carries the whole zone to the Build. The port at the top of the zone has no pipe, because the zone gets its shape only where it is used.",
+          "text": "The Make blueprint button lets you send a whole zone along a pipe. Here the pipe from the blueprint’s right edge carries the zone itself instead of an image.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
@@ -537,14 +547,14 @@
         },
         {
           "id": "b3",
-          "text": "The Build does the reverse: it turns the zone arriving on that pipe back into a block. The zone comes in at its side and the shape at its top, and the Build sends out the image that the zone makes from that shape.",
+          "text": "A Build turns a function on a pipe back into a block. Here the Build takes the zone from the left and the arrow from above, so it makes the same image as before.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
             "focus": ["s"]
           },
-          "bubble": { "text": "Shape for the Build", "ports": ["s"] }
+          "bubble": { "text": "Arrow for the Build", "ports": ["s"] }
         }
       ]
     },

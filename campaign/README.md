@@ -62,7 +62,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 
 - State every goal as the player’s task. Open each task sentence with an action verb: “Double the number,” “Make a function that paints the shape,” or “Prove” followed by the formula. Say what to deliver, not what the finished board does or which moves to make. Outside the task text, including in hints, describe what a block or control does or what happens on the board, so the player decides what to do and in what order. A whole-campaign test checks for action verbs at the start of goal sentences and for commands elsewhere.
 - Each word the game uses has one plain meaning, and the game defines the words it needs. A "block" is what the player places and pipes; the "board" is where a level's blocks go. A "pipe" carries a value, and a "port" is where a pipe meets a block. A port’s label gives a type and a pipe carries a value of that type, and text keeps the two apart. A block has no type: text gives a type to a port, a pipe or a value, such as the pair that leaves “pair”, never to the block itself.
-- Making a zone, or a single block, a blueprint puts the whole of it on a pipe, and what the pipe carries is called a function. Text says the pipe carries the zone or the function, not "the work".
+- A zone represents a function in Lean even when the board uses it in place. Explain what changes on the board: a blueprint puts the whole zone or a single block on a pipe, and a Build turns the function on the pipe back into a block. Distinguish rules about any zone from descriptions of the particular zone on screen.
 - Text says what each blueprint takes and sends out as the board shows it: one that holds another takes its own input and sends out the inner blueprint, a function, while one with two inputs takes both and sends out the result, though both have the same type.
 - The campaign is made of topics, and a topic of levels.
 - A level title is a short name, usually one to three words, for what the player builds, such as “Identity”, “Regroup”, “Red?” or “Not both”. The goal line gives the task, so the title need not. A title uses only words the player has met by then.
@@ -158,7 +158,7 @@ Use blank lines (`\n\n` in JSON) between paragraphs and backticks for types, for
 - `blueprint`: the Blueprint button.
 - `numerals` (optional, default false): the Number block, which makes a numeral. Numerals in the statement need no permission.
 
-The λ entry shows only with `lambda`, and only when the reference solution has more λ zones than the starting board. A newly placed campaign λ zone has one input. It starts as a blueprint in a job with `blueprint`, and in place otherwise. An in-place zone receives its inputs on pipes and delivers its result. Make blueprint on a block or a λ zone turns it into a function that takes the unpiped inputs the player would supply.
+The λ entry shows only with `lambda`, and only when the reference solution has more λ zones than the starting board. A newly placed campaign λ zone has one input. It starts as a blueprint in a job with `blueprint`, and in place otherwise. An in-place zone receives its inputs on pipes and delivers its result. Make blueprint on a block or a λ zone puts its function on a pipe. The function takes the unpiped inputs the player would supply.
 
 ## Scenes
 
