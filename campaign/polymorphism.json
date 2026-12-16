@@ -30,8 +30,7 @@
       "noInfer": ["Prod.mk 0", "Prod.mk 1"],
       "start": "Prod.mk (α := Nat) n b",
       "solution": "Prod.mk (α := Nat) (β := Bool) n b",
-      "values": [{ "n": "3", "b": "Bool.true" }, { "n": "5", "b": "Bool.false" }],
-      "outro": "The upper pipes supply the types that the two lower ports accept."
+      "values": [{ "n": "3", "b": "Bool.true" }, { "n": "5", "b": "Bool.false" }]
     },
     {
       "id": "pair_values",
@@ -45,8 +44,7 @@
       "noInfer": ["Prod.mk 0", "Prod.mk 1"],
       "start": "Prod.mk (α := Color) (β := Shape) _ _",
       "solution": "Prod.mk (α := Color) (β := Shape) c s",
-      "values": [{ "s": "Shape.arrow", "c": "Color.red" }, { "s": "Shape.square", "c": "Color.blue" }],
-      "outro": "`0–1` means both layers are active. The arrows change which ports you can use without moving any blocks."
+      "values": [{ "s": "Shape.arrow", "c": "Color.red" }, { "s": "Shape.square", "c": "Color.blue" }]
     },
     {
       "id": "switch",
@@ -58,7 +56,7 @@
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match b with\n  | Bool.false => _\n  | Bool.true => _",
       "solution": "match b with\n  | Bool.false => no\n  | Bool.true => yes",
-      "outro": "The same Match can route colors, shapes, or any two values of the same type. A function that takes a type input so it can work with different types is called polymorphic.",
+      "outro": "A function that takes a type input so it can work with different types is called polymorphic.",
       "leanNote": "In Lean, `α : Type` says the function takes a type as an input. The two values and the result all have that type."
     },
     {
@@ -95,8 +93,7 @@
       "values": [
         { "b": "Bool.true", "first": "Prod.mk Color.red Shape.arrow", "second": "Prod.mk Color.blue Shape.square" },
         { "b": "Bool.false", "first": "Prod.mk Color.red Shape.arrow", "second": "Prod.mk Color.blue Shape.square" }
-      ],
-      "outro": "A pair type works in “switch” like any other type, so each design’s color and shape are chosen together."
+      ]
     },
     {
       "id": "batch",
@@ -114,7 +111,7 @@
         { "n": "3", "s": "Shape.square", "stock": "Batch.copies 5 Shape.square" },
         { "n": "5", "s": "Shape.arrow", "stock": "Batch.copies 5 Shape.square" }
       ],
-      "outro": "Three arrows and three squares both have type `Batch 3`. The number changes the type; the shape doesn’t. A type that depends on a value this way is called a dependent type.",
+      "outro": "A type that depends on a value is called a dependent type. In `Batch 3`, that value is the length.",
       "leanNote": "`Batch n` is a dependent type: which type it is depends on a value, here the number `n`."
     },
     {
@@ -129,8 +126,7 @@
       "noInfer": ["switch 0", "Batch.copies 0", "Box.mk 0"],
       "start": "let n := switch _ b 3 5; Box.mk _ (Batch.copies n (switch _ b _ _))",
       "solution": "let n := switch Nat b 3 5; Box.mk n (Batch.copies n (switch Shape b Shape.arrow Shape.square))",
-      "values": [{ "b": "Bool.true" }, { "b": "Bool.false" }],
-      "outro": "A box of three and a box of five both have type `Box`. The switches follow the same rule at different heights: shapes on layer 0 take `Shape` on 1, and numbers on layer 1 take `Nat` on 2."
+      "values": [{ "b": "Bool.true" }, { "b": "Bool.false" }]
     }
   ],
   "scenes": [

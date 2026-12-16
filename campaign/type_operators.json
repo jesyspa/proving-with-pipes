@@ -26,8 +26,7 @@
         { "reply": "Sum.inl Unit.unit" },
         { "reply": "Sum.inr Shape.square" },
         { "reply": "Sum.inr Shape.arrow" }
-      ],
-      "outro": "In the empty case, `none` is the value on the pipe, not the lack of a pipe or a reply."
+      ]
     },
     {
       "id": "with_default",
@@ -65,7 +64,7 @@
       "highlights": ["Option"],
       "start": "Option _",
       "solution": "Option (Nat × Bool)",
-      "outro": "The order of the blocks decides what can be absent. Putting one `Option` around the whole pair type lets the whole report be absent, but never just its count. A function from types to types, like `Option`, is called a type operator."
+      "outro": "A function from types to types, like `Option`, is called a type operator."
     },
     {
       "id": "MaybeTwo",
@@ -75,8 +74,7 @@
       "statement": ": Type → Type",
       "allows": { "constants": ["Option", "Prod"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
       "start": "fun α => Option (_ × α)",
-      "solution": "fun α => Option (α × α)",
-      "outro": "`Type → Type` means a function that takes a type and returns a type."
+      "solution": "fun α => Option (α × α)"
     },
     {
       "id": "ReportTypes",
@@ -87,8 +85,7 @@
       "allows": { "constants": ["MaybeTwo", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "highlights": ["MaybeTwo"],
       "start": "Prod (MaybeTwo Nat) _",
-      "solution": "let report := MaybeTwo; Prod (report Nat) (report Bool)",
-      "outro": "Both Builds work on types: they say what a report can hold without making any readings."
+      "solution": "let report := MaybeTwo; Prod (report Nat) (report Bool)"
     },
     {
       "id": "TwoDeep",
@@ -98,8 +95,7 @@
       "statement": "(F : Type → Type) : Type → Type",
       "showNames": ["F"],
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
-      "solution": "fun α => F (F α)",
-      "outro": "The first Build gives a type that the second Build can take as input. For `Option` and `Nat`, those types are `Option Nat` and then `Option (Option Nat)`; for `MaybeTwo` and `Nat`, each reading of the outer pair is itself an optional pair."
+      "solution": "fun α => F (F α)"
     }
   ],
   "scenes": [

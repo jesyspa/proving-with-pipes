@@ -25,7 +25,7 @@
       "noInfer": ["Eq.refl 1"],
       "start": "Eq.refl _",
       "solution": "Eq.refl 5",
-      "outro": "Both sums run to `5`. A proof of `5 = 5` fits even though the two calculations look different."
+      "outro": "The next level asks how far a calculation can run when one input is still unknown."
     },
     {
       "id": "first_true",
@@ -36,8 +36,7 @@
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["both_true"],
       "noInfer": ["Eq.refl 1"],
-      "solution": "Eq.refl b",
-      "outro": "The two sides agree without a case split because the calculation itself ends at `b`."
+      "solution": "Eq.refl b"
     },
     {
       "id": "both_same",
@@ -47,8 +46,7 @@
       "statement": "(b : Bool) : both_true b b = b",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match b with\n  | Bool.false => Eq.refl _\n  | Bool.true => _",
-      "solution": "match b with\n  | Bool.false => Eq.refl _\n  | Bool.true => Eq.refl _",
-      "outro": "Each case knows which Bool `b` is, so “both true” can run there. One proof for each case covers every Bool."
+      "solution": "match b with\n  | Bool.false => Eq.refl _\n  | Bool.true => Eq.refl _"
     },
     {
       "id": "either_order",
@@ -66,8 +64,7 @@
       "kind": "theorem",
       "statement": "(a b : Bool) (h : both_true a b = Bool.true) : a = Bool.true",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "solution": "match a with\n  | Bool.false => h\n  | Bool.true => Eq.refl _",
-      "outro": "“refl” can’t prove `false = true`, but the Match turns the report into exactly that."
+      "solution": "match a with\n  | Bool.false => h\n  | Bool.true => Eq.refl _"
     }
   ],
   "scenes": [

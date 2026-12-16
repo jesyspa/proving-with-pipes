@@ -15,7 +15,6 @@
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "lamp _",
       "solution": "lamp arrow",
-      "outro": "You proved the lamp was on without looking at it. The sensor told you the arrow was red, and the rule connected the two facts.",
       "leanNote": "This step is called modus ponens. Lean writes the function first, followed by the proof it takes."
     },
     {
@@ -61,7 +60,7 @@
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Or.inl", "Or.inr"],
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
-      "outro": "Proving one side of an `∨` is enough: neither the arrow’s color nor the gate had to be known.",
+      "outro": "The next level starts with a proof of an “or” instead of asking you to make one.",
       "leanNote": "Lean calls “left” and “right” `Or.inl` and `Or.inr`."
     },
     {
@@ -73,7 +72,6 @@
       "allows": { "constants": ["Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "match signal with\n  | Or.inl a => sensor a\n  | Or.inr b => _",
       "solution": "match signal with\n  | Or.inl a => sensor a\n  | Or.inr b => lamp b",
-      "outro": "You proved the gate was open without finding out which signal opened it.",
       "leanNote": "This is proof by cases."
     },
     {
@@ -84,8 +82,7 @@
       "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun arrow => And.intro _ (gate _)",
-      "solution": "fun arrow => And.intro lamp (gate arrow)",
-      "outro": "You proved an “if” without proving that the arrow is red. Whoever uses the function supplies that proof and gets both reports back."
+      "solution": "fun arrow => And.intro lamp (gate arrow)"
     },
     {
       "id": "compose",
@@ -106,7 +103,6 @@
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun x => match x with\n  | And.intro a b => _",
       "solution": "fun x => match x with\n  | And.intro a b => gate a b",
-      "outro": "Both rules need the same evidence. Only the way it arrives has changed.",
       "leanNote": "Turning a function that takes its inputs one at a time into one on pairs is called uncurrying. The reverse is currying."
     },
     {
@@ -118,7 +114,7 @@
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "off _",
       "solution": "off on",
-      "outro": "Getting `False` from those two reports shows that they can’t both be right.",
+      "outro": "The next level uses the same clash to prove that an arrow can’t be red.",
       "leanNote": "Lean defines `¬p`, written `Not p`, as `p → False`."
     },
     {
@@ -130,7 +126,6 @@
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun a => _",
       "solution": "fun a => off (sensor a)",
-      "outro": "A red arrow would give you the two conflicting reports from the last level. That’s why the arrow can’t be red.",
       "leanNote": "This is modus tollens: if `p` implies `q` and `q` is false, then `p` is false too."
     },
     {
@@ -141,7 +136,7 @@
       "statement": "(p : Prop) (hp : p) : ¬¬p",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "solution": "fun hnp => hnp hp",
-      "outro": "Going back from `¬¬p` to `p` is a different problem."
+      "outro": "A later topic asks whether the two nots can be taken off again."
     },
     {
       "id": "explosion",
@@ -151,7 +146,6 @@
       "statement": "(p : Prop) (h : False) : p",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "nomatch h",
-      "outro": "The Match doesn’t make a proof of `p` out of nothing. Its result depends on the impossible `False` input.",
       "leanNote": "Logic books call this the principle of explosion, or ex falso quodlibet."
     },
     {
@@ -161,8 +155,7 @@
       "intro": "Here `p` and `q` can be completely unrelated. The two inputs say nothing about `q`, but they contradict each other about `p`.",
       "statement": "(p q : Prop) (hp : p) (hnp : ¬p) : q",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "solution": "nomatch hnp hp",
-      "outro": "There’s no situation in which both inputs can be supplied. That’s why this board works for any `q`."
+      "solution": "nomatch hnp hp"
     },
     {
       "id": "not_or_to_and_not",
@@ -217,7 +210,6 @@
       "highlights": ["Iff.mp", "Iff.mpr"],
       "start": "Iff.intro (fun (other : ¬Red) => fun lit => other _) (fun (off : ¬Lit) => _)",
       "solution": "Iff.intro\n  (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor lit))\n  (fun (off : ¬Lit) => fun red => off (Iff.mp sensor red))",
-      "outro": "Each direction of the new rule used the opposite direction of the old one.",
       "leanNote": "For a proof `h` of `p ↔ q`, Lean writes `Iff.mp h` for the implication `p → q` and `Iff.mpr h` for `q → p`."
     }
   ],

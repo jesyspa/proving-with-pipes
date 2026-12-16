@@ -34,7 +34,7 @@
       "solution": "Vec.cons Nat.zero x Vec.nil",
       "values": [{ "α": "Shape", "x": "Shape.triangle" }],
       "exampleLabels": ["One shape: triangle"],
-      "outro": "The empty row has length `0`. That number travels on {canvasLevel:1} because it helps determine the types on both sides of “cons”: length `0` in and length `1` out. A number in a type that specifies its length like this is called an index."
+      "outro": "The length in a row’s type is called an index."
     },
     {
       "id": "first_item",
@@ -129,8 +129,7 @@
         },
         { "α": "Shape", "β": "Color", "n": "0", "xs": "Vec.nil", "ys": "Vec.nil" }
       ],
-      "exampleLabels": ["Two shapes and two colors", "No shapes or colors"],
-      "outro": "The shared length is why the Match on `ys` needs no empty case when `xs` has a part."
+      "exampleLabels": ["Two shapes and two colors", "No shapes or colors"]
     },
     {
       "id": "unpair",

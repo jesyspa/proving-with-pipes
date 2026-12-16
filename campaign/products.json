@@ -57,8 +57,7 @@
       "allows": { "constants": ["Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["match", "Prod.mk"],
       "values": [{ "x": "Prod.mk Color.red Shape.square" }, { "x": "Prod.mk Color.yellow Shape.arrow" }],
-      "solution": "match x with\n  | Prod.mk c s => Prod.mk s c",
-      "outro": "The same two parts make a different type when their positions are reversed."
+      "solution": "match x with\n  | Prod.mk c s => Prod.mk s c"
     },
     {
       "id": "uncurry",
@@ -74,7 +73,7 @@
       ],
       "toolValues": ["Prod.mk Color.red Shape.arrow"],
       "solution": "fun p => match p with\n  | Prod.mk c s => f c s",
-      "outro": "The new blueprint changes how the parts arrive, not what the function does with them."
+      "outro": "The next level goes the other way: from a function that takes a pair to one that takes separate inputs."
     },
     {
       "id": "curry",
@@ -90,7 +89,6 @@
         { "f": "uncurry (fun c s => Image.stack (Image.paint c s) (Image.paint Color.yellow Shape.square))" }
       ],
       "toolValues": ["Color.red", "Shape.arrow"],
-      "outro": "This is the reverse of “Pair input”. A function can take its two inputs together or one at a time and still make the same image.",
       "leanNote": "Turning a function on pairs into one that takes its inputs separately is called currying. The reverse is uncurrying."
     },
     {
@@ -105,8 +103,7 @@
         { "x": "Prod.mk (Prod.mk Color.red Shape.arrow) 3" },
         { "x": "Prod.mk (Prod.mk Color.blue Shape.square) 2" }
       ],
-      "solution": "match x with\n  | Prod.mk p n => match p with\n    | Prod.mk c s => s",
-      "outro": "A part’s position in a pair tells the board where to find it, but not what it’s for."
+      "solution": "match x with\n  | Prod.mk p n => match p with\n    | Prod.mk c s => s"
     },
     {
       "id": "order_part",

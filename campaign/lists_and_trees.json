@@ -112,7 +112,7 @@
         }
       ],
       "exampleLabels": ["Wrap each number in some: [3, 0, 2]", "Wrap each number in some: []"],
-      "outro": "The type of the values can change, but their positions don’t. Using a function on each value this way is called mapping it over the list."
+      "outro": "Applying a function to each value in a list is called mapping it over the list."
     },
     {
       "id": "reverse",
@@ -219,8 +219,7 @@
           "ys": "List.cons (A := Bool) Bool.true (List.nil (A := Bool))"
         },
         { "α": "Nat", "β": "Bool", "xs": "List.cons (A := Nat) 9 (List.nil (A := Nat))", "ys": "List.nil (A := Bool)" }
-      ],
-      "outro": "The pairs come from matching positions, not every possible combination."
+      ]
     }
   ],
   "scenes": [

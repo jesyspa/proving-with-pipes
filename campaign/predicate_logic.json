@@ -15,7 +15,6 @@
       "noInfer": ["Build 0"],
       "start": "h _",
       "solution": "h 3",
-      "outro": "The same number tells the Build which arrow to use and sets the type of the proof the Build gives back: `Q 3`.",
       "leanNote": "A function that takes a value and returns a proposition about it is called a predicate. Here `Q` is a predicate on numbers."
     },
     {
@@ -27,8 +26,7 @@
       "allows": { "constants": ["Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true, "numerals": true },
       "start": "fun n => Or.inl (h _)",
       "noInfer": ["Build 0"],
-      "solution": "fun n => Or.inl (h n)",
-      "outro": "Whoever uses the function chooses the number, so the proof has to work for any of them. That’s what makes it a proof about every arrow."
+      "solution": "fun n => Or.inl (h n)"
     },
     {
       "id": "forall_trans",
@@ -50,7 +48,7 @@
       "solution": "Exists.intro 7 (h 7)",
       "start": "Exists.intro 7 _",
       "noInfer": ["Build 0"],
-      "outro": "The output says only that some arrow is red, not which one."
+      "outro": "In the next level, only one of the painted shapes has the second proof you need."
     },
     {
       "id": "witness",
@@ -72,8 +70,7 @@
       "statement": "(P : Nat → Prop) (Q : Prop) (he : ∃ n, P n) (h : ∀ n, P n → Q) : Q",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "match he with\n  | Exists.intro w k => _",
-      "solution": "match he with\n  | Exists.intro w k => h w k",
-      "outro": "The proof inside the case depended on `w`. The result `Q` doesn’t mention `w`, so it can leave the Match."
+      "solution": "match he with\n  | Exists.intro w k => h w k"
     },
     {
       "id": "match_exists",
@@ -83,8 +80,7 @@
       "statement": "(α : Type) (P Q : α → Prop) (h : ∃ x, P x ∧ Q x) : ∃ x, P x",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Exists.intro"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Exists.intro 2"],
-      "solution": "match h with\n  | Exists.intro w k => Exists.intro w (And.left k)",
-      "outro": "The shape has a name only inside the Match. The new proof can leave because it says some shape is painted without mentioning that name."
+      "solution": "match h with\n  | Exists.intro w k => Exists.intro w (And.left k)"
     },
     {
       "id": "not_exists",
@@ -114,8 +110,7 @@
       "allows": { "constants": ["Exists.intro"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Exists.intro 2"],
       "start": "match he with\n  | Exists.intro w k => _",
-      "solution": "match he with\n  | Exists.intro w k => Exists.intro (f w) (h w k)",
-      "outro": "You proved there was a red arrow without ever learning its number."
+      "solution": "match he with\n  | Exists.intro w k => Exists.intro (f w) (h w k)"
     }
   ],
   "scenes": [

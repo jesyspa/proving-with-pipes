@@ -31,8 +31,7 @@
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Sum.inl", "Sum.inr"],
       "solution": "Sum.inr c",
-      "values": [{ "c": "Color.yellow" }, { "c": "Color.blue" }],
-      "outro": "Putting a color on the right makes a whole `Shape ⊕ Color` value. No shape is sent with it."
+      "values": [{ "c": "Color.yellow" }, { "c": "Color.blue" }]
     },
     {
       "id": "fill_part",
@@ -96,8 +95,7 @@
       "statement": "(c : Color) : Color",
       "allows": { "constants": ["Color.red", "Color.blue", "Color.yellow"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match c with\n  | Color.red => Color.blue\n  | Color.blue => Color.red\n  | Color.yellow => Color.yellow",
-      "values": [{ "c": "Color.red" }, { "c": "Color.blue" }, { "c": "Color.yellow" }],
-      "outro": "A Match’s input type decides how many cases it has: two for `Bool`, three for `Color`."
+      "values": [{ "c": "Color.red" }, { "c": "Color.blue" }, { "c": "Color.yellow" }]
     },
     {
       "id": "nothing",
@@ -113,8 +111,7 @@
         { "b": "Bool.false", "s": "Shape.square" },
         { "b": "Bool.true", "s": "Shape.square" },
         { "b": "Bool.true", "s": "Shape.arrow" }
-      ],
-      "outro": "A reply saying “no shape” is a value on a pipe. It is different from a pipe that has not sent a reply at all."
+      ]
     },
     {
       "id": "regroup",
@@ -144,8 +141,7 @@
         { "x": "Sum.inr Color.blue", "y": "Sum.inl Shape.triangle" },
         { "x": "Sum.inr Color.red", "y": "Sum.inr Color.yellow" },
         { "x": "Sum.inl Shape.square", "y": "Sum.inr Color.blue" }
-      ],
-      "outro": "A Match can use what is inside a sum, or only tell which side arrived."
+      ]
     }
   ],
   "scenes": [

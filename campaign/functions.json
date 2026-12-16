@@ -102,8 +102,7 @@
       "intro": "The top picture is already piped. The lower picture needs the same color, and its “turn” needs the original shape.",
       "allows": { "constants": ["Image.paint", "Shape.turn", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Image.stack"],
-      "solution": "Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))",
-      "outro": "Piping a value to a second place doesn’t use it up: every pipe from a port carries the same value."
+      "solution": "Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))"
     },
     {
       "id": "zone_part",
@@ -343,8 +342,7 @@
       ],
       "intro": "The output wants a `Shape → Image`: a function that takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until the function is used.",
       "values": [{ "c": "Color.blue" }, { "c": "Color.red" }],
-      "toolValues": ["Shape.arrow"],
-      "outro": "The function leaves on a pipe. Whenever it gets a shape, it uses the color that came into this board."
+      "toolValues": ["Shape.arrow"]
     },
     {
       "id": "apply",
@@ -390,7 +388,7 @@
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "solution": "f c",
       "start": { "detached": "f c _" },
-      "outro": "Giving a function only its first input is called partial application. The new function remembers the color and still needs a shape."
+      "outro": "Giving a function some of its inputs and leaving the rest for later is called partial application."
     },
     {
       "id": "paint_any",
@@ -403,8 +401,7 @@
       "solution": "fun (c : Color) s => Image.stack (Image.paint c s) (Image.paint Color.yellow s)",
       "intro": "This blueprint already has a color input and both “paint” blocks. The blueprint’s + button, Add input, makes room for a shape that can feed both.",
       "highlights": ["input"],
-      "start": { "detached": "fun (c : Color) => Image.stack (Image.paint c _) (Image.paint Color.yellow _)" },
-      "outro": "The blueprint takes a color and a shape together. A Build could still give it just the color and get back a function waiting for the shape."
+      "start": { "detached": "fun (c : Color) => Image.stack (Image.paint c _) (Image.paint Color.yellow _)" }
     },
     {
       "id": "paint_blueprint",
@@ -430,7 +427,7 @@
       "allows": { "constants": ["Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "highlights": ["Nat.add"],
       "solution": "n + 5",
-      "outro": "In Products you can send a count and a shape together. In Sums the same pipe can carry either a count or a shape."
+      "outro": "In Products a pipe can carry a color and a shape together. In Sums it can carry either a color or a shape."
     }
   ],
   "scenes": [

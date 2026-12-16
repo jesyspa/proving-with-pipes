@@ -26,7 +26,7 @@
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match h with\n  | Eq.refl _ => _",
       "solution": "match h with\n  | Eq.refl _ => ha",
-      "outro": "Inside the case, `Fits b` became `Fits a`. You could use the original report without ever learning what either counter read.",
+      "outro": "Using a proof about one value as a proof about an equal value is called substitution.",
       "leanNote": "This is dependent pattern matching: the types in each case change to fit the pattern it handles."
     },
     {
@@ -36,8 +36,7 @@
       "kind": "theorem",
       "statement": "(α : Type) (a b : α) (h : a = b) : b = a",
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "solution": "match h with\n  | Eq.refl _ => Eq.refl a",
-      "outro": "The “refl” block that worked for `3` works for `a`, whatever its type."
+      "solution": "match h with\n  | Eq.refl _ => Eq.refl a"
     },
     {
       "id": "flip_rule",
@@ -49,7 +48,7 @@
       "highlights": ["Eq.symm"],
       "noInfer": ["Build 0"],
       "solution": "Eq.symm (h a)",
-      "outro": "Turning an equality around lets it fit into a longer chain of equalities."
+      "outro": "Next comes chaining equalities, where turning one around can make the links line up."
     },
     {
       "id": "chain_two",
@@ -81,7 +80,7 @@
       "start": "congrArg _ h",
       "noInfer": ["congrArg 4"],
       "solution": "congrArg boxes h",
-      "outro": "Any function gives equal results for equal inputs. That’s what “congrArg” proves."
+      "outro": "The next level uses equal outputs to link two equalities that don’t quite meet."
     },
     {
       "id": "congr_chain",

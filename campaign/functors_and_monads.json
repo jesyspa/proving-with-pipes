@@ -69,7 +69,7 @@
         "Nat option: step back from some 0",
         "Nat option: step back from none"
       ],
-      "outro": "The option from the function goes straight to the output. There’s no second layer of wrapping. That’s the operation called bind.",
+      "outro": "Chaining an option with a step that returns another option is called bind.",
       "leanNote": "Lean calls this `Option.bind`."
     },
     {
@@ -86,8 +86,7 @@
         { "step": "fun x => match x with | Nat.zero => Option.none | Nat.succ k => Option.some k", "n": "2" },
         { "step": "fun x => match x with | Nat.zero => Option.none | Nat.succ k => Option.some k", "n": "3" }
       ],
-      "exampleLabels": ["Step back from 2", "Step back from 3"],
-      "outro": "Bind runs the next step only when there’s a value for it."
+      "exampleLabels": ["Step back from 2", "Step back from 3"]
     },
     {
       "id": "pair_maybe",
@@ -104,8 +103,7 @@
         { "a": "Option.some 2", "b": "Option.some 5" },
         { "a": "Option.some 4", "b": "Option.none" },
         { "a": "Option.none", "b": "Option.some 5" }
-      ],
-      "outro": "Bind fits a step that returns an option. Making the pair can’t fail, so Map is enough for it."
+      ]
     },
     {
       "id": "all_or_nothing",
@@ -190,8 +188,7 @@
       "allows": { "constants": ["State.mk", "Prod.mk", "Nat.succ"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
       "highlights": ["State.mk"],
       "start": "State.mk (fun n => Prod.mk _ _)",
-      "solution": "State.mk (fun n => Prod.mk n (Nat.succ n))",
-      "outro": "A tick from 4 would report 4 and pass on 5. The blueprint can do that from any starting count."
+      "solution": "State.mk (fun n => Prod.mk n (Nat.succ n))"
     },
     {
       "id": "two_readings",
@@ -207,8 +204,7 @@
         { "meter": "State.mk (fun s => Prod.mk (s + s) (Nat.succ s))", "n": "4" },
         { "meter": "State.mk (fun s => Prod.mk (Nat.succ s) (s + s))", "n": "3" }
       ],
-      "exampleLabels": ["Start at 4: read double, count up one", "Start at 3: read one more, double the count"],
-      "outro": "Starting the second run from 4 again would give `(8, 8)`: the count has to be handed on."
+      "exampleLabels": ["Start at 4: read double, count up one", "Start at 3: read one more, double the count"]
     },
     {
       "id": "pass_count",
@@ -219,7 +215,7 @@
       "allows": { "constants": ["State.mk", "State.run"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "State.mk (fun s => match State.run first s with | Prod.mk x next => State.run (f x) _)",
       "solution": "State.mk (fun s =>\n  match State.run first s with\n  | Prod.mk x next => State.run (f x) next)",
-      "outro": "Handing the value to the step and the updated count to the next run is bind for `State`."
+      "outro": "This is bind for `State`. In the next level, Bind zone (State) passes the updated count along for you."
     },
     {
       "id": "count_twice",
@@ -231,7 +227,6 @@
       "highlights": ["tick"],
       "start": "pass_count _ _ tick (fun before => pass_count _ _ tick (fun after => _))",
       "solution": "pass_count _ _ tick (fun before =>\n  pass_count _ _ tick (fun after =>\n    State.mk (fun n => Prod.mk (Prod.mk before after) n)))",
-      "outro": "From count 4 the readings are 4 and 5, and the final count is 6.",
       "leanNote": "Handing back a value without changing the state is `pure` for `State`. Together with bind, it makes `State` a monad."
     },
     {
@@ -244,8 +239,7 @@
       "start": "match xs with\n  | List.nil => State.mk (fun s => Prod.mk List.nil s)\n  | List.cons h t => pass_count _ _ tick (fun n => _)",
       "solution": "match xs with\n  | List.nil => State.mk (fun s => Prod.mk List.nil s)\n  | List.cons h t =>\n    pass_count _ _ tick (fun n =>\n      pass_count _ _ (number_all α t) (fun rest => State.mk (fun s => Prod.mk (List.cons (Prod.mk n h) rest) s)))",
       "values": [{ "α": "Nat", "xs": "List.cons 7 (List.cons 2 List.nil)" }, { "α": "Nat", "xs": "List.nil" }],
-      "exampleLabels": ["Nat list: [7, 2]", "Nat list: []"],
-      "outro": "Starting from 4, `[7, 2]` gives `[(4, 7), (5, 2)]` and leaves the count at 6. An empty list leaves it at 4."
+      "exampleLabels": ["Nat list: [7, 2]", "Nat list: []"]
     }
   ],
   "scenes": [

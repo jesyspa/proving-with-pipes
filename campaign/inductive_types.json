@@ -47,8 +47,7 @@
           "i": "Image.stack (Image.paint Color.red Shape.square) (Image.paint Color.blue Shape.triangle)"
         },
         { "c": "Color.blue", "s": "Shape.square", "i": "Image.paint Color.red Shape.arrow" }
-      ],
-      "outro": "The outer stack has just two parts: the new shape on top and the old stack, intact below it."
+      ]
     },
     {
       "id": "swap_stack",
@@ -66,7 +65,7 @@
         { "i": "Image.paint Color.red Shape.arrow" },
         { "i": "Image.stack (Image.paint Color.blue Shape.triangle) (Image.paint Color.yellow Shape.square)" }
       ],
-      "outro": "A Match opens just the last construction step, not every piece inside it. “Stack” is a recursive constructor: it takes images to make an image. The constructor can nest even though this board never calls itself."
+      "outro": "“Stack” is a recursive constructor: it takes images to make an image."
     },
     {
       "id": "two_inks",
@@ -81,8 +80,7 @@
       "values": [
         { "upper": "Color.blue", "lower": "Color.red", "s": "Shape.arrow" },
         { "upper": "Color.yellow", "lower": "Color.blue", "s": "Shape.triangle" }
-      ],
-      "outro": "Constructors of one type can take different numbers and kinds of inputs."
+      ]
     },
     {
       "id": "print_design",
@@ -98,8 +96,7 @@
         { "d": "Design.solid Color.blue Shape.arrow", "fallback": "Color.yellow" },
         { "d": "Design.duo Color.blue Color.red Shape.arrow", "fallback": "Color.yellow" },
         { "d": "Design.duo Color.red Color.yellow Shape.triangle", "fallback": "Color.blue" }
-      ],
-      "outro": "Each case gets back exactly what its constructor stored."
+      ]
     },
     {
       "id": "packing_trays",
@@ -119,8 +116,7 @@
         },
         { "i": "Image.stack (Image.paint Color.blue Shape.triangle) (Image.paint Color.yellow Shape.square)" },
         { "i": "Image.paint Color.yellow Shape.arrow" }
-      ],
-      "outro": "This board opens only two levels of stacks, however deep a bundle goes."
+      ]
     }
   ],
   "scenes": [
