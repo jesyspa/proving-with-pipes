@@ -445,23 +445,25 @@
         },
         {
           "id": "b3",
-          "text": "A block does one step of work. “turn” gives a shape a quarter turn clockwise, so the arrow now points right.",
+          "text": "A pipe carries the arrow unchanged, so changing it takes a block. “turn” gives the arrow a quarter turn clockwise, so it now points right.",
           "board": {
             "statement": "(s : Shape) : Shape",
             "term": "Shape.turn s",
             "values": { "s": "Shape.arrow" },
             "play": "run"
-          }
+          },
+          "subject": { "at": "Shape.turn" }
         },
         {
           "id": "b4",
-          "text": "“paint” takes a `Color` such as red and a `Shape` such as an arrow. It sends out an `Image`: the arrow filled with red.",
+          "text": "Turning still gives a `Shape`, but a red arrow is an `Image`. The “paint” block makes it from red and an arrow on separate `Color` and `Shape` pipes.",
           "board": {
             "statement": "(c : Color) (s : Shape) : Image",
             "term": "Image.paint c s",
             "values": { "c": "Color.red", "s": "Shape.arrow" },
             "play": "run"
-          }
+          },
+          "subject": { "at": "Image.paint" }
         }
       ]
     },
@@ -493,7 +495,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A zone groups blocks so you can use them like a single block. Here the arrow enters the zone at the top, and the zone sends out an image of the arrow above its turned copy.",
+          "text": "Several blocks make the top image from the arrow. A zone groups them so they take the arrow and give one image, like a single block.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -595,7 +597,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Both functions turn and paint an arrow. On the left, the outer blueprint takes a color and sends out the inner blueprint; on the right, one blueprint has both inputs.",
+          "text": "If the color comes in before the shape, a Build can take the color now and give back a function that still needs a shape.",
           "board": {
             "statement": "(ink : Color) (s : Shape) : Image",
             "term": "let f := fun c => fun s => Image.paint c (Shape.turn s); let g := fun c s => Image.paint c (Shape.turn s); let h := f ink; Image.stack (h s) (g ink s)",
@@ -604,11 +606,15 @@
         },
         {
           "id": "b2",
-          "text": "The first Build on the left gets only red, so what leaves it is still a function of type `Shape → Image`. The Build below it gives that function the arrow."
+          "text": "On the left, the outer blueprint takes a color and sends out the inner blueprint. With red supplied, that inner function still has type `Shape → Image`."
         },
         {
           "id": "b3",
-          "text": "The Build on the right gets red and the arrow together. Both routes give the same picture: a red arrow pointing right."
+          "text": "On the right, one blueprint has both inputs, so its Build takes red and the arrow together."
+        },
+        {
+          "id": "same_image",
+          "text": "When the lower Build on the left gets the arrow, it gives the same image as the Build on the right: a red arrow pointing right."
         },
         {
           "id": "b4",

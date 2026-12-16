@@ -158,7 +158,7 @@
       "beats": [
         {
           "id": "b0",
-          "text": "A customer can request a particular shape or a particular color. The paint station has one pipe for requests, so it needs a type that can carry either."
+          "text": "One pipe needs to carry either a shape or a color. A `Shape` port only takes shapes, and a `Color` port only takes colors."
         },
         {
           "id": "b1",
@@ -168,7 +168,7 @@
         },
         {
           "id": "b2",
-          "text": "On the right of `⊕` is `Color`, so “right” puts yellow on that side. Both requests leave on a pipe of the same type.",
+          "text": "On the right of `⊕` is `Color`, so “right” puts yellow on that side. The output type is still `Shape ⊕ Color`.",
           "board": { "statement": ": Shape ⊕ Color", "term": "Sum.inr Color.yellow", "play": "run", "values": {} },
           "subject": { "at": "output", "callout": "Right: yellow" }
         }
@@ -182,7 +182,7 @@
       "short": [
         {
           "id": "s1",
-          "text": "A Match opens a `Shape ⊕ Color` request into two cases, one for each side. Here only the left case runs: its shape port gives the arrow to “paint”, and the station supplies red.",
+          "text": "“paint” needs a shape and a color separately, but a `Shape ⊕ Color` value holds only one. A Match opens each side in its own case: the left case adds red to the arrow.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -193,7 +193,7 @@
         },
         {
           "id": "s2",
-          "text": "A color request runs only the right case: its color port gives blue to “paint”, and the station supplies a square. The case that runs sends its image out of the Match.",
+          "text": "When blue comes in on the right, only the right case runs. It adds a square and sends out the blue square.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -206,7 +206,7 @@
       "beats": [
         {
           "id": "b3",
-          "text": "The request arrives on a `Shape ⊕ Color` pipe, but “paint” needs a shape and a color on separate pipes. A Match opens the request into two cases, one for each side.",
+          "text": "“paint” needs a shape and a color on separate pipes, but a `Shape ⊕ Color` value supplies only one. A Match opens the sum in two cases, one for each side.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -227,7 +227,7 @@
         },
         {
           "id": "b5",
-          "text": "A blue request runs only the right case, where the color port gives blue to “paint” and the station supplies a square. Whichever case runs sends its image out of the Match.",
+          "text": "With blue on the right, only the right case runs. The color port supplies blue and the “square” block supplies the shape, so a blue square comes out.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -245,7 +245,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "A `Bool` is a value that is either `false` or `true`. Here it is `false`.",
+          "text": "To choose how to paint the arrow, the Match only needs to know which case to run. The `Bool` value tells it which one: `false` or `true`.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
@@ -283,18 +283,19 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The cutter can be asked for a shape before one is ready. An output labeled `Shape` takes only shapes, so it has no way to take the reply “none”.",
+          "text": "If there is no shape to send, a `Shape` output has no value that can mean ‘no shape’.",
           "board": { "statement": ": Shape", "term": "_" },
           "subject": { "at": "output", "callout": "This port requires a shape" }
         },
         {
           "id": "unit_value",
-          "text": "`Unit` is a type with just one value. The “unit” block supplies it without taking any inputs.",
-          "board": { "statement": ": Unit", "term": "Unit.unit", "play": "run", "values": {} }
+          "text": "A sum could use one side for a shape and the other for ‘no shape’. That second meaning needs just one value, which the “unit” block supplies at type `Unit`.",
+          "board": { "statement": ": Unit", "term": "Unit.unit", "play": "run", "values": {} },
+          "subject": { "at": "Unit.unit" }
         },
         {
           "id": "b2",
-          "text": "Here that unit value arrives at the top. On the left of `Unit ⊕ Shape` it stands for a reply with no shape.",
+          "text": "On the left of `Unit ⊕ Shape`, the value of type `Unit` stands for ‘no shape’.",
           "board": {
             "statement": "(u : Unit) : Unit ⊕ Shape",
             "term": "Sum.inl u",
@@ -305,7 +306,7 @@
         },
         {
           "id": "b3",
-          "text": "When a shape is ready, it goes on the right. One output type now lets the cutter answer either way.",
+          "text": "On the right of that same type, the value carries a shape: here, an arrow.",
           "board": {
             "statement": "(s : Shape) : Unit ⊕ Shape",
             "term": "Sum.inr s",

@@ -127,7 +127,7 @@
       "beats": [
         {
           "id": "b0",
-          "text": "The “0” block needs no input: it makes the `Nat` for an empty tray.",
+          "text": "`Nat` is the type of the numbers 0, 1, 2 and so on. The “0” block starts that count without taking an input.",
           "board": { "statement": ": Nat", "term": "Nat.zero", "values": {} },
           "subject": { "at": "Nat.zero" }
         },
@@ -151,7 +151,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A Match on a `Nat` has one case for each of the two constructors. The “0” case has no ports, because the “0” block takes no input.",
+          "text": "To get the count before the last “+1”, a Match separates numbers made by “+1” from zero. The “0” case has no input to give back.",
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
@@ -187,7 +187,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "An arrow needs as many quarter turns as the count says. One “turn” on its own points the arrow right whether the order is for one turn or three.",
+          "text": "The count says how many quarter turns the arrow needs. One “turn” points it right whether the count is 1 or 3.",
           "board": {
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "Shape.turn s",
@@ -197,13 +197,13 @@
         },
         {
           "id": "b2",
-          "text": "Self runs this same board on the inputs you give it. With 3 at the top, the port in the “+1” case gives Self 2; feeding it the original 3 would just ask for three turns all over again.",
+          "text": "Three turns are two turns followed by one more. Self runs this same board on the smaller count of 2 to do the first two turns.",
           "board": {
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
             "values": { "n": "3", "s": "Shape.arrow" }
           },
-          "subject": { "at": "k" }
+          "subject": { "at": "Self" }
         },
         {
           "id": "b4",

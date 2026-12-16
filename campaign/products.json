@@ -175,10 +175,7 @@
       "before": "pack",
       "card": true,
       "beats": [
-        {
-          "id": "b1",
-          "text": "A paint station needs a color and a shape, but its delivery pipe can carry only one value at a time."
-        },
+        { "id": "b1", "text": "One pipe carries one value at a time. How can red and an arrow both travel on it?" },
         {
           "id": "b2",
           "text": "The “pair” block sends red and an arrow together as one value, a pair of type `Color × Shape`. This is a product type: its values are pairs with a color first and a shape second.",
@@ -200,7 +197,7 @@
       "short": [
         {
           "id": "s1",
-          "text": "A Match opens a pair into one case, which has a port for each part. Here the case sends the shape out and leaves the color unused.",
+          "text": "The input is a pair, but the output needs only the shape. A Match opens the pair in one case so the arrow can go out on its own.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",
@@ -213,7 +210,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Red and the arrow arrive together, but this station wants just the arrow. A Match opens the pair into a case, which has a port for each part: `c` for the color and `s` for the shape.",
+          "text": "Red and the arrow arrive as one pair, but the output needs just the arrow. A Match opens the pair in one case, with a port for each part.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",

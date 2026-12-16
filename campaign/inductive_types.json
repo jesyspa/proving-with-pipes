@@ -130,7 +130,7 @@
       "beats": [
         {
           "id": "definition",
-          "text": "The display already has a red square above a blue triangle. The station needs to add a yellow arrow without taking those two shapes apart."
+          "text": "The board needs to put a yellow arrow on top of a red square and a blue triangle without taking the existing stack apart."
         },
         {
           "id": "paint",
@@ -152,8 +152,8 @@
           "subject": { "at": "i" }
         },
         {
-          "id": "stack",
-          "text": "The rules for building values define an inductive type. For `Image` there are two such rules, called constructors: “paint” and “stack”.",
+          "id": "combine",
+          "text": "The whole stack fits the open `Image` port on “stack”. That second input goes below the yellow arrow in the result.",
           "board": {
             "statement": "(c : Color) (s : Shape) (i : Image) : Image",
             "term": "Image.stack (Image.paint c s) _",
@@ -162,7 +162,12 @@
               "s": "Shape.arrow",
               "i": "Image.stack (Image.paint Color.red Shape.square) (Image.paint Color.blue Shape.triangle)"
             }
-          }
+          },
+          "subject": { "at": "Image.stack" }
+        },
+        {
+          "id": "stack",
+          "text": "“paint” and “stack” are the two constructors for `Image`. A type defined by its constructors is an inductive type."
         }
       ]
     },
@@ -173,7 +178,7 @@
       "beats": [
         {
           "id": "paint_case",
-          "text": "An `Image` pipe alone does not say whether it carries a painted shape or a stack, so a Match on it has one case for each constructor.",
+          "text": "To swap the two parts of a stack but leave a single painted shape unchanged, the board needs to tell them apart. A Match gives each `Image` constructor its own case.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",

@@ -161,7 +161,7 @@
         },
         {
           "id": "above",
-          "text": "On {canvasLevel:1}, the `Nat` block just above “pair” gives it the type `Nat`, not the number `3`. A port takes a value on one layer and the type of that value on the next layer up.",
+          "text": "The same “pair” block can take different kinds of values because it takes their types on the layer above. On {canvasLevel:1}, the `Nat` block supplies the type of `3`, not the number itself.",
           "board": {
             "upper": true,
             "statement": "(n : Nat) (b : Bool) : Nat × Bool",
@@ -171,7 +171,7 @@
         },
         {
           "id": "missing",
-          "text": "The board usually works out the types from what’s connected. On the next board, `β` (beta) marks the type that still needs a pipe."
+          "text": "The board usually works out the types from the value pipes. On the next board, `β` (beta) marks the type port for the second value, which still needs a pipe."
         }
       ]
     },
@@ -182,7 +182,7 @@
       "beats": [
         {
           "id": "colors",
-          "text": "A printer has two inks on offer. With `true` at the Bool input, the Match passes red ink.",
+          "text": "This Match chooses between red and blue. With `true` at the `Bool` input, it gives red.",
           "board": {
             "statement": "(b : Bool) (x y : Color) : Color",
             "term": "match b with\n  | Bool.false => _\n  | Bool.true => x",
@@ -192,7 +192,7 @@
         },
         {
           "id": "shapes",
-          "text": "A cutter offers two shapes. With the same pipes and the same Bool, it passes an arrow instead of red ink.",
+          "text": "The same pipes can choose between an arrow and a square. With `true` at the `Bool` input, the Match gives the arrow.",
           "board": {
             "statement": "(b : Bool) (x y : Shape) : Shape",
             "term": "match b with\n  | Bool.false => _\n  | Bool.true => x",
@@ -229,12 +229,12 @@
       "beats": [
         {
           "id": "three",
-          "text": "An order form can send out the number `3` itself. The number is on layer 0; its type, `Nat`, is on layer 1.",
+          "text": "When the board gives the number `3` itself, the number is on layer 0 and its type, `Nat`, is on layer 1.",
           "board": { "upper": true, "statement": ": Nat", "term": "3", "values": {} }
         },
         {
           "id": "three_shapes",
-          "text": "An order for three shapes wants a batch, not a number. The `3` is now part of the output’s type, `Batch 3`.",
+          "text": "When the board gives three copies of a shape instead, `3` is part of the output type, `Batch 3`.",
           "board": {
             "upper": true,
             "statement": "(s : Shape) (stock : Batch 5) : Batch 3",
@@ -244,7 +244,7 @@
         },
         {
           "id": "count",
-          "text": "The `stock` input has the right shape and the wrong count: `Batch 5` won’t fit a `Batch 3` port.",
+          "text": "The input with five squares won’t fit the `Batch 3` port: the shape is the same, but the count changes the type.",
           "board": {
             "upper": true,
             "statement": "(s : Shape) (stock : Batch 5) : Batch 3",
@@ -267,7 +267,7 @@
       "beats": [
         {
           "id": "label",
-          "text": "A box has a count on its label and a batch inside. This label says `3`, but the available batch has five shapes.",
+          "text": "A `Box` takes a count and copies of a shape. Here the count is `3`, but the input has five copies.",
           "board": {
             "upper": true,
             "statement": "(stock : Batch 5) : Box",
@@ -277,7 +277,7 @@
         },
         {
           "id": "branch",
-          "text": "A label of `3` makes the empty port expect `Batch 3`.",
+          "text": "The count `3` makes the empty port expect `Batch 3`.",
           "board": {
             "upper": true,
             "statement": "(stock : Batch 5) : Box",
@@ -288,7 +288,7 @@
         },
         {
           "id": "box_type",
-          "text": "The output is labeled just `Box`: the number has to agree inside, but it isn’t part of the box’s type.",
+          "text": "The two inputs must agree on the count, but the output type is just `Box`, with no count in its type label.",
           "subject": { "at": "output" }
         }
       ]

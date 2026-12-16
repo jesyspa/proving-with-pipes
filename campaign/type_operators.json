@@ -109,7 +109,7 @@
         },
         {
           "id": "b2",
-          "text": "`Option Shape` says directly what a reply can hold: one shape or no shape. The “none” block makes the empty reply without a stand-in.",
+          "text": "`Option Shape` can hold a shape or no shape. Its “none” block makes the value with no shape, without a separate `Unit` value.",
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
@@ -119,7 +119,7 @@
         },
         {
           "id": "b3",
-          "text": "The “some” block makes the other kind of reply. It takes the square and sends `some square`, also of type `Option Shape`.",
+          "text": "The “some” block supplies the other possibility: it takes a square and gives `some square`, also of type `Option Shape`.",
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
@@ -136,20 +136,20 @@
       "beats": [
         {
           "id": "present",
-          "text": "A Match on `Option Nat` can open a reading if one arrives. With `some 2` at its input, the `some` case has a `Nat` port that sends `2` on to the display.",
+          "text": "The output needs a `Nat`, not an `Option Nat`. With `some 2` coming in, the `some` case of the Match gives `2` on a `Nat` port.",
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
-            "term": "match o with | Option.none => _ | Option.some reading => reading",
+            "term": "match o with | Option.none => _ | Option.some n => n",
             "values": { "d": "7", "o": "Option.some 2" }
           },
-          "subject": { "at": "reading" }
+          "subject": { "at": "n" }
         },
         {
           "id": "absent",
-          "text": "With `none` at the same input, the `none` case has no reading to give. The display still needs a `Nat`.",
+          "text": "When `none` comes in, that case has no number to give. The output still needs a `Nat`.",
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
-            "term": "match o with | Option.none => _ | Option.some reading => reading",
+            "term": "match o with | Option.none => _ | Option.some n => n",
             "values": { "d": "7", "o": "Option.none" }
           },
           "subject": { "at": "output" }
@@ -176,7 +176,7 @@
         },
         {
           "id": "each_some",
-          "text": "On the right, each reading has its own `some`.",
+          "text": "On the right, each part of the pair has its own `some`.",
           "subject": { "at": "readings", "callout": "A some for each part" }
         },
         {
@@ -196,7 +196,7 @@
         },
         {
           "id": "b2",
-          "text": "On the next board the result is a type, not a value.",
+          "text": "Where `Option` goes in the type decides whether one part or the whole pair can be missing. To change where it goes, the board makes a type instead of a number or a pair.",
           "board": { "statement": ": Type", "term": "Option Nat" },
           "subject": { "at": "output", "callout": "This port takes a type" }
         },
