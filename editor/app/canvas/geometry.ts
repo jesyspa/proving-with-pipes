@@ -13,6 +13,7 @@
 // for the work on the floor: its parts and inputs use a smaller scale.
 // A box keeps its part's own size; `held` gives it in its
 // holder's coordinates.
+import { numeral } from '../../../core/notation.ts';
 import { portKey } from '../../graph.ts';
 import type { Machine, NodeId, Wire } from '../../graph.ts';
 import type { Presentation, Pt, Rect, Size } from '../board.ts';
@@ -36,6 +37,8 @@ export const K = {
   TITLE_INSET: 9,
   ADD_PORT_SIZE: 18,
   ADD_PORT_INSET: 5,
+  BUILD_CONTROL: 14,
+  BUILD_CONTROL_ROOM: 28,
   PAD: 40, // a region's margin, wide enough for a wire
   BAND: 30, // layer 1's gutter beside and below the floor
   STEP_GUTTER: 36, // between a step's foot and the next step's tags
@@ -168,10 +171,25 @@ const rise = (part: PartInfo, s: PlugInfo) => part.shape === 'zone' ? 0 : Math.m
 export const topSockets = (part: PartInfo) => part.shape === 'zone' ? part.sockets.filter(s => s.socket?.kind === 'gap')
   : part.sockets.filter(s => s.socket?.kind !== 'fn' && s.socket?.kind !== 'motive').sort((a, b) => rise(part, b) - rise(part, a));
 
-// How far the input tags on a part's top edge reach above it.
+const NUMBER_STEP = 18, NUMBER_GAP = 4, NUMBER_TOP = NUMBER_STEP + 3;
+const hasNumberControls = (part: PartInfo) => part.kind === 'const' && !part.locked
+  && part.node.kind === 'const' && numeral(part.node.name);
+
+// Number controls stand above the body. Keep that strip free even when the
+// controls are temporarily hidden during a drag or at another layer.
+export function numberControls(part: PartInfo & Rect, unit = 1): Rect[] {
+  if (!hasNumberControls(part)) return [];
+  const x = part.x + part.w / 2 - (NUMBER_STEP + NUMBER_GAP / 2) * unit;
+  const y = part.y - NUMBER_TOP * unit, size = NUMBER_STEP * unit;
+  return [x, x + (NUMBER_STEP + NUMBER_GAP) * unit].map(x => ({ x, y, w: size, h: size }));
+}
+
+// How far the input tags and controls on a part's top edge reach above it.
 const headroom = (part: PartInfo) => {
   const sockets = topSockets(part);
-  return sockets.length ? K.PILL + rise(part, sockets[0]) * K.STEP : 0;
+  const controls = buildControlRoom(part) && sockets.length > 1 ? K.BUILD_CONTROL + 3 : 0;
+  return Math.max(sockets.length ? K.PILL + rise(part, sockets[0]) * K.STEP + controls : 0,
+    hasNumberControls(part) ? NUMBER_TOP + 1 : 0);
 };
 
 export function functionPort(wall: number, h: number, side: 'left' | 'right'): Rect {
@@ -228,14 +246,15 @@ const terraces = (part: PartInfo) => [...Map.groupBy(topSockets(part), s => rise
 // A step is only as wide as its tags.
 const stepWidth = (sockets: readonly PlugInfo[]) => K.STEP_ROOM + tagsWidth(sockets, true);
 
+const buildControlRoom = (part: PartInfo) => part.kind === 'build' && !part.locked ? K.BUILD_CONTROL_ROOM : 0;
 const blockTagsWidth = (part: PartInfo) =>
-  terraces(part).reduce((w, [up, sockets]) => w + (up ? stepWidth(sockets) : tagsWidth(sockets, true)), 0);
+  terraces(part).reduce((w, [up, sockets]) => w + (up ? stepWidth(sockets) : tagsWidth(sockets, true)), buildControlRoom(part));
 
 // Spare width goes to the inputs on the top edge, right of the steps.
 function blockTagLayout(part: PartInfo, w: number) {
   let left = 0;
   return terraces(part).flatMap(([up, sockets]) => {
-    if (!up) return inputTagLayout(sockets, { x: left, y: 0, w: w - left }, true);
+    if (!up) return inputTagLayout(sockets, { x: left, y: 0, w: w - left - buildControlRoom(part) }, true);
     const tags = inputTagLayout(sockets, { x: left + K.STEP_ROOM, y: -up * K.STEP, w: tagsWidth(sockets, true) }, true);
     left += stepWidth(sockets);
     return tags;

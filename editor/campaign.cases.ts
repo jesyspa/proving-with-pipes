@@ -12,17 +12,21 @@ import { readChapter, readManifest } from '../campaign/read.mjs';
 import { chapterProgram, goldenDir, goldens } from '../test-support/lean-goldens.ts';
 import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
+import type { Rect } from './app/board.ts';
 import { MAX_SCALE } from './app/camera.ts';
-import { arrange, context, findSpot, GRID, hasRoom, K, layerOfPart, layerRect } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, GRID, hasRoom, K, layerOfPart, layerRect, numberControls, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
-import { renderScene } from './app/canvas/render.ts';
+import { renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
+import { addPortControl, buildControls, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
 import type { Part, Scene } from './app/canvas/scene.ts';
+import { wireWidth } from './app/canvas/routing.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
 import { inline } from './app/interact/dialog.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
 import { boardGeometry, stageBoard } from './app/scenes/draw.ts';
-import { rootOf } from './graph.ts';
+import { portKey, rootOf } from './graph.ts';
+import { exampleInputs, wireValues } from './values.ts';
 import { addBlock, addWire, freshName } from './edit.ts';
 import { Shift, startMachine } from './level.ts';
 import { nextJobHint, starterParts } from './job-hint.ts';
@@ -236,13 +240,112 @@ test('a floor widens to hold the inputs that stand over Builds beside a blueprin
   checkTagRoom(game.scene, 'solved');
 });
 
-nightlyTest('every board in the campaign holds its port tags, in levels and scenes', () => {
+type LayoutGame = ReturnType<typeof deferredGame>;
+type BoardItem = { box: Rect; owner: Part; name: string };
+const touches = (a: Rect, b: Rect) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.05
+  && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.05;
+
+// Keep the work legible: a box, port tag, control or value cannot hide other
+// work. A wire may meet its own port and carry a badge on its own run.
+function checkBoardItems(scene: Scene, where: string, controls: BoardItem[] = []) {
+  const clear = (a: { box: Rect; name: string }, b: { box: Rect; name: string }) =>
+    assert.ok(!touches(a.box, b.box), `${where}: ${a.name} covers ${b.name}`);
+  const bodies = scene.nodes.filter(v => v.shape === 'block').flatMap(owner =>
+    [owner, ...stepsOf(owner).map(s => s.box)].map(box => ({ box, owner, name: `${owner.id} block` })));
+  const tags = scene.nodes.flatMap(owner => owner.plugs.flatMap(plug => plug.pill
+    ? [{ box: plug.pill, owner, name: `${owner.id}/${plug.key} tag` }] : []));
+  const titles = scene.nodes.flatMap(owner => {
+    if (owner.shape === 'block' || owner.kind === 'machine' || owner.kind === 'arm' || !owner.title) return [];
+    const { x, y, unit } = owner, h = K.NAME_FONT * unit;
+    return [{ box: { x: x + K.TITLE_INSET * unit, y: y + (K.TITLE * unit - h) / 2,
+      w: textW(owner.title, K.NAME_FONT) * unit, h }, owner, name: `${owner.id} title` }];
+  });
+  const items = [...bodies, ...tags, ...controls, ...titles];
+  for (const [i, a] of items.entries()) for (const b of items.slice(i + 1)) {
+    // Higher-layer tags can be part of their own block's stepped silhouette,
+    // and two sides of a pass-through port share one tag by design.
+    if (a.owner !== b.owner || controls.includes(b) || titles.includes(b)) clear(a, b);
+  }
+  return { items, clear };
+}
+
+function checkBoardClear(game: LayoutGame, where: string, route = true, requiredBadge?: string) {
+  if (route) game.refineRoutes();
+  const scene = game.scene.full ?? game.scene;
+  const controls = scene.nodes.flatMap(owner => {
+    const build = game.buildSteps(owner.id) && buildControls(owner), add = game.canAddPort(owner.id) && addPortControl(owner);
+    const boxes = [...(game.numberSteps(owner.id) ? numberControls(owner, owner.unit) : []),
+      ...(build ? [build.more, ...(build.less ? [build.less] : [])] : []), ...(add ? [add] : [])];
+    return boxes.map(box => ({ box, owner, name: `${owner.id} control` }));
+  });
+  const { items, clear } = checkBoardItems(scene, where, controls);
+  if (!route) return;
+  for (const { wire, path, info } of scene.wires) {
+    const a = plugOf(scene.byId.get(wire.from.node), 'outlet', portKey(wire.from.port))!;
+    const b = plugOf(scene.byId.get(wire.to.node), 'socket', portKey(wire.to.port))!;
+    const rad = (wireWidth(info.carries) + (info.tool ? 3 : 0)) * wireUnit(a, b) / 2;
+    for (const [i, q] of path.slice(1).entries()) {
+      const p = path[i];
+      const run = { name: `${wire.id} pipe`, box: { x: Math.min(p.x, q.x) - rad, y: Math.min(p.y, q.y) - rad,
+        w: Math.abs(p.x - q.x) + 2 * rad, h: Math.abs(p.y - q.y) + 2 * rad } };
+      for (const item of items) if (controls.includes(item) || item.owner.id !== wire.from.node && item.owner.id !== wire.to.node) clear(run, item);
+    }
+  }
+  const { machine, result, shift, i } = game;
+  for (const row of game.job.values ?? []) {
+    const inputs = exampleInputs(shift, i, game.job.statement, row);
+    const values = wireValues(machine, result.machines.at(-1)!, result.core, inputs, []);
+    const room = valueRoom(scene);
+    portValueTags(game.scene, values, PALETTES.light, room);
+    const sources: (string | undefined)[] = room.tags.map(() => undefined);
+    for (const wire of scene.wires) {
+      const value = values.get(wire.wire.id);
+      const markup = value === undefined ? '' : valueTag(wire, game.scene, value, PALETTES.light, room);
+      if (wire.wire.id === requiredBadge) assert.ok(markup, `${where}: the input pipe lost its value badge`);
+      if (markup) sources.push(`${wire.wire.from.node}|${portKey(wire.wire.from.port)}`);
+    }
+    for (const [i, box] of room.tags.entries()) {
+      const badge = { box, name: `value badge ${i}` };
+      for (const item of items) clear(badge, item);
+      for (const [j, box] of room.tags.slice(i + 1).entries()) clear(badge, { box, name: `value badge ${i + j + 1}` });
+      for (const run of room.runs) if (run.source !== sources[i]) clear(badge, { box: run.box, name: `${run.source} pipe` });
+    }
+  }
+}
+
+test('placing a Number on a pipe leaves its body, controls and value badges clear', () => {
+  const shift = new Shift({ id: 'step_room', title: 'Steps', intro: '', levels: [{
+    id: 'more', title: 'More', kind: 'def', statement: '(n : Nat) : Nat', start: 'Nat.add n 0',
+    solution: 'Nat.add n 5', values: [{ n: '3' }], allows: { constants: ['Nat.add'], numerals: true },
+  }] });
+  const game = deferredGame([shift]);
+  game.open(0, 0, true);
+  const root = rootOf(game.machine)!;
+  const input = game.machine.wires.find(w => w.from.node === root.id && w.from.port.kind === 'port')!;
+  checkBoardClear(game, 'opening', true, input.id);
+  const pipe = game.scene.full!.wires.find(w => w.wire.id === input.id)!;
+  assert.equal(game.place({ kind: 'const', name: '0' }, root.id,
+    { x: pipe.from.x, y: pipe.from.y + 85 }, { centerd: true }), undefined);
+  checkBoardClear(game, 'after placement', true, input.id);
+  game.arrange();
+  checkBoardClear(game, 'after tidying', true, input.id);
+});
+
+nightlyTest('campaign boards keep their tags in frame and their work clear', () => {
   const shifts = shiftFixtures(...readManifest().chapters, ...readManifest('sandbox/').chapters.map(file => `sandbox/${file}`));
   const game = deferredGame(shifts);
   for (const [c, shift] of shifts.entries()) {
     for (const [i, job] of shift.chapter.levels.entries()) {
       game.open(c, i, true);
-      checkTagRoom(game.scene, `${job.id} opening`);
+      const name = `${shift.chapter.id}/${job.id}`;
+      checkTagRoom(game.scene, `${name} opening`);
+      // The deep audit drains the router twice on every board. Nightly keeps
+      // the full route check for jobs with Number or Build controls.
+      const route = process.env.PIPES_ALL_LAYOUTS === '1' || !!job.allows.numerals
+        || game.scene.nodes.some(v => game.buildSteps(v.id));
+      checkBoardClear(game, `${name} opening`, route);
+      game.arrange();
+      checkBoardClear(game, `${name} tidied`, route);
       game.load(game.referenceBoard(game.machine));
       checkTagRoom(game.scene, `${job.id} solved`);
     }
@@ -250,7 +353,11 @@ nightlyTest('every board in the campaign holds its port tags, in levels and scen
       for (const beats of [scene.beats, scene.short ?? []]) {
         for (const [b, beat] of beats.entries()) {
           const board = stageBoard(beats, b);
-          if (board) checkTagRoom(boardGeometry(shift, shift.anchor(scene.before), board, { route: false }).scene, `${scene.id} ${beat.id}`);
+          if (!board) continue;
+          const layout = boardGeometry(shift, shift.anchor(scene.before), board, { route: false }).scene;
+          const where = `${shift.chapter.id}/${scene.id} ${beat.id}`;
+          checkTagRoom(layout, where);
+          checkBoardItems(layout.full ?? layout, where);
         }
       }
     }

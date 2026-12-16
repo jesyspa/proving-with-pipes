@@ -58,6 +58,16 @@ const openRoomWire = (id: string, a: Plug, b: Plug) => ({
   ...request(id, []), a, b, room: { x: 0, y: 0, w: 150, h: 150 },
 });
 
+test('placing a block against the stroke reroutes a pipe even when its centerline is clear', () => {
+  const routes = new Routes();
+  const first = { ...openRoomWire('pipe', plug(70, 10, 'bottom'), plug(70, 140, 'top')), width: wireWidth('data') };
+  routes.update([first]);
+  const straight = routes.path(first.id);
+  assert.ok(straight?.every(p => p.x === 70));
+  routes.update([{ ...first, obstacles: [{ box: { x: 71, y: 50, w: 40, h: 40 } }] }]);
+  assert.ok(routes.path(first.id)?.some(p => p.x < 70));
+});
+
 function checkBatchDetour(first: RouteRequest, second: RouteRequest, unchanged: string) {
   const crossing = (p: Pt[], q: Pt[]) => {
     const other = remember(q, second.width, second.a);

@@ -52,6 +52,7 @@ function stillFits(old: Entry, req: RouteRequest, keys: string[]) {
   const floor = room?.floor;
   if (floor && key(floor) !== key(old.room?.floor) && !inside(a.at, floor) && !inside(b.at, floor)
     && blocked(path, floor) && (!old.room?.floor || !blocked(path, old.room.floor))) return false;
+  const radius = (req.width + (a.spread ?? 0)) / 2;
   for (let i = 0; i < obstacles.length; i++) {
     if (old.obstacles.has(keys[i])) continue;
     const { box, terminal, rim } = obstacles[i];
@@ -59,8 +60,11 @@ function stillFits(old: Entry, req: RouteRequest, keys: string[]) {
       if (runsAlong(path, box)) return false;
       continue;
     }
-    // The lead can run out through its own tag, but the rest must clear it.
-    if (blocked(path, box, terminal === a ? 1 : 0, path.length - (terminal === b ? 3 : 2))) return false;
+    // A new block must clear the visible stroke, not just its centerline.
+    // The lead can still run out through its own tag.
+    if (!box.w || !box.h) continue;
+    const stroke = { x: box.x - radius, y: box.y - radius, w: box.w + 2 * radius, h: box.h + 2 * radius };
+    if (blocked(path, stroke, terminal === a ? 1 : 0, path.length - (terminal === b ? 3 : 2))) return false;
   }
   return true;
 }

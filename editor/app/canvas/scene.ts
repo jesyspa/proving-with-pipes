@@ -3,7 +3,7 @@
 import { portKey } from '../../graph.ts';
 import type { NodeId, Wire } from '../../graph.ts';
 import type { Pt, Rect } from '../board.ts';
-import { K, armChip, badgeRect, bordered, factor, fnPlug, functionAnchor, functionPort, inside, isBoxed, layerAt, outletPill, sheetOf, portType, resultPill, resultTyped, portText, tagText, tagAnchor, tagBox, topTagLayout, zonePortTags, blockersOf, cramped, hasLayers, stepWidths } from './geometry.ts';
+import { K, armChip, badgeRect, bordered, factor, fnPlug, functionAnchor, functionPort, inside, isBoxed, layerAt, numberControls, outletPill, sheetOf, portType, resultPill, resultTyped, portText, tagText, tagAnchor, tagBox, topTagLayout, zonePortTags, blockersOf, cramped, hasLayers, stepWidths } from './geometry.ts';
 import type { Ctx } from './geometry.ts';
 import type { PartInfo, PlugInfo, WireInfo } from './parts.ts';
 import { JOG, wireWidth, RIM, clearPath, remember, trackConflict } from './routing.ts';
@@ -46,6 +46,30 @@ export function dotCenter({ at, side, pill, badge, nudge = 0, unit = 1 }: Plug):
   return { x: at.x + nudge, y: at.y + (side === 'top' ? -1 : 1) * K.DOT_OUT * unit };
 }
 export interface WireView { wire: Wire; info: WireInfo; from: Pt; to: Pt; path: Pt[] }
+
+export function buildControls(v: Part) {
+  if (v.kind !== 'build' || v.locked) return;
+  const args = v.plugs.flatMap(q => q.socket?.kind === 'arg' && q.pill ? [{ q, index: q.socket.index }] : []);
+  const last = args.sort((a, b) => b.index - a.index)[0]?.q;
+  if (!last?.pill) return;
+  const { x, y, w, h } = last.pill, u = h / K.PILL, size = K.BUILD_CONTROL * u;
+  const end = Math.max(...args.map(({ q }) => q.pill!.x + q.pill!.w));
+  const more = { x: end + 12 * u, y: y + (h - size) / 2, w: size, h: size };
+  const less = args.length > 1 && !last.wired && !last.capped
+    ? { x: x + w - size, y: y - size - 2 * u, w: size, h: size } : undefined;
+  return { last, less, more };
+}
+
+export function addPortControl(v: Part): Rect | undefined {
+  if (v.locked || (v.kind !== 'lambda' && v.kind !== 'pi')) return;
+  const u = v.unit, w = K.ADD_PORT_SIZE * u;
+  return { x: v.x + headerWidth(v) - K.ADD_PORT_INSET * u - w, y: v.y + (K.TITLE * u - w) / 2, w, h: w };
+}
+
+export function boardControls(v: Part): Rect[] {
+  const build = buildControls(v), add = addPortControl(v);
+  return [...numberControls(v, v.unit), ...(build ? [build.more, ...(build.less ? [build.less] : [])] : []), ...(add ? [add] : [])];
+}
 export interface Scene {
   nodes: Part[]; // outermost first
   byId: Map<NodeId, Part>;
@@ -346,7 +370,8 @@ export function routedWires(scene: Scene, wires: readonly Wire[], routes: Routes
     const moved = new Map(moves.map(m => [m.v, m.tracks]));
     for (const { v, path, tracks: next } of moves) {
       const { from, to, a, b } = wireEnds(scene, v.wire)!;
-      if (!clearPath(path, a, b, wireObstacles(scene.nodes, scene.byId, from, a, to, b).obstacles)) return false;
+      const radius = (wireWidth(v.info.carries) * wireUnit(a, b) + (a.spread ?? 0)) / 2;
+      if (!clearPath(path, a, b, wireObstacles(scene.nodes, scene.byId, from, a, to, b).obstacles, undefined, radius)) return false;
       for (const [u, other] of tracks) {
         if (next.some(p => (moved.get(u) ?? other).some(q => trackConflict(p, q)))) return false;
       }
@@ -445,6 +470,7 @@ function wireObstacles(nodes: Part[], byId: Map<NodeId, Part>, from: Part, a: Pl
       box: { x: x - RIM, y: y - RIM, w: w + 2 * RIM, h: h + 2 * RIM }, rim: true as const,
     })));
     if (!open.has(v)) obstacles.push(...stepsOf(v).map(({ box }) => ({ box })));
+    obstacles.push(...boardControls(v).map(box => ({ box })));
     for (const q of v.plugs) {
       // Inside an unrelated container its own outline already protects these.
       const r = 6 * (q.unit ?? 1);

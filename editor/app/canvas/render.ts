@@ -5,10 +5,10 @@ import { CLOSED_START, FAR_END, OPEN_START, PRESET } from '../camera.ts';
 import type { Pt, Rect } from '../board.ts';
 import { portKey } from '../../graph.ts';
 import type { Selection } from '../view.ts';
-import { GRID as GRID_STEP, K, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
+import { GRID as GRID_STEP, K, numberControls, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
 import type { Area } from '../interact/placement.ts';
 import type { Aim } from '../state.ts';
-import { dotCenter, headerWidth, plugOf, route, stepsOf, wireUnit, shoulder } from './scene.ts';
+import { addPortControl, boardControls, buildControls, dotCenter, headerWidth, plugOf, route, stepsOf, wireUnit, shoulder } from './scene.ts';
 import { visibleFloor } from './framing.ts';
 import type { Part, Plug, Scene, WireView } from './scene.ts';
 import { sortName } from './parts.ts';
@@ -527,33 +527,32 @@ function grip(v: Part, o: DrawOpts, scale: number) {
 }
 
 function addPort(v: Part, o: DrawOpts) {
-  const w = ADD_PORT_SIZE, x = v.x + headerWidth(v) - ADD_PORT_INSET - w, y = v.y + (K.TITLE - w) / 2;
-  const refused = o.addPortRefusal?.(v.id);
-  return `<g data-addport="${esc(v.id)}" class="add-port" data-tip="${esc(refused ?? 'Add input')}" aria-label="Add input"${refused ? ' aria-disabled="true" opacity="0.45"' : ''}>${rect({ x, y, w, h: w }, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
+  const box = addPortControl(v);
+  if (!box) return '';
+  const { x, y, w } = box, refused = o.addPortRefusal?.(v.id);
+  return `<g data-addport="${esc(v.id)}" class="add-port" data-tip="${esc(refused ?? 'Add input')}" aria-label="Add input"${refused ? ' aria-disabled="true" opacity="0.45"' : ''}>${rect(box, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
     label('+', x + w / 2, y + w / 2, w, { fill: o.P.text, size: 14, anchor: 'middle' }) + '</g>';
 }
 
 function stepButtons(v: Part, o: DrawOpts, can: { less: boolean; more: boolean }) {
-  const w = 18, gap = 4, x = v.x + v.w / 2 - w - gap / 2, y = v.y - w - 3;
-  const one = (delta: -1 | 1, dx: number, text: string, on: boolean, name: string) =>
-    `<g data-stepnumber="${esc(v.id)}" data-delta="${delta}" class="add-port" data-tip="${name}"${on ? '' : ' aria-disabled="true" opacity="0.45"'}>${rect({ x: x + dx, y, w, h: w }, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
-    label(text, x + dx + w / 2, y + w / 2, w, { fill: o.P.text, size: 14, anchor: 'middle' }) + '</g>';
-  return one(-1, 0, '−', can.less, 'Decrease number') + one(1, w + gap, '+', can.more, 'Increase number');
+  return numberControls(v).map((box, i) => {
+    const { x, y, w } = box, on = i ? can.more : can.less;
+    return `<g data-stepnumber="${esc(v.id)}" data-delta="${i ? 1 : -1}" class="add-port" data-tip="${i ? 'Increase number' : 'Decrease number'}"${on ? '' : ' aria-disabled="true" opacity="0.45"'}>${rect(box, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
+      label(i ? '+' : '−', x + w / 2, y + w / 2, w, { fill: o.P.text, size: 14, anchor: 'middle' }) + '</g>';
+  }).join('');
 }
 
 function buildButtons(v: Part, o: DrawOpts, scene: Scene) {
-  const can = o.buildSteps?.(v.id);
-  if (!can) return '';
-  const last = v.plugs.find(q => q.socket?.kind === 'arg' && q.socket.index === can.count - 1);
-  if (!last?.pill || shadeOf(scene.range, last.layer)) return '';
-  const { x, y, w, h } = last.pill, end = x + w;
-  const next = Math.max(...v.plugs.flatMap(q => q.socket?.kind === 'arg' && q.pill ? [q.pill.x + q.pill.w] : []));
-  const at = (delta: -1 | 1, cx: number, cy: number, glyph: string, enabled: boolean) =>
-    `<g data-stepbuild="${esc(v.id)}" data-delta="${delta}" class="add-port" data-tip="${delta < 0 ? 'Remove last input' : 'Add input'}"${enabled ? '' : ' aria-disabled="true" opacity="0.45" pointer-events="none"'}>` +
-    rect({ x: cx - 11, y: cy - 11, w: 22, h: 22 }, 'fill="transparent"') +
-    rect({ x: cx - 7, y: cy - 7, w: 14, h: 14 }, `rx="${delta < 0 ? 7 : 4}" fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5"`) +
-    label(glyph, cx, cy, 14, { fill: o.P.text, size: 13, anchor: 'middle' }) + '</g>';
-  return (can.less ? at(-1, end - 2, y, '×', true) : '') + at(1, next + 19, y + h / 2, '+', can.more);
+  const can = o.buildSteps?.(v.id), controls = buildControls(v);
+  if (!can || !controls || shadeOf(scene.range, controls.last.layer)) return '';
+  const at = (delta: -1 | 1, box: Rect, glyph: string, enabled: boolean) => {
+    const { x, y, w, h } = box, cx = x + w / 2, cy = y + h / 2;
+    return `<g data-stepbuild="${esc(v.id)}" data-delta="${delta}" class="add-port" data-tip="${delta < 0 ? 'Remove last input' : 'Add input'}"${enabled ? '' : ' aria-disabled="true" opacity="0.45" pointer-events="none"'}>` +
+      rect({ x: cx - 11, y: cy - 11, w: 22, h: 22 }, 'fill="transparent"') +
+      rect(box, `rx="${delta < 0 ? 7 : 4}" fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5"`) +
+      label(glyph, cx, cy, w, { fill: o.P.text, size: 13, anchor: 'middle' }) + '</g>';
+  };
+  return (can.less && controls.less ? at(-1, controls.less, '×', true) : '') + at(1, controls.more, '+', can.more);
 }
 
 function armDivider(left: Part, right: Part, P: Palette) {
@@ -588,19 +587,27 @@ const sourceOf = (w: WireView) => `${w.wire.from.node}|${portKey(w.wire.from.por
 
 // What the value tags of a board have to keep clear of: plugs and their tags,
 // blocks, headers and whole blueprint sheets, then each value tag as it is placed.
-export function valueRoom(scene: Scene) {
+export function valueRoom(scene: Scene, crossings = hops(scene.wires)) {
   const taken = scene.nodes.flatMap(v => [
     ...v.plugs.flatMap(q => {
       const at = dotCenter(q), r = K.PLUG_R * (q.unit ?? 1);
       return [{ x: at.x - r, y: at.y - r, w: 2 * r, h: 2 * r }, ...(q.pill ? [q.pill] : [])];
     }),
-    ...(v.shape === 'block' ? [v] : v.kind === 'machine' ? [] : v.chip ? [v.chip] : [{ x: v.x, y: v.y, w: headerWidth(v), h: K.TITLE * v.unit }]),
+    ...(v.shape === 'block' ? [v, ...stepsOf(v).map(s => s.box)] : v.kind === 'machine' ? [] : v.chip ? [v.chip] : [{ x: v.x, y: v.y, w: headerWidth(v), h: K.TITLE * v.unit }]),
     ...(v.sheet ? [v.sheet] : []),
+    ...boardControls(v),
   ]);
-  const runs = scene.wires.flatMap(w => w.path.slice(1).map((b, i) => {
-    const a = w.path[i];
-    return { source: sourceOf(w), box: { x: Math.min(a.x, b.x) - 2, y: Math.min(a.y, b.y) - 2, w: Math.abs(b.x - a.x) + 4, h: Math.abs(b.y - a.y) + 4 } };
-  }));
+  const runs = scene.wires.flatMap(w => {
+    const source = sourceOf(w), over = crossings.get(w.wire.id);
+    // Use the full-size stroke; a wire on a statement layer may be smaller.
+    const r = (wireWidth(w.info.carries) + (w.info.tool ? 3 : 0)) / 2;
+    return w.path.slice(1).flatMap((b, i) => {
+      const a = w.path[i];
+      const straight = { x: Math.min(a.x, b.x) - r, y: Math.min(a.y, b.y) - r, w: Math.abs(b.x - a.x) + 2 * r, h: Math.abs(b.y - a.y) + 2 * r };
+      const curves = (over?.[i] ?? []).map(x => ({ x: x - HOP - r, y: a.y - HOP - r, w: 2 * (HOP + r), h: HOP + 2 * r }));
+      return [straight, ...curves].map(box => ({ source, box }));
+    });
+  });
   const floor = scene.nodes[0] && visibleFloor(scene.nodes[0]);
   return { taken, runs, floor, tags: [] as Rect[], marks: [] as { source: string; at: Pt }[] };
 }
@@ -610,13 +617,16 @@ const onPath = (path: readonly Pt[], p: Pt) => path.slice(1).some((b, i) => {
   return p.x >= Math.min(a.x, b.x) - 1 && p.x <= Math.max(a.x, b.x) + 1 && p.y >= Math.min(a.y, b.y) - 1 && p.y <= Math.max(a.y, b.y) + 1;
 });
 
-// The first of some places for a value tag that is clear of the board, taking
-// the one that hides least of the other values and of other wires.
-function clearSpot(boxes: readonly { box: Rect; at: Pt }[], room: ReturnType<typeof valueRoom>, source: string) {
-  const hidden = (box: Rect) => room.tags.reduce((sum, r) => sum + covered(box, r), 0)
-    + room.runs.reduce((sum, r) => sum + (r.source === source ? 0 : covered(box, r.box)), 0);
-  const clear = boxes.filter(({ box }) => !room.taken.some(r => covered(box, r) > 0));
-  return clear.length ? clear.reduce((best, next) => hidden(next.box) < hidden(best.box) ? next : best) : undefined;
+const tagStroke = ({ x, y, w, h }: Rect): Rect => ({ x: x - 1, y: y - 1, w: w + 2, h: h + 2 });
+
+// A badge can sit on its own pipe but never obscure other work.
+function clearSpot(boxes: readonly { box: Rect; at: Pt }[], room: ReturnType<typeof valueRoom>, source?: string) {
+  return boxes.find(({ box: drawn }) => {
+    const box = tagStroke(drawn);
+    return !room.taken.some(r => covered(box, r) > 0)
+      && !room.tags.some(r => covered(box, tagStroke(r)) > 0)
+      && !room.runs.some(r => r.source !== source && covered(box, r.box) > 0);
+  });
 }
 
 const inside = (r: Rect, floor: Rect, gap = 0) => r.x >= floor.x + gap && r.y >= floor.y + gap
@@ -673,7 +683,7 @@ export function portValueTags(scene: Scene, values: ReadonlyMap<string, string>,
     const places = around({ x: q.at.x, y: q.at.y + 8 + h / 2 }, look);
     if (q.pill) for (const x of [q.pill.x + q.pill.w + 6, q.pill.x - 6 - width])
       places.push({ box: { x, y: q.pill.y + (q.pill.h - h) / 2, w: width, h }, at: q.at });
-    const spot = clearSpot(places.filter(({ box }) => !room.runs.some(r => covered(box, r.box) > 0)), room, key);
+    const spot = clearSpot(places, room);
     if (!spot) return '';
     room.tags.push(spot.box);
     return valueBox(key, spot.box, look, P.edge, P);
@@ -801,7 +811,7 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
     const tube = group.length > 1 ? group.map(w => pathData(w.path, crossings.get(w.wire.id))).join('') : undefined;
     for (const [i, w] of group.entries()) wires += drawWire(w, scene, o, crossings.get(w.wire.id), i ? '' : tube);
   }
-  const room = valueRoom(full);
+  const room = valueRoom(full, crossings);
   let values = o.values ? `<g class="zoom-detail" pointer-events="none">${portValueTags(scene, o.values, o.P, room)}</g>` : '';
   for (const w of full.wires) {
     const value = o.values?.get(w.wire.id);

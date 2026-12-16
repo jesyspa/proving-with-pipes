@@ -127,8 +127,9 @@ export function* routeSteps(a: Lead, b: Lead, width: number, obstacles: Obstacle
   const clearance = 2 + width * 1.5;
   const hasBareLead = !obstacles.some(o => o.terminal === a) || !obstacles.some(o => o.terminal === b);
   tracks = mergeTracks(tracks);
-  const attempts = [[width / 2 + 1, 0, room], [0, 0, room]] as const;
-  const preferred = [[width / 2 + 1, 15, room]] as const;
+  const pad = (width + (a.spread ?? 0)) / 2 + 1;
+  const attempts = [[pad, 0, room], [0, 0, room]] as const;
+  const preferred = [[pad, 15, room]] as const;
   const unbounded = [[0, 0, undefined]] as const;
   const lateral = a.side === 'left' || a.side === 'right';
   // Carry a lateral outlet past its tag before turning down the block's side.
@@ -265,13 +266,13 @@ export const straighten = (path: Pt[], a: Lead, b: Lead, width: number, boxes: O
 
 // Whether a path stays off blocks and does not run along a rim; its two ends
 // leave their own part.
-export function clearPath(points: Pt[], a: Lead, b: Lead, boxes: Obstacle[], room?: Rect): boolean {
+export function clearPath(points: Pt[], a: Lead, b: Lead, boxes: Obstacle[], room?: Rect, pad = 0): boolean {
   return points.slice(1).every((q, i) => {
     const r = run(points[i], q), last = i === points.length - 2;
     if (room && !(inBox(points[i], room) || !i) && !(inBox(q, room) || last)) return false;
     return !boxes.some(o => o.rim
       ? onRim(r.axis, r.lane, o.box) && (r.axis ? overlap(r.lo, r.hi, o.box.y, o.box.y + o.box.h) : overlap(r.lo, r.hi, o.box.x, o.box.x + o.box.w)) > epsilon
-      : !(i === 0 && o.terminal === a) && !(last && o.terminal === b) && !!o.box.w && !!o.box.h && intersects(r, o.box));
+      : !(i === 0 && o.terminal === a) && !(last && o.terminal === b) && !!o.box.w && !!o.box.h && intersects(r, pad ? grow(o.box, pad) : o.box));
   });
 }
 
@@ -283,7 +284,7 @@ function dejog(path: Pt[], a: Lead, b: Lead, width: number, boxes: Obstacle[], t
     }
     return n;
   };
-  const clear = (points: Pt[]) => clearPath(points, a, b, boxes, room)
+  const clear = (points: Pt[]) => clearPath(points, a, b, boxes, room, (width + (a.spread ?? 0)) / 2)
     && remember(points, width, a).every(p => tracks.every(t => !trackConflict(p, t)));
   // An end keeps its direction and enough of its run to be seen.
   const leads = (points: Pt[]) => [[path[0], path[1], points[0], points[1]], [path.at(-1)!, path.at(-2)!, points.at(-1)!, points.at(-2)!]]
