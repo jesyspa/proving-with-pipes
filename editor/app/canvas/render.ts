@@ -363,7 +363,7 @@ const outlineOf = (q: Plug, P: Palette) => needsWire(q) ? P.open : q.error && !q
 const zoomDetail = (markup: string) => `<g class="zoom-detail">${markup}</g>`;
 
 // A port tag; see `tagOutline` for its shape.
-function drawPill(q: Plug, o: DrawOpts, kind: string, typed: boolean, inner: boolean) {
+function drawPill(q: Plug, o: DrawOpts, kind: string, typed: boolean, inner: boolean, passthrough: boolean) {
   const { P } = o;
   if (!q.pill || q.text === undefined) return '';
   const stroke = outlineOf(q, P) ?? (kind === 'proof' ? P.pipe : kind === 'type' ? P.type : P.belt);
@@ -374,7 +374,7 @@ function drawPill(q: Plug, o: DrawOpts, kind: string, typed: boolean, inner: boo
     return rect(q.pill, 'data-plug-hit="" fill="transparent"') +
       `<path d="M${n(wall.x)} ${n(wall.y)}L${n(q.at.x)} ${n(q.at.y)}" stroke="${stroke}" stroke-width="3"/>`;
   }
-  const outline = `<path data-plug-hit="" d="M${tagOutline(q.pill, side, 1, boxed, !!q.tag).map(p => `${n(p.x)} ${n(p.y)}`).join('L')}Z" fill="${P.pillFill}" stroke="${stroke}" stroke-width="1.8"/>`;
+  const outline = `<path data-plug-hit="" d="M${tagOutline(q.pill, side, 1, boxed, passthrough && !!q.tag).map(p => `${n(p.x)} ${n(p.y)}`).join('L')}Z" fill="${P.pillFill}" stroke="${stroke}" stroke-width="1.8"/>`;
   // A stem, or a type socket reserved for the open zoom's inset, draws no box.
   const compartment = !q.tag?.typeSocket && !typed ? ''
     : rect(box, `data-plug-hit="" fill="transparent" stroke="${stroke}" stroke-width="1.8"`);
@@ -476,7 +476,7 @@ function drawOwnPlug(v: Part, q: Plug, o: DrawOpts, inset?: Inset): string {
     const bottom = q.side === 'left' ? x : x + w - K.SLANT;
     const wall = q.side === 'left' ? x + w : x;
     s += `<path data-plug-hit="" d="M${n(wall)} ${n(y)}H${n(top)}L${n(bottom)} ${n(y + h)}H${n(wall)}Z" fill="${P.pillFill}" stroke="${outlineOf(q, P) ?? (kind === 'type' ? P.type : P.belt)}" stroke-width="1.7"/>`;
-  } else if (q.pill) s += drawPill(q, o, kind, typed, v.kind !== 'machine' && q.outlet?.kind !== 'out');
+  } else if (q.pill) s += drawPill(q, o, kind, typed, v.kind !== 'machine' && q.outlet?.kind !== 'out', v.kind !== 'machine');
   if (typed) s += typeTerminal(v, q, P, inset!.unit);
   // The badge shows a dot only while a wire ends there or one is missing.
   const dot = dotCenter(q);

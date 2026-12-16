@@ -15,6 +15,19 @@ const apply = 'Nat.succ n';
 const blueprint = 'let f := fun x => Nat.succ x; f n';
 const draw = (board: Parameters<typeof drawBoard>[2]) => drawBoard(flat, 0, board, PALETTES.light);
 
+test('board ports stay one-way while zone boundary tags show pass-through', () => {
+  const board = { statement, term: blueprint };
+  const { machine } = flat.sceneBoard(0, board);
+  const root = machine.nodes.find(n => n.kind === 'machine')!;
+  const zone = machine.nodes.find(n => n.kind === 'lambda')!;
+  const { markup } = draw(board);
+  const vertices = (id: string) => [...markup.matchAll(/<g data-(?:outlet|socket)="([^"]+)" class="plug">([\s\S]*?)<\/g>/g)]
+    .filter(([, key]) => key.startsWith(`${id}|`))
+    .flatMap(([, , body]) => [...body.matchAll(/<path data-plug-hit="" d="([^"]+)"/g)].map(([, d]) => points(d).length));
+  assert.deepEqual(vertices(root.id).filter(n => n >= 4).sort(), [4, 4]);
+  assert.deepEqual(vertices(zone.id).filter(n => n >= 4).sort(), [5, 5]);
+});
+
 test('focus spotlights an input with what it feeds, or the output', () => {
   const lit = (focus: string[]) => {
     const { markup } = draw({ statement, term: apply, focus });
