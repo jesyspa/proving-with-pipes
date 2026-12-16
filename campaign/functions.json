@@ -506,7 +506,7 @@
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["x"]
+            "focus": ["s"]
           },
           "bubble": { "text": "Shape for the zone", "ports": ["s"] }
         },
