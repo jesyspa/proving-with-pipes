@@ -76,7 +76,7 @@ export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], car
   const boards = beats.map(({ id, subject }, b) => {
     const board = stageBoard(beats, b, card);
     if (!board) return;
-    const key = JSON.stringify([board.statement, board.term, !!board.spelledOut, !!board.upper]);
+    const key = JSON.stringify([board.statement, board.term, !!board.spelledOut, !!board.upper, board.values !== undefined]);
     let geometry = measured.get(key);
     if (!geometry) {
       const built = boardGeometry(shift, i, board, { route: false });

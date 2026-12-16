@@ -80,11 +80,19 @@ test('adjacent input tags can line up with both sockets without touching each ot
   assert.ok(a.x + a.w + 2 < b.x);
 });
 
-test('a tall scene reserves a straight result run for its value badge', () => {
+test('a tall scene fits the extra result room when an example appears', () => {
   const board = { statement, term: Array.from({ length: 5 }).reduce<string>(term => `Nat.succ (${term})`, 'n'), values: { n: '3' } };
-  const { scene, root } = boardGeometry(flat, 0, board);
+  const { scene, root, frame } = boardGeometry(flat, 0, board);
   const out = scene.wires.find(w => w.wire.to.node === root.id && w.wire.to.port.kind === 'result')!;
   assert.ok(draw(board).markup.includes(`data-value="${out.wire.id}"`));
+  const layout = sceneLayout(flat, 0, [
+    { id: 'plain', text: '', board: { ...board, values: undefined } },
+    { id: 'example', text: '', board },
+  ]);
+  const [plain, example] = layout.beats;
+  assert.ok(plain && example);
+  assert.ok(plain.floor.h < example.floor.h);
+  assert.ok(fits(frame, example.viewBox));
 });
 
 test('routing an off-column inlet keeps the rendered dock fixed across zooms', () => {
