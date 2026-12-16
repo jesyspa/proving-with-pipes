@@ -15,7 +15,8 @@ import { setupHint } from './interact/hint.ts';
 import { setupKeyboard } from './interact/keyboard.ts';
 import { setupLayerRange } from './interact/layer-range.ts';
 import { setupPalette } from './interact/palette.ts';
-import { renderJob, renderProgress } from './interact/panel.ts';
+import { renderJob, renderProgress, renderIntro } from './interact/panel.ts';
+import { inline } from './interact/dialog.ts';
 import { setupPlaytest } from './interact/playtest.ts';
 import { setupProblems } from './interact/problems.ts';
 import { setupRefusal } from './interact/refusal.ts';
@@ -296,15 +297,14 @@ function main() {
   function showIntro() {
     const goal = $('job-target').querySelector('p');
     if (!goal || authoring || game.job.title === 'Sandbox') return hideIntro();
-    intro.querySelector('h2')!.textContent = game.job.title;
-    intro.querySelector('p')!.textContent = goal.textContent;
+    renderIntro(intro, game.job.title, goal);
     intro.classList.add('shown');
     clearTimeout(introTimer);
     introTimer = window.setTimeout(hideIntro, 6000);
   }
   function prepareBoard() {
     hideIntro(); leanPanel.close(); hover.reset();
-    toolbar.reset(); palette.reset(); palette.draw(); $('job-title').textContent = game.job.title; renderJob(game, $('job')); behavior.open();
+    toolbar.reset(); palette.reset(); palette.draw(); $('job-title').innerHTML = inline(game.job.title); renderJob(game, $('job')); behavior.open();
     layerRange.draw();
     // Measure the destination panels before its scene takes the screen.
     ctx.refresh();

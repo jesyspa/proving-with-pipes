@@ -558,6 +558,8 @@ body:has(dialog:modal) #level-intro { display: none; }
 #level-intro > div { max-width: min(36rem, 90vw); padding: 20px 28px; border-radius: 8px; background: color-mix(in srgb, var(--panel) 94%, transparent); box-shadow: 0 4px 18px rgb(0 0 0 / .3); }
 #level-intro h2 { margin: 0; font-size: var(--fs-xl); }
 #level-intro p { margin: 8px 0 0; font-size: var(--fs-l); }
+#level-intro p b { font-weight: inherit; }
+#level-intro code { font-family: var(--mono); background: var(--btn); padding: 0 3px; border-radius: 2px; }
 
 /* Pictures of shapes, colors and painted parts: the outline follows the text color. */
 :root { --paint-metal: #a9b0ad; --paint-red: #d64a3a; --paint-blue: #2a4f9e; --paint-yellow: #f2d33a; }

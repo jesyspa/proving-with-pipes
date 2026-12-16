@@ -32,9 +32,24 @@ const inline = (text) => text.split(/`([^`\n]+)`/g).map((part, i) => i % 2
   ? `<code class="lean-code${part.length <= SHORT ? ' whole' : ''}">${esc(part)}</code>` : esc(part).replace(/\n/g, ' ')).join('');
 
 /** @param {string} source @param {BoardWords} words */
+const worded = (source, words) => source.replace(/\{canvasLevel(?::(\d+)|(s))?\}/g, (_, number, plural) =>
+  number ? words.name(Number(number)) : plural ? words.levels : words.level);
+
+// Text that stands in one line, such as a title or a goal, takes the same
+// inline markup as a paragraph. Attributes and drawings take it bare or as runs.
+
+/** @param {string} source @param {BoardWords} words */
+export const inlineHTML = (source, words) => inline(worded(source, words));
+
+/** Plain and code runs by turns. @param {string} source @param {BoardWords} words */
+export const inlineRuns = (source, words) => worded(source, words).split(/`([^`\n]+)`/g);
+
+/** @param {string} source @param {BoardWords} words */
+export const plainText = (source, words) => inlineRuns(source, words).join('');
+
+/** @param {string} source @param {BoardWords} words */
 export function campaignHTML(source, words) {
-  const text = source.replace(/\{canvasLevel(?::(\d+)|(s))?\}/g, (_, number, plural) =>
-    number ? words.name(Number(number)) : plural ? words.levels : words.level);
+  const text = worded(source, words);
   return text.split(/^```lean[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm).map((part, i) => i % 2
     ? `<pre class="lean-example"><code class="lean-code">${leanHTML(part)}</code></pre>`
     : part.trim().split(/\n[ \t]*\n+/).filter(Boolean).map((p) => `<p>${inline(p)}</p>`).join('')).join('');

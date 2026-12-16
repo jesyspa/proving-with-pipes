@@ -1,8 +1,11 @@
-import { campaignHTML } from '../../../campaign/text.mjs';
+import { campaignHTML, inlineHTML, inlineRuns, plainText } from '../../../campaign/text.mjs';
 import type { BoardWords } from '../../../campaign/text.mjs';
 
 const layers: BoardWords = { level: 'layer', levels: 'layers', name: (n) => (n ? `layer ${n}` : 'bottom layer') };
 export const prose = (text: string) => campaignHTML(text, layers);
+export const inline = (text: string) => inlineHTML(text, layers);
+export const runs = (text: string) => inlineRuns(text, layers);
+export const plain = (text: string) => plainText(text, layers);
 
 type Choice = [label: string, action?: () => void, id?: string];
 
@@ -40,7 +43,7 @@ export function setupDialog(dialog: HTMLDialogElement) {
   } = {}) {
     if (!dialog.open) opener = document.activeElement as HTMLElement | null;
     onEscape = options.escape;
-    heading.textContent = title;
+    heading.innerHTML = inline(title);
     body.innerHTML = html;
     actions.replaceChildren(...choices.map(([label, action, id], i) => {
       const button = document.createElement('button');

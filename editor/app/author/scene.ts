@@ -5,12 +5,12 @@ import { parseChapter } from '../../../campaign/schema.mjs';
 import type { Beat, Chapter, Scene, SceneBoard } from '../../../campaign/schema.mjs';
 import { Shift } from '../../level.ts';
 import { PALETTES } from '../canvas/theme.ts';
-import { prose } from '../interact/dialog.ts';
+import { plain, prose } from '../interact/dialog.ts';
 import { bubbleRoom } from '../scenes/bubble.ts';
 import { drawBoard, sceneLayout, stageBoard } from '../scenes/draw.ts';
 import type { BoardDrawing } from '../scenes/draw.ts';
 import { edit, field, input, toggle, words } from './fields.ts';
-import { el, scheme } from './dom.ts';
+import { el, scheme, marked } from './dom.ts';
 import { setKey, toggled } from './model.ts';
 
 const sceneOrder = ['id', 'before', 'title', 'card', 'introduces', 'beats', 'short'];
@@ -84,7 +84,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
           }
         }
       };
-    } else if (scene.card && current === 0) stage.append(el('h2', {}, chapter.title));
+    } else if (scene.card && current === 0) stage.append(el('h2', {}, marked(chapter.title)));
     const caption = el('div', { className: 'caption' });
     caption.innerHTML = prose(beat().text);
     frame.classList.toggle('boardless', !shown && !(scene.card && current === 0));
@@ -94,7 +94,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
       const thumb = el('button', { type: 'button', draggable: true, onclick: () => select(i) });
       const drawing = drawn[i];
       if (drawing && !(drawing instanceof Error)) thumb.innerHTML = svg(drawing, `thumb-clip-${i}`);
-      thumb.append(el('span', {}, `${i + 1} · ${b.text}`));
+      thumb.append(marked(`${i + 1} · ${b.text}`));
       thumb.setAttribute('aria-current', String(i === current));
       thumb.ondragstart = (event) => event.dataTransfer!.setData('text/beat', String(i));
       thumb.ondragover = (event) => event.preventDefault();
@@ -162,7 +162,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
 
   const before = el('select', { onchange: () => { scene.before = before.value; edit(); rebuild(); } },
     ...[...chapter.levels.map((job) => ({ id: job.id, title: job.title })), { id: 'end', title: 'after the last level' }]
-      .map(({ id, title }) => el('option', { value: id, selected: id === scene.before }, title)));
+      .map(({ id, title }) => el('option', { value: id, selected: id === scene.before }, plain(title))));
   paint();
   fill();
   return {

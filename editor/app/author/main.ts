@@ -6,7 +6,8 @@ import type { CampaignManifest, Chapter, Level } from '../../../campaign/schema.
 import { checkShift } from '../../check.ts';
 import type { BoardHost } from './board.ts';
 import { boardComments, initComments, loadComments, setCommentElement, showComments, startComment, waiting } from './comments.ts';
-import { $, el } from './dom.ts';
+import { $, el, marked } from './dom.ts';
+import { plain } from '../interact/dialog.ts';
 import { field, input, onEdit, toggle, words } from './fields.ts';
 import { initReview, renderReview } from './review.ts';
 import { sceneEditor } from './scene.ts';
@@ -56,7 +57,7 @@ function renderTree() {
       const shown = draft && open.has(draft);
       const current = (row: Row | null) => String(!!draft && selection?.draft === draft && key(selection.row) === key(row));
       const shift = el('button', { type: 'button', onclick: () => void toggleShift(entry) },
-        `${shown ? '▾' : '▸'} ${draft?.chapter.title ?? entry.title}${draft && dirty(draft) ? ' •' : ''}`, ...count(waiting(anchorFor(entry))));
+        marked(`${shown ? '▾' : '▸'} ${draft?.chapter.title ?? entry.title}${draft && dirty(draft) ? ' •' : ''}`), ...count(waiting(anchorFor(entry))));
       shift.setAttribute('aria-current', current(null));
       return [shift, ...(shown ? rows(draft.chapter).map((row) => treeRow(draft, row, current(row))) : [])];
     }),
@@ -74,11 +75,11 @@ const key = (row: Row | null) => row === null ? '' : row.kind === 'end' ? 'end' 
 
 function treeRow(draft: Draft, row: Row, current: string) {
   const text = row.kind === 'end' ? 'after the last level' : row.kind === 'scene' ? `▸ ${row.title}` : `${row.number}  ${row.title}`;
-  const button = el('button', { type: 'button', className: `row ${row.kind}`, draggable: row.kind !== 'end' }, text);
+  const button = el('button', { type: 'button', className: `row ${row.kind}`, draggable: row.kind !== 'end' }, marked(text));
   if (row.kind !== 'end') button.append(...count(waiting(anchorFor(draft, row))));
   button.setAttribute('aria-current', current);
   if (row.kind !== 'end') button.onclick = () => select(draft, row);
-  button.ondragstart = (event) => { dragged = { draft, row }; event.dataTransfer!.setData('text/plain', text); };
+  button.ondragstart = (event) => { dragged = { draft, row }; event.dataTransfer!.setData('text/plain', plain(text)); };
   button.ondragover = (event) => event.preventDefault();
   button.ondrop = (event) => {
     event.preventDefault();
@@ -204,7 +205,7 @@ function boardScreen(draft: Draft, job: Level, row: Row): Node[] {
   };
   Object.assign(window, { boardHost: host });
   return [
-    el('p', {}, action('‹ Fields', () => { boardOf = null; renderForm(); }), ` ${job.title} · board`),
+    el('p', {}, action('‹ Fields', () => { boardOf = null; renderForm(); }), ' ', marked(job.title), ' · board'),
     el('iframe', { src: 'board.html', title: 'Starting board' }),
   ];
 }

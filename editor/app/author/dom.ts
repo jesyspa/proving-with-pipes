@@ -1,3 +1,4 @@
+import { inline } from '../interact/dialog.ts';
 import type { Scheme } from '../canvas/theme.ts';
 export const $ = (id: string) => document.getElementById(id)!;
 
@@ -6,6 +7,9 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial
   node.append(...children);
   return node;
 }
+
+// Campaign text shown rather than edited.
+export const marked = (text: string) => el('span', { innerHTML: inline(text) });
 
 export async function postJson(url: string, body: unknown) {
   const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

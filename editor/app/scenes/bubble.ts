@@ -3,7 +3,8 @@
 // No DOM here.
 import type { Beat, Bubble } from '../../../campaign/schema.mjs';
 import { textW } from '../canvas/geometry.ts';
-import { esc, SANS } from '../canvas/render.ts';
+import { esc, MONO, SANS } from '../canvas/render.ts';
+import { runs } from '../interact/dialog.ts';
 import { routeAround } from '../canvas/routing.ts';
 import type { Obstacle } from '../canvas/routing.ts';
 import type { Rect } from '../board.ts';
@@ -15,14 +16,23 @@ const EDGE = 8, GAP = 20, SIZE = 15, LINE = 19, PAD = 12, COLUMNS = 14;
 
 const n = (v: number) => +v.toFixed(1);
 
+interface Run { text: string; code: boolean }
+const bare = (line: readonly Run[]) => line.map((run) => run.text).join('');
+
 function layout(text: string) {
-  const lines: string[] = [];
-  for (const word of text.trim().split(/\s+/)) {
-    const longer = `${lines.at(-1)} ${word}`;
-    if (lines.length && longer.length <= COLUMNS) lines[lines.length - 1] = longer;
-    else lines.push(word);
+  // A word keeps its runs, so that code may hold spaces or abut punctuation.
+  const words: Run[][] = [[]];
+  runs(text.trim()).forEach((run, i) => run.split(/\s+/).forEach((part, k) => {
+    if (k) words.push([]);
+    if (part) words.at(-1)!.push({ text: part, code: i % 2 === 1 });
+  }));
+  const lines: Run[][] = [];
+  for (const word of words.filter((w) => w.length)) {
+    const last = lines.at(-1);
+    if (last && bare(last).length + 1 + bare(word).length <= COLUMNS) last.push({ text: ' ', code: false }, ...word);
+    else lines.push([...word]);
   }
-  return { lines, w: Math.max(...lines.map((line) => textW(line, SIZE))) + 2 * PAD, h: lines.length * LINE + 2 * PAD };
+  return { lines, w: Math.max(...lines.map((line) => textW(bare(line), SIZE))) + 2 * PAD, h: lines.length * LINE + 2 * PAD };
 }
 
 // The width to keep free beside every board of a scene.
@@ -49,6 +59,6 @@ export function drawBubble(bubble: Bubble, targets: readonly { name: string; tag
     return `<g data-points="${esc(name)}"><path d="${d}" fill="none" stroke="${P.text}" stroke-width="1.5" stroke-linejoin="round"/>` +
       `<path d="M${n(at)} ${n(tip)}L${n(at - 4.5)} ${n(back)}L${n(at + 4.5)} ${n(back)}Z" fill="${P.text}"/></g>`;
   }).join('');
-  const words = lines.map((line, i) => `<text x="${n(middle)}" y="${n(y + PAD + (i + .5) * LINE)}" text-anchor="middle" dominant-baseline="central" fill="${P.text}" font-family="${SANS}" font-size="${SIZE}" font-weight="700">${esc(line)}</text>`).join('');
+  const words = lines.map((line, i) => `<text x="${n(middle)}" y="${n(y + PAD + (i + .5) * LINE)}" text-anchor="middle" dominant-baseline="central" fill="${P.text}" font-family="${SANS}" font-size="${SIZE}" font-weight="700">${line.map((run) => run.code ? `<tspan font-family="${MONO}">${esc(run.text)}</tspan>` : esc(run.text)).join('')}</text>`).join('');
   return `<g class="scene-bubble">${pointers}<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="12" fill="${P.pillFill}" stroke="${P.text}" stroke-width="1.5"/>${words}</g>`;
 }

@@ -9,7 +9,7 @@ import { esc } from '../canvas/render.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import { setupMap } from './campaign-map.ts';
 import type { MapView } from './campaign-map.ts';
-import { aboutText, prose } from './dialog.ts';
+import { aboutText, inline, prose } from './dialog.ts';
 import type { setupDialog } from './dialog.ts';
 import { allControls, controlsTable, helpControls } from './help.ts';
 import { welcomeHTML } from './welcome.ts';
@@ -204,7 +204,7 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
 
   function menu() {
     const job = following();
-    const where = `<p class="menu-where"><span>${esc(shiftLabel(game.c))}</span><strong>${esc(label(game.c, game.i))}${game.solved ? ' ✓' : ''}</strong></p>`;
+    const where = `<p class="menu-where"><span>${inline(shiftLabel(game.c))}</span><strong>${inline(label(game.c, game.i))}${game.solved ? ' ✓' : ''}</strong></p>`;
     dialog.show('Menu', (started && !hooks.sandbox ? where : '') + themeChoice(), [
       ...(job ? [['Next level', () => advance(job)] as [string, () => void]] : []),
       [hooks.sandbox ? 'Clear board…' : 'Restart level…', () => dialog.show(hooks.sandbox ? 'Clear the board?' : 'Restart this level?', prose(hooks.sandbox ? 'Every block and pipe on this board will be removed.' : 'The pipes and blocks on this board will be reset.'),

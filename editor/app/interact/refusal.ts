@@ -1,7 +1,7 @@
 // Why an action was refused, said briefly on the board where the player is
 // looking: by the pointer, or by the focused part when a key did it.
 import type { Game } from '../state.ts';
-import { rich } from './problems.ts';
+import { inline } from './dialog.ts';
 
 const SHOWN_MS = 4000, GAP = 14;
 
@@ -22,7 +22,7 @@ export function setupRefusal(game: Game, svg: SVGSVGElement, note: HTMLElement) 
     // Takes the game's message, so that a repeated refusal shows again.
     refresh() {
       if (!game.message) return;
-      note.innerHTML = rich(game.message);
+      note.innerHTML = inline(game.message);
       game.message = '';
       note.hidden = false;
       const { x, y } = spot(), w = note.offsetWidth, h = note.offsetHeight;

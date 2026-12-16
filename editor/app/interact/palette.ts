@@ -20,6 +20,7 @@ const BAR_KEY = 'proving-with-pipes-next:hotbar';
 // Storage may be full or blocked; the bar then lasts for the visit.
 function storage<T>(use: () => T): T | undefined { try { return use(); } catch { return undefined; } }
 import { parseSocket, pendingPlug } from './wire.ts';
+import { inline } from './dialog.ts';
 
 export interface Item { key: string; label: string; symbol?: string; job?: string; template: Template }
 export interface Section { title: string; family?: boolean; items: Item[] }
@@ -214,7 +215,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
       const key = slotOf(i.key);
       return `<button data-palette="${esc(i.key)}" data-block="${drawnAs(i)}" title="${esc(key ? `${i.label} (${key})` : i.label)}"`
         + `${key ? ` aria-keyshortcuts="${key}"` : ''}><span>${shown(i)}</span></button>`
-        + (i.job ? `<small class="from-job">from “${esc(i.job)}”</small>` : '')
+        + (i.job ? `<small class="from-job">from “${inline(i.job)}”</small>` : '')
         + (i.key === 'number' ? `<label class="num"><span>Value</span><input id="number" type="number" min="0" value="${esc(el.querySelector<HTMLInputElement>('#number')?.value ?? '0')}" aria-label="Number value"></label>` : '');
     };
     // The panel's own heading names the blocks that belong to no family.

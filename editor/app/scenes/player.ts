@@ -3,9 +3,8 @@ import type { Scene } from '../../../campaign/schema.mjs';
 import type { Shift } from '../../level.ts';
 import type { Rect } from '../board.ts';
 import type { BoardPose, SceneLanding } from '../canvas/framing.ts';
-import { esc } from '../canvas/render.ts';
 import type { Palette } from '../canvas/theme.ts';
-import { prose } from '../interact/dialog.ts';
+import { inline, plain, prose } from '../interact/dialog.ts';
 import { drawBoard, sceneLayout } from './draw.ts';
 
 export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
@@ -30,7 +29,7 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     dialog.classList.toggle('tall', !!placed && tall);
     // Keep the title's slot after it is hidden, so the SVG viewport stays still too.
     stage.classList.toggle('titled', !!scene.card);
-    stage.innerHTML = scene.card ? `<div class="scene-card"${beat === 0 ? '' : ' aria-hidden="true"'}><p>Topic</p><h2>${esc(shift.chapter.title)}</h2></div>` : '';
+    stage.innerHTML = scene.card ? `<div class="scene-card"${beat === 0 ? '' : ' aria-hidden="true"'}><p>Topic</p><h2>${inline(shift.chapter.title)}</h2></div>` : '';
     floor = undefined;
     if (placed) {
       const drawing = drawBoard(shift, shift.anchor(scene.before), placed.board, palette(), { bubble });
@@ -98,7 +97,7 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
       stage.style.setProperty(`--landing-${edge}`, `${insets?.[edge] ?? 0}px`);
     }
     playing = { shift, number, scene, beat: 0, last, tall, layout, done };
-    dialog.setAttribute('aria-label', scene.title ?? shift.chapter.title);
+    dialog.setAttribute('aria-label', plain(scene.title ?? shift.chapter.title));
     show();
     dialog.showModal();
     dialog.focus();

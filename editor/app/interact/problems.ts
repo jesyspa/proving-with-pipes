@@ -8,17 +8,16 @@ import { CLOSED_START } from '../camera.ts';
 import { workCamera } from '../canvas/framing.ts';
 import { plugKey, socketSelector } from './wire.ts';
 import { clearArea } from './toolbar.ts';
+import { inline } from './dialog.ts';
 
 const STATUS_CLASS = { unfinished: 'open', invalid: 'bad', layers: 'bad', unproved: 'open', solved: 'solved' } as const;
 
-// Text with `code` spans.
-export const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 // A number stays on the line of what it is given to, as in `Q 3`.
 const joined = (s: string) => s.replace(/ (\d+)\b/g, '\u00a0$1');
 
 function entryHTML(e: Entry, i: number, flat: boolean) {
   const button = (attrs: string, html: string) => `<button type="button" class="goto" ${attrs}>${html}</button>`;
-  if (e.kind === 'error') return `<li>${e.target ? button(`data-entry="${i}"`, esc(joined(e.text))) : esc(joined(e.text))}</li>`;
+  if (e.kind === 'error') return `<li>${e.target ? button(`data-entry="${i}"`, inline(joined(e.text))) : inline(joined(e.text))}</li>`;
   // A layer shared by all the sources is said once.
   const layers = new Set(e.sources.map((s) => s.layer));
   const placed = e.required && !flat;
@@ -30,7 +29,7 @@ function entryHTML(e: Entry, i: number, flat: boolean) {
   const from = links.length ? `, from ${links.join(' or ')}${where}` : '';
   const alternative = e.blueprint ? ' or use Make blueprint' : '';
   // The comma stays on the link's last line.
-  return `<li class="gap">${button(`data-entry="${i}"`, `${rich(e.text)}${from && ','}`)}${from.slice(1)}${alternative}</li>`;
+  return `<li class="gap">${button(`data-entry="${i}"`, `${inline(e.text)}${from && ','}`)}${from.slice(1)}${alternative}</li>`;
 }
 
 export function setupProblems(ctx: Ctx, box: HTMLDetailsElement, faults: HTMLElement, definitionFeedback = false) {
@@ -213,7 +212,7 @@ export function setupProblems(ctx: Ctx, box: HTMLDetailsElement, faults: HTMLEle
       if (unlisted) rows.splice(entries.filter((e) => e.kind === 'gap').length, 0, `<li class="gap">${unlisted} more ${unlisted === 1 ? 'port' : 'ports'} to pipe</li>`);
       if (rows.length) html += `<ul class="errors">${rows.join('')}</ul>`;
       el.innerHTML = html;
-      faults.innerHTML = entries.map((e) => e.kind === 'error' && e.beside ? `<p hidden>${esc(joined(e.text))}</p>` : '').join('');
+      faults.innerHTML = entries.map((e) => e.kind === 'error' && e.beside ? `<p hidden>${inline(joined(e.text))}</p>` : '').join('');
     },
   };
 }

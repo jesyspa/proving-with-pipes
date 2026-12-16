@@ -140,7 +140,7 @@ An optional shift field `track` is `"programs"` (the default) or `"proofs"`. The
 | `outro` | Optional, up to four sentences shown after the job is solved. The last job's outro closes the shift. |
 | `leanNote` | Optional. How Lean or a logic book names what the job does, shown only in the Lean panel, before and after solving, so it must not contain the solution. |
 
-Use blank lines (`\n\n` in JSON) between paragraphs and backticks for types, formulas and block labels. Write `{canvasLevel}`, `{canvasLevels}` or `{canvasLevel:1}` for the board's layer names (bottom layer, layer 1, …), reserving “job” for a campaign puzzle.
+Use blank lines (`\n\n` in JSON) between paragraphs and backticks for types, formulas and block labels. Backticks work in every campaign text, including titles, goals and speech bubbles; a new place that shows one renders it with `inline` or `prose`. Write `{canvasLevel}`, `{canvasLevels}` or `{canvasLevel:1}` for the board's layer names (bottom layer, layer 1, …), reserving “job” for a campaign puzzle.
 
 `allows` has these fields:
 

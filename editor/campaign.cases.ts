@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { Core } from '../core/checker.ts';
-import { proofReading } from '../campaign/behavior-goals.mjs';
+import { behaviorGoal, proofReading } from '../campaign/behavior-goals.mjs';
 import { zoneLabels } from '../campaign/container-implementations.mjs';
 import { leanAccepts } from '../core/lean-batch.ts';
 import { checkLean } from '../core/run-lean.ts';
@@ -19,6 +19,7 @@ import { renderScene } from './app/canvas/render.ts';
 import type { Part, Scene } from './app/canvas/scene.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
+import { inline } from './app/interact/dialog.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
 import { rootOf } from './graph.ts';
 import { addBlock, addWire, freshName } from './edit.ts';
@@ -27,6 +28,29 @@ import { nextJobHint, starterParts } from './job-hint.ts';
 
 test('manifest validation identifies the bad entry before fetching chapters', () => {
   assert.throws(() => parseManifest({ title: 'Shifts', intro: 'Start here', chapters: ['../other.json'] }), /campaign\.json\.chapters\[0\].*relative/);
+});
+
+// Campaign text takes `code` and nothing else, so a backtick left after
+// rendering is one the player sees.
+test('every campaign text pairs its backticks', () => {
+  const shown = new Set(['title', 'intro', 'outro', 'leanNote', 'text', 'exampleLabels']);
+  const bad: string[] = [];
+  const walk = (value: unknown, at: string, key: string) => {
+    if (typeof value === 'string') {
+      if (shown.has(key) && inline(value).includes('`')) bad.push(at);
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) walk(v, `${at}.${k}`, Array.isArray(value) ? key : k);
+    }
+  };
+  for (const file of readdirSync(new URL('../campaign/', import.meta.url), { recursive: true, encoding: 'utf8' })) {
+    if (!file.endsWith('.json') || file.startsWith('fixtures')) continue;
+    const chapter = JSON.parse(readFileSync(new URL(`../campaign/${file}`, import.meta.url), 'utf8'));
+    walk(chapter, file, '');
+    for (const { id } of chapter.levels ?? []) {
+      for (const goal of [behaviorGoal(chapter.id, id), proofReading(chapter.id, id)]) walk(goal, `${file}.${id}.goal`, 'text');
+    }
+  }
+  assert.deepEqual(bad, []);
 });
 
 test('each campaign chapter has a Lean golden and none are left over', () => {
