@@ -41,9 +41,9 @@ test('walkthrough dismissal and skip persist for this player and only for this r
   let save = player();
   const pending = () => unseenSteps([...tour, 'blocks', 'hotkeys'], id => save.sawStep(id), id => tour.includes(id as typeof tour[number]));
   const run = new WalkthroughRun(pending(), ids => save.markSteps(ids));
-  assert.equal(run.step, 'level');
-  run.next(false);
   assert.equal(run.step, 'pipes');
+  run.next(false);
+  assert.equal(run.step, 'problems');
   assert.deepEqual(pending(), tour.slice(1));
   run.next(true);
   assert.equal(run.step, undefined);

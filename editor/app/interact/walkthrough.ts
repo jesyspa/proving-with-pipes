@@ -5,29 +5,22 @@ import { plugBounds } from './wire.ts';
 
 // A selector list gives separate cut-outs, e.g. for ports at opposite ends of the board.
 const steps = {
-  level: ['Level panel', 'The goal says what your board should make. The progress row shows where you are in the topic.', '#brief'],
   pipes: ['Pipes', 'Drag between ports or click them in turn. A pipe carries a value from an output port to an input port of the same type.', 'root-ports'],
-  example: ['Example input', 'Pick an example to try a different input. The board shows what travels along the pipes.', '#examples'],
-  problems: ['Problems', 'Find missing pipes and other problems here. Choose an entry to find its place on the board.', '#problems-box'],
-  hint: ['Hint, Undo and Redo', 'Show hint points to a next move. Undo and Redo let you try it without losing your work.', '#job-hint', '#undo, #redo'],
-  next: ['Next level', 'Your board is solved. Next level takes you forward.', '#outro-next', '#next-level'],
+  problems: ['Problems', 'Choose an entry to find its place on the board.', '#problems-box'],
   selected: ['Selected block', 'Click a block to see its details and actions. Drag it to move it.', '#selection-box', '#hover-actions'],
   blocks: ['Blocks', 'Choose a block, then click where it should go. You can also drag it straight onto the board.', '#palette:has([data-palette])'],
   hotkeys: ['Hotkeys', 'Use a number key to pick a block from the bar. Drag blocks onto the bar to change its slots.', '#hotbar'],
-  resize: ['Resize grip', 'Drag this corner to make more or less room. The edges work too.', '.resize-grip.shown'],
-  edit: ['Edit input', 'Give the input a name that tells you what it carries. Double-click its port to edit it directly.', '#edit-input'],
   blueprint: ['Make blueprint', 'Put this whole part on a pipe, so it can travel to another part of the board. A Build there takes it from the pipe and uses it as a block again.', '#blueprint[data-make]'],
   apply: ['Use function', 'Place a Build that is already piped to this function. Then pipe values into the Build’s other inputs.', '#build'],
   count: ['Build inputs', 'Use + to add another input, or × to remove the last unused one. With inputs left over, the Build sends out a function.', '[data-stepbuild]'],
-  add: ['Add input', 'Use + on the zone to add an input. Its new port can feed more than one pipe.', '[data-addport]:not([aria-disabled])'],
   layers: ['Layers', 'Move the handles to set which layers you can see. The lower handle sets the bottom of the range, and the upper sets the top.', '#layer-range'],
   raise: ['Raise and Lower', 'Move the selected block up or down a layer without moving it sideways.', '#raise, #lower'],
 } as const;
 
 export type Step = keyof typeof steps;
-export const tour = ['level', 'pipes', 'example', 'problems', 'hint'] as const satisfies readonly Step[];
-const arrivals = ['blocks', 'hotkeys', 'count', 'layers', 'next'] as const satisfies readonly Step[];
-const onSelection = ['selected', 'resize', 'edit', 'blueprint', 'apply', 'add', 'raise'] as const satisfies readonly Step[];
+export const tour = ['pipes', 'problems'] as const satisfies readonly Step[];
+const arrivals = ['blocks', 'hotkeys', 'count', 'layers'] as const satisfies readonly Step[];
+const onSelection = ['selected', 'blueprint', 'apply', 'raise'] as const satisfies readonly Step[];
 
 export class WalkthroughRun {
   readonly ids: readonly Step[];
@@ -46,15 +39,11 @@ export function unseenSteps(ids: readonly Step[], seen: (id: Step) => boolean, a
   return ids.filter(id => !seen(id) && available(id));
 }
 
-function targetSelectors(id: Step, root: { id: string; ports: readonly { id: string }[] }, selected?: string): readonly string[] {
+function targetSelectors(id: Step, root: { id: string; ports: readonly { id: string }[] }): readonly string[] {
   if (id === 'pipes') {
     const input = root.ports.at(-1);
     return [...(input ? [`#board [data-outlet="${CSS.escape(`${root.id}|port:${input.id}`)}"]`] : []),
       `#board [data-socket="${CSS.escape(`${root.id}|result`)}"]`];
-  }
-  if (id === 'resize' || id === 'add') {
-    const attr = id === 'resize' ? 'data-resize' : 'data-addport';
-    return selected ? [`${steps[id][2]}[${attr}="${CSS.escape(selected)}"]`] : [];
   }
   return steps[id].slice(2);
 }
@@ -67,7 +56,6 @@ export function setupWalkthrough(ctx: Ctx, dialog: HTMLDialogElement, enabled: b
   const art = dialog.querySelector('svg')!;
   const mask = art.querySelector('mask')!, ring = art.querySelector('g')!;
   const intro = () => document.querySelector('#level-intro.shown');
-  const topModal = () => document.activeElement?.closest('dialog:modal') ?? document.querySelector('dialog:modal');
   const bounds = (el: Element, includeTag: boolean): ScreenBox | undefined => {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('.layer-obscured')) return;
     const r = !includeTag && el.matches('[data-socket], [data-outlet]') ? plugBounds(el) : el.getBoundingClientRect();
@@ -79,9 +67,8 @@ export function setupWalkthrough(ctx: Ctx, dialog: HTMLDialogElement, enabled: b
   function targets(id: Step) {
     if (!enabled || !ready) return [];
     const root = game.machine.nodes.find(n => n.kind === 'machine')!;
-    const selected = view.selected?.kind === 'node' ? view.selected.id : undefined;
     let build: string | null = null;
-    const boxes = targetSelectors(id, root, selected).map(selector =>
+    const boxes = targetSelectors(id, root).map(selector =>
       [...document.querySelectorAll(selector)].flatMap(el => {
         const box = bounds(el, id === 'pipes');
         if (!box) return [];
@@ -92,8 +79,7 @@ export function setupWalkthrough(ctx: Ctx, dialog: HTMLDialogElement, enabled: b
         }
         return [box];
       }));
-    if (id === 'next') return boxes.find(group => group.length) ?? [];
-    if (id === 'selected' || id === 'hint') return boxes.flat();
+    if (id === 'selected') return boxes.flat();
     return boxes.every(group => group.length) ? boxes.flat() : [];
   }
   const available = (id: Step) => targets(id).length > 0;
@@ -139,26 +125,15 @@ export function setupWalkthrough(ctx: Ctx, dialog: HTMLDialogElement, enabled: b
       if (boxes.length) layout(boxes); else close();
       return;
     }
-    const modal = topModal();
-    if (modal) {
-      if (modal.querySelector('#outro-next')) start(unseenSteps(['next'], game.sawStep, available));
-      return;
-    }
+    if (document.querySelector('dialog:modal')) return;
     if (view.moving || view.placing || view.resizing || view.dividing || view.preview?.dragging) return;
     const opening = game.shift.chapter.id === 'Functions' && game.i === 0;
     const first = opening ? unseenSteps(tour, game.sawStep, available) : [];
     if (first.length) return start(first);
     const selected = clickedId !== undefined && view.selected?.id === clickedId;
     clickedId = undefined;
-    const availableControls = game.outline[game.c].controls;
-    const introduced = (feature: 'size-part' | 'rename-input' | 'add-input') => (availableControls?.[feature] ?? Infinity) <= game.i;
-    const selectionSteps = selected ? onSelection.filter(id => {
-      if (id === 'resize') return introduced('size-part');
-      if (id === 'edit') return introduced('rename-input');
-      if (id === 'add') return introduced('add-input');
-      if (id === 'selected') return view.selected?.kind === 'node' && !view.selected.outlet && targets(id).length === 2;
-      return true;
-    }) : [];
+    const selectionSteps = selected ? onSelection.filter(id =>
+      id !== 'selected' || (view.selected?.kind === 'node' && !view.selected.outlet && targets(id).length === 2)) : [];
     start(unseenSteps([...arrivals, ...selectionSteps], game.sawStep, available));
   }
   function changed() {

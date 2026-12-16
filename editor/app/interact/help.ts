@@ -60,12 +60,12 @@ export const allControls = () => controlGroups.map(([heading, rows]) => ({ headi
 
 const groupSteps: Record<string, readonly Step[]> = {
   Pipes: ['pipes'], Blocks: ['blocks', 'hotkeys', 'selected'],
-  'Zones and functions': ['resize', 'edit', 'add', 'apply', 'count', 'blueprint'],
-  View: ['layers', 'raise'], 'Undo and hints': ['hint'],
+  'Zones and functions': ['apply', 'count', 'blueprint'],
+  View: ['layers', 'raise'],
 };
 const rowSteps: Record<string, Step> = {
-  'Set hotkey slot': 'hotkeys', 'Move block': 'selected', 'Size a part': 'resize', 'Edit input': 'edit',
-  'Add input': 'add', 'Use function': 'apply', 'Change number or Build': 'count', 'Make blueprint': 'blueprint',
+  'Set hotkey slot': 'hotkeys', 'Move block': 'selected',
+  'Use function': 'apply', 'Change number or Build': 'count', 'Make blueprint': 'blueprint',
   'Show layers': 'layers', 'Move a block between layers': 'raise',
 };
 

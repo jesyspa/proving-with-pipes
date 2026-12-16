@@ -47,9 +47,8 @@ export async function walkthrough(page, origin) {
   await page.locator('#level-intro.shown').waitFor({ state: 'attached' });
   assert.equal(await dialog.evaluate(el => el.open), false);
   await page.keyboard.press('Escape');
-  await shown('level');
+  await shown('pipes', 2);
   await page.mouse.click(4, 4);
-  await advance('level');
   await shown('pipes', 2);
   assert.ok(await dialog.evaluate(el => {
     const tags = [...document.querySelectorAll('#board [data-plug-hit]:not([fill="transparent"])')];
@@ -62,12 +61,10 @@ export async function walkthrough(page, origin) {
     });
   }), 'each Pipes spotlight contains a port tag');
   await page.keyboard.press('Enter');
-  await advance('example');
   await advance('problems');
-  await advance('hint', 3);
   await page.locator('#help-btn').click();
   await page.locator('#replay-tour').click();
-  await shown('level');
+  await shown('pipes', 2);
   await page.keyboard.press('Escape');
   await page.locator('#help-btn').click();
   await page.locator('[data-show-step="pipes"]').click();
@@ -78,10 +75,11 @@ export async function walkthrough(page, origin) {
   await open('Functions', 'pick_shape');
   await clickPort(await node('machine'), 1);
   await board.locator('[data-socket$="|result"] [data-plug-hit]').first().click();
-  await advance('next');
-  await page.keyboard.press('Escape'); // Leave the solved card, not the board.
+  await page.locator('#outro-next').click();
+  await page.locator('#level-intro.shown').waitFor({ state: 'attached' });
+  assert.equal(await page.evaluate(() => window.__next.game.job.id), 'turn_shape');
+  await page.keyboard.press('Escape');
 
-  await open('Functions', 'turn_shape');
   const turn = block(await node('const'));
   await turn.hover();
   assert.equal(await dialog.evaluate(el => el.open), false);
@@ -92,12 +90,6 @@ export async function walkthrough(page, origin) {
   await advance('hotkeys');
   assert.ok(await page.locator('#palette .new-block').count());
 
-  await open('Functions', 'zone_part');
-  const zone = await node('lambda');
-  await clickHeader(zone);
-  await advance('resize');
-  await clickPort(zone, 0);
-  await advance('edit');
   await open('Functions', 'apply');
   await clickPort(await node('machine'), 0);
   await advance('apply');
@@ -110,9 +102,6 @@ export async function walkthrough(page, origin) {
   await page.keyboard.press('Escape');
   await clickHeader(await node('lambda'));
   await advance('blueprint');
-  await open('Functions', 'paint_any');
-  await clickHeader(await node('lambda'));
-  await advance('add');
 
   await open('InductiveTypes', 'add_on_top');
   await advance('layers');
