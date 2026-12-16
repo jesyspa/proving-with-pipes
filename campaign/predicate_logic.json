@@ -9,7 +9,7 @@
     {
       "id": "pick_claim",
       "title": "At 3",
-      "intro": "The input proof covers every number. The output asks for a proof about just `3`.",
+      "intro": "The input proof covers every number, but this board needs only a proof of `Q 3`.",
       "kind": "theorem",
       "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : Q 3",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
@@ -21,7 +21,7 @@
     {
       "id": "generalize",
       "title": "For every number",
-      "intro": "The output now asks for an “or” proof about every number. The proof inside the blueprint has to work for whichever number `n` comes in.",
+      "intro": "The blueprint needs a proof of `Q n ∨ B n` for every number `n`. Inside it, the proof is still missing a number at the open `Nat` port.",
       "kind": "theorem",
       "statement": "(Q B : Nat → Prop) (h : ∀ n, Q n) : ∀ n, Q n ∨ B n",
       "allows": { "constants": ["Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true, "numerals": true },
@@ -33,7 +33,7 @@
       "id": "forall_trans",
       "title": "Same input",
       "kind": "theorem",
-      "intro": "The output needs a proof of `Q x` for every value. One input gives proofs that `P` holds for every value; the other connects `P` and `Q`.",
+      "intro": "The blueprint needs a proof of `Q x` for its own `x`. Both proofs at the top cover every value, including that `x`.",
       "statement": "(α : Type) (P Q : α → Prop) (h : ∀ x, P x → Q x) (hp : ∀ x, P x) : ∀ x, Q x",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun x => _",
@@ -42,7 +42,7 @@
     {
       "id": "some_number",
       "title": "At least one number",
-      "intro": "The output asks for a proof that `Q` holds for at least one number. The `witness` block already has `7` as its number, but it doesn't have a proof about `7` yet.",
+      "intro": "The output needs a proof that `Q` holds for at least one number. The `witness` block already has `7`, but its proof port is still open.",
       "kind": "theorem",
       "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : ∃ n, Q n",
       "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
@@ -55,7 +55,7 @@
       "highlights": ["Exists.intro"],
       "title": "Both at one value",
       "kind": "theorem",
-      "intro": "The output asks for a proof that both `P` and `Q` hold for at least one value. There are proofs about `a` and proofs about `b` on the board.",
+      "intro": "The output needs a proof that `P` and `Q` both hold for the same value. The input labels show which proofs are about `a` and which are about `b`.",
       "statement": "(α : Type) (P Q : α → Prop) (a b : α) (ha : P a) (hb : P b) (dry : Q b) : ∃ x, P x ∧ Q x",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Exists.intro"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Exists.intro 2"],
@@ -66,7 +66,7 @@
       "id": "match_exists_build",
       "title": "A number and proof",
       "kind": "theorem",
-      "intro": "The output needs a proof of `Q`. The `Match` case has a number and a proof about that number.",
+      "intro": "The open result port needs a proof of `Q` inside the `Match` case. The case gives a number `w` and a proof of `P w`.",
       "statement": "(P : Nat → Prop) (Q : Prop) (he : ∃ n, P n) (h : ∀ n, P n → Q) : Q",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "match he with\n  | Exists.intro w k => _",
@@ -76,7 +76,7 @@
       "id": "match_exists",
       "title": "Same value",
       "kind": "theorem",
-      "intro": "The output asks for a proof that `P` holds for at least one value. The input proves more: both `P` and `Q` hold for at least one value.",
+      "intro": "The input guarantees a value for which both `P` and `Q` hold. The output still needs a proof about at least one value, but only that `P` holds for it.",
       "statement": "(α : Type) (P Q : α → Prop) (h : ∃ x, P x ∧ Q x) : ∃ x, P x",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Exists.intro"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Exists.intro 2"],
@@ -86,16 +86,17 @@
       "id": "not_exists",
       "title": "No such value",
       "kind": "theorem",
-      "intro": "The output asks for a proof that no value satisfies `P`. The input gives a proof of `¬P x` for every value `x`.",
+      "intro": "To prove that `P` holds for no value, the blueprint needs a proof of `False` when given a proof that `P` holds for some value.",
       "statement": "(α : Type) (P : α → Prop) (h : ∀ x, ¬P x) : ¬∃ x, P x",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
+      "start": "fun he => _",
       "solution": "fun he =>\n  match he with\n  | Exists.intro w hw => h w hw"
     },
     {
       "id": "forall_not",
       "title": "Not for any",
       "kind": "theorem",
-      "intro": "The blueprint needs a proof of `¬P x` for its input `x`. The proof at the top of the board rules out a value that satisfies `P`.",
+      "intro": "The blueprint asks for a proof of `¬P x` for its input `x`. The proof at the top says there is no value for which `P` holds.",
       "statement": "(α : Type) (P : α → Prop) (h : ¬∃ x, P x) : ∀ x, ¬P x",
       "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun x => _",
@@ -105,7 +106,7 @@
       "id": "moved_witness",
       "title": "New value",
       "kind": "theorem",
-      "intro": "The output asks for a proof that `Q` holds for at least one value. The input rule relates `P x` to `Q (f x)`, which is about the result of the function `f`.",
+      "intro": "The output needs a proof that `Q` holds for at least one value. The proof at the top relates `P x` to `Q (f x)`: `P` is about `x`, but `Q` is about the result of `f`.",
       "statement": "(α : Type) (P Q : α → Prop) (f : α → α) (h : ∀ x, P x → Q (f x)) (he : ∃ x, P x) : ∃ y, Q y",
       "allows": { "constants": ["Exists.intro"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Exists.intro 2"],
@@ -121,24 +122,23 @@
       "beats": [
         {
           "id": "predicate",
-          "text": "The input `Q : Nat → Prop` takes a number and gives a proposition about it. At `2`, it gives the proposition `Q 2`.",
-          "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : Q 2", "term": "h" },
-          "subject": { "at": "Q" }
+          "text": "The input proof has type `Q 2`. The function `Q` gives a proposition about a number, so this proof is about `2`.",
+          "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : ∀ n, Q n", "term": "fun x => _" },
+          "subject": { "at": "h" }
         },
         {
           "id": "pi",
-          "text": "To ask for a proof about every number, the output has type `∀ n, Q n`: for every number `n`, `Q n` holds.",
-          "board": { "upper": true, "statement": "(Q : Nat → Prop) : ∀ n, Q n", "term": "fun x => _" },
+          "text": "The output asks for a proof about every number instead: `∀ n, Q n` means that `Q n` holds for every number `n`.",
           "subject": { "at": "output" }
         },
         {
           "id": "pi_result",
-          "text": "On {canvasLevel:1}, the `Π` zone takes the proposition `Q n` at its bottom port and sends the whole proposition `∀ n, Q n` out its right port.",
+          "text": "On {canvasLevel:1}, the `Π` zone makes that proposition. Its bottom port receives `Q n`, and its right port sends out the whole proposition `∀ n, Q n`.",
           "subject": { "at": "zone:n" }
         },
         {
           "id": "blueprint",
-          "text": "The blueprint below needs a proof of `Q x` at its bottom port for whichever number it calls `x`. Its right port sends out the function that proves `∀ n, Q n`.",
+          "text": "The blueprint below makes the proof, not the proposition. When its bottom port has a proof of `Q x` for its input `x`, its right port sends out the function that proves `∀ n, Q n`.",
           "subject": { "at": "zone:x" }
         }
       ]
@@ -150,7 +150,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "This blueprint asks for a proof of the whole “or” proposition `Q x ∨ B x` for whichever number `x` it takes.",
+          "text": "The blueprint still takes a number `x`, but now it must prove the whole `Q x ∨ B x` for each number.",
           "board": {
             "statement": "(Q B : Nat → Prop) (h : ∀ n, Q n) : ∀ n, Q n ∨ B n",
             "term": "fun x => Or.inl (h _)"
@@ -166,7 +166,7 @@
       "beats": [
         {
           "id": "rule",
-          "text": "In `∀ x, P x → Q x`, the whole implication is about the same `x`: for each `x`, a proof of `P x` gives a proof of `Q x`.",
+          "text": "The input labeled `∀ x, P x → Q x` covers the whole implication for each `x`: at each value, it turns a proof of `P x` into a proof of `Q x` about that same value.",
           "board": {
             "statement": "(α : Type) (P Q : α → Prop) (h : ∀ x, P x → Q x) (hp : ∀ x, P x) : ∀ x, Q x",
             "term": "_"
@@ -188,7 +188,7 @@
         },
         {
           "id": "b2",
-          "text": "On {canvasLevel:1}, the `Exists` block makes that proposition from the blueprint that sends out `Q n` for its input `n`.",
+          "text": "On {canvasLevel:1}, the `Exists` block makes that proposition. Its `Nat → Prop` input receives the function that gives `Q n` for each `n`.",
           "subject": { "at": "Exists" }
         },
         {
@@ -205,7 +205,7 @@
       "beats": [
         {
           "id": "b3",
-          "text": "The input `∃ n, P n` promises a number for which `P` holds, but its label doesn't tell us which number.",
+          "text": "The input proof of `∃ n, P n` says there is a number for which `P` holds. Its label does not name that number.",
           "board": {
             "statement": "(P : Nat → Prop) (Q : Prop) (he : ∃ n, P n) (h : ∀ n, P n → Q) : Q",
             "term": "match he with | Exists.intro w k => _"
