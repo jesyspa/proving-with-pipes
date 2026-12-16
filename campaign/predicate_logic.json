@@ -9,7 +9,7 @@
     {
       "id": "pick_claim",
       "title": "Arrow 3",
-      "intro": "The `Build` has a function that proves `Q` for any number. The number at its orange port on {canvasLevel:1} determines which proof it gives.",
+      "intro": "The `Apply` block has a function that proves `Q` for any number. The number at its orange port on {canvasLevel:1} determines which proof it gives.",
       "kind": "theorem",
       "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : Q 3",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
@@ -21,7 +21,7 @@
     {
       "id": "generalize",
       "title": "Every arrow",
-      "intro": "The blueprint must work for any number `n`. A proof about arrow 3 would fit only when `n` is `3`, so the `Build` needs the number from the blueprint’s input.",
+      "intro": "The blueprint must work for any number `n`. A proof about arrow 3 would fit only when `n` is `3`, so the `Apply` block needs the number from the blueprint’s input.",
       "kind": "theorem",
       "statement": "(Q B : Nat → Prop) (h : ∀ n, Q n) : ∀ n, Q n ∨ B n",
       "allows": { "constants": ["Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true, "numerals": true },
@@ -132,7 +132,7 @@
         },
         {
           "id": "proof_type",
-          "text": "Both `Build` blocks on {canvasLevel:1} make the proposition `Q 2`. That’s the type at both ends of the purple pipe carrying the proof on the {canvasLevel:0}."
+          "text": "Both `Apply` blocks on {canvasLevel:1} make the proposition `Q 2`. That’s the type at both ends of the purple pipe carrying the proof on the {canvasLevel:0}."
         },
         {
           "id": "b2",
@@ -155,13 +155,13 @@
         },
         {
           "id": "b4",
-          "text": "The other direction works. Given a proof that every arrow is red, a `Build` can use it at `2` to prove that arrow 2 is red.",
+          "text": "The other direction works. Given a proof that every arrow is red, an `Apply` block can use it at `2` to prove that arrow 2 is red.",
           "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : Q 2", "term": "h 2" },
           "subject": { "at": "h", "callout": "A proof for every number" }
         },
         {
           "id": "two_twos",
-          "text": "One `2` sets the goal. The lower `Build` takes the other `2` on {canvasLevel:1} because it determines the type of the proof on the {canvasLevel:0}."
+          "text": "One `2` sets the goal. The lower `Apply` block takes the other `2` on {canvasLevel:1} because it determines the type of the proof on the {canvasLevel:0}."
         }
       ]
     },
@@ -171,7 +171,7 @@
       "beats": [
         {
           "id": "every_number",
-          "text": "The same proof that every arrow is red can feed two `Build` blocks. One gives a proof about arrow 3, the other about arrow 5.",
+          "text": "The same proof that every arrow is red can feed two `Apply` blocks. One gives a proof about arrow 3, the other about arrow 5.",
           "board": {
             "upper": true,
             "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : Q 3 ∧ Q 5",
@@ -180,7 +180,7 @@
         },
         {
           "id": "b1",
-          "text": "Together those proofs give `Q 3 ∧ Q 5`. What if we want to prove that every arrow is red or blue, without a separate `Build` for each number?"
+          "text": "Together those proofs give `Q 3 ∧ Q 5`. What if we want to prove that every arrow is red or blue, without a separate `Apply` block for each number?"
         },
         {
           "id": "b2",
@@ -194,7 +194,7 @@
         },
         {
           "id": "b3",
-          "text": "The input proof works for every arrow, so the `Build` inside the blueprint can use it at the particular number `n` that comes in."
+          "text": "The input proof works for every arrow, so the `Apply` block inside the blueprint can use it at the particular number `n` that comes in."
         }
       ],
       "title": "All the arrows"

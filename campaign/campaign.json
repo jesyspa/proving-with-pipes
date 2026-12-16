@@ -35,7 +35,7 @@
         { "id": "zone_part", "title": "A zone for `s`" },
         { "id": "zone_make", "title": "A zone for `t`" },
         { "id": "zone_pipe", "title": "Zone on a pipe" },
-        { "id": "zone_twice", "title": "Two `Build` blocks" },
+        { "id": "zone_twice", "title": "Two `Apply` blocks" },
         { "id": "send_zone", "title": "Blueprint as output" },
         { "id": "apply", "title": "A function input" },
         { "id": "twice", "title": "Two uses" },

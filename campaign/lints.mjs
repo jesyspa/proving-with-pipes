@@ -34,7 +34,8 @@ const taughtVocabulary = new Map([
 // block's exact name may hold one, as in `flag as number`.
 const banned = /** @type {const} */ ([
   [/\bitems?\b/i, 'value or connection'], [/\bshifts?\b/i, 'topic'], [/\bjobs?\b/i, 'level'], [/\bmachines?\b/i, 'block or board'],
-  [/\bbuilds?\b/, 'your board'], [/\bflags?\b/i, 'Bool'], [/\bchoices?\b/i, 'a value of a sum type'], [/\breasons?\b/i, 'proof'],
+  // Apply names the operation: the block applies a function to arguments.
+  [/\bBuilds?\b/, 'Apply'], [/\bbuilds?\b/, 'your board'], [/\bflags?\b/i, 'Bool'], [/\bchoices?\b/i, 'a value of a sum type'], [/\breasons?\b/i, 'proof'],
   [/\bclaims?\b/i, 'proposition'], [/\bcompartments?\b/i, 'field'], [/\bpack(?:s|ed|ing)?\b/i, 'make or put together'], [/\btags?\b/i, 'label'],
   [/\bsockets?\b/i, 'port or input'], [/\b(?:un|re)?wir(?:e|es|ed|ing)\b/i, 'pipe'], [/\boutlets?\b/i, 'output'], [/\barms?\b/i, 'case'], [/\bstatements?\b/i, 'target'], [/\bsorts?\b/i, 'Type or Prop'],
   [/Π zone/i, 'a plain description'], [/use in place/i, 'Turn back into a zone'], [/function zones?/i, 'blueprint'],
@@ -48,7 +49,7 @@ const isJobName = (/** @type {string} */ name) => !name.includes('.') && name !=
 const names = [...boardWords.keys()].filter((name) => boardWords.get(name) !== name);
 const leanConstant = new RegExp(String.raw`(?<![\w.'])(?:${names.filter((n) => !isJobName(n)).join('|').replaceAll('.', '\\.')})(?![\w']|\.\w)|(?<=\x60)(?:${names.filter(isJobName).join('|')})(?=\x60)`);
 
-const boardNames = new Set([...boardWords.values(), '+', 'Not', 'Build', 'Match', 'Self', 'Number', 'Π']);
+const boardNames = new Set([...boardWords.values(), '+', 'Not', 'Apply', 'Match', 'Self', 'Number', 'Π']);
 const fence = /^```lean[ \t]*\n[\s\S]*?\n```[ \t]*$/gm;
 /** @param {string} text */
 const proseRuns = (text) => inlineRuns(text.replace(fence, '\n\n'), { level: 'layer', levels: 'layers', name: n => `layer ${n}` });
@@ -58,7 +59,7 @@ const unquoted = (text) => proseRuns(text ?? '').map(run =>
 
 // Capitalized names and multiword button labels can be checked without guessing
 // whether a word like “paint” names the block or describes what it does.
-const bareName = /\b(?:Builds?|Match(?:es)?|Self|Bool(?:s)?|Nat)\b/;
+const bareName = /\b(?:Match(?:es)?|Self|Bool(?:s)?|Nat)\b|\bApply(?=\s+blocks?\b|[’']s\b)|(?<=\b(?:an|the|each|one) )Apply\b/;
 const bareControl = /\b(?:Make blueprint|Use function|Turn back into a (?:block|zone)|Show hint|Hide hint|Apply step)\b/;
 /** @param {string} text */
 function* referenceIssues(text) {
@@ -183,6 +184,7 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
       // Each goal sentence tells the player what to deliver, not what the finished board does.
       const goal = job.kind === 'theorem' ? proofGoal : behaviorGoal(chapter.id, job.id);
       references({ job: job.id, field: 'goal' }, goal);
+      avoided({ job: job.id, field: 'goal' }, goal);
       if (!isGoalTask(goal)) {
         found.push({ job: job.id, field: 'goal', code: 'not-a-task', message: 'every goal sentence must start with an action verb' });
       }
@@ -196,7 +198,10 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
     // The note is readable before the job is solved.
     references({ job: job.id, field: 'leanNote' }, job.leanNote);
     avoided({ job: job.id, field: 'leanNote' }, job.leanNote);
-    for (const label of job.exampleLabels ?? []) references({ job: job.id, field: 'exampleLabels' }, label);
+    for (const label of job.exampleLabels ?? []) {
+      references({ job: job.id, field: 'exampleLabels' }, label);
+      avoided({ job: job.id, field: 'exampleLabels' }, label);
+    }
     if (job.leanNote && contains(job.leanNote, job.solution)) found.push({ job: job.id, field: 'leanNote', code: 'contains-solution', message: 'contains the solution' });
   }
   for (const scene of chapter.scenes ?? []) {

@@ -93,7 +93,7 @@
       "highlights": ["List.nil"],
       "title": "List of results",
       "kind": "def",
-      "intro": "The example function wraps a number in `some`. A `Build` can use it on one number, but the `cons` also needs a whole list of results for the tail.",
+      "intro": "The example function wraps a number in `some`. An `Apply` block can use it on one number, but the `cons` also needs a whole list of results for the tail.",
       "statement": "(α β : Type) (f : α → β) (xs : List α) : List β",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => List.cons _ _",

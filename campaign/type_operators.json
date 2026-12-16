@@ -81,7 +81,7 @@
       "id": "ReportTypes",
       "title": "Two optional pairs",
       "kind": "def",
-      "intro": "The `MaybeTwo` block provides the function you just made. One `Build` uses it with `Nat` to fill the first port on `Prod`; the second port needs the same function with `Bool`.",
+      "intro": "The `MaybeTwo` block provides the function you just made. One `Apply` block uses it with `Nat` to fill the first port on `Prod`; the second port needs the same function with `Bool`.",
       "statement": ": Type",
       "allows": { "constants": ["MaybeTwo", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "Prod (MaybeTwo Nat) _",

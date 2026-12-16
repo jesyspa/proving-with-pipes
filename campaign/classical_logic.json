@@ -155,7 +155,7 @@
         },
         {
           "id": "inside",
-          "text": "To make that proposition, the `Π` zone needs a proposition about its number `n`, not a proof. A `Build` inside the zone makes `Clear n`.",
+          "text": "To make that proposition, the `Π` zone needs a proposition about its number `n`, not a proof. An `Apply` block inside the zone makes `Clear n`.",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
           "subject": { "at": "Clear" }
         },

@@ -148,7 +148,7 @@
     {
       "id": "for_each",
       "title": "Join the results",
-      "intro": "The `Build` already makes the first value’s list of results. This board supplies a `join` block. Like the one from Lists and trees, it puts its first list before its second.",
+      "intro": "The `Apply` block already makes the first value’s list of results. This board supplies a `join` block. Like the one from Lists and trees, it puts its first list before its second.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (f : α → List β) : List β",
       "allows": { "constants": ["List.nil", "List.append"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
@@ -216,7 +216,7 @@
     {
       "id": "pass_count",
       "title": "Pass the count",
-      "intro": "The first `run` gives a result and an updated number. The result already goes to the `Build` that makes the next `State`, but the second `run` still needs the updated number.",
+      "intro": "The first `run` gives a result and an updated number. The result already goes to the `Apply` block that makes the next `State`, but the second `run` still needs the updated number.",
       "kind": "def",
       "statement": "(α β : Type) (first : State α) (f : α → State β) : State β",
       "allows": { "constants": ["State.mk", "State.run"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -257,7 +257,7 @@
       "beats": [
         {
           "id": "twice",
-          "text": "Both sides of the output pair need an option, but the `Build` blocks give different types of result. At 3, doubling gives 6 and needs `some`, while stepping back already gives `some 2`.",
+          "text": "Both sides of the output pair need an option, but the `Apply` blocks give different types of result. At 3, doubling gives 6 and needs `some`, while stepping back already gives `some 2`.",
           "board": {
             "statement": "(n : Nat) (double : Nat → Nat) (back : Nat → Option Nat) : Option Nat × Option Nat",
             "term": "Prod.mk (Option.some (double n)) (back n)",
@@ -285,7 +285,7 @@
         },
         {
           "id": "b2",
-          "text": "The right-hand `Build` already gives an option. Wrapping that result again would turn even `none` into a present value: `some none`."
+          "text": "The right-hand `Apply` block already gives an option. Wrapping that result again would turn even `none` into a present value: `some none`."
         }
       ]
     },
@@ -296,7 +296,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Each `Build` can give a whole list, but the output needs one list of all the results. At 2 and 0, the `Build` blocks give `[2, 1]` and `[]`, so `join` has nothing to add after `[2, 1]`.",
+          "text": "Each `Apply` block can give a whole list, but the output needs one list of all the results. At 2 and 0, the blocks give `[2, 1]` and `[]`, so `join` has nothing to add after `[2, 1]`.",
           "board": {
             "statement": "(a b : Nat) (f : Nat → List Nat) : List Nat",
             "term": "List.append (f a) (f b)",
@@ -377,7 +377,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Starting from 3, the first run gives `(6, 4)`. The result, 6, goes to the `Build` that makes the next `State`.",
+          "text": "Starting from 3, the first run gives `(6, 4)`. The result, 6, goes to the `Apply` block that makes the next `State`.",
           "board": {
             "statement": "(first : State Nat) (f : Nat → State Nat) (n : Nat) : Nat × Nat",
             "term": "State.run (pass_count _ _ first f) n",

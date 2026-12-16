@@ -213,7 +213,7 @@ test('level text states what the game does instead of ordering moves', () => {
   assert.equal(said('The {control:Make blueprint} button turns a block into a function.'), 0);
   assert.equal(said('Make a list of the values, then the branch’s own value.'), 1);
   assert.equal(said('This board has room. Pipe the output.\n\nThen, add a second block.'), 2);
-  assert.equal(said('`Build` takes a function. `turn` takes a shape.'), 0);
+  assert.equal(said('The `Apply` block takes a function. `turn` takes a shape.'), 0);
   assert.equal(said('Make blueprint turns a block into a function.'), 1);
 });
 
@@ -229,7 +229,9 @@ test('references distinguish button labels, block names and ordinary prose', () 
   assert.deepEqual(issues('The Make blueprint button puts a block on a pipe.'), ['control-reference']);
   assert.deepEqual(issues('{control:Make blueprint} puts a block on a pipe.'), ['control-reference']);
   assert.deepEqual(issues('The {control:Make blueprint} action puts a block on a pipe.'), ['control-reference']);
-  assert.deepEqual(issues('A Build uses a function.'), ['name-reference']);
+  assert.deepEqual(issues('An Apply block uses a function.'), ['name-reference']);
+  assert.deepEqual(issues('An `Apply` block uses a function.'), []);
+  assert.deepEqual(issues('Apply the function to the shape.'), []);
   assert.deepEqual(issues('The “turn” block takes a shape.'), ['name-reference']);
 });
 
@@ -252,7 +254,9 @@ test('the main campaign’s text avoids the words the game replaced', () => {
   const banned = (...terms) => terms.map((term) => `banned-word ${term}`);
   assert.deepEqual(said('Add one to each item.'), banned('item'));
   assert.deepEqual(said('A solved job is a block on its socket.'), banned('job', 'socket'));
-  assert.deepEqual(said('Your build uses a `Build`, `flag as number` and a function zone.'), banned('build', 'function zone'));
+  assert.deepEqual(said('Your build uses an `Apply` block, `flag as number` and a function zone.'), banned('build', 'function zone'));
+  assert.deepEqual(said('A `Build` uses a function.'), banned('Build'));
+  assert.deepEqual(said('Two Builds can take the same function.'), banned('Builds'));
   assert.deepEqual(said('Wiring is done.'), banned('Wiring'));
   assert.deepEqual(said('Leave it unwired.'), banned('unwired'));
   assert.deepEqual(said('Use in place on an arm of a Π zone.'), banned('arm', 'Π zone', 'Use in place'));

@@ -53,7 +53,7 @@
         },
         {
           "id": "b2",
-          "text": "Build one in a λ zone.",
+          "text": "Make one in a λ zone.",
           "board": { "statement": "(p q r : Prop) (h : p → q → r) (hq : q) : p → r", "term": "fun hp => h hp hq" },
           "subject": { "at": "hp" }
         },

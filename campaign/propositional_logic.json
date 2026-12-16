@@ -1,7 +1,7 @@
 {
   "id": "PropositionalLogic",
   "title": "Propositional logic",
-  "intro": "A pipe can carry a proof, such as a proof of `Red`, the proposition that the arrow is red. A `Build` can turn that proof into another when its function takes `Red` at the input.",
+  "intro": "A pipe can carry a proof, such as a proof of `Red`, the proposition that the arrow is red. An `Apply` block can turn that proof into another when its function takes `Red` at the input.",
   "needs": ["Functions", "Products", "Sums"],
   "track": "proofs",
   "layers": false,
@@ -11,7 +11,7 @@
       "id": "use_rule",
       "title": "Red arrow",
       "kind": "theorem",
-      "intro": "The `Build` already has a function from proofs of `Red` to proofs of `Lit`, so its open port needs the proof of `Red`.",
+      "intro": "The `Apply` block already has a function from proofs of `Red` to proofs of `Lit`, so its open port needs the proof of `Red`.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "lamp _",
@@ -22,7 +22,7 @@
       "id": "use_true",
       "title": "From True",
       "kind": "theorem",
-      "intro": "The `Build` takes a proof of `True` to produce a proof of `Lit`. There’s no input pipe carrying `True`, but the `trivial` block gives a proof of it on its own.",
+      "intro": "The `Apply` block takes a proof of `True` to produce a proof of `Lit`. There’s no input pipe carrying `True`, but the `trivial` block gives a proof of it on its own.",
       "statement": "(Lit : Prop) (test : True → Lit) : Lit",
       "allows": { "constants": ["True.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "highlights": ["True.intro"],
@@ -80,7 +80,7 @@
       "id": "signal_rule",
       "title": "If it’s red",
       "kind": "theorem",
-      "intro": "The `both` block inside the blueprint needs proofs of `Lit` and `Open`. The proof of `Lit` is already available outside; the `Build` needs the blueprint’s `Red` input to prove `Open`.",
+      "intro": "The `both` block inside the blueprint needs proofs of `Lit` and `Open`. The proof of `Lit` is already available outside; the `Apply` block needs the blueprint’s `Red` input to prove `Open`.",
       "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun arrow => And.intro _ (gate _)",
@@ -111,7 +111,7 @@
       "id": "not_elim",
       "title": "Contradiction",
       "kind": "theorem",
-      "intro": "The `Build` already has the proof of `¬Lit` at its function input. That proof is a function that takes `Lit` and gives `False`.",
+      "intro": "The `Apply` block already has the proof of `¬Lit` at its function input. That proof is a function that takes `Lit` and gives `False`.",
       "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "off _",
@@ -239,7 +239,7 @@
         },
         {
           "id": "b4",
-          "text": "`Red → Lit` reads “if Red, then Lit”. Its proof fits the side of a `Build` because it’s a function that turns a proof of `Red` into the needed proof of `Lit`.",
+          "text": "`Red → Lit` reads “if Red, then Lit”. Its proof fits the side of an `Apply` block because it’s a function that turns a proof of `Red` into the needed proof of `Lit`.",
           "board": { "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit", "term": "lamp _" },
           "subject": { "at": "lamp" }
         }
@@ -434,7 +434,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "The rule `Red → Lit → Open` groups as `Red → (Lit → Open)`. The first `Build` takes a proof of `Red` and gives a function that still needs a proof of `Lit`.",
+          "text": "The rule `Red → Lit → Open` groups as `Red → (Lit → Open)`. The first `Apply` block takes a proof of `Red` and gives a function that still needs a proof of `Lit`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "let k := gate arrow; k lamp",
@@ -444,7 +444,7 @@
         },
         {
           "id": "b3",
-          "text": "The second `Build` supplies the proof of `Lit` to that remaining function and gets a proof of `Open`.",
+          "text": "The second `Apply` block supplies the proof of `Lit` to that remaining function and gets a proof of `Open`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "let k := gate arrow; k lamp",
@@ -454,7 +454,7 @@
         },
         {
           "id": "b4",
-          "text": "One `Build` with two inputs can do both steps. Either way, the proofs come in on separate pipes.",
+          "text": "One `Apply` block with two inputs can do both steps. Either way, the proofs come in on separate pipes.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "gate arrow lamp",
@@ -497,7 +497,7 @@
         },
         {
           "id": "b2",
-          "text": "`¬Lit` reads “not Lit”. It’s short for `Lit → False`, so a proof of `¬Lit` is a function. The `Build` hasn’t changed, only the way the rule is written.",
+          "text": "`¬Lit` reads “not Lit”. It’s short for `Lit → False`, so a proof of `¬Lit` is a function. The `Apply` block hasn’t changed, only the way the rule is written.",
           "board": { "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False", "term": "off _" },
           "subject": { "at": "off" }
         }
@@ -510,12 +510,12 @@
       "beats": [
         {
           "id": "lamp",
-          "text": "This `Build` gets `False` by applying a proof of `¬Lit` to a proof of `Lit`.",
+          "text": "This `Apply` block gets `False` by applying a proof of `¬Lit` to a proof of `Lit`.",
           "board": { "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False", "term": "off on", "play": "run" }
         },
         {
           "id": "p",
-          "text": "The same `Build` works when `p` stands for any proposition: a proof of `p` and a proof of `¬p` give `False`.",
+          "text": "The same `Apply` block works when `p` stands for any proposition: a proof of `p` and a proof of `¬p` give `False`.",
           "board": { "statement": "(p : Prop) (yes : p) (no : ¬p) : False", "term": "no yes", "play": "run" }
         },
         {

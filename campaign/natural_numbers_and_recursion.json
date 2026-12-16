@@ -79,7 +79,7 @@
       "id": "iterate",
       "title": "Repeat",
       "kind": "def",
-      "intro": "The zero case already gives `x` without applying the function. In the `+1` case, a `Build` can apply the function one more time to a `Nat`.",
+      "intro": "The zero case already gives `x` without applying the function. In the `+1` case, an `Apply` block can apply the function one more time to a `Nat`.",
       "statement": "(f : Nat → Nat) (n x : Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Self 0", "Self 1", "Self 2", "Build 0"],
