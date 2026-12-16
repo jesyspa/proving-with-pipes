@@ -244,18 +244,22 @@ const GRID = 'blueprint-grid';
 const grid = (P: Palette) => `<defs><pattern id="${GRID}" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="${P.blue}" stroke-opacity=".16"/></pattern></defs>`;
 
 // A blueprint is a sheet of gridded paper with a folded corner, under what it
-// is a blueprint of.
+// is a blueprint of. The fold is smaller than the sheet's margin, so that its
+// crease stays clear of the zone's border instead of running along it. The
+// flap is filled without an outline and its crease drawn with round joins:
+// mitred joins at its sharp corners would poke out past the sheet's edge.
 export function drawSheet(v: Part, o: DrawOpts): string {
-  const { P } = o, { x, y, w, h } = v.sheet!, f = K.SHEET;
+  const { P } = o, { x, y, w, h } = v.sheet!, f = K.SHEET, c = Math.round(f * 0.6);
   const sel = o.selected?.kind === 'node' && o.selected.id === v.id && !o.selected.outlet;
   // A terraced zone's sheet steps with it, a margin out.
   const steps = v.steps?.toReversed() ?? [];
   const first = steps.length ? steps[0].x + steps[0].w + f * v.unit : x + w;
   const down = steps.map((r, i) => `V${n((steps[i + 1]?.y ?? shoulder(v)) - f)}H${n(steps[i + 1] ? steps[i + 1].x + steps[i + 1].w + f : x + w)}`).join('');
-  const d = `M${n(x)} ${n(y)}H${n(first - f)}L${n(first)} ${n(y + f)}${down}V${n(y + h)}H${n(x)}Z`;
-  return `<g data-node="${esc(v.id)}" class="part sheet"><path data-move-face="" d="${d}" fill="${P.sheet}" stroke="${sel ? P.select : P.blue}" stroke-width="1.8"/>` +
+  const d = `M${n(x)} ${n(y)}H${n(first - c)}L${n(first)} ${n(y + c)}${down}V${n(y + h)}H${n(x)}Z`;
+  return `<g data-node="${esc(v.id)}" class="part sheet"><path data-move-face="" d="${d}" fill="${P.sheet}" stroke="${sel ? P.select : P.blue}" stroke-width="1.8" stroke-linejoin="round"/>` +
     `<path d="${d}" fill="url(#${GRID})" pointer-events="none"/>` +
-    `<path d="M${n(first - f)} ${n(y)}V${n(y + f)}H${n(first)}Z" fill="${P.fold}" stroke="${P.blue}" stroke-width="1.5"/></g>`;
+    `<path d="M${n(first - c)} ${n(y)}V${n(y + c)}H${n(first)}Z" fill="${P.fold}"/>` +
+    `<path d="M${n(first - c)} ${n(y)}V${n(y + c)}H${n(first)}" fill="none" stroke="${P.blue}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></g>`;
 }
 
 function drawBlock(v: Part, o: DrawOpts, opened: boolean, scale: number): string {
