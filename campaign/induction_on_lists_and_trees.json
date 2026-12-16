@@ -1,7 +1,7 @@
 {
   "id": "InductionOnListsAndTrees",
   "title": "Induction on lists and trees",
-  "intro": "A `Match` splits a proof about a list or tree into cases. When a case has a smaller part, `Self` can prove the same result for that part.",
+  "intro": "A `Match` on a list or tree gives each case its own proof to complete. In a case with a smaller list or tree, `Self` gives a proof of the proposition for that smaller value.",
   "needs": ["ListsAndTrees", "InductionOnNumbers"],
   "track": "proofs",
   "types": [
@@ -90,7 +90,7 @@
     {
       "id": "length_append",
       "title": "Joined length",
-      "intro": "`Match` has opened the first list, and each case needs a proof that counting the joined list agrees with adding the two counts. The sum starts with the second list’s length.",
+      "intro": "Both `Match` cases need a proof that the length after `join` equals the sum of the two lengths. In the output formula the sum starts with the length of `ys`, the second list.",
       "kind": "theorem",
       "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
       "allows": { "constants": ["Nat.succ", "Nat.add", "Eq.refl", "congrArg", "length", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -103,7 +103,7 @@
       "title": "Joining an empty list",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) : append α xs List.nil = xs",
-      "intro": "The empty case is already proved. The open case still needs a proof that joining an empty list after a list with a first value leaves the whole list unchanged.",
+      "intro": "The `empty` case already has its proof. In the open `cons` case, `join xs []` must leave `xs` unchanged even when `xs` has a first value.",
       "showNames": ["xs"],
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg _ (append_nil α t)",
@@ -113,7 +113,7 @@
     {
       "id": "reverse_append_singleton",
       "title": "Last comes first",
-      "intro": "This time the proof is about joining a one-value list, not an empty list. The open case still needs to show that the extra value `x` ends up first when the joined list is reversed.",
+      "intro": "This time `join` adds a list containing `x` instead of an empty list. The open `cons` case needs a proof that the reversed result starts with `x` and continues with `reverse xs`.",
       "showNames": ["xs", "x"],
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) (x : α) : reverse α (append α xs (List.cons x List.nil)) = List.cons x (reverse α xs)",
@@ -127,7 +127,7 @@
       "title": "Double reversal",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) : reverse α (reverse α xs) = xs",
-      "intro": "The proof for the empty list is in place. The `cons` case is still missing a proof that the two reversals restore the original list, with `h` back at the front.",
+      "intro": "The `empty` case already has its proof. In the `cons` case, two reversals must bring back both the first value `h` and the rest of the list `t`.",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "Eq.symm", "Eq.trans", "append", "reverse", "reverse_append_singleton"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["reverse_append_singleton 1", "reverse_append_singleton 2"],
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α _ _) (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
@@ -138,7 +138,7 @@
       "id": "mirror_mirror",
       "title": "Double mirror",
       "kind": "theorem",
-      "intro": "The `leaf` case is already proved. The `branch` case still needs to show that two calls to `mirror` restore the whole branch, including the tree on each side.",
+      "intro": "The `leaf` case already has its proof. In the `branch` case, the equality needs to hold for the whole branch: both smaller trees must come back unchanged on their original sides.",
       "statement": "(α : Type) (t : Tree α) : mirror α (mirror α t) = t",
       "allows": { "constants": ["Tree.leaf", "Tree.node", "mirror", "Eq.refl", "congrArg", "Eq.trans"], "match": true, "self": true, "blueprint": true, "build": true, "lambda": true },
       "noInfer": ["Self 1"],
@@ -150,7 +150,7 @@
       "id": "length_reverse",
       "title": "Reversed length",
       "kind": "theorem",
-      "intro": "The output needs a proof that `reverse` leaves the length unchanged. The empty list’s proof is in place; the case with a first value is still open.",
+      "intro": "The `empty` case already has its proof. In the open `cons` case, the two lengths are for the whole list, including its first value `h`.",
       "statement": "(α : Type) (xs : List α) : length α (reverse α xs) = length α xs",
       "allows": { "constants": ["List.nil", "List.cons", "Nat.succ", "Nat.add", "Eq.refl", "Eq.trans", "length", "append", "reverse", "length_append", "succ_congr", "add_comm"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "highlights": ["length_append"],
@@ -167,42 +167,23 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The output pairs the length of the joined list with the sum of the separate lengths. For `[1, 2]` and `[3]`, both counts are `3`.",
-          "board": {
-            "statement": "(xs ys : List Nat) : Nat × Nat",
-            "term": "Prod.mk (length Nat (append Nat xs ys)) (length Nat ys + length Nat xs)",
-            "values": { "xs": "List.cons 1 (List.cons 2 List.nil)", "ys": "List.cons 3 List.nil" }
-          },
-          "subject": { "at": "output" }
-        },
-        {
-          "id": "b2",
-          "text": "The output now needs a proof that the counts agree for any two lists, not just the example.",
+          "text": "The output asks for a proof that the length of the joined list equals the sum of the two lengths.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
-            "term": { "detached": "_" },
+            "term": "match xs with | List.nil => _ | List.cons h t => congrArg (fun n => Nat.succ n) _",
             "upper": true
           },
           "subject": { "at": "output" }
         },
         {
           "id": "join_waits",
-          "text": "In that equality, `join` cannot take a step until it knows whether the first list is empty or starts with a value.",
+          "text": "In that equality, `join` cannot take a step until it knows whether the first list is empty or has a first value.",
           "subject": { "at": "append" }
         },
         {
           "id": "b3",
-          "text": "A `Match` on the first list lets `join` take a step in each case: `empty` and `cons`.",
-          "board": {
-            "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
-            "term": "match xs with | List.nil => _ | List.cons h t => congrArg (fun n => Nat.succ n) _",
-            "upper": true
-          }
-        },
-        {
-          "id": "count_front",
-          "text": "The `+1` blueprint accounts for the first value in the `cons` case. It adds one to each count in the equality for the tail.",
-          "subject": { "at": "Nat.succ" }
+          "text": "The first list `xs` feeds both `join` and the `Match` that opens it, so `join` can take a step separately in each case.",
+          "subject": { "at": "xs" }
         }
       ]
     },
@@ -222,13 +203,8 @@
         },
         {
           "id": "b2",
-          "text": "`reverse` cannot take its first step: the joined list’s first value depends on whether the unknown list is empty.",
+          "text": "`reverse` cannot take a step until it sees whether the joined list is `empty` or `cons`.",
           "subject": { "at": "reverse" }
-        },
-        {
-          "id": "b3",
-          "text": "Even without computing the output list, it is possible to prove that `7` ends up first.",
-          "subject": { "at": "output" }
         }
       ]
     },
@@ -239,7 +215,7 @@
       "beats": [
         {
           "id": "start",
-          "text": "After two calls to `mirror` on the whole tree, the `branch` has its original value, `7`, in the middle.",
+          "text": "This `branch` shows what two calls to `mirror` do to a tree: the middle value stays `7`.",
           "board": {
             "statement": "(l r : Tree Nat) : Tree Nat",
             "term": "Tree.node (mirror Nat (mirror Nat l)) 7 (mirror Nat (mirror Nat r))"
@@ -248,17 +224,18 @@
         },
         {
           "id": "once",
-          "text": "The left input tree also ends up back on the left, but only after two calls to `mirror` on that smaller tree.",
+          "text": "The left input feeds two `mirror` blocks, and their result goes into the left port of `branch`.",
           "subject": { "at": "l" }
         },
         {
           "id": "twice",
-          "text": "The right input tree goes through the same two calls to `mirror` and ends up back on the right.",
+          "text": "The right input feeds its own pair of `mirror` blocks, whose result goes into the right port of `branch`.",
           "subject": { "at": "r" }
         },
         {
           "id": "unchanged",
-          "text": "Returning to the same side is not enough: for the whole branch to be unchanged, each smaller tree must also be unchanged."
+          "text": "The output is the original tree only if both smaller trees are unchanged after their two calls to `mirror`.",
+          "subject": { "at": "output" }
         }
       ]
     }
