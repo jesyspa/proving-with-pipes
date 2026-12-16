@@ -227,7 +227,7 @@
           "delivers": true
         }
       ],
-      "intro": "The `Build` already has `s` at the top, but it still needs the zone at its left input. The {control:Make blueprint} button gives the zone an output port on the right.",
+      "intro": "The `Build` already has `s` at its top port, but its left port still needs the zone. The {control:Make blueprint} button gives the zone an output port on its right.",
       "values": [
         { "c": "Color.yellow", "s": "Shape.triangle", "t": "Shape.arrow" },
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
@@ -283,7 +283,7 @@
         },
         { "id": "top", "kind": "const", "name": "Image.stack", "x": 0, "y": 0, "delivers": true }
       ],
-      "intro": "This blueprint can feed two `Build` blocks at once. One can use the zone with `s` and the other with `t`.",
+      "intro": "A blueprint’s output port can feed any number of `Build` blocks, so one zone can do its work on both shapes.",
       "values": [
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.square" },
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" }
@@ -329,7 +329,7 @@
           "inputs": { "arg:0": "p1", "arg:1": "p2" }
         }
       ],
-      "intro": "This board asks for a function of type `Shape → Image`, which takes a shape and gives an image. The zone already has the color, so its blueprint can go straight to the board’s output. A `Build` can supply the shape later.",
+      "intro": "A blueprint has a type that says what its zone takes and what it makes. This zone takes a shape and makes an image, so its blueprint is a `Shape → Image`, which is the type the board’s output port asks for.",
       "values": [{ "c": "Color.blue" }, { "c": "Color.red" }],
       "toolValues": ["Shape.arrow"]
     },
