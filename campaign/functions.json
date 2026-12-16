@@ -55,7 +55,6 @@
       "highlights": ["Shape.turn"],
       "values": [{ "s": "Shape.arrow" }, { "s": "Shape.triangle" }],
       "intro": "A block chosen in Blocks lands with a click on the board. It can also be dragged straight from the panel.",
-      "outro": "The arrow points up at the start, right after one turn, and down after two. The second block gets the shape the first block changed.",
       "allows": { "constants": ["Shape.turn"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Shape.turn (Shape.turn s)"
     },
@@ -72,8 +71,7 @@
       "values": [{ "c": "Color.blue", "s": "Shape.arrow" }, { "c": "Color.yellow", "s": "Shape.triangle" }],
       "allows": { "constants": ["Shape.turn", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.paint c (Shape.turn s)",
-      "intro": "“turn” sends out a `Shape`, so its output fits the shape input of “paint”. The color has its own way into “paint”.",
-      "outro": "The turn and the paint do different steps, but only the painted image leaves the board."
+      "intro": "“turn” sends out a `Shape`, so its output fits the shape input of “paint”. The color has its own way into “paint”."
     },
     {
       "id": "blue_arrow",

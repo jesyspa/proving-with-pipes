@@ -68,6 +68,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - Give a proof goal a reading whenever its formula contains `∧`, `∨`, `→`, `¬`, `∀`, `∃` or `↔`. The goal line shows the reading after the formula so the player can read the notation in words, as in the scenes: `p ∨ q` reads “p or q”. Other proof goals may have a reading too.
 - Give every level an intro that connects the board to the goal: say why something on the board gets the player closer to the result or what is new here, rather than restating the goal line.
 - Every sentence helps the player. Text reads as written by a person for a person: plain, specific and connected, with every phrase meaning something in plain English.
+- An outro adds something the solved board does not already show. A level leaves it out rather than restate what the player just watched, and no outro contrasts parts of the board so that a step seems wasted.
 - Text names things concretely: "red, green, or blue" rather than "one of three colors".
 - Text refers to inputs by their names and uses a control’s label as the subject of a statement about what it does: “Make blueprint turns a block into a blueprint.”
 - The game uses US English, as Lean and Mathlib do: in player text, level and scene ids, identifiers, comments and docs.
