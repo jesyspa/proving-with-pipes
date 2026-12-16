@@ -16,12 +16,12 @@ import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import type { Rect } from './app/board.ts';
 import { MAX_SCALE } from './app/camera.ts';
-import { arrange, context, findSpot, passesThrough, tagOutline, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, textW } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagOutline, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
 import { renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
-import { addPortControl, buildControls, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
+import { addPortControl, buildControls, dotCenter, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
 import type { Part, Scene } from './app/canvas/scene.ts';
-import { wireWidth } from './app/canvas/routing.ts';
+import { remember, trackConflict, wireWidth } from './app/canvas/routing.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
 import { inline } from './app/interact/dialog.ts';
@@ -224,6 +224,16 @@ test('a blueprint keeps its port tags inside its frame', () => {
 function checkTagRoom(scene: Scene, where: string) {
   for (const v of (scene.full ?? scene).nodes) {
     for (const q of v.plugs) {
+      if (q.pill && !q.badge && (q.side === 'top' || q.side === 'bottom')) {
+        // Both sides of a pass-through tag use its inside plug's column.
+        // A pipe never relocates its dot into the label to hide a jog.
+        const inside = v.plugs.find(p => p !== q && p.tag && p.pill?.x === q.pill!.x && p.pill?.y === q.pill!.y);
+        const u = q.unit ?? 1;
+        const dock = inside?.at.x ?? q.pill.x + u * tagAnchor({ x: 0, y: 0, w: q.pill.w / u, h: K.PILL }, q.side, q.boxed).x;
+        const dot = dotCenter(q), edge = q.pill.y + (q.side === 'bottom' ? q.pill.h : 0);
+        assert.ok(Math.abs(dot.x - dock) < 1e-6 && Math.abs(q.at.x - dock) < 1e-6 && Math.abs(q.at.y - edge) < 1e-6,
+          `${where}: ${v.id}/${q.key} slips off its tag's dock`);
+      }
       if (v.shape !== 'zone' || !q.tag || !q.pill) continue;
       const frame = q.layer === 0 && v.banded && v.floor ? v.floor : v;
       const room = Math.min(q.pill.x - frame.x, frame.x + frame.w - q.pill.x - q.pill.w) / v.unit;
@@ -285,10 +295,16 @@ function checkBoardClear(game: LayoutGame, where: string, route = true, required
   });
   const { items, clear } = checkBoardItems(scene, where, controls);
   if (!route) return;
+  const tracks: ReturnType<typeof remember> = [];
   for (const { wire, path, info } of scene.wires) {
     const a = plugOf(scene.byId.get(wire.from.node), 'outlet', portKey(wire.from.port))!;
     const b = plugOf(scene.byId.get(wire.to.node), 'socket', portKey(wire.to.port))!;
-    const rad = (wireWidth(info.carries) + (info.tool ? 3 : 0)) * wireUnit(a, b) / 2;
+    const width = wireWidth(info.carries) * wireUnit(a, b);
+    const rad = (width + (a.spread ?? 0)) / 2;
+    // Two outlets can cross with a hop, but touching runs read as one value.
+    const runs = remember(path, width, a);
+    for (const p of runs) assert.ok(!tracks.some(q => trackConflict(p, q)), `${where}: ${wire.id} touches another outlet's pipe`);
+    tracks.push(...runs);
     for (const [i, q] of path.slice(1).entries()) {
       const p = path[i];
       const run = { name: `${wire.id} pipe`, box: { x: Math.min(p.x, q.x) - rad, y: Math.min(p.y, q.y) - rad,
@@ -366,10 +382,12 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       checkTagRoom(game.scene, `${job.id} solved`);
     }
     for (const scene of shift.chapter.scenes ?? []) {
+      const checked = new Set<ReturnType<typeof stageBoard>>();
       for (const beats of [scene.beats, scene.short ?? []]) {
         for (const [b, beat] of beats.entries()) {
           const board = stageBoard(beats, b);
-          if (!board) continue;
+          if (!board || checked.has(board)) continue;
+          checked.add(board);
           const layout = boardGeometry(shift, shift.anchor(scene.before), board, { route: false }).scene;
           const where = `${shift.chapter.id}/${scene.id} ${beat.id}`;
           checkTagRoom(layout, where);

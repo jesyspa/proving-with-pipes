@@ -31,6 +31,18 @@ test('a type wire takes the nearer gutter without needless short turns when it h
   assert.ok(segments(turns).every(([p, q]) => Math.hypot(p.x - q.x, p.y - q.y) >= JOG - .5));
 });
 
+test('tight routing can relax body padding, but not let the stroke clip a port tag', () => {
+  const a = from(50, 0), b = to(50, 100), width = wireWidth('data');
+  const body = { x: 0, y: 25, w: 49.9, h: 50 };
+  const pill = { x: 50.5, y: 30, w: 49.5, h: 40 };
+  const room = { x: 0, y: 0, w: 100, h: 100 };
+  const path = routeAround(a, b, width, [{ box: body }, { box: pill, label: true }], [], room)!;
+  const r = width / 2;
+  const ink = { x: pill.x - r, y: pill.y - r, w: pill.w + 2 * r, h: pill.h + 2 * r };
+  assert.ok(path.length > 2);
+  assert.ok(segments(path).every(s => !enters(s, ink)));
+});
+
 test('a wire can go around the end of a short perpendicular track in an empty gutter', () => {
   const width = wireWidth('type');
   const track = remember([{ x: 45, y: 50 }, { x: 60, y: 50 }], width, from(45, 50));

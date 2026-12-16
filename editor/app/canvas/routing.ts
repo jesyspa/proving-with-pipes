@@ -16,7 +16,7 @@ interface Lane { rims: Rect[]; walls: Rect[]; margins: Rect[]; work?: Rect; side
 // A zero-width obstacle, such as a wall, is only kept clear of, never blocked by.
 // A rim is a drawn border or frame, given as a box of any width, zero included:
 // wires cross it but never run along its longer side.
-export interface Obstacle { box: Rect; terminal?: Lead; rim?: true }
+export interface Obstacle { box: Rect; terminal?: Lead; rim?: true; label?: true }
 export const RIM = 3; // how close a wire may run beside a rim
 // Whether a run of `axis` (0 across, 1 down) at `lane` would run along a rim.
 export const onRim = (axis: number, lane: number, r: Rect) => axis
@@ -140,8 +140,12 @@ export function* routeSteps(a: Lead, b: Lead, width: number, obstacles: Obstacle
   let crowded: Routed | undefined;
   for (const [[padding, freeLead, bound], outletLead] of
     clearances.flatMap(attempt => outletLeads.map(lead => [attempt, lead] as const))) {
-    const boxes: PaddedObstacle[] = obstacles.map(o => ({ ...o, box: o.box.w && o.box.h && !o.rim ? grow(o.box, padding) : o.box, margin: grow(o.box, clearance) }))
-      .filter(o => !bound || touches(bound, o.margin));
+    const boxes: PaddedObstacle[] = obstacles.map(o => {
+      // A tight passage may relax body padding, but a pipe's stroke must
+      // still clear unrelated tags, including where it passes a corner.
+      const inset = o.label && !o.terminal ? pad : padding;
+      return { ...o, box: o.box.w && o.box.h && !o.rim ? grow(o.box, inset) : o.box, margin: grow(o.box, clearance) };
+    }).filter(o => !bound || touches(bound, o.margin));
     const terminal = (t: Lead) => {
       const minimum = boxes.some(o => o.terminal === t) ? 0 : freeLead;
       let distance = t === a ? Math.max(minimum, outletLead) : minimum;

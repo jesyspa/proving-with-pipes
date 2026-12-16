@@ -204,6 +204,10 @@ test('a blueprint input takes a wire after the blueprint is made', () => {
   const colour = { node: input.id, port: { kind: 'port' as const, port: input.ports[0].id } };
   const to = { node: paint().id, port: { kind: 'arg' as const, index: 0 } };
   assert.equal(game.wireFits(colour, to), true);
+  const { x, y } = game.presentation.boxes[to.node];
   assert.equal(game.wire(colour, to), undefined);
   assert.ok(game.machine.wires.some((w) => w.to.node === to.node && w.to.port.kind === 'arg' && w.to.port.index === 0));
+  // Routing takes the player-placed Apply as given, not as room to straighten a pipe.
+  const after = game.presentation.boxes[to.node];
+  assert.deepEqual({ x: after.x, y: after.y }, { x, y });
 });

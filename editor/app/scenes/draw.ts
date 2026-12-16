@@ -101,6 +101,7 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   // A `small` board is a picture: its floor and its frame are no larger than asked.
   ctx.floor = small;
   ctx.scene = true;
+  ctx.sceneValues = board.values !== undefined;
   settle(ctx, rootOf(machine)!.id, undefined, true);
   // Routes do not change the extents of the parts and tags.
   const scene = buildScene(ctx, route ? machine.wires : []);

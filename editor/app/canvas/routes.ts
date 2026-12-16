@@ -195,8 +195,8 @@ export class Routes {
     const deadline = performance.now() + ms;
     for (const req of requests) {
       const { id, connection, a, b, width, room } = req;
-      const ends = `${connection}|${leadKey(a)}|${leadKey(b)}`;
-      const keys = req.obstacles.map(o => `${o.terminal === a ? 'a' : o.terminal === b ? 'b' : ''}:${key(o.box)}`);
+      const ends = `${connection}|${leadKey(a)}|${leadKey(b)}|${width}|${a.spread ?? 0}`;
+      const keys = req.obstacles.map(o => `${o.terminal === a ? 'a' : o.terminal === b ? 'b' : ''}:${o.rim ? 'rim' : o.label ? 'label' : ''}:${key(o.box)}`);
       const obstacles = new Set(keys);
       const old = prior.get(id);
       if (old?.ends === ends && stillFits(old, req, keys)) {

@@ -313,7 +313,7 @@ type StartingSize = { box: Size; floor?: Size; head: number };
 
 export interface Ctx {
   parts: Parts; p: Presentation; children: Map<NodeId, NodeId[]>; links: readonly Wire[]; statement: number;
-  floor?: Size; room?: boolean; scene?: boolean;
+  floor?: Size; room?: boolean; scene?: boolean; sceneValues?: boolean;
   starting?: ReadonlyMap<NodeId, StartingSize>;
 }
 
@@ -586,19 +586,22 @@ export function zonePortTags(ctx: Ctx, part: PartInfo) {
       x += (w + 12) * u + gap;
       return { o, pill, at, text, u, boxed };
     });
-    if (opening?.approaches || opening?.beyond) {
-      // Make room to the left without reordering or overlapping the tags.
+    if (opening?.approaches || opening?.beyond || opening?.columns) {
+      // Make room without reordering or overlapping the tags. Like adjacent
+      // block sockets, two aligned columns can share a more compact gap.
+      const gapAfter = (i: number) => opening.columns?.[tags[i]?.o.key] !== undefined && opening.columns?.[tags[i + 1]?.o.key] !== undefined ? 3 : 12;
       const shift = (tag: typeof tags[number], dx: number) => { tag.pill.x += dx; tag.at.x += dx; };
       let right = rail.x + rail.w - K.TAG_MARGIN;
-      for (const tag of tags.toReversed()) {
-        const limit = opening.approaches?.[tag.o.key] ?? Infinity;
+      for (let i = tags.length - 1; i >= 0; i--) {
+        const tag = tags[i], limit = opening.columns?.[tag.o.key] ?? opening.approaches?.[tag.o.key] ?? Infinity;
         shift(tag, Math.min(0, rail.x + limit - tag.at.x, right - tag.pill.x - tag.pill.w));
-        right = tag.pill.x - 12;
+        right = tag.pill.x - gapAfter(i - 1);
       }
       let left = rail.x + K.TAG_MARGIN;
-      for (const tag of tags) {
-        shift(tag, Math.max(0, left - tag.pill.x, rail.x + (opening.beyond?.[tag.o.key] ?? -Infinity) - tag.at.x));
-        left = tag.pill.x + tag.pill.w + 12;
+      for (const [i, tag] of tags.entries()) {
+        const limit = opening.columns?.[tag.o.key] ?? opening.beyond?.[tag.o.key] ?? -Infinity;
+        shift(tag, Math.max(0, left - tag.pill.x, rail.x + limit - tag.at.x));
+        left = tag.pill.x + tag.pill.w + gapAfter(i);
       }
     }
     if (step) {
@@ -805,7 +808,10 @@ function arrangeZone(ctx: Ctx, zone: NodeId): Size {
   const workSpace = flowH === 0 ? part.kind === 'arm' ? 10 : 30 : result?.wired ? 0 : 16;
   // An arm still to be built opens with room for a couple of blocks in a row.
   const emptyArm = part.kind === 'arm' && flowH === 0 && !result?.wired;
-  const floorH = Math.max(start?.floor?.h ?? 0, emptyLambda ? 264 : emptyArm ? 240 : machine ? ctx.floor?.h ?? (top ? K.FLOOR_H_UNDER : K.FLOOR_H) : 0, head(0) + flowH + K.RESULT + workSpace,
+  // Scene boards are packed to their contents. Leave a badge-length run
+  // before the result instead of ending the last row just above its tag.
+  const resultRoom = K.RESULT + (machine && ctx.sceneValues && !ctx.floor && result?.wired && result.layer === part.layer ? 34 : 0);
+  const floorH = Math.max(start?.floor?.h ?? 0, emptyLambda ? 264 : emptyArm ? 240 : machine ? ctx.floor?.h ?? (top ? K.FLOOR_H_UNDER : K.FLOOR_H) : 0, head(0) + flowH + resultRoom + workSpace,
     unbuilt ? Math.max(ROOM.h, flowH && head(0) + flowH + K.RESULT + ROOM.under) : 0);
   // The starting floor can already be larger than its finished contents.
   if (unfinished(by.get(0) ?? [])) {
@@ -1189,6 +1195,56 @@ function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wi
 }
 const FLANK = 18;
 
+// Align an opening's whole tag, not the dot on it. Keep the existing order
+// and keep columns already aligned by this pass. Live edits do not run it.
+function alignFloorInputs(ctx: Ctx, root: NodeId) {
+  const part = ctx.parts.byId.get(root)!, floor = ctx.p.floors[root];
+  const tags = () => zonePortTags(ctx, part).filter(t => t.o.layer === part.layer);
+  const groups = Map.groupBy(ctx.links.filter(w => w.from.node === root && w.from.port.kind === 'port'
+    && w.to.port.kind !== 'type' && w.to.port.kind !== 'resultType'), w => portKey(w.from.port));
+  const keep = new Map<string, number>();
+  const kids = (ctx.children.get(root) ?? []).filter(id => layerOfPart(ctx, id) === 0);
+  // A single Apply in a scene keeps the rail's equal slots across type changes.
+  if (ctx.scene && kids.length === 1 && ctx.parts.byId.get(kids[0])?.kind === 'build') return;
+  const bounds = kids.map(id => extent(ctx, id));
+  const lateral = (key: string) => groups.get(key)?.length === 1 && groups.get(key)![0].to.port.kind === 'fn';
+  for (const key of tags().map(t => t.o.key).sort((a, b) => Number(lateral(b)) - Number(lateral(a)))) {
+    const tag = tags().find(t => t.o.key === key)!;
+    const uses = groups.get(key);
+    if (!uses?.length) continue;
+    const candidates = uses.flatMap(({ to }) => {
+      const target = ctx.parts.byId.get(to.node)!;
+      if (target === part && to.port.kind === 'result') {
+        const result = target.sockets.find(s => s.key === 'result')!;
+        return [tagAnchor(resultPill(part, floor, result), 'top', isBoxed(result, resultTyped(part)))];
+      }
+      if (!kids.includes(to.node) || to.port.kind === 'gap') return [];
+      const box = ctx.p.boxes[to.node];
+      if (to.port.kind === 'fn') {
+        if (uses.length !== 1) return [];
+        const fn = fnPlug(target, box.h);
+        if (!fn) return [];
+        const x = box.x + fn.x, y = box.y + fn.y;
+        return [{ x: Math.min(tag.at.x, x - K.FN_APPROACH), y }, { x: x - JOG, y }, { x: x - 12, y }];
+      }
+      const inlet = topTagLayout(ctx, target, box.w).find(s => !s.s.capped && s.s.key === portKey(to.port));
+      return inlet ? [{ x: box.x + inlet.at.x, y: box.y + inlet.at.y }] : [];
+    });
+    for (const at of candidates.sort((a, b) => Math.abs(a.x - tag.at.x) - Math.abs(b.x - tag.at.x))) {
+      if (at.y <= tag.at.y || bounds.some(e => overlaps(e, { x: at.x - 6, y: tag.at.y, w: 12, h: at.y - tag.at.y - 0.01 }))) continue;
+      const old = ctx.p.floorInputs;
+      ctx.p.floorInputs = { ...(old ?? { width: floor.w, order: tags().map(t => t.o.key) }), columns: { ...old?.columns, [key]: at.x - floor.x } };
+      const positions = tags();
+      if (positions.at(-1)!.pill.x + positions.at(-1)!.pill.w <= floor.x + floor.w - K.TAG_MARGIN + 1e-6
+        && positions.every(t => Math.abs((t.o.key === key ? at.x : keep.get(t.o.key) ?? t.at.x) - t.at.x) < 1e-6)) {
+        keep.set(key, at.x);
+        break;
+      }
+      ctx.p.floorInputs = old;
+    }
+  }
+}
+
 // The width of each layer above a zone's floor, from layer 1 up: what stands on
 // it or higher, and no more than the zone.
 export function stepWidths(ctx: Ctx, zone: NodeId): number[] {
@@ -1287,7 +1343,10 @@ export function arrange(ctx: Ctx, root: NodeId, opening?: true | LevelPlan) {
   const floorWires = wires.get(root);
   if (simple && floorWires) clearFunctionApproaches(ctx, root, floorWires);
   if (opening) flankHolders(ctx, root, plan?.reference ?? { nodes: [...ctx.parts.byId.values()].map(p => p.node), wires: [...ctx.links] });
-  if (opening) standOverBuilds(ctx, root);
+  if (opening) {
+    standOverBuilds(ctx, root);
+    alignFloorInputs(ctx, root);
+  }
   widenForTags(ctx, root);
   terrace(ctx);
 }
@@ -1970,7 +2029,7 @@ function stretch(ctx: Ctx, id: NodeId, dx: number, dy: number, into?: NodeId) {
   for (const k of kids) { ctx.p.boxes[k].x += dx; ctx.p.boxes[k].y += dy; }
   for (const isl of ctx.p.islands[id] ?? []) { if (terraced(ctx.parts.byId.get(id)!)) isl.w += dx; else isl.x += dx; isl.h += dy; }
   const rail = ctx.parts.byId.get(id)!.kind === 'machine' ? ctx.p.floorInputs : undefined;
-  for (const limits of [rail?.approaches, rail?.beyond]) for (const key in limits) limits[key] += dx;
+  for (const limits of [rail?.approaches, rail?.beyond, rail?.columns]) for (const key in limits) limits[key] += dx;
   sizeZone(ctx, id, b.w + dx, b.h + dy);
 }
 

@@ -16,7 +16,6 @@ import type { RouteRequest } from './routes.ts';
 export type Side = 'top' | 'bottom' | 'left' | 'right';
 export interface Plug extends PlugInfo {
   at: Pt;
-  nudge?: number; // how far its dot stands to the side of `at`; see `alignDots`
   side: Side; // the edge it is on; a wire leaves or enters across it
   spread?: number; // see `merging`
   pill?: Rect; // the bounds of its tag; see `tagOutline`
@@ -42,9 +41,9 @@ export interface Part extends PartInfo, Rect {
 }
 // Where a plug's dot is drawn: mostly outside its tag's edge, clear of the
 // label. Wires still end on the edge, at `at`.
-export function dotCenter({ at, side, pill, badge, nudge = 0, unit = 1 }: Plug): Pt {
+export function dotCenter({ at, side, pill, badge, unit = 1 }: Plug): Pt {
   if (!pill || badge || side === 'left' || side === 'right') return at;
-  return { x: at.x + nudge, y: at.y + (side === 'top' ? -1 : 1) * K.DOT_OUT * unit };
+  return { x: at.x, y: at.y + (side === 'top' ? -1 : 1) * K.DOT_OUT * unit };
 }
 export interface WireView { wire: Wire; info: WireInfo; from: Pt; to: Pt; path: Pt[] }
 
@@ -292,7 +291,6 @@ export function buildScene(ctx: Ctx, wires: readonly Wire[], routes = new Routes
     bounds.h = Math.max(bounds.h, r.y + r.h - bounds.y);
   }
   const scene: Scene = { nodes, byId, wires: [], bounds, errors: parts.errors, ctx, range: { lower: 0, upper: Infinity } };
-  alignDots(scene, wires);
   const requests: RouteRequest[] = [];
   for (const w of wires) {
     const ends = wireEnds(scene, w);
@@ -307,73 +305,6 @@ export function buildScene(ctx: Ctx, wires: readonly Wire[], routes = new Routes
   }
   routes.update(requests, routeBudget);
   return { ...scene, wires: routedWires(scene, wires, routes) };
-}
-
-// How far a dot may slide along its tag, and how far off its center a wire may
-// then meet it.
-const SLIDE = 4, MEET = 3;
-
-// Where a wire drops between dots a few pixels out of line, one of them gives a
-// little to meet the other.
-function alignDots(scene: Scene, wires: readonly Wire[]) {
-  const homes = new Map<Plug, number>();
-  const ends = wires.flatMap(w => wireEnds(scene, w) ?? []);
-  const slide = (plug: Plug, x: number, { preserve = false, travel = SLIDE, dry = false, partner }:
-    { preserve?: boolean; travel?: number; dry?: boolean; partner?: Plug } = {}) => {
-    const { pill, badge, unit = 1 } = plug;
-    if (!pill || badge) return false;
-    // An input standing in its zone's result column stays there unless that removes a jog.
-    if (preserve && !partner && plug.tag && !plug.tag.result && scene.nodes.some(v => v.plugs.includes(plug)
-      && v.plugs.some(q => q.tag?.result && Math.abs(q.at.x - plug.at.x) < 0.5))) return false;
-    const home = homes.get(plug) ?? plug.at.x;
-    if (Math.abs(x - home) > (travel + MEET) * unit + 0.5) return false;
-    // Keep it on the tag's free edge.
-    if (x < pill.x + K.PLUG_R * unit || x > pill.x + pill.w - K.SLANT / 2 * unit) return false;
-    // Leave no other wire at this dot with a jog it did not have.
-    const jogs = (to: number) => ends.filter(({ a, b }) => {
-      const other = a === plug ? b : b === plug ? a : undefined;
-      const off = other ? Math.abs(other.at.x - to) : 0;
-      return other !== partner && off > 0.5 && off < JOG;
-    }).length;
-    if (preserve ? jogs(x) > jogs(plug.at.x) : jogs(x) >= jogs(plug.at.x)) return false;
-    if (dry) return true;
-    homes.set(plug, home);
-    plug.at = { x, y: plug.at.y };
-    plug.nudge = home + Math.max(-travel * unit, Math.min(travel * unit, x - home)) - x;
-    return true;
-  };
-  for (const { from, to, a, b } of ends) {
-    // A dot overhead of a left function socket moves out far enough to turn in once.
-    if (b.socket?.kind === 'fn' && b.side === 'left' && a.side === 'bottom' && b.at.y > a.at.y
-      && a.at.x > b.at.x - JOG && a.at.x < b.at.x + JOG) slide(a, b.at.x - JOG, { preserve: true });
-    const off = Math.abs(b.at.x - a.at.x);
-    if (a.side !== 'bottom' || b.side !== 'top' || b.at.y <= a.at.y || off <= 0.5 || off >= 2 * JOG) continue;
-    // A step just too long to count as a jog still reads as one.
-    const preserve = off >= JOG;
-    if (slide(a, b.at.x, { preserve }) || slide(b, a.at.x, { preserve })) continue;
-    // Split a short offset between the two tag dots instead of asking either
-    // dot to move the full distance. Other branches must stay free of new jogs.
-    if (off >= JOG || !from.steps || !a.tag || a.tag.result || a.layer !== b.layer || to.shape !== 'block' || b.socket?.kind !== 'arg') continue;
-    const unitA = a.unit ?? 1, unitB = b.unit ?? 1;
-    const middle = (a.at.x * unitB + b.at.x * unitA) / (unitA + unitB);
-    const travel = Math.min(8, Math.max(SLIDE, off / (unitA + unitB) - MEET));
-    const together = { preserve: true, travel };
-    if (slide(a, middle, { ...together, dry: true, partner: b }) && slide(b, middle, { ...together, dry: true, partner: a })) {
-      slide(a, middle, { ...together, partner: b });
-      slide(b, middle, { ...together, partner: a });
-    }
-  }
-  // A dot left over a zone's wall slides off it, so its wire need not step aside.
-  const walls = scene.nodes.flatMap(v => v.shape === 'block' ? [] : [{ x: v.x, y: v.y }, { x: v.x + v.w, y: v.y }]);
-  for (const { a, b } of ends) {
-    const wall = a.side === 'bottom' && walls.find(w => w.y > a.at.y && w.y < b.at.y && Math.abs(w.x - a.at.x) < 2 * RIM);
-    if (!wall) continue;
-    // Toward a function socket facing back at it, which it then reaches in one turn.
-    const toward = ends.some(e => e.a === a && e.b.side === 'left' && e.b.at.x > wall.x) || b.at.x > wall.x;
-    const aside = (toward ? 1 : -1) * (2 * RIM + 1);
-    // Clearing a wall on one branch must not kink another branch.
-    if (!slide(a, wall.x + aside, { preserve: true })) slide(a, wall.x - aside, { preserve: true });
-  }
 }
 
 // A wire between two small plugs is drawn small.
@@ -520,7 +451,7 @@ function wireObstacles(nodes: Part[], byId: Map<NodeId, Part>, from: Part, a: Pl
       const pill = q.slim ?? q.pill;
       if (pill && !hidden(pill)) {
         const terminal = v === from && inside(pill, a.at) ? a : v === to && inside(pill, b.at) ? b : undefined;
-        obstacles.push({ box: pill, terminal });
+        obstacles.push({ box: pill, terminal, label: true });
       }
       if (!hidden(plug)) obstacles.push({ box: plug, terminal: q === a ? a : q === b ? b : undefined });
     }
@@ -557,11 +488,12 @@ function wireObstacles(nodes: Part[], byId: Map<NodeId, Part>, from: Part, a: Pl
     // Beside a step is outside the zone.
     obstacles.push(...(v.steps ?? []).filter(r => r.w < v.w).map(r => ({ box: { x: r.x + r.w, y: r.y, w: v.x + v.w - r.x - r.w, h: Math.min(r.y + r.h, shoulder(v)) - r.y } })));
     // A wire from above the floor into the output comes down the gutter, and
-    // steps onto the floor only beside the output.
+    // crosses into the floor only along the result row.
     const output = v === to && v.kind === 'machine' && (b.key === 'result' || b.key === 'resultType') ? v.plugs.find(q => q.key === 'result')?.pill : undefined;
     if (output && v.steps && v.floor && at >= 0 && (at ? start[at - 1] : a).layer! > v.layer) {
       const { x, y, w, h } = v.floor, reach = output.y - K.PAD / 4;
-      obstacles.push({ box: { x, y, w, h: reach - y } }, { box: { x, y: reach, w: output.x - K.PAD * 0.6 - x, h: y + h - reach } });
+      obstacles.push({ box: { x, y, w, h: reach - y } });
+      if (b.side !== 'left') obstacles.push({ box: { x, y: reach, w: output.x - K.PAD * 0.6 - x, h: y + h - reach } });
     }
   }
   return { obstacles, room };

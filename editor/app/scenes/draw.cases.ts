@@ -4,6 +4,8 @@ import { readChapter } from '../../../campaign/read.mjs';
 import { anchorSvg } from '../../board-svg.ts';
 import { Shift } from '../../level.ts';
 import { PALETTES } from '../canvas/theme.ts';
+import { renderScene } from '../canvas/render.ts';
+import { buildScene } from '../canvas/scene.ts';
 import { shiftFixtures } from '../game-fixture.ts';
 import { boardGeometry, drawBoard, sceneLayout, stageBoard } from './draw.ts';
 import { placeCallout, resolveSubject } from './subject.ts';
@@ -56,6 +58,44 @@ test('a floor input feeding only a plain zone drops straight into its top port',
   assert.ok(intoZone);
   assert.equal(intoZone.path.length, 2);
   assert.equal(intoZone.path[0].x, intoZone.path[1].x);
+});
+
+test('an opening docks a direct-delivery input over the result without sliding its dot', () => {
+  const { scene, root } = boardGeometry(flat, 0, { statement: '(ignored n : Nat) : Nat', term: 'n' });
+  const [delivery] = scene.wires;
+  assert.equal(delivery.wire.from.node, root.id);
+  assert.equal(delivery.wire.to.node, root.id);
+  assert.ok(delivery.path.every(p => Math.abs(p.x - delivery.to.x) < 1e-6));
+});
+
+test('adjacent input tags can line up with both sockets without touching each other', () => {
+  const [pictures] = shiftFixtures('fixtures/pictures.json');
+  const { scene, root } = boardGeometry(pictures, 0, { statement: '(c : Color) (s : Shape) : Image', term: 'Image.paint c s' });
+  const wires = scene.wires.filter(({ wire }) => wire.from.node === root.id);
+  assert.equal(wires.length, 2);
+  assert.ok(wires.every(w => w.path.every(p => Math.abs(p.x - w.to.x) < 1e-6)));
+  const [a, b] = root.plugs.filter(q => q.outlet?.kind === 'port').map(q => q.pill!).sort((p, q) => p.x - q.x);
+  assert.ok(a.x + a.w + 2 < b.x);
+});
+
+test('a tall scene reserves a straight result run for its value badge', () => {
+  const board = { statement, term: Array.from({ length: 5 }).reduce<string>(term => `Nat.succ (${term})`, 'n'), values: { n: '3' } };
+  const { scene, root } = boardGeometry(flat, 0, board);
+  const out = scene.wires.find(w => w.wire.to.node === root.id && w.wire.to.port.kind === 'result')!;
+  assert.ok(draw(board).markup.includes(`data-value="${out.wire.id}"`));
+});
+
+test('routing an off-column inlet keeps the rendered dock fixed across zooms', () => {
+  const { scene, root, machine, result } = boardGeometry(flat, 0, { statement, term: apply }, { route: false });
+  const part = scene.nodes.find(v => v.id !== root.id)!;
+  scene.ctx.p.boxes[part.id].x += 5;
+  const idle = buildScene(scene.ctx, []), routed = buildScene(scene.ctx, machine.wires);
+  const option = { P: PALETTES.light, selected: null, core: result.core, canResize: () => false } as const;
+  const dots = (s: typeof scene, scale: number) => [...renderScene(s, scale, option).matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="4"/g)]
+    .map(([, x, y]) => [x, y]);
+  const home = dots(idle, 1);
+  assert.ok(home.length > 0);
+  for (const scale of [0.35, 0.75, 1, 2]) assert.deepEqual(dots(routed, scale), home);
 });
 
 test('a halo paints its pipe glow behind the pipe and its hit target', () => {
