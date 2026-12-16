@@ -26,6 +26,7 @@ import './editor/app/interact/hover-actions.cases.ts';
 import './editor/app/interact/toolbar.cases.ts';
 import './editor/app/layers.cases.ts';
 import './editor/app/interact/layer-bounds.cases.ts';
+import './editor/app/interact/note-spot.cases.ts';
 import './editor/app/palette.cases.ts';
 import './editor/app/persistence.cases.ts';
 import './editor/app/problem-list.cases.ts';
