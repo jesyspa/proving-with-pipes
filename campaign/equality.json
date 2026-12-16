@@ -10,7 +10,7 @@
       "id": "reflexive",
       "title": "Equal to itself",
       "kind": "theorem",
-      "intro": "The board supplies the number `3`, but the result port needs a proof that `3` equals itself.",
+      "intro": "The board supplies the number `3` on {canvasLevel:1}. The result port on {canvasLevel} needs a proof that `3` equals itself.",
       "statement": ": 3 = 3",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "highlights": ["Eq.refl"],
@@ -21,7 +21,7 @@
     {
       "id": "substitute",
       "title": "Substitution",
-      "intro": "The result port needs a proof of `Fits b`, but the input proof is of `Fits a`. The `Match` already has the proof that `a = b`.",
+      "intro": "The result port needs a proof that `Fits` holds for `b`. The input proof says it holds for `a`, and the `Match` already has the proof that the two values are equal.",
       "kind": "theorem",
       "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -42,7 +42,7 @@
     {
       "id": "flip_rule",
       "title": "Reversed rule",
-      "intro": "The `Apply` block already gives a proof of `f a = a`. The result port needs the equality with `f a` on the right: `a = f a`.",
+      "intro": "The input proof holds for every value. The `Apply` block gives the proof for `a`, namely `f a = a`. The result port needs the reverse, `a = f a`.",
       "kind": "theorem",
       "statement": "(α : Type) (f : α → α) (h : ∀ x, f x = x) (a : α) : a = f a",
       "allows": { "constants": ["Eq.symm"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -69,45 +69,47 @@
       "intro": "The result port still needs a proof of `a = c`. This time the shared value `b` is on the right in both input equalities.",
       "kind": "theorem",
       "statement": "(α : Type) (a b c : α) (hab : a = b) (hcb : c = b) : a = c",
-      "allows": { "constants": ["Eq.refl", "Eq.symm", "Eq.trans"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Eq.symm", "Eq.trans"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Eq.trans hab (Eq.symm hcb)"
     },
     {
       "id": "congruence",
       "title": "Equal outputs",
-      "intro": "The result port needs a proof that `boxes` gives equal results for `a` and `b`. The `congrArg` block already has a proof of `a = b`; it proves that the same function gives equal results for the two sides.",
+      "intro": "The result port needs a proof that `boxes` gives equal results for `a` and `b`. The proof already piped to `congrArg` is about the inputs, `a = b`, not the results.",
       "kind": "theorem",
       "statement": "(boxes : Nat → Nat) (a b : Nat) (h : a = b) : boxes a = boxes b",
       "allows": { "constants": ["congrArg"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "congrArg _ h",
       "noInfer": ["congrArg 4"],
-      "solution": "congrArg boxes h"
+      "solution": "congrArg boxes h",
+      "outro": "Congruence is the rule that the same function gives equal results for equal inputs."
     },
     {
       "id": "congr_chain",
       "highlights": ["congrArg"],
       "title": "Through a function",
-      "intro": "The result port needs a proof of `g a = c`. The input proofs are `a = b` and `g b = c`: the second uses `g b`, not `b`.",
+      "intro": "The result port needs a proof of `g a = c`. The `trans` block already has a proof of `g b = c`, but the other input proof is about `a` and `b`, not the results of `g`.",
       "kind": "theorem",
       "statement": "(α : Type) (g : α → α) (a b c : α) (h : a = b) (k : g b = c) : g a = c",
       "allows": { "constants": ["Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "start": "Eq.trans _ k",
       "solution": "Eq.trans (congrArg g h) k"
     },
     {
       "id": "both_arguments",
       "title": "Both arguments",
-      "intro": "The result port needs a proof that `f` gives the same result for `a` and `c` as for `b` and `d`. The board gives a separate equality for each input of `f`: `a = b` and `c = d`.",
+      "intro": "The result port needs a proof of `f a c = f b d`. The board already has a proof of `f a c = f b c`: that changes the first input of `f` but leaves the second input unchanged.",
       "kind": "theorem",
       "statement": "(α β : Type) (f : α → α → β) (a b c d : α) (hab : a = b) (hcd : c = d) : f a c = f b d",
       "allows": { "constants": ["Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "noInfer": ["congrArg 4"],
-      "start": "Eq.trans (congrArg (fun x => f x _) hab) _",
+      "start": "Eq.trans (congrArg (fun x => f x c) hab) (congrArg _ hcd)",
       "solution": "Eq.trans (congrArg (fun x => f x c) hab) (congrArg (f b) hcd)"
     },
     {
       "id": "through_witness",
       "title": "Through a witness",
-      "intro": "The input proof says that some value `x` equals `a` and gives `b` when passed to `f`. The result port needs a proof that `f` gives `b` for `a` itself.",
+      "intro": "The input proof says there’s a value `x` for which `x = a` and `f x = b` both hold. The result port needs a proof that `f` gives `b` for `a` itself.",
       "kind": "theorem",
       "statement": "(α β : Type) (f : α → β) (a : α) (b : β) (h : ∃ x, x = a ∧ f x = b) : f a = b",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Eq.symm", "Eq.trans", "congrArg"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -122,14 +124,18 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The result port labeled `3 = 3` needs a proof that the two numbers are equal, but no input supplies one.",
-          "board": { "statement": ": 3 = 3", "term": { "detached": "_" }, "upper": true },
+          "text": "The result port labeled `3 = 3` needs a proof that the two numbers are equal, but no pipe brings it one.",
+          "board": { "statement": ": 3 = 3", "term": { "detached": "Eq.refl 3" }, "upper": true },
           "subject": { "at": "output" }
         },
         {
+          "id": "claim",
+          "text": "The `Eq` block gives the result port its label: it takes two numbers and makes the proposition that they’re equal.",
+          "subject": { "at": "Eq" }
+        },
+        {
           "id": "b2",
-          "text": "The `refl` block needs just one number to prove the equality that `Eq` states with two copies of that number.",
-          "board": { "statement": ": 3 = 3", "term": "Eq.refl _", "upper": true },
+          "text": "The `refl` block can prove this equality because both sides are the same. It takes one number and gives a proof that the number equals itself.",
           "subject": { "at": "Eq.refl" }
         }
       ]
@@ -141,16 +147,16 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The proof of `Fits a` doesn’t fit the result port: it’s about `a`, but the result port needs a proof about `b`.",
+          "text": "The input port labeled `Fits a` supplies a proof about `a`, but the result port needs a proof about `b`.",
           "board": {
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
             "term": { "detached": "_" }
           },
-          "subject": { "at": "ha", "callout": "Proof about `a`" }
+          "subject": { "at": "ha", "callout": "`Fits a`" }
         },
         {
           "id": "b2",
-          "text": "The proof of `a = b` gives the `Match` one case, `refl`, where both sides are the same value.",
+          "text": "The proof from the `a = b` input feeds a `Match` whose only case, `refl`, treats `a` and `b` as the same value.",
           "board": {
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
             "term": "match h with | Eq.refl _ => _"
@@ -159,7 +165,11 @@
         },
         {
           "id": "case_result",
-          "text": "Inside the `refl` case, the result port asks for `Fits a` instead of `Fits b`."
+          "text": "That’s why the result port inside `refl` needs `Fits a` even though the board’s result port needs `Fits b`.",
+          "board": {
+            "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
+            "term": "match h with | Eq.refl _ => _"
+          }
         }
       ]
     }
