@@ -398,7 +398,7 @@ button.first-use::after { content: 'new'; position: absolute; top: -7px; right: 
 @keyframes first-use { 50% { box-shadow: inset 0 0 12px color-mix(in srgb, var(--accent) 75%, transparent); } }
 :is(#palette, #hotbar, #layer-range).first-panel { outline: 3px solid var(--accent); outline-offset: -3px; animation: first-use 1.1s ease-in-out infinite; }
 svg .first-use, .layer-prompt { filter: drop-shadow(0 0 4px var(--accent)); animation: first-use-svg 1.1s ease-in-out infinite; }
-@keyframes first-use-svg { 50% { filter: drop-shadow(0 0 10px var(--accent)) drop-shadow(0 0 4px var(--accent)); } }
+@keyframes first-use-svg { 50% { filter: drop-shadow(0 0 10px var(--accent)); } }
 #board .name-label { cursor: pointer; }
 #board .open-label { animation: open-label 1.1s ease-in-out infinite; }
 @keyframes open-label { 50% { filter: drop-shadow(0 0 10px #e8a317); } }
@@ -414,9 +414,10 @@ dialog.scene[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto
   padding: max(16px, var(--landing-top, 0px)) max(16px, var(--landing-left, 0px), var(--landing-right, 0px)) 16px;
 }
 .scene-board { width: 100%; height: 100%; user-select: none; }
-/* A wire's halo is its hit path; anything else glows. */
-.scene-board .wire.scene-halo > path[stroke="transparent"] { stroke: var(--accent); opacity: .35; }
-.scene-board .scene-halo:not(.wire) { filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 3px var(--accent)); }
+/* Paint the pipe halo behind the pipe; nested spotlights share one glow. */
+.scene-board .wire.scene-halo > .wire-halo { stroke: var(--accent); opacity: .35; }
+.scene-board .scene-halo:not(.wire) { filter: drop-shadow(0 0 4px var(--accent)); }
+.scene-board .scene-halo .scene-halo { filter: none; }
 /* Each rule rests at the end of its animation, which is all reduced motion shows. */
 /* A wire lights only in its step, then goes back to rest. */
 .scene-lit { opacity: 0; animation: scene-flash var(--run) ease-in-out var(--delay); pointer-events: none; }

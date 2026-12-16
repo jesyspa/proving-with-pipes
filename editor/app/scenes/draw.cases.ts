@@ -39,6 +39,14 @@ test('focus spotlights an input with what it feeds, or the output', () => {
   assert.equal(lit(['n']).filter(kind => kind === 'node').length, 1);
 });
 
+test('a spotlight paints its pipe halo behind the pipe and its hit target', () => {
+  const { markup } = draw({ statement, term: apply, focus: ['n'] });
+  const wire = markup.match(/<g data-wire="[^"]*" class="[^"]*scene-halo[\s\S]*?<\/g>/)?.[0];
+  assert.ok(wire);
+  assert.match(wire, /class="wire-halo"[^>]*stroke="transparent"/);
+  assert.ok(wire.indexOf('class="wire-halo"') < wire.lastIndexOf('stroke="transparent"'));
+});
+
 test('a spotlight on what feeds a Match leaves the Match and its arms without a halo', () => {
   const board = { statement, term: 'match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => Nat.succ k' };
   const { markup } = draw({ ...board, focus: ['n'] });

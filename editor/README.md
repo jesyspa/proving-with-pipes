@@ -67,6 +67,7 @@ Follow these when changing how the board looks or responds to the player.
 - A button is drawn at the size of the others. To make one easier to hit, enlarge only its unseen press area.
 - Menu and button labels carry no parenthetical recommendation. The highlighted button signals the default.
 - Everything on screen follows one style: text and pictures are smooth, readable and consistent in size, and inactive parts are drawn in that style too.
+- Highlight glows surround pipes, ports and blocks evenly in scenes and levels, in both light and dark themes; overlapping highlights must not intensify one side.
 - Use color sparingly: red marks errors, and build and blueprint each pair a color with a second cue.
 - The screen shows where the player is: the topic, the level, and how far through the topic.
 - Improve the current style step by step, and get a mechanic working before polishing its look.

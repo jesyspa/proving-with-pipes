@@ -319,7 +319,7 @@ function drawWire(w: WireView, scene: Scene, o: DrawOpts, over?: number[][], tub
   const d = pathData(w.path, over);
   // A function runs in a hollow double line, a value in a solid one.
   const outer = w.info.tool ? width + 3 * unit : width;
-  let s = '';
+  let s = !shade ? `<path class="wire-halo" d="${d}" fill="none" stroke="transparent" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>` : '';
   if (sel && !shade) s += `<path d="${d}" fill="none" stroke="${P.select}" stroke-width="${outer + 5}" stroke-linejoin="round" opacity=".7"/>`;
   const paint = tube ?? d;
   if (paint) {
