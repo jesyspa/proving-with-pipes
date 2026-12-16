@@ -1,7 +1,7 @@
 {
   "id": "ClassicalLogic",
   "title": "Classical logic",
-  "intro": "A proof may need to cover both cases: a proposition holds, or it does not. This topic starts with a board whose two input functions need those opposite proofs.",
+  "intro": "A proof may need to cover both cases: a proposition holds, or it does not. The first board has a function for each case, but neither can give a result without a proof that its case holds.",
   "needs": ["PropositionalLogic", "PredicateLogic"],
   "track": "proofs",
   "matchFamilies": ["Or", "False"],
@@ -9,7 +9,7 @@
     {
       "id": "excluded_middle",
       "title": "Whether or not",
-      "intro": "The output needs a proof of `Pass`. Each input function can give that proof, but one needs a proof of `Red` and the other needs a proof of `¬Red`.",
+      "intro": "The task is to prove `Pass` in both cases. One input function can give that proof if `Red` holds, and the other can give it if `Red` does not hold.",
       "kind": "theorem",
       "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -21,19 +21,19 @@
     {
       "id": "by_contrapositive",
       "title": "Red after all",
-      "intro": "The output needs a proof of `Red`, but the input proof is of `Lit`. The function on the board relates the two negations: it takes a proof of `¬Red` and gives a proof of `¬Lit`.",
+      "intro": "The task is to prove `Red` from `Lit` and `¬Red → ¬Lit`. The left case already gives a proof of `Red`; the right case still needs one.",
       "kind": "theorem",
       "statement": "(Red Lit : Prop) (h : ¬Red → ¬Lit) (on : Lit) : Red",
       "allows": { "constants": ["Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em Red with\n  | Or.inl a => a\n  | Or.inr b => _",
       "solution": "match Classical.em Red with\n  | Or.inl a => a\n  | Or.inr b => nomatch (h b on)",
-      "leanNote": "This is proof by contrapositive. To prove that `p` implies `q`, it suffices to show that `¬q` implies `¬p`."
+      "leanNote": "The implication `¬Red → ¬Lit` is called the contrapositive of `Lit → Red`."
     },
     {
       "id": "de_morgan",
       "title": "One fails",
-      "intro": "The input rules out `p ∧ q`, but it does not say which proposition fails. The output needs a proof that at least one of them does not hold.",
+      "intro": "The task is to prove that at least one of `p` and `q` does not hold. The input rules out `p ∧ q`, but the left case still needs a result when `p` holds.",
       "kind": "theorem",
       "statement": "(p q : Prop) (h : ¬(p ∧ q)) : ¬p ∨ ¬q",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -46,20 +46,19 @@
       "id": "not_not_elim",
       "highlights": ["Classical.em"],
       "title": "Without the two nots",
-      "intro": "The output needs a proof of `q`, but the function that gives it takes a proof of `p`. The other input is a proof of `¬¬p`, not `p`.",
+      "intro": "The task is to prove `q`. The `p → q` input needs a proof of `p`, but the other input proves `¬¬p` instead.",
       "kind": "theorem",
       "statement": "(p q : Prop) (h : ¬¬p) (hpq : p → q) : q",
       "allows": { "constants": ["Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Classical.em 0"],
       "solution": "match Classical.em p with\n  | Or.inl hp => hpq hp\n  | Or.inr hnp => nomatch (h hnp)",
-      "outro": "Getting from `¬¬p` back to `p` is called double negation elimination.",
-      "leanNote": "When `q` is `p`, the key step is `¬¬p → p`, called double negation elimination. It relies on the law of excluded middle."
+      "outro": "Getting from `¬¬p` back to `p` is called double negation elimination."
     },
     {
       "id": "forall_em",
       "title": "All or not",
       "kind": "theorem",
-      "intro": "The output needs a proof that `∀ n, ¬Faulty n` either holds or does not. The `Π` zone on {canvasLevel:1} still has an open result port.",
+      "intro": "The input gives a proposition about one number at a time. The task is to prove that the proposition ‘no number is `Faulty`’ either holds or does not hold.",
       "statement": "(Faulty : Nat → Prop) : (∀ (n : Nat), ¬Faulty n) ∨ ¬(∀ (n : Nat), ¬Faulty n)",
       "allows": { "constants": ["Nat", "Not", "Classical.em", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "pi": true },
       "highlights": ["Not"],
@@ -78,12 +77,13 @@
         { "id": "nat", "kind": "const", "name": "Nat", "in": "forall", "apply": 0, "x": 0, "y": 0, "level": 2 }
       ],
       "noInfer": ["Classical.em 0", "Build 0"],
-      "solution": "Classical.em (∀ (n : Nat), ¬Faulty n)"
+      "solution": "Classical.em (∀ (n : Nat), ¬Faulty n)",
+      "leanNote": "In Lean, `Not` is the name for negation: `Not p` is the same as `¬p`."
     },
     {
       "id": "no_counterexample",
       "title": "No counterexample",
-      "intro": "The input rules out a counterexample: a value for which `P` does not hold. The output needs a proof that `P` holds for every value.",
+      "intro": "The input rules out a counterexample: a value for which `P` does not hold. The task is to prove that `P` holds for every value. Inside the blueprint, the right case still needs a proof of `P x`.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∃ x, ¬P x)) : ∀ x, P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "Exists.intro"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -94,7 +94,7 @@
     {
       "id": "exists_counterexample",
       "title": "Counterexample",
-      "intro": "The input rules out `∀ x, P x`. The output needs a counterexample: a value for which `P` does not hold.",
+      "intro": "The input rules out `∀ x, P x`. The task is to prove there is a counterexample, including in the right case, which starts with a proof that there is none.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∀ x, P x)) : ∃ x, ¬P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "no_counterexample", "Not", "Exists"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -111,7 +111,7 @@
       "beats": [
         {
           "id": "b4",
-          "text": "The output needs a proof of `Pass`, but none of the inputs gives one directly.",
+          "text": "The `Pass` output needs a proof. Neither input function can give one without a proof of its own input type.",
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
@@ -121,17 +121,17 @@
         },
         {
           "id": "b2",
-          "text": "The `excluded middle` block takes the proposition `Red` on {canvasLevel:1} and gives a proof of `Red ∨ ¬Red`: either `Red` holds or it does not.",
+          "text": "With `Red` piped in on {canvasLevel:1}, the `excluded middle` block gives a proof of `Red ∨ ¬Red`: either `Red` holds or it does not.",
           "subject": { "at": "Classical.em", "callout": "`excluded middle`" }
         },
         {
           "id": "b3",
-          "text": "The left case of the `Match` has a proof of `Red`. That is the proof one input function needs.",
+          "text": "In the left case of the `Match`, port `a` supplies the proof of `Red` that the `Red → Pass` function needs.",
           "subject": { "at": "a" }
         },
         {
           "id": "right_case",
-          "text": "The right case has a proof of `¬Red`. That is the proof the other input function needs.",
+          "text": "In the right case, port `b` supplies the proof of `¬Red` that the `¬Red → Pass` function needs.",
           "subject": { "at": "b" }
         }
       ]
@@ -143,18 +143,18 @@
       "beats": [
         {
           "id": "need_proposition",
-          "text": "The input function `Clear` gives a proposition about one number at a time. To cover every number, `excluded middle` needs one proposition about them all.",
-          "board": { "upper": true, "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
-          "subject": { "at": "Clear", "callout": "Input function `Clear`" }
+          "text": "The `Nat → Prop` input gives a proposition about one number at a time. The board needs one proposition about all the numbers together.",
+          "board": { "upper": true, "statement": "(P : Nat → Prop) : Prop", "term": "∀ (n : Nat), P n" },
+          "subject": { "at": "P" }
         },
         {
           "id": "b1",
-          "text": "The `Π` zone sends out one proposition: `∀ n, Clear n`, meaning `Clear n` holds for every number `n`.",
+          "text": "The `Π` zone turns the proposition inside it into one that says it holds for every number.",
           "subject": { "at": "zone:n" }
         },
         {
           "id": "inside",
-          "text": "The output now carries a single proposition, like `Red` on the earlier board. That makes it one input for `excluded middle`.",
+          "text": "The `Prop` output carries one proposition, even though it is about many numbers. That is the kind of input `excluded middle` takes.",
           "subject": { "at": "output" }
         }
       ]
