@@ -511,7 +511,7 @@
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
           },
-          "subject": { "at": "c", "callout": "This color" }
+          "subject": { "at": "c@zone:x", "callout": "This color" }
         },
         { "id": "leave", "text": "However, values can only leave the zone through its output port." }
       ]
