@@ -32,6 +32,7 @@ export function resolveSubject({ at, callout }: Subject, machine: Machine, scene
         candidates.push({ kind: 'node', id: n.id, box: part?.sheet ?? part, sides: part?.steps ? ['left', 'bottom'] : undefined });
       continue;
     }
+    if (n.kind === 'self' && at === 'Self') candidates.push({ kind: 'node', id: n.id, box: part });
     if (n.kind === 'const' && (n.name === at || n.name === canonical))
       candidates.push({ kind: 'node', id: n.id, box: part, constant: n.name });
     if ('ports' in n) for (const port of n.ports) if (port.name === at) addPort(n.id, portKey({ kind: 'port', port: port.id }), 'outlet');
