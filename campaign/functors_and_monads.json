@@ -1,7 +1,7 @@
 {
   "id": "FunctorsAndMonads",
   "title": "Functors and monads",
-  "intro": "Some steps can fail. Others branch into several results or pass a count along. The next step needs a different kind of connection in each case.",
+  "intro": "An option can hold no value, a list can hold several, and `State` keeps an updated number alongside its result. Map and Bind let you use functions with those values without a separate case for each possibility.",
   "needs": ["Products", "TypeOperators", "ListsAndTrees"],
   "layers": false,
   "types": [
@@ -76,7 +76,7 @@
     {
       "id": "three_steps",
       "title": "Three steps back",
-      "intro": "The board already tries the step twice. Bind zone in Blocks places a block with a blueprint already attached. The block takes an option; the blueprint takes the value inside it and returns the next whole option.",
+      "intro": "The two uses of the function already on the board give an option. A Bind zone takes that option, so its blueprint can use the number inside when there is one. The blueprint’s result is another whole option.",
       "kind": "def",
       "statement": "(step : Nat → Option Nat) (n : Nat) : Option Nat",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "bind": true },
@@ -181,8 +181,8 @@
     },
     {
       "id": "tick",
-      "title": "One tick",
-      "intro": "The `state` block holds a blueprint for later. When “run” uses that blueprint, it gives the blueprint the starting count. The pair keeps the reading apart from the count to pass on.",
+      "title": "Current and next",
+      "intro": "The `state` block takes a blueprint with a number input and a pair result. The first port on `pair` is for the current number; the second is for the updated number that another `State` can use.",
       "kind": "def",
       "statement": ": State Nat",
       "allows": { "constants": ["State.mk", "Prod.mk", "Nat.succ"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
@@ -191,8 +191,8 @@
     },
     {
       "id": "two_readings",
-      "title": "Read again",
-      "intro": "In the first example, the meter’s first reading is 8, but the next count is 5. The `run` block takes a `State` and a count; the Match separates the two numbers that “run” gives back.",
+      "title": "Two results",
+      "intro": "In the first example, `run` takes 4 and gives a pair. The Match puts the first result, 8, and the next input number, 5, on separate ports, so the second `run` can start at 5.",
       "kind": "def",
       "statement": "(meter : State Nat) (n : Nat) : Nat × Nat",
       "allows": { "constants": ["State.run", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -208,18 +208,18 @@
     {
       "id": "pass_count",
       "title": "Pass the count",
-      "intro": "The first “run” sends its reading to the Build, which makes the next `State`. Which count goes into the next “run”?",
+      "intro": "The first `run` gives a result and an updated number. The result already goes to the Build that makes the next `State`, but the second `run` still needs the updated number.",
       "kind": "def",
       "statement": "(α β : Type) (first : State α) (f : α → State β) : State β",
       "allows": { "constants": ["State.mk", "State.run"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "State.mk (fun s => match State.run first s with | Prod.mk x next => State.run (f x) _)",
       "solution": "State.mk (fun s =>\n  match State.run first s with\n  | Prod.mk x next => State.run (f x) next)",
-      "outro": "This is bind for `State`. In the next level, Bind zone (State) passes the updated count along for you."
+      "outro": "This is bind for `State`: the next function uses the result, while the next `State` starts at the updated number."
     },
     {
       "id": "count_twice",
-      "title": "Keep both readings",
-      "intro": "Both ticks are already attached to Bind zones. In Bind zone (State), the blueprint gets the reading and the block passes on the count separately. The second Bind’s blueprint still needs a `State` that reports the pair without advancing the count.",
+      "title": "Both results",
+      "intro": "The two `tick` blocks already feed Bind zones, so the inner blueprint has both results available. Its result port needs a `State` whose blueprint pairs those values and leaves the updated number unchanged.",
       "kind": "def",
       "statement": ": State (Nat × Nat)",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true, "bind": true },
@@ -231,7 +231,7 @@
     {
       "id": "number_all",
       "title": "Number the list",
-      "intro": "The supplied tick gives the head its number. Self gives a `State` for the whole tail, which Bind zone (State) in Blocks can run from the updated count. Putting the finished list together takes no extra tick.",
+      "intro": "The supplied `tick` gives the first list value its number. Self gives a `State` for the rest of the list, and Bind zone (State) can use it with the updated number. Joining the first pair to the rest of the list leaves that final number unchanged.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : State (List (Nat × α))",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk", "List.nil", "List.cons"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": true, "bind": true },

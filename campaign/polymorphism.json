@@ -1,7 +1,7 @@
 {
   "id": "Polymorphism",
   "title": "Polymorphism",
-  "intro": "A switch that chooses between two colors could just as well choose between two shapes. What has to change to use the same block for both?",
+  "intro": "The same `switch` block can choose between two colors or between two shapes. Its type port determines what kind of values it can choose between.",
   "needs": ["Functions", "Products", "Sums"],
   "types": [
     {
@@ -50,7 +50,7 @@
     {
       "id": "switch",
       "title": "Switch",
-      "intro": "The same type input feeds both offers, `yes` and `no`. That’s why both ports say `α` (alpha) instead of naming a fixed type. The upper pipes show which other ports use that type.",
+      "intro": "The type input sets the type of both `yes` and `no`, so both ports are labeled `α` (alpha). Either value fits the result port because its label is also `α`.",
       "kind": "def",
       "statement": "(α : Type) (b : Bool) (yes no : α) : α",
       "showNames": ["yes", "no"],
@@ -63,7 +63,7 @@
     {
       "id": "independent",
       "title": "Two switches",
-      "intro": "Picking an ink doesn’t settle which shape to print. “switch” in Blocks places a copy of the tool you just built. “Pair” can work out its type inputs from its other pipes, but each switch needs a type pipe of its own.",
+      "intro": "The `switch` on the board uses `Color` to choose between red and blue. The shape depends on a different `Bool`, so it needs its own `switch` with `Shape` at the type port.",
       "kind": "def",
       "statement": "(useRed useArrow : Bool) : Color × Shape",
       "showNames": ["useRed", "useArrow"],
@@ -87,7 +87,7 @@
     {
       "id": "whole_pair",
       "title": "One switch",
-      "intro": "This customer orders from two finished designs, not from separate ink and shape menus. `Prod` makes a pair type from two types; “pair” makes a pair value from two values.",
+      "intro": "Each value the `switch` can pick is now a whole color–shape pair, so the `switch` needs the type `Color × Shape`. `Prod` makes a pair type from two types, whereas `pair` makes a pair value from two values.",
       "kind": "def",
       "statement": "(first second : Color × Shape) (b : Bool) : Color × Shape",
       "showNames": ["first", "second"],
@@ -107,8 +107,8 @@
     },
     {
       "id": "batch",
-      "title": "A batch of shapes",
-      "intro": "The stock pipe carries a batch of five, but the order can ask for three. “Copies” already has the requested shape; its empty port takes a number even though it sits on layer 1.",
+      "title": "Copies of a shape",
+      "intro": "The input of type `Batch 5` fits the result only when the number input is 5. The `copies` block already takes the shape, and its empty port on layer 1 takes the number that sets the result length.",
       "kind": "def",
       "statement": "(n : Nat) (s : Shape) (stock : Batch 5) : Batch n",
       "hideBlocks": true,
@@ -127,7 +127,7 @@
     {
       "id": "batch_switch",
       "title": "Two sizes",
-      "intro": "The “switch” that supplies the batch size still needs a type, and the box label is blank. Layers starts at `0–1`; the right arrow can also reach layer 2, above the number switch.",
+      "intro": "The `box` block needs a label that matches the `Batch` length, so the same `switch` result fits the label port on `box` and the length port on `copies`. The number `switch` still needs its type on layer 2, just above the active layers.",
       "kind": "def",
       "statement": "(b : Bool) : Box",
       "layerIntro": "upper",

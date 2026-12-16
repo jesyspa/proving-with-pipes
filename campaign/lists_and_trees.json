@@ -1,7 +1,7 @@
 {
   "id": "ListsAndTrees",
   "title": "Lists and trees",
-  "intro": "A list has one way to continue: the rest of the line. A tree can continue on both sides. Self can work on the smaller list or trees that Match opens up.",
+  "intro": "A Match opens a nonempty list into its first value and the rest of the list. A tree branch has two smaller trees instead, so Self can work on each side separately.",
   "needs": ["NaturalNumbersAndRecursion", "TypeOperators"],
   "types": [
     {
@@ -28,7 +28,7 @@
     {
       "id": "first_or",
       "title": "First value",
-      "intro": "With `[4, 7, 2]`, Match exposes the number 4 and the whole remaining list `[7, 2]`. With `[]`, there’s only the spare number.",
+      "intro": "For `[4, 7, 2]`, Match gives `4` and `[7, 2]` on separate ports, so the first number is already available. For `[]`, the case has no value port, but the separate number input is still available.",
       "kind": "def",
       "statement": "(d : Nat) (xs : List Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -45,7 +45,7 @@
     {
       "id": "length",
       "title": "Count",
-      "intro": "In the number puzzles, Self got the number one smaller. Here Self needs a shorter list, no matter what numbers it holds.",
+      "intro": "The nonempty case has one value and a shorter list. Self gives the length of that shorter list, so adding one includes the first value.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },

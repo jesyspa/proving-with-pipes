@@ -161,7 +161,7 @@
         { "id": "switch", "title": "Switch" },
         { "id": "independent", "title": "Two switches" },
         { "id": "whole_pair", "title": "One switch" },
-        { "id": "batch", "title": "A batch of shapes" },
+        { "id": "batch", "title": "Copies of a shape" },
         { "id": "batch_switch", "title": "Two sizes" }
       ],
       "scenes": [
@@ -180,12 +180,12 @@
         "Polymorphism"
       ],
       "levels": [
-        { "id": "shape_reply", "title": "Shape reply" },
+        { "id": "shape_reply", "title": "Optional shape" },
         { "id": "with_default", "title": "Fallback" },
-        { "id": "split_sides", "title": "Two readings" },
+        { "id": "split_sides", "title": "Two options" },
         { "id": "MaybePair", "title": "Maybe a pair" },
         { "id": "MaybeTwo", "title": "Maybe two" },
-        { "id": "ReportTypes", "title": "Reuse a report" },
+        { "id": "ReportTypes", "title": "Two optional pairs" },
         { "id": "TwoDeep", "title": "Two deep" }
       ],
       "scenes": [
@@ -238,10 +238,10 @@
         { "id": "all_or_nothing", "title": "All or nothing" },
         { "id": "for_each", "title": "Join the results" },
         { "id": "all_pairs", "title": "Every pair" },
-        { "id": "tick", "title": "One tick" },
-        { "id": "two_readings", "title": "Read again" },
+        { "id": "tick", "title": "Current and next" },
+        { "id": "two_readings", "title": "Two results" },
         { "id": "pass_count", "title": "Pass the count" },
-        { "id": "count_twice", "title": "Keep both readings" },
+        { "id": "count_twice", "title": "Both results" },
         { "id": "number_all", "title": "Number the list" }
       ],
       "scenes": [
