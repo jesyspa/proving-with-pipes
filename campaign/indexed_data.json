@@ -174,7 +174,7 @@
         { "α": "Nat", "m": "3", "n": "0", "v": "Vec.nil" },
         { "α": "Nat", "m": "0", "n": "2", "v": "Vec.cons 1 Vec.nil (Vec.cons 0 Vec.nil Vec.nil)" }
       ],
-      "exampleLabels": ["Two trays of three numbers", "No trays of three numbers", "Two empty number trays"]
+      "exampleLabels": ["Two rows of three numbers", "No rows of three numbers", "Two empty rows"]
     }
   ],
   "scenes": [
