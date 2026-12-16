@@ -218,7 +218,8 @@ const orders = [[order(red, arrow, three)], [order(blue, turn(triangle), zero)]]
 const paintPairType = pairType(colorType, shapeType);
 const paintInputs = [[red, arrow], [blue, turn(square)]];
 const paintPairs = paintInputs.map(([c, s]) => [pair(colorType, shapeType, c, s)]);
-const pairRecipes = [paintAnyFn, stackBoth].map(recipe => fn(paintPairType, (p) => app(recipe,
+const zoneInputs = [[red, arrow, triangle], [blue, square, arrow], [yellow, turn(arrow), square]];
+const pairPainters = [paintAnyFn, stackBoth].map(painter => fn(paintPairType, (p) => app(painter,
   call('Prod.fst', colorType, shapeType, p), call('Prod.snd', colorType, shapeType, p))));
 const addNat = fn(nat, (a) => fn(nat, (b) => call('Nat.add', a, b), 'b'), 'a');
 const choices = {
@@ -272,11 +273,13 @@ const suiteTable = {
     blue_arrow: examples([[]]),
     plus_five: doubling,
     shape_and_turn: examples([[red, arrow], [yellow, triangle], [blue, turn(arrow)]]),
-    badge_zone: examples([[arrow], [triangle], [turn(arrow)]]),
-    two_badges: [arrow, triangle].flatMap((s) => examples([[]], (f) => app(f, s))),
+    zone_part: examples(zoneInputs),
+    zone_make: examples(zoneInputs),
+    zone_pipe: examples(zoneInputs),
+    zone_twice: examples(zoneInputs),
+    send_zone: [arrow, triangle].flatMap((s) => examples([[red], [blue]], (f) => app(f, s))),
     apply: examples([[paintWith(red), arrow], [paintTurned(blue), arrow], [paintTurned(blue), triangle]]),
     twice: examples([[turnFn, arrow], [turnFn, triangle], [fn(shapeType, () => square), arrow]]),
-    paint_with: [arrow, triangle].flatMap((s) => examples([[red, blue], [blue, red]], (f) => app(f, s))),
     paint_any: [[red, arrow], [blue, triangle]].flatMap((xs) => examples([[]], (f) => app(f, ...xs))),
     paint_blueprint: [[red, arrow], [blue, triangle]].flatMap((xs) => examples([[]], (f) => app(f, ...xs))),
     pick_color: [arrow, triangle].flatMap((s) => examples([[paintAnyFn, red], [stackBoth, blue]], (f) => app(f, s))),
@@ -354,7 +357,7 @@ const suiteTable = {
     pack: examples([[red, arrow], [yellow, turn(square)]]),
     paint_pair: examples(paintPairs), swap: examples(paintPairs),
     uncurry: paintPairs.flatMap(([p]) => examples([[paintAnyFn], [stackBoth]], (f) => app(f, p))),
-    curry: paintInputs.flatMap((xs) => examples(pairRecipes.map(recipe => [recipe]), (f) => app(f, ...xs))),
+    curry: paintInputs.flatMap((xs) => examples(pairPainters.map(painter => [painter]), (f) => app(f, ...xs))),
     batch_shape: examples(paintPairs.map(([p], i) => [pair(paintPairType, nat, p, i === 0 ? three : zero)])),
     order_part: examples(orders),
     recolor_order: examples([[order(yellow, arrow, two), blue], [order(blue, turn(square), five), red]]),

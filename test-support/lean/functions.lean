@@ -33,14 +33,20 @@ def blue_arrow : Image :=
 def shape_and_turn (c : Color) (s : Shape) : Image :=
   Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))
 
-def badge_zone (s : Shape) : Image :=
-  Image.stack (Image.paint Color.yellow s) (Image.paint Color.yellow (Shape.turn s))
+def zone_part (c : Color) (s : Shape) (t : Shape) : Image :=
+  Image.stack (Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))) (Image.paint c t)
 
-def two_badges : Shape → Image :=
-  fun (x : Shape) => Image.stack (Image.paint Color.yellow x) (Image.paint Color.yellow (Shape.turn x))
+def zone_make (c : Color) (s : Shape) (t : Shape) : Image :=
+  Image.stack (Image.paint c s) (Image.paint c (Shape.turn (Shape.turn t)))
 
-def paint_with (top : Color) (bottom : Color) : Shape → Image :=
-  fun (s : Shape) => Image.stack (Image.paint top s) (Image.paint bottom (Shape.turn s))
+def zone_pipe (c : Color) (s : Shape) (t : Shape) : Image :=
+  Image.stack (Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))) (Image.paint c t)
+
+def zone_twice (c : Color) (s : Shape) (t : Shape) : Image :=
+  Image.stack (Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))) (Image.stack (Image.paint c t) (Image.paint c (Shape.turn t)))
+
+def send_zone (c : Color) : Shape → Image :=
+  fun (x : Shape) => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))
 
 def apply (f : Shape → Image) (s : Shape) : Image :=
   f s

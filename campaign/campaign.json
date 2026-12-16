@@ -32,9 +32,11 @@
         { "id": "first_floor", "title": "First image" },
         { "id": "blue_arrow", "title": "Blue arrow" },
         { "id": "shape_and_turn", "title": "Before and after" },
-        { "id": "badge_zone", "title": "Inside a zone" },
-        { "id": "two_badges", "title": "Stacked images" },
-        { "id": "paint_with", "title": "Two colors" },
+        { "id": "zone_part", "title": "Part in a zone" },
+        { "id": "zone_make", "title": "Your own zone" },
+        { "id": "zone_pipe", "title": "On a pipe" },
+        { "id": "zone_twice", "title": "Two places" },
+        { "id": "send_zone", "title": "Send it out" },
         { "id": "apply", "title": "A function input" },
         { "id": "twice", "title": "Two uses" },
         { "id": "pick_color", "title": "Only the color" },
@@ -45,12 +47,12 @@
       "scenes": [
         { "id": "opening", "before": "pick_shape" },
         { "id": "sharing", "before": "shape_and_turn", "title": "One value, many pipes" },
-        { "id": "zones", "before": "badge_zone", "title": "Zones" },
-        { "id": "blueprint", "before": "two_badges", "title": "Blueprints" },
+        { "id": "zones", "before": "zone_part", "title": "Zones" },
+        { "id": "blueprint", "before": "zone_pipe", "title": "Blueprints" },
         { "id": "function_inputs", "before": "apply", "title": "Functions on inputs" },
         { "id": "makers", "before": "pick_color", "title": "A color first" }
       ],
-      "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 1, "blocks": 2, "size-part": 6, "rename-input": 6, "blueprint": 7, "build": 9, "step-count": 9, "add-input": 12 }
+      "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 1, "blocks": 2, "size-part": 6, "rename-input": 6, "build": 8, "step-count": 8, "blueprint": 8, "add-input": 14 }
     },
     {
       "id": "Products",

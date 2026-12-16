@@ -205,7 +205,7 @@
       "toolValues": ["Shape.arrow"]
     },
     {
-      "id": "badge_zone",
+      "id": "image_zone",
       "title": "Use the image zone",
       "intro": "This zone makes an image, red over blue, from the shape that arrives at the zone’s input, and sends it out of its output. The `+` in a zone’s corner gives the zone another input.",
       "kind": "def",

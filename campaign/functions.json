@@ -106,47 +106,245 @@
       "outro": "Piping a value to a second place doesn’t use it up: every pipe from a port carries the same value."
     },
     {
-      "id": "badge_zone",
-      "title": "Inside a zone",
+      "id": "zone_part",
+      "title": "Part in a zone",
       "kind": "def",
-      "statement": "(s : Shape) : Image",
-      "start": "(fun x => Image.stack (Image.paint Color.yellow x) (Image.paint _ (Shape.turn x))) s",
-      "values": [{ "s": "Shape.arrow" }, { "s": "Shape.triangle" }],
-      "intro": "Both pictures sit inside the zone, but only one has its color.",
-      "allows": { "constants": ["Color.yellow", "Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": true },
-      "solution": "(fun x => Image.stack (Image.paint Color.yellow x) (Image.paint Color.yellow (Shape.turn x))) s",
-      "outro": "The zone takes a shape and delivers an image, just like a block."
-    },
-    {
-      "id": "two_badges",
-      "title": "Stacked images",
-      "kind": "def",
-      "statement": ": Shape → Image",
-      "start": {
-        "detached": "(fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) _"
-      },
-      "values": [{}],
-      "allows": { "constants": ["Color.yellow", "Image.paint", "Shape.turn", "Image.stack"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
-      "solution": "fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))",
-      "intro": "The output needs a function, not a finished image. The zone’s Make blueprint action puts the function on its side port.",
-      "toolValues": ["Shape.arrow"],
-      "highlights": ["blueprint"],
-      "outro": "The inner `Image` port is for the finished image. The bare side port carries the function that makes it."
-    },
-    {
-      "id": "paint_with",
-      "title": "Two colors",
-      "kind": "def",
-      "statement": "(top bottom : Color) : Shape → Image",
-      "values": [{ "top": "Color.red", "bottom": "Color.blue" }, { "top": "Color.blue", "bottom": "Color.red" }],
-      "toolValues": ["Shape.arrow"],
-      "highlights": ["lambda"],
-      "intro": "In Blocks, Blueprint is placed with a click or sized with a corner-to-corner drag. Piping its side port to the board’s output gives it a `Shape` input. Both named colors can reach inside.",
-      "outro": "The colors are already set when the function leaves the board. The shape can arrive later, when the function is used.",
-      "allows": { "constants": ["Image.paint", "Shape.turn", "Image.stack"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
-      "solution": "fun s => Image.stack (Image.paint top s) (Image.paint bottom (Shape.turn s))",
-      "showNames": ["top", "bottom"],
+      "statement": "(c : Color) (s t : Shape) : Image",
+      "solution": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
+      "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": true },
+      "startingBlocks": [
+        { "id": "z", "kind": "lambda", "ports": ["x"], "x": 0, "y": 0, "inputs": { "result": "st" } },
+        {
+          "id": "p1",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "z.0" }
+        },
+        { "id": "tn", "kind": "const", "name": "Shape.turn", "in": "z", "x": 0, "y": 0, "inputs": { "arg:0": "z.0" } },
+        {
+          "id": "p2",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "tn" }
+        },
+        {
+          "id": "st",
+          "kind": "const",
+          "name": "Image.stack",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "p1", "arg:1": "p2" }
+        },
+        {
+          "id": "q",
+          "kind": "const",
+          "name": "Image.paint",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "@t" }
+        },
+        {
+          "id": "top",
+          "kind": "const",
+          "name": "Image.stack",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:1": "q" },
+          "delivers": true
+        }
+      ],
+      "intro": "The zone has its color but still needs `s`. The “stack” outside the zone already has the painted `t`.",
+      "values": [
+        { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
+        { "c": "Color.blue", "s": "Shape.triangle", "t": "Shape.arrow" }
+      ],
+      "showNames": ["s", "t"],
       "nameNote": true
+    },
+    {
+      "id": "zone_make",
+      "title": "Your own zone",
+      "kind": "def",
+      "statement": "(c : Color) (s t : Shape) : Image",
+      "solution": "Image.stack (Image.paint c s) ((fun x => Image.paint c (Shape.turn (Shape.turn x))) t)",
+      "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": true },
+      "start": "Image.stack (Image.paint c s) _",
+      "intro": "The Zone control in Blocks places a zone with one input. The first image is already piped. This level calls for a zone that turns `t` twice and paints it with the color from outside.",
+      "values": [
+        { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" },
+        { "c": "Color.yellow", "s": "Shape.arrow", "t": "Shape.square" }
+      ],
+      "showNames": ["s", "t"],
+      "highlights": ["lambda"]
+    },
+    {
+      "id": "zone_pipe",
+      "title": "On a pipe",
+      "kind": "def",
+      "statement": "(c : Color) (s t : Shape) : Image",
+      "solution": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
+      "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
+      "startingBlocks": [
+        { "id": "z", "kind": "lambda", "ports": ["x"], "x": 0, "y": 0, "inputs": { "result": "st" } },
+        {
+          "id": "p1",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "z.0" }
+        },
+        { "id": "tn", "kind": "const", "name": "Shape.turn", "in": "z", "x": 0, "y": 0, "inputs": { "arg:0": "z.0" } },
+        {
+          "id": "p2",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "tn" }
+        },
+        {
+          "id": "st",
+          "kind": "const",
+          "name": "Image.stack",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "p1", "arg:1": "p2" }
+        },
+        { "id": "ap", "kind": "built", "apply": 1, "x": 0, "y": 0, "inputs": { "arg:0": "@s" } },
+        {
+          "id": "q",
+          "kind": "const",
+          "name": "Image.paint",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "@t" }
+        },
+        {
+          "id": "top",
+          "kind": "const",
+          "name": "Image.stack",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "ap", "arg:1": "q" },
+          "delivers": true
+        }
+      ],
+      "intro": "Make blueprint turns the zone into a function on its right port. The Build already has `s` at the top; its side input takes the function.",
+      "values": [
+        { "c": "Color.yellow", "s": "Shape.triangle", "t": "Shape.arrow" },
+        { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
+      ],
+      "showNames": ["s", "t"],
+      "highlights": ["blueprint"]
+    },
+    {
+      "id": "zone_twice",
+      "title": "Two places",
+      "kind": "def",
+      "statement": "(c : Color) (s t : Shape) : Image",
+      "solution": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (f t)",
+      "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
+      "startingBlocks": [
+        {
+          "id": "z",
+          "kind": "lambda",
+          "ports": ["x"],
+          "x": 0,
+          "y": 0,
+          "inputs": { "result": "st" },
+          "abstract": { "gap:0": "x" }
+        },
+        {
+          "id": "p1",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "z.0" }
+        },
+        { "id": "tn", "kind": "const", "name": "Shape.turn", "in": "z", "x": 0, "y": 0, "inputs": { "arg:0": "z.0" } },
+        {
+          "id": "p2",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "tn" }
+        },
+        {
+          "id": "st",
+          "kind": "const",
+          "name": "Image.stack",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "p1", "arg:1": "p2" }
+        },
+        { "id": "top", "kind": "const", "name": "Image.stack", "x": 0, "y": 0, "delivers": true }
+      ],
+      "intro": "The Build control in Blocks places a block that takes a function on the side. The same blueprint can supply two Builds, each with a different shape.",
+      "values": [
+        { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.square" },
+        { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" }
+      ],
+      "showNames": ["s", "t"],
+      "highlights": ["built"]
+    },
+    {
+      "id": "send_zone",
+      "title": "Send it out",
+      "kind": "def",
+      "statement": "(c : Color) : Shape → Image",
+      "solution": "fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))",
+      "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
+      "startingBlocks": [
+        { "id": "z", "kind": "lambda", "ports": ["x"], "x": 0, "y": 0, "inputs": { "result": "st" } },
+        {
+          "id": "p1",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "z.0" }
+        },
+        { "id": "tn", "kind": "const", "name": "Shape.turn", "in": "z", "x": 0, "y": 0, "inputs": { "arg:0": "z.0" } },
+        {
+          "id": "p2",
+          "kind": "const",
+          "name": "Image.paint",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "@c", "arg:1": "tn" }
+        },
+        {
+          "id": "st",
+          "kind": "const",
+          "name": "Image.stack",
+          "in": "z",
+          "x": 0,
+          "y": 0,
+          "inputs": { "arg:0": "p1", "arg:1": "p2" }
+        }
+      ],
+      "intro": "The output wants a `Shape → Image`: a function that takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until the function is used.",
+      "values": [{ "c": "Color.blue" }, { "c": "Color.red" }],
+      "toolValues": ["Shape.arrow"],
+      "outro": "The function leaves on a pipe. Whenever it gets a shape, it uses the color that came into this board."
     },
     {
       "id": "apply",
@@ -157,10 +355,9 @@
         { "f": "fun x => Image.paint Color.red x", "s": "Shape.arrow" },
         { "f": "fun x => Image.paint Color.blue (Shape.turn x)", "s": "Shape.arrow" }
       ],
-      "intro": "The Use function action on the function port places a Build with its side input already piped. The Build in Blocks can be piped by hand.",
+      "intro": "A function can come in at the top, just like a shape. Use function places a Build with its side input already piped to the function port.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "solution": "f s",
-      "highlights": ["built"]
+      "solution": "f s"
     },
     {
       "id": "twice",
@@ -302,60 +499,68 @@
     },
     {
       "id": "zones",
-      "before": "badge_zone",
+      "before": "zone_part",
       "title": "Zones",
       "beats": [
         {
           "id": "b1",
-          "text": "The last board had its blocks and pipes out on the open floor. Here a zone keeps the blocks and pipes for a stacked yellow image together behind one border.",
+          "text": "A zone frames one part of a board. The shape enters at the top of the frame, and the stacked image leaves at the bottom.",
           "board": {
-            "statement": "(s : Shape) : Image",
-            "term": "(fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) s",
-            "values": { "s": "Shape.arrow" },
-            "focus": ["s"]
-          }
+            "statement": "(ink : Color) (first second : Shape) : Image",
+            "term": "Image.stack ((fun x => let picture := Image.paint ink x; Image.stack picture picture) first) (Image.paint ink second)",
+            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "focus": ["x"]
+          },
+          "bubble": { "text": "Shape for the zone", "ports": ["first"] }
         },
         {
           "id": "b2",
-          "text": "The shape enters at the top of the zone. Inside, it feeds both pictures; the “stack” sends the completed image through the zone’s bottom port.",
+          "text": "Pipes from outside can reach in, like the pipe carrying red to “paint”. A value from inside can leave only through the zone’s bottom port.",
           "board": {
-            "statement": "(s : Shape) : Image",
-            "term": "(fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) s",
-            "values": { "s": "Shape.arrow" },
-            "play": "run",
-            "focus": ["x"]
-          }
+            "statement": "(ink : Color) (first second : Shape) : Image",
+            "term": "Image.stack ((fun x => let picture := Image.paint ink x; Image.stack picture picture) first) (Image.paint ink second)",
+            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "focus": ["ink"]
+          },
+          "bubble": { "text": "Color from outside", "ports": ["ink"] }
         }
       ]
     },
     {
       "id": "blueprint",
-      "before": "two_badges",
+      "before": "zone_pipe",
       "title": "Blueprints",
       "beats": [
         {
           "id": "b1",
-          "text": "Each zone stacks a yellow shape above a turned copy: one uses an arrow and the other a triangle. Changing how they make their images means editing both zones.",
+          "text": "When a shape goes straight into a zone, the zone runs where it stands. A blueprint lets another block supply the shape instead.",
           "board": {
-            "statement": "(s t : Shape) : Image",
-            "term": "Image.stack ((fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) s) ((fun y => let ink := Color.yellow; Image.stack (Image.paint ink y) (Image.paint ink (Shape.turn y))) t)",
-            "values": { "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["x", "y"]
+            "statement": "(ink : Color) (first second : Shape) : Image",
+            "term": "Image.stack ((fun x => let picture := Image.paint ink x; Image.stack picture picture) first) (Image.paint ink second)",
+            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "focus": ["x"]
           }
         },
         {
           "id": "b2",
-          "text": "One blueprint now sends the same function to both Builds. Each Build takes the function on the side and a shape at the top, giving the same images as before.",
+          "text": "Make blueprint turns the zone into a function: the input at the top stays open, and the plug on the right carries the whole zone on a pipe.",
           "board": {
-            "statement": "(s t : Shape) : Image",
-            "term": "let recipe := fun z => let ink := Color.yellow; Image.stack (Image.paint ink z) (Image.paint ink (Shape.turn z)); Image.stack (recipe s) (recipe t)",
-            "values": { "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["z"]
+            "statement": "(ink : Color) (first second : Shape) : Image",
+            "term": "let f := fun x => let picture := Image.paint ink x; Image.stack picture picture; Image.stack (f first) (Image.paint ink second)",
+            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "focus": ["x"]
           }
         },
         {
           "id": "b3",
-          "text": "The function on the pipe has type `Shape → Image`: it takes a shape and gives back an image."
+          "text": "A Build takes the function on the side and a shape at the top. It runs the function and sends out the resulting image.",
+          "board": {
+            "statement": "(ink : Color) (first second : Shape) : Image",
+            "term": "let f := fun x => let picture := Image.paint ink x; Image.stack picture picture; Image.stack (f first) (Image.paint ink second)",
+            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "focus": ["first"]
+          },
+          "bubble": { "text": "Shape for the Build", "ports": ["first"] }
         }
       ]
     },

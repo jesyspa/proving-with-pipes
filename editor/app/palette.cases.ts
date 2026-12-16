@@ -111,7 +111,7 @@ test('a Match let go just under a block lands below it, close by', () => {
 });
 
 test('a block let go just over a full output stands there and the build grows down', () => {
-  const game = open('badge_zone');
+  const game = open('image_zone');
   const output = () => game.scene.nodes[0].plugs.find((q) => q.socket?.kind === 'result')!.at;
   const zone = game.scene.nodes.find((v) => v.holder === root(game) && v.shape === 'zone')!;
   const before = output().y;
