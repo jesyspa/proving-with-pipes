@@ -3,6 +3,13 @@
 import { numeral } from '../../../core/notation.ts';
 import type { Machine } from '../../graph.ts';
 import type { Ctx } from '../view.ts';
+import type { ChapterOutline } from '../../../campaign/schema.mjs';
+
+// The first campaign level offering the panel, not each topic's introduction.
+export function firstBlocksLevel(outline: readonly ChapterOutline[], c: number, i: number) {
+  const first = outline.findIndex(topic => topic.controls?.blocks !== undefined);
+  return c === first && outline[c]?.controls?.blocks === i;
+}
 
 // How often the board uses each control, by its name in `highlights`.
 // A map or bind zone counts by its implementation block.
@@ -57,6 +64,9 @@ export function setupFirstUse(ctx: Ctx) {
       for (const el of document.querySelectorAll('.first-use')) if (!lit.has(el)) el.classList.remove('first-use');
       // The block being placed is already chosen.
       for (const el of lit) el.classList.toggle('first-use', !el.classList.contains('active'));
+      const palette = document.querySelector('#palette');
+      palette?.classList.toggle('first-blocks', firstBlocksLevel(game.outline, game.c, game.i)
+        && [...lit].some(el => palette.contains(el) && !el.classList.contains('active')));
     },
   };
 }

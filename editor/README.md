@@ -97,6 +97,7 @@ Follow these when changing how the board looks or responds to the player.
 - The player draws a Match, blueprint or zone at the size they want while placing it.
 - Pause teaching notes on the board while placement is armed, so neither the preview nor the landing outline is covered. Restore any note that still applies when placement ends.
 - The interface keeps little standing guidance: it explains a control once, while the control is new, and keeps no instructions on screen after that. A note on the board leaves at the player's first edit.
+- Pulse the whole Blocks panel at its first campaign introduction until the new block is chosen or used, so the panel itself is discoverable; later introductions highlight only the new control.
 - A level's opening card has the screen to itself: board notes and menus wait until it is gone.
 - A click on a block, zone or pipe opens its actions at once. Only hovering waits for the pointer to rest.
 - Put Build’s input count controls at its argument ports: × on the last when it can be removed, and + after the row when there is a count to adjust. Keep × off an input with a pipe.

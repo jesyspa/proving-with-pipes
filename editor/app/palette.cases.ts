@@ -4,7 +4,7 @@ import { rootOf, samePort } from '../graph.ts';
 import { inside } from './canvas/geometry.ts';
 import { aimed } from './canvas/render.ts';
 import { PALETTES } from './canvas/theme.ts';
-import { controlSelector, controlUses, pendingHighlights } from './interact/first-use.ts';
+import { controlSelector, controlUses, firstBlocksLevel, pendingHighlights } from './interact/first-use.ts';
 import { BETWEEN_ARMS, NO_ROOM, placementAreas, placementOutcome, plainWash } from './interact/placement.ts';
 import { GRID } from './canvas/geometry.ts';
 import type { Placement } from './state.ts';
@@ -29,6 +29,14 @@ const pending = (game: Game) => {
   return pendingHighlights(game.job.highlights, controlUses(game.machine, families), controlUses(game.start(), families));
 };
 const root = (game: Game) => game.machine.nodes.find((n) => n.kind === 'machine')!.id;
+
+test('the panel introduction is unique across topics', () => {
+  const game = deferredGame(shiftFixtures('functions.json', 'products.json'));
+  assert.equal(firstBlocksLevel(game.outline, 0, 0), false);
+  assert.equal(firstBlocksLevel(game.outline, 0, 2), true);
+  assert.equal(firstBlocksLevel(game.outline, 0, 3), false);
+  assert.equal(firstBlocksLevel(game.outline, 1, 2), false);
+});
 
 test('each highlight names its page control', () => {
   assert.match(controlSelector('built'), /\[data-palette="build"\]/);
