@@ -56,6 +56,7 @@ export const K = {
   CHIP_GAP: 6, // between an arm's label and its input
   BADGE: 18, // the result type badge's height
   TAG_PAD: 10, // horizontal padding around a tag's label
+  TAG_MARGIN: 12, // the least room between a port tag and the end of its frame
   // The board's two text sizes: names and values, and what stands beside them.
   NAME_FONT: 13,
   TAG_FONT: 12,
@@ -568,13 +569,13 @@ export function zonePortTags(ctx: Ctx, part: PartInfo) {
     if (opening?.approaches || opening?.beyond) {
       // Make room to the left without reordering or overlapping the tags.
       const shift = (tag: typeof tags[number], dx: number) => { tag.pill.x += dx; tag.at.x += dx; };
-      let right = rail.x + rail.w;
+      let right = rail.x + rail.w - K.TAG_MARGIN;
       for (const tag of tags.toReversed()) {
         const limit = opening.approaches?.[tag.o.key] ?? Infinity;
         shift(tag, Math.min(0, rail.x + limit - tag.at.x, right - tag.pill.x - tag.pill.w));
         right = tag.pill.x - 12;
       }
-      let left = rail.x;
+      let left = rail.x + K.TAG_MARGIN;
       for (const tag of tags) {
         shift(tag, Math.max(0, left - tag.pill.x, rail.x + (opening.beyond?.[tag.o.key] ?? -Infinity) - tag.at.x));
         left = tag.pill.x + tag.pill.w + 12;
@@ -1138,7 +1139,7 @@ function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wi
     const x = left ? span.x - FLANK : span.x + span.w + FLANK;
     // A tag with no room beside the holder stays where it is.
     const edge = x + pill.x - at.x;
-    if (edge < floor.x || edge + pill.w > floor.x + floor.w) continue;
+    if (edge < floor.x + K.TAG_MARGIN || edge + pill.w > floor.x + floor.w - K.TAG_MARGIN) continue;
     const opening = ctx.p.floorInputs ??= { order: (portLayers(ctx, root).get(0) ?? []).map(p => p.key), width: floor.w };
     const limits = left ? opening.approaches ??= {} : opening.beyond ??= {};
     limits[o.key] = x - floor.x;
@@ -1245,7 +1246,19 @@ export function arrange(ctx: Ctx, root: NodeId, opening?: true | LevelPlan) {
   if (simple && floorWires) clearFunctionApproaches(ctx, root, floorWires);
   if (opening) flankHolders(ctx, root, plan?.reference ?? { nodes: [...ctx.parts.byId.values()].map(p => p.node), wires: [...ctx.links] });
   if (opening) standOverBuilds(ctx, root);
+  widenForTags(ctx, root);
   terrace(ctx);
+}
+
+// Tags moved along a floor, to drop their pipes clear, can pass its end: widen
+// the zone until its frame holds them all.
+function widenForTags(ctx: Ctx, zone: NodeId) {
+  const floor = ctx.p.floors[zone];
+  const right = Math.max(0, ...zonePortTags(ctx, ctx.parts.byId.get(zone)!).filter(t => t.o.layer === 0).map(t => t.pill.x + t.pill.w));
+  const spill = right + K.TAG_MARGIN - floor.x - floor.w;
+  if (spill <= 0) return;
+  floor.w += spill;
+  ctx.p.boxes[zone].w += spill;
 }
 
 // What a part occupies, relative to its holder: its box and its tags outside it.
@@ -1650,6 +1663,7 @@ function fitContents(ctx: Ctx, id: NodeId) {
   box.h = Math.max(box.h, need.h);
   floor.w = box.w - 2 * floor.x;
   floor.h = box.h - floor.y - foot;
+  if (part.kind === 'machine') widenForTags(ctx, id);
 }
 
 // A Match short of room for its arms keeps them out of sight until resized.

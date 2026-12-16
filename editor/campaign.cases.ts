@@ -13,7 +13,7 @@ import { chapterProgram, goldenDir, goldens } from '../test-support/lean-goldens
 import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import { MAX_SCALE } from './app/camera.ts';
-import { arrange, context, findSpot, GRID, hasRoom, layerOfPart, layerRect } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, GRID, hasRoom, K, layerOfPart, layerRect } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
 import { renderScene } from './app/canvas/render.ts';
 import type { Part, Scene } from './app/canvas/scene.ts';
@@ -21,6 +21,7 @@ import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
 import { inline } from './app/interact/dialog.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
+import { boardGeometry, stageBoard } from './app/scenes/draw.ts';
 import { rootOf } from './graph.ts';
 import { addBlock, addWire, freshName } from './edit.ts';
 import { Shift, startMachine } from './level.ts';
@@ -188,6 +189,53 @@ test('a zone centres its port tags on its border, one for both sides of a port',
     assert.deepEqual(outside.pill, inside.pill);
     assert.ok(Math.abs(inside.pill!.y + inside.pill!.h / 2 - wall) < 1e-6);
     assert.deepEqual([inside.at.y, outside.at.y].sort((a, b) => a - b), [inside.pill!.y, inside.pill!.y + inside.pill!.h]);
+  }
+});
+
+// A port tag past the end of its frame sticks out, and the frame's edge then
+// reads as a pipe. Every frame holds its rows of tags with a margin to spare.
+function checkTagRoom(scene: Scene, where: string) {
+  for (const v of (scene.full ?? scene).nodes) {
+    for (const q of v.plugs) {
+      if (v.shape !== 'zone' || !q.tag || !q.pill) continue;
+      const frame = q.layer === 0 && v.banded && v.floor ? v.floor : v;
+      const room = Math.min(q.pill.x - frame.x, frame.x + frame.w - q.pill.x - q.pill.w) / v.unit;
+      assert.ok(room > K.TAG_MARGIN - 0.01, `${where}: a ${v.kind} leaves a port tag ${room.toFixed(1)} inside its frame`);
+    }
+  }
+}
+
+test('a floor widens to hold the inputs that stand over Builds beside a blueprint', () => {
+  const shift = new Shift({ id: 'wide_row', title: 'Wide row', intro: '', layers: false, levels: [{
+    id: 'sum', title: 'Sum', kind: 'def', statement: '(a b c : Nat) : Nat',
+    solution: 'let f := fun x => Nat.add x x; Nat.add (f b) (Nat.add a c)',
+    allows: { constants: ['Nat.add'], blueprint: true, lambda: true, build: true },
+  }] });
+  const game = deferredGame([shift]);
+  game.open(0, 0, true);
+  checkTagRoom(game.scene, 'opening');
+  game.load(game.referenceBoard(game.machine));
+  checkTagRoom(game.scene, 'solved');
+});
+
+nightlyTest('every board in the campaign holds its port tags, in levels and scenes', () => {
+  const shifts = shiftFixtures(...readManifest().chapters, ...readManifest('sandbox/').chapters.map(file => `sandbox/${file}`));
+  const game = deferredGame(shifts);
+  for (const [c, shift] of shifts.entries()) {
+    for (const [i, job] of shift.chapter.levels.entries()) {
+      game.open(c, i, true);
+      checkTagRoom(game.scene, `${job.id} opening`);
+      game.load(game.referenceBoard(game.machine));
+      checkTagRoom(game.scene, `${job.id} solved`);
+    }
+    for (const scene of shift.chapter.scenes ?? []) {
+      for (const beats of [scene.beats, scene.short ?? []]) {
+        for (const [b, beat] of beats.entries()) {
+          const board = stageBoard(beats, b);
+          if (board) checkTagRoom(boardGeometry(shift, shift.anchor(scene.before), board, { route: false }).scene, `${scene.id} ${beat.id}`);
+        }
+      }
+    }
   }
 });
 

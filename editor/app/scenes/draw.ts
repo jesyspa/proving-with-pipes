@@ -86,7 +86,7 @@ function viewFrame({ x, y, w, h }: Rect, room: number, least: { w: number; h: nu
 
 const svgViewBox = ({ x, y, w, h }: Rect) => [x, y, w, h].map(v => +v.toFixed(1)).join(' ');
 
-function boardGeometry(shift: Shift, i: number, board: SceneBoard, { small, route = true }: { small?: { w: number; h: number }; route?: boolean } = {}) {
+export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { small, route = true }: { small?: { w: number; h: number }; route?: boolean } = {}) {
   const { machine, result } = shift.sceneBoard(i, board);
   const report = result.machines.at(-1)!, { analysis } = report;
   const layers = assignLayers(machine, analysis);
