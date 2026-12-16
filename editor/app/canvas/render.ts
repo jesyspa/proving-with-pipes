@@ -5,10 +5,8 @@ import { CLOSED_START, FAR_END, OPEN_START, PRESET } from '../camera.ts';
 import type { Pt, Rect } from '../board.ts';
 import { portKey } from '../../graph.ts';
 import type { Selection } from '../view.ts';
-import { GRID as GRID_STEP, K, numberControls, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
-import type { Area } from '../interact/placement.ts';
-import type { Aim } from '../state.ts';
-import { addPortControl, boardControls, buildControls, dotCenter, headerWidth, plugOf, route, stepsOf, wireUnit, shoulder } from './scene.ts';
+import { K, numberControls, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
+import { addPortControl, boardControls, buildControls, dotCenter, headerWidth, plugOf, stepsOf, wireUnit, shoulder } from './scene.ts';
 import { visibleFloor } from './framing.ts';
 import type { Part, Plug, Scene, WireView } from './scene.ts';
 import { sortName } from './parts.ts';
@@ -44,6 +42,7 @@ export function label(s: string, x: number, y: number, maxW: number, a: { size?:
 
 export interface DrawOpts {
   P: Palette;
+  preview?: boolean;
   selected: Selection | null;
   core?: Core;
   canAddPort?: (id: string) => boolean;
@@ -900,7 +899,7 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
     const value = o.values?.get(w.wire.id);
     if (value !== undefined) values += `<g class="zoom-detail" pointer-events="none">${valueTag(w, scene, value, o.P, room)}</g>`;
   }
-  return `${full.nodes.some(v => v.sheet) ? grid(o.P) : ''}${zones}${wires}${blocks}${grips}${plugs}${over}${values}${buttons}${o.outcome ? outcomeTag(scene, o.outcome, o.P) : ''}${inTheWay(scene, o.P)}`;
+  return `${!o.preview && full.nodes.some(v => v.sheet) ? grid(o.P) : ''}${zones}${wires}${blocks}${grips}${plugs}${over}${values}${buttons}${o.outcome ? outcomeTag(scene, o.outcome, o.P) : ''}${o.preview ? '' : inTheWay(scene, o.P)}`;
 }
 
 // What `renderScene` and the board's labels draw differently across scales,
@@ -914,64 +913,21 @@ export function detailKey(scene: Scene, scale: number, core?: Core) {
   return key;
 }
 
-// While something is dragged: a wash over where it is accepted, and hatching
-// on each layer's margins, where nothing stands.
-export function renderPlacementAreas(bounds: Rect, areas: readonly Area[]) {
-  const { x, y, w, h } = bounds;
-  const fill = (r: Rect, on: boolean) => rect(r, `fill="${on ? 'white' : 'black'}"`);
-  const masked = (id: string, paint: (a: Area) => string) =>
-    `<mask id="${id}" maskUnits="userSpaceOnUse" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}">` +
-    areas.map(paint).join('') + `</mask>${rect(bounds, `class="${id}" mask="url(#${id})"`)}`;
-  // Each layer paints over those under it: dimmed where it refuses, and tinted
-  // where it accepts.
-  return masked('placement-dim', a => fill(a.box, !a.fits)) +
-    masked('placement-fit', a => fill(a.box, false) + (a.tint ? fill(a.tint, true) : '') + a.holes.map(h => fill(h, false)).join(''));
+export function renderPlacementWash(boxes: readonly Rect[]) {
+  const path = boxes.map(({ x, y, w, h }) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`).join('');
+  return path ? `<path class="placement-fit" d="${path}"/>` : '';
 }
 
-// A part being moved, drawn `by` from where it stands with its wires following.
-// Its attributes are dropped, so that the board's controls stay the only ones.
-export function renderCarried(scene: Scene, ids: ReadonlySet<string>, by: Pt, scale: number, P: Palette) {
-  const full = scene.full ?? scene;
-  const o: DrawOpts = { P, selected: null, canResize: () => false };
-  const nodes = full.nodes.filter(v => ids.has(v.id));
-  const part = renderScene({ ...scene, full: undefined, nodes, wires: [] }, scale, o);
-  const wires = full.wires.filter(w => ids.has(w.wire.from.node) || ids.has(w.wire.to.node)).map(w => {
-    const a = plugOf(full.byId.get(w.wire.from.node), 'outlet', portKey(w.wire.from.port))!;
-    const b = plugOf(full.byId.get(w.wire.to.node), 'socket', portKey(w.wire.to.port))!;
-    const at = (id: string, p: Pt) => ids.has(id) ? { x: p.x + by.x, y: p.y + by.y } : p;
-    return drawWire({ ...w, path: route(at(w.wire.from.node, a.at), a.side, at(w.wire.to.node, b.at), b.side) }, scene, o);
-  }).join('');
-  return `${wires}<g transform="translate(${n(by.x)} ${n(by.y)})" opacity=".85">${part}</g>`.replace(/ data-[\w-]+="[^"]*"/g, '');
+export function renderLanding(scene: Scene, nodes: Part[], scale: number, P: Palette, rejected: boolean, by: Pt = { x: 0, y: 0 }) {
+  const part = renderScene({ ...scene, full: undefined, nodes, byId: new Map(nodes.map(v => [v.id, v])), wires: [] }, scale,
+    { P, selected: null, preview: true, canResize: () => false }).replace(/ data-[\w-]+="[^"]*"/g, '');
+  const tint = rejected ? `<filter id="landing-refused" color-interpolation-filters="sRGB"><feColorMatrix values=".25 .45 .1 0 .2  .15 .4 .05 0 0  .15 .4 .05 0 0  0 0 0 1 0"/></filter>` : '';
+  return `${tint}<g aria-hidden="true" transform="translate(${by.x} ${by.y})" opacity=".65"${rejected ? ' filter="url(#landing-refused)"' : ''}>${part}</g>`;
 }
 
-// What follows the pointer: a placed block's outline.
 export function ghost(r: Rect, P: Palette, ok = true) {
   const color = ok ? P.accent : P.bad;
   return rect(r, `fill="${color}" fill-opacity=".15" stroke="${color}" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" pointer-events="none" rx="3"`);
-}
-// A part being placed or moved: a dashed new edge for the innermost zone that
-// grows to take it. A placed one's outline stays `held` under the pointer, red
-// when refused, and a second outline marks where it will land when that is
-// elsewhere.
-const ELSEWHERE = 2 * GRID_STEP; // nearer than this, it lands where it is held
-export function aimed(held: Rect, { box, grown, refusal }: Aim, P: Palette, scale: number, outline = true) {
-  if (refusal) return ghost(held, P, false);
-  const edges = (grown ?? []).slice(0, 1).map(r => rect(r, `fill="none" stroke="${P.accent}" stroke-width="2" stroke-dasharray="10 6" vector-effect="non-scaling-stroke" pointer-events="none" rx="3"`));
-  if (!outline) return edges.join('');
-  const away = box && Math.max(Math.abs(box.x - held.x), Math.abs(box.y - held.y)) > ELSEWHERE;
-  const landing = away ? rect(box, `class="landing" fill="none" stroke="${P.accent}" stroke-width="1.5" vector-effect="non-scaling-stroke" pointer-events="none" rx="3"`) : '';
-  return edges.join('') + landing + ghost(held, P);
-}
-// The rectangle dragged out for a part, over where it lands; says so when that
-// is larger because the part cannot be so small.
-export function sizing(drawn: Rect, { box, refusal }: Aim, P: Palette, scale: number) {
-  const outline = rect(drawn, `fill="none" stroke="${refusal ? P.bad : P.accent}" stroke-width="1.5" vector-effect="non-scaling-stroke" pointer-events="none"`);
-  if (!box || refusal || (box.w <= drawn.w + 0.5 && box.h <= drawn.h + 0.5)) return outline;
-  return outline + `<text x="${n(box.x)}" y="${n(box.y - 6 / scale)}" font-family="${SANS}" font-size="${n(K.NAME_FONT / scale)}" font-weight="650" fill="${P.accent}" stroke="${P.floor[0]}" stroke-width="${n(4 / scale)}" paint-order="stroke" pointer-events="none">Minimum size</text>`;
-}
-// The corner a part is drawn from.
-export function pinned(at: Pt, P: Palette, scale: number) {
-  return `<circle cx="${n(at.x)}" cy="${n(at.y)}" r="${n(5 / scale)}" fill="${P.accent}" pointer-events="none"/>`;
 }
 export function previewPath(points: { x: number; y: number }[], P: Palette) {
   const d = 'M' + points.map(p => `${n(p.x)} ${n(p.y)}`).join('L');

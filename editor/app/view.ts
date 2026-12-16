@@ -25,7 +25,7 @@ export interface View {
   carry: { raise: number; at: { x: number; y: number } | null }; // how far what is placed or dragged is raised, and the pointer
   preview: { from: Pt; to: Pt; path?: Pt[]; reverse: boolean; dragging: boolean } | null;
   zoneDraft?: ZoneDraft;
-  moving: { chain: string[]; delta: Pt; pointer: Pt } | null;
+  moving: { id: string; grab: Pt; pointer: Pt } | null;
   resizing: ({ id: string } & Rect) | null;
   dividing: { id: string; dx: number } | null;
 }

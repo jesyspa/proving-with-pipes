@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
-import { deferredGame, shiftFixtures } from '../game-fixture.ts';
+import { deferredGame } from '../game-fixture.ts';
 import { Shift } from '../../level.ts';
 import type { Ctx, View } from '../view.ts';
 import { setupBoard } from './drag.ts';
@@ -43,7 +43,7 @@ function openControls() {
   return game;
 }
 
-test('a chosen block dropped at the far end of an empty socket tag comes wired to it', t => {
+test('a palette drop refuses to cover a socket tag and leaves the tool armed', t => {
   const game = openControls();
   const svg = { clientWidth: 1280, clientHeight: 800, addEventListener() {}, contains: () => true, getBoundingClientRect: () => ({ left: 0, top: 0 }) };
   const view = { camera: { x: 0, y: 0, scale: 1 }, placing: { kind: 'const', name: '0' }, feeding: null, carry: { raise: 0, at: null } } as unknown as View;
@@ -52,28 +52,15 @@ test('a chosen block dropped at the far end of an empty socket tag comes wired t
   const part = game.scene.nodes.find(v => v.node.kind === 'const' && v.node.name === 'Nat.succ')!;
   const empty = part.plugs.find(p => p.socket?.kind === 'arg')!;
   assert.ok(empty.wireable && !empty.wired && empty.pill && empty.at.x - empty.pill.x > 13);
-  const before = new Set(game.machine.nodes.map(n => n.id));
+  const before = game.machine;
   // The end of the socket's tag, further from its port than the port reaches.
   const x = empty.pill!.x + 1, y = empty.pill!.y + empty.pill!.h / 2;
   board.drop(new Release(x, y));
-  const made = game.machine.nodes.find(n => !before.has(n.id))!;
-  assert.ok(game.machine.wires.some(w => w.from.node === made.id && w.to.node === part.id));
-  assert.equal(game.layers.node.get(made.id), empty.layer);
+  assert.equal(game.machine, before);
+  assert.ok(view.placing && game.message);
 });
 
-test('a block fed to a layer 1 socket of a wide arm stands over it, without widening the arm', () => {
-  const shifts = shiftFixtures('fixtures/boards.json');
-  const game = deferredGame(shifts);
-  game.open(0, shifts[0].chapter.levels.findIndex(l => l.id === 'append_nil'), true);
-  const [part, tool] = game.scene.nodes.flatMap(v => v.plugs.map(p => [v, p] as const)).find(([, p]) => p.text?.startsWith('f :'))!;
-  const arm = game.scene.byId.get(part.holder!)!, before = new Set(game.machine.nodes.map(n => n.id));
-  game.place({ kind: 'const', name: 'List.cons' }, arm.id, tool.at, { feeds: { node: part.id, port: tool.socket! }, centerd: true });
-  const made = game.scene.nodes.find(v => !before.has(v.id) && v.holder === arm.id)!;
-  assert.equal(game.scene.byId.get(arm.id)!.w, arm.w);
-  assert.ok(made.x <= tool.at.x && tool.at.x <= made.x + made.w);
-});
-
-test('a click or palette drop places immediately; a board drag sizes both zones and blocks', t => {
+test('palette drop and board click use the same fit; only zones can draw a size', t => {
   const game = openControls();
   const on = new Map<string, (e: object) => void>();
   const svg = { clientWidth: 1280, clientHeight: 800, addEventListener: (type: string, l: (e: object) => void) => void on.set(type, l),
@@ -89,10 +76,13 @@ test('a click or palette drop places immediately; a board drag sizes both zones 
     on.get('pointerdown')!(e);
     on.get('pointerup')!({ ...e, clientX: clientX + dx, clientY: clientY + dy });
   };
-  // A layer's floor, left of everything standing on it.
-  const root = game.scene.nodes[0], x = root.x + 30, y = root.y + root.h / 2;
+  game.resize(game.scene.nodes[0].id, { w: 1200, h: 950 });
+  const root = game.scene.nodes[0], x = root.x + 70, y = root.y + root.h / 2;
   const count = game.machine.nodes.length;
-  const made = () => game.scene.byId.get(game.machine.nodes[count].id)!;
+  const made = () => {
+    assert.ok(game.machine.nodes[count], game.message);
+    return game.scene.byId.get(game.machine.nodes[count].id)!;
+  };
   board.drop(new Release(x, y));
   assert.ok(game.machine.nodes.length > count);
   const natural = made();
@@ -103,10 +93,13 @@ test('a click or palette drop places immediately; a board drag sizes both zones 
   assert.equal(made().w, natural.w);
   assert.equal(made().h, natural.h);
   game.undo();
-  for (const tool of [{ kind: 'lambda' }, { kind: 'const', name: 'Nat.succ' }] as const) {
-    view.placing = tool;
-    gesture(x, y, 500, 300);
-    assert.ok(made().w >= 500 && made().h >= 300);
-    game.undo();
-  }
+  view.placing = { kind: 'lambda' };
+  const w = natural.w + 20, h = natural.h + 20;
+  gesture(x, y, w, h);
+  assert.deepEqual([made().x, made().y, made().w, made().h], [x, y, w, h]);
+  game.undo();
+  view.placing = { kind: 'const', name: 'Nat.succ' };
+  gesture(x + 70, y, 400, 270);
+  assert.ok(made().w < 400 && made().h < 270);
+  assert.equal(made().x + made().w / 2, x + 70);
 });

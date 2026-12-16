@@ -25,11 +25,11 @@ import type { WorkspaceResult } from '../workspace.ts';
 import { readParts } from './canvas/parts.ts';
 import { context, dividerRange, factor, landingPart, landingRegion, layerOfPart, leastFrom, resizeTo, setLandingBox, settle, tradeArmWidth } from './canvas/geometry.ts';
 import type { Ctx, LevelPlan, Placed, Sides } from './canvas/geometry.ts';
-import { visibleScene } from './canvas/visible.ts';
+import { shows, visibleScene } from './canvas/visible.ts';
 import type { Range } from './canvas/visible.ts';
-import { buildScene, landingObstacles, landingShape, local, plugOf, routedWires } from './canvas/scene.ts';
+import { buildScene, landingObstacles, landingParts, landingShape, local, plugOf, routedWires } from './canvas/scene.ts';
 import { Routes } from './canvas/routes.ts';
-import type { LandingValue, Scene } from './canvas/scene.ts';
+import type { LandingValue, Part, Scene } from './canvas/scene.ts';
 import { landingGeometry } from './canvas/landing.ts';
 import type { LandingGesture, LandingRefusal } from './canvas/landing.ts';
 import { applyJobHint, blockBlueprintReference, starterParts } from '../job-hint.ts';
@@ -53,6 +53,7 @@ export type LandingTool = Placement | { kind: 'move'; id: NodeId };
 export type LandingTarget = { zone: NodeId; layer: number; feeds?: End<Socket> };
 export type LandingPlan = {
   land: (gesture: LandingGesture) => { box?: Rect; refusal?: string };
+  art?: { size: Size; parts: (size: Size) => Part[] };
   wash: () => readonly Rect[];
   commit: (gesture: LandingGesture) => { id?: NodeId; refusal?: string };
 };
@@ -100,7 +101,6 @@ export class Game {
   private workLayers = new Map<string, number>();
   private placed?: Placed;
   private landingPlans?: { scene: Scene; values: readonly LandingValue[]; tool: string; plans: Map<string, LandingPlan> };
-  private placementProbe?: { key: string; refusal?: string; layout?: { ctx: Ctx; id: NodeId; zoneBody?: NodeId; root: NodeId } };
   private placementFitsCache?: { tool: string; targets: Map<string, boolean> };
   private portRefusals = new WeakMap<WorkspaceResult, Map<NodeId, string | undefined>>();
   // Read from the board and its analysis on demand; recompute drops them.
@@ -279,7 +279,7 @@ export class Game {
     if (!layoutReady) settle(ctx, root, this.placed, freshFloor);
     this.placed = undefined;
     this.board = board;
-    this.placementProbe = this.placementFitsCache = undefined;
+    this.placementFitsCache = undefined;
     this.result = result;
     this.nodes = this.uphill = undefined;
     this.problems = diagnostics;
@@ -543,14 +543,14 @@ export class Game {
     if (!box || !this.canResize(id) || !Number.isFinite(requested.w) || !Number.isFinite(requested.h)) return;
     const p = structuredClone(this.presentation);
     const ctx = context(this.full.parts, p, this.machine.wires);
-    resizeTo(ctx, id, requested, sides);
+    const v = this.fullScene.byId.get(id)!;
+    resizeTo(ctx, id, { w: requested.w / v.unit, h: requested.h / v.unit }, sides);
     const placed = p.boxes[id];
     if (placed.w === box.w && placed.h === box.h) return;
-    const v = this.fullScene.byId.get(id)!;
     const holder = v.holder === undefined ? undefined : this.fullScene.byId.get(v.holder);
     if (holder) {
       const insideResize = landingRegion(this.full, holder.id, layerOfPart(this.full, id));
-      if (!insideResize) return;
+      if (!insideResize) return void (this.message = 'The resized part would not fit');
       const world = (r: Rect): Rect => ({ x: holder.x + r.x * holder.unit, y: holder.y + r.y * holder.unit, w: r.w * holder.unit, h: r.h * holder.unit });
       const { area, covers } = insideResize;
       const shape = landingShape(ctx, id, v.unit);
@@ -575,7 +575,10 @@ export class Game {
     }
     this.commitLayout(p);
   }
-  leastSize = (id: NodeId, sides: Sides = {}) => leastFrom(this.full, id, sides);
+  leastSize = (id: NodeId, sides: Sides = {}) => {
+    const { w, h } = leastFrom(this.full, id, sides), { unit } = this.fullScene.byId.get(id)!;
+    return { w: w * unit, h: h * unit };
+  };
   dividerRange = (left: NodeId) => dividerRange(this.full, left);
 
   resizeDivider(left: NodeId, delta: number) {
@@ -633,8 +636,6 @@ export class Game {
     }
     const world = (r: Rect): Rect => ({ x: holder.x + r.x * holder.unit, y: holder.y + r.y * holder.unit, w: r.w * holder.unit, h: r.h * holder.unit });
     const relative = layerOfPart(ctx, id), region = landingRegion(this.full, zone, relative);
-    if (!region || (companion !== undefined && layerOfPart(ctx, companion) !== relative)) return fail(landingMessage.edge);
-    const { area, covers } = region;
     const ready = companion === undefined ? landingPart(ctx, id) : landingPart(landingPart(ctx, id), companion);
     if (ctx.parts.order.some(part => !ready.p.boxes[part] && !this.full.parts.byId.has(part))) {
       return fail('This would add parts outside the one being placed');
@@ -648,24 +649,44 @@ export class Game {
       const foot = primary.footprint(size), dx = rightOf(foot);
       return [...foot, ...otherFoot.map(r => ({ ...r, x: r.x + dx }))];
     } };
+    const put = (trial: Ctx, id: NodeId, box: Rect) => {
+      const unit = unitOf(id);
+      setLandingBox(trial, id, { ...local(holder, box), w: box.w / unit, h: box.h / unit });
+    };
+    let drawn: { size: Size; parts: Part[] } | undefined;
+    const art = { size: primary.size, parts: ({ w, h }: Size) => {
+      if (drawn?.size.w === w && drawn.size.h === h) return drawn.parts;
+      const box = { x: 0, y: 0, w, h };
+      const trial = { ...ready, p: structuredClone(ready.p) };
+      put(trial, id, box);
+      const roots = new Set([id]);
+      if (companion !== undefined && other) {
+        roots.add(companion);
+        put(trial, companion, { x: box.x + rightOf(primary.footprint(box)), y: box.y, ...other.size });
+      }
+      drawn = { size: box, parts: landingParts(trial, roots, holder) };
+      return drawn.parts;
+    } };
+    if (!shows(scene.range, layerOf(layers, id))) return { ...fail('That layer is hidden'), art };
+    if (!region || (companion !== undefined && layerOfPart(ctx, companion) !== relative)) return { ...fail(landingMessage.edge), art };
+    const { area, covers } = region;
     const blocked = [...landingObstacles(scene.full ?? scene, zone, moving, values), ...covers.map(world)];
     const geometry = landingGeometry(world(area), blocked, shape);
     const land: LandingPlan['land'] = gesture => {
       const { box, refused } = geometry.land(gesture);
       return { box, refusal: refused && landingMessage[refused] };
     };
-    return { land, wash: geometry.wash, commit: gesture => {
+    return { art, land, wash: geometry.wash, commit: gesture => {
       if (this.scene !== scene) return { refusal: this.message = 'The board changed' };
       const { box, refusal } = land(gesture);
       if (refusal || !box) return { refusal: this.message = refusal ?? landingMessage.edge };
       const p = structuredClone(ready.p), trial = { ...ctx, p };
-      const put = (id: NodeId, box: Rect) => {
-        const unit = unitOf(id);
-        p.moved[id] = true;
-        setLandingBox(trial, id, { ...local(holder, box), w: box.w / unit, h: box.h / unit });
-      };
-      put(id, box);
-      if (companion !== undefined && other) put(companion, { x: box.x + rightOf(primary.footprint(box)), y: box.y, ...other.size });
+      p.moved[id] = true;
+      put(trial, id, box);
+      if (companion !== undefined && other) {
+        p.moved[companion] = true;
+        put(trial, companion, { x: box.x + rightOf(primary.footprint(box)), y: box.y, ...other.size });
+      }
       this.placed = undefined;
       this.commitEdit({ ...checked, copy: { machine, presentation: p } }, true);
       return { id };
@@ -701,47 +722,6 @@ export class Game {
     return { box: world(id), grown };
   }
 
-  // Check the prospective edit once per target, and leave routing to the commit.
-  private preview(key: string, zone: NodeId, at: Pt, anchor: 'corner' | 'center',
-    prepare: (m: Machine, p: Presentation) => PlacementEdit, size?: Size): Aim {
-    if (this.placementProbe?.key !== key) {
-      let part!: { id: NodeId; zoneBody?: NodeId };
-      const checked = this.checkEdit((m, p) => {
-        const made = prepare(m, p);
-        if ('error' in made) return made.error;
-        part = made;
-      });
-      this.placementProbe = { key };
-      if (typeof checked === 'string') this.placementProbe.refusal = checked;
-      else {
-        const { copy: { machine, presentation }, result, layers } = checked;
-        const { analysis } = result.machines.at(-1)!;
-        const ctx = context(readParts(machine, analysis, result.core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i)), presentation, machine.wires);
-        this.placementProbe.layout = { ctx, ...part, root: rootOf(machine)!.id };
-      }
-    }
-    const { layout, refusal } = this.placementProbe;
-    if (!layout) return { refusal };
-    const { ctx, id, zoneBody, root } = layout;
-    const placed = this.placementAt(size && zoneBody ? zoneBody : id, zone, at, anchor, size);
-    return placed ? this.previewBox(ctx, root, placed.id, placed) : {};
-  }
-
-  landing(t: Placement, zone: NodeId, pointer: Pt, options: PlacementOptions): Rect | undefined {
-    return this.placementCheck(t, zone, pointer, options).box;
-  }
-
-  placementCheck(t: Placement, zone: NodeId, pointer: Pt, { layer, feeds, size }: PlacementOptions): Aim {
-    return this.preview(JSON.stringify([t, zone, layer, feeds]), zone, pointer, 'center',
-      (m, p) => this.addPlacement(m, p, t, zone, layer, feeds), size);
-  }
-
-  // The board as placing `t` in `zone` would leave it, and the part placed.
-  placementShape(t: Placement, zone: NodeId, options: PlacementOptions): { ctx: Ctx; id: NodeId } | undefined {
-    this.placementCheck(t, zone, { x: 0, y: 0 }, { ...options, size: undefined });
-    return this.placementProbe?.layout;
-  }
-
   // Whether `tool` is accepted at `target`, checked once until the board changes.
   private fitsCached(tool: string, target: string, check: () => boolean): boolean {
     if (this.placementFitsCache?.tool !== tool) this.placementFitsCache = { tool, targets: new Map() };
@@ -759,22 +739,6 @@ export class Game {
         if ('error' in made) return made.error;
       }) : this.placementZone(this.machine, zone) ? undefined : 'Blocks go on the board';
       return typeof refused !== 'string';
-    });
-  }
-
-  dropFits(id: NodeId, zone: NodeId, relative: number): boolean {
-    return this.fitsCached(JSON.stringify(['drop', id]), JSON.stringify([zone, relative]),
-      () => typeof this.checkEdit((m, p) => this.movePlacement(m, p, id, zone, relative)) !== 'string');
-  }
-
-  dropSpot(id: NodeId, zone: NodeId, at: Pt, relative: number): Rect | undefined {
-    return this.dropCheck(id, zone, at, relative).box;
-  }
-
-  dropCheck(id: NodeId, zone: NodeId, at: Pt, relative: number): Aim {
-    return this.preview(JSON.stringify(['drop', id, zone, relative]), zone, at, 'corner', (m, p) => {
-      const error = this.movePlacement(m, p, id, zone, relative);
-      return error ? { error } : { id };
     });
   }
 
@@ -837,15 +801,6 @@ export class Game {
   // Raises or lowers a block with everything docked to it.
   shiftLayer = (id: NodeId, delta: -1 | 1) => this.edit((m, p) => shiftLayers(m, this.layers, p.layers, [id], delta));
 
-  // Moves a part to `at` (its corner, in world coordinates) in `zone`, on its relative layer `relLayer`.
-  drop(id: NodeId, zone: NodeId, at: Pt, relLayer: number) {
-    return this.edit((m, p) => {
-      const refusal = this.movePlacement(m, p, id, zone, relLayer);
-      if (refusal) return refusal;
-      this.placed = this.placementAt(id, zone, at, 'corner');
-      p.moved[id] = true;
-    });
-  }
   private movePlacement(m: Machine, p: Presentation, id: NodeId, zone: NodeId, relative: number) {
     const n = m.nodes.find(x => x.id === id);
     if (!n || !('zone' in n) || !this.fullScene.byId.has(zone)) return 'This part cannot move';

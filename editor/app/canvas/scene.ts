@@ -234,15 +234,10 @@ export function route(a: Pt, aSide: Side, b: Pt, bSide: Side): Pt[] {
   return pts.filter((q, i) => i === 0 || q.x !== pts[i - 1].x || q.y !== pts[i - 1].y);
 }
 
-export function buildScene(ctx: Ctx, wires: readonly Wire[], routes = new Routes(), routeBudget = Infinity): Scene {
-  const { parts, p } = ctx;
-  const nodes: Part[] = [];
-  const byId = new Map<NodeId, Part>();
-  for (const id of parts.order) {
-    const info = parts.byId.get(id)!;
-    const up = info.holder === undefined ? undefined : byId.get(info.holder);
+function scenePart(ctx: Ctx, id: NodeId, up?: Part): Part | undefined {
+    const info = ctx.parts.byId.get(id)!, { p } = ctx;
     const box = p.boxes[id];
-    if (!box || (info.holder !== undefined && !up) || (info.kind === 'arm' && cramped(ctx, info.holder!))) continue;
+    if (!box || (info.holder !== undefined && !up) || (info.kind === 'arm' && cramped(ctx, info.holder!))) return;
     const outer = up?.unit ?? 1, unit = outer * factor(ctx, id);
     const o = up ? { x: up.x + box.x * outer, y: up.y + box.y * outer } : { x: box.x, y: box.y };
     const rel = info.shape === 'zone' ? zonePlugs(ctx, info, box.w, box.h) : blockPlugs(ctx, info, box.w, box.h);
@@ -250,7 +245,7 @@ export function buildScene(ctx: Ctx, wires: readonly Wire[], routes = new Routes
     const at = (q: Pt): Pt => ({ x: o.x + q.x * unit, y: o.y + q.y * unit });
     const place = (r: Rect): Rect => ({ ...at(r), w: r.w * unit, h: r.h * unit });
     const sheet = sheetOf(info, box.w, box.h);
-    const part: Part = {
+    return {
       ...info, x: o.x, y: o.y, w: box.w * unit, h: box.h * unit, depth: up ? up.depth + 1 : 0, unit,
       plugs: rel.map(q => ({ ...q, at: at(q.at), ...(q.pill ? { pill: place(q.pill) } : {}), ...(q.slim ? { slim: place(q.slim) } : {}), ...(q.unit || unit !== 1 ? { unit: (q.unit ?? 1) * unit } : {}) })),
       ...(floor?.h ? { floor: place(floor) } : {}),
@@ -261,6 +256,28 @@ export function buildScene(ctx: Ctx, wires: readonly Wire[], routes = new Routes
       ...(cramped(ctx, id) ? { cramped: true, blockers: blockersOf(ctx, id) } : {}),
       ...(info.kind === 'arm' ? { chip: place(armChip(ctx, info, box.w, zonePortTags(ctx, info))) } : {}),
     };
+}
+
+// Draw only the prospective part and its contents, not a second board or router.
+export function landingParts(ctx: Ctx, roots: ReadonlySet<NodeId>, holder: Part): Part[] {
+  const parts = new Map<NodeId, Part>();
+  for (const id of ctx.parts.order) {
+    const up = ctx.parts.byId.get(id)!.holder;
+    const parent = roots.has(id) ? holder : up === undefined ? undefined : parts.get(up);
+    const part = parent && scenePart(ctx, id, parent);
+    if (part) parts.set(id, part);
+  }
+  return [...parts.values()];
+}
+
+export function buildScene(ctx: Ctx, wires: readonly Wire[], routes = new Routes(), routeBudget = Infinity): Scene {
+  const { parts } = ctx;
+  const nodes: Part[] = [];
+  const byId = new Map<NodeId, Part>();
+  for (const id of parts.order) {
+    const up = parts.byId.get(id)!.holder;
+    const part = scenePart(ctx, id, up === undefined ? undefined : byId.get(up));
+    if (!part) continue;
     nodes.push(part);
     byId.set(id, part);
   }
@@ -608,7 +625,7 @@ export function plugOf(part: Part | undefined, kind: 'socket' | 'outlet', key: s
   return part?.plugs.find(q => q.key === key && (kind === 'socket' ? !!q.socket : !!q.outlet));
 }
 
-// The innermost zone or Match at a world point, leaving out `skip` and what is in it.
+// The innermost zone at a world point, leaving out `skip` and what is in it.
 export function holderAt(scene: Scene, at: Pt, skip: ReadonlySet<NodeId> = new Set()): Part | undefined {
   let found: Part | undefined;
   const full = scene.full ?? scene;

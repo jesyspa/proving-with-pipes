@@ -2,7 +2,7 @@
 // until the player chooses it.
 import { CampaignFiles } from './campaign-files.ts';
 import { setupLeanPanel } from './lean-panel.ts';
-import { moveAim, setupBoard } from './interact/drag.ts';
+import { setupBoard } from './interact/drag.ts';
 import { setupBoardFocus } from './interact/board-focus.ts';
 import { setupBoardNotes } from './interact/board-notes.ts';
 import { setupTooltips } from './interact/tooltips.ts';
@@ -26,16 +26,17 @@ import { setupRefusal } from './interact/refusal.ts';
 import { setupSelection } from './interact/selection.ts';
 import { setupHoverActions } from './interact/hover-actions.ts';
 import { setupToolbar } from './interact/toolbar.ts';
-import { currentDraft, placementOutcome, placementAreas } from './interact/placement.ts';
+import { currentDraft, drawsZone, moveOutcome, placementOutcome, placementWash } from './interact/placement.ts';
 import { tierWeights } from './camera.ts';
 import type { Rect } from './board.ts';
 import type { BoardPose } from './canvas/framing.ts';
-import { detailKey, aimed, ghost, gripTransform, previewPath, renderCarried, renderPlacementAreas, renderScene, sizing, pinned } from './canvas/render.ts';
+import { detailKey, ghost, gripTransform, landingValueBoxes, previewPath, renderLanding, renderPlacementWash, renderScene } from './canvas/render.ts';
 import { K } from './canvas/geometry.ts';
 import { PALETTES } from './canvas/theme.ts';
 import type { Scheme } from './canvas/theme.ts';
 import { Game } from './state.ts';
 import type { ShiftSource } from './state.ts';
+import type { LandingValue } from './canvas/scene.ts';
 import type { Ctx, ThemeChoice, View } from './view.ts';
 import type { TextSize } from './interact/campaign.ts';
 
@@ -93,7 +94,7 @@ function main() {
   // While a part is moved, its old place is faint and its old wires are gone.
   let carried = '';
   const markCarried = () => {
-    const id = view.moving?.chain[0];
+    const id = view.moving?.id;
     if (!id && !carried) return;
     carried = id ?? '';
     for (const el of sceneLayer.querySelectorAll('.carried, .rewired')) el.classList.remove('carried', 'rewired');
@@ -129,7 +130,15 @@ function main() {
   svg.addEventListener('pointerover', (e) => pointAt(e.target));
   svg.addEventListener('pointerleave', () => pointAt(null));
 
-  let detailSet = '';
+  let detailSet = '', valueState: unknown[] = [], valueBoxes: readonly LandingValue[] = [];
+  const onBoardValues = (values = examples.values(), P = PALETTES[view.scheme]) => {
+    const inputs = [game.scene, tierWeights(view.camera.scale).far < 1, values, P];
+    if (inputs.some((v, i) => v !== valueState[i])) {
+      valueState = inputs;
+      valueBoxes = values && inputs[1] ? landingValueBoxes(game.scene, values, P) : [];
+    }
+    return valueBoxes;
+  };
   const ctx: Ctx = {
     game, view, svg,
     draw(countZoom) {
@@ -143,37 +152,41 @@ function main() {
         const near = !path && !dragging && Math.hypot(to.x - from.x, to.y - from.y) * view.camera.scale < 90;
         if (!near) preview = previewPath(path ?? [from, to], P);
       }
-      if (view.moving) for (const id of view.moving.chain) {
-        const mv = game.scene.byId.get(id)!;
-        const { delta, pointer } = view.moving;
-        const { held, aim } = moveAim(ctx, id, delta, pointer);
-        // The part itself follows the pointer, settling the last little way
-        // where that straightens a wire; it is outlined only when refused.
-        const to = aim.box ?? held;
-        preview += renderCarried(game.scene, carriedIds(id), { x: to.x - mv.x, y: to.y - mv.y }, view.camera.scale, P);
-        preview += aimed(held, aim, P, view.camera.scale, false);
-        if (aim.refusal) refused = { message: aim.refusal, at: held };
-      }
-      const draft = currentDraft(game, view);
-      svg.classList.toggle('sizing', !!draft?.to);
-      const pointer = draft?.press ?? view.carry.at;
-      if (view.placing && pointer) {
-        const { at, options, aim, held } = placementOutcome(game, view, pointer);
-        // A part drawn to a size has its outline where it lands, not at the pointer.
-        const atBox = options.size ? aim.box ?? held : held;
-        preview += aimed(atBox, aim, P, view.camera.scale);
-        if (aim.refusal) refused = { message: aim.refusal, at: atBox };
-        if (options.size) {
-          preview += sizing({ ...at, ...options.size }, aim, P, view.camera.scale);
-          preview += pinned(pointer, P, view.camera.scale);
+      const { scene } = game, { x, y, scale } = view.camera;
+      const values = examples.values(), outcome = examples.outcome(), obstacles = onBoardValues(values, P);
+      const pointer = currentDraft(game, view)?.press ?? view.carry.at;
+      const placement = view.placing && pointer ? placementOutcome(game, view, pointer, obstacles) : undefined;
+      const action = view.moving ? moveOutcome(game, view.moving, obstacles) : placement;
+      svg.classList.toggle('sizing', drawsZone(view.placing));
+      if (action) {
+        const { plan, gesture } = action, aim = plan?.land(gesture), message = action.refusal ?? aim?.refusal;
+        let art = plan?.art;
+        if (!art && view.placing && !drawsZone(view.placing)) {
+          const { id: zone, layer } = scene.nodes[0];
+          const tool = view.placing.kind === 'build-from' ? { kind: 'build' as const } : view.placing;
+          art = game.exactLanding(tool, { zone, layer }, obstacles).art;
         }
+        const moving = view.moving && (scene.full ?? scene).byId.get(view.moving.id);
+        const { w, h } = art?.size ?? moving ?? { w: 0, h: 0 };
+        const box = aim?.box ?? (gesture.kind === 'draw' ? gesture.box : {
+          x: gesture.at.x - (gesture.kind === 'move' ? gesture.grab.x : w / 2),
+          y: gesture.at.y - (gesture.kind === 'move' ? gesture.grab.y : h / 2), w, h,
+        });
+        if (gesture.kind === 'move' || gesture.kind === 'draw' || !drawsZone(view.placing)) {
+          if (art) preview += renderLanding(scene, art.parts(box), scale, P, !!message, box);
+          else if (moving) {
+            const ids = carriedIds(moving.id);
+            preview += renderLanding(scene, (scene.full ?? scene).nodes.filter(v => ids.has(v.id)), scale, P, !!message,
+              { x: box.x - moving.x, y: box.y - moving.y });
+          } else if (gesture.kind === 'draw') preview += ghost(box, P, false);
+        }
+        if (message) refused = { message, at: drawsZone(view.placing) && gesture.kind === 'click' ? { ...gesture.at, w: 0, h: 0 } : box };
       }
-      const areasState = [view.placing, view.feeding, view.moving?.chain[0], game.presentation, game.range];
+      const feeds = placement?.target?.feeds ?? view.feeding ?? undefined;
+      const areasState = [view.placing, JSON.stringify(feeds), view.moving?.id, scene, obstacles];
       if (areasState.some((v, i) => v !== areasShown[i])) {
         areasShown = areasState;
-        const dragging = view.placing || view.moving;
-        if (dragging || placementLayer.firstChild) placementLayer.innerHTML = dragging
-          ? renderPlacementAreas(game.scene.bounds, placementAreas(game, view)) : '';
+        placementLayer.innerHTML = renderPlacementWash(placementWash(game, view, feeds, obstacles));
       }
       if (view.resizing && game.scene.byId.has(view.resizing.id)) preview += ghost(view.resizing, P);
       if (view.dividing) {
@@ -184,9 +197,7 @@ function main() {
         }
       }
       const busy = !!(view.placing || view.wiring || view.moving);
-      const { x, y, scale } = view.camera;
       const core = game.result.core;
-      const values = examples.values(), outcome = examples.outcome();
       const shown = [game.scene, game.machine, core, view.scheme, JSON.stringify(view.selected), view.wiring, busy, detailKey(game.scene, scale, core), values, outcome];
       if (shown.some((v, i) => v !== drawn[i])) {
         drawn = shown;
@@ -298,7 +309,7 @@ function main() {
     afterOutro: playtest.afterOutro, showPrivacy: playtest.showPrivacy,
   }, $('menu-btn'), $('help-btn'), $('next-level'), $('intro-btn'));
 
-  palette.connect(setupBoard(ctx, selection.renameInput));
+  palette.connect(setupBoard(ctx, selection.renameInput, onBoardValues));
   const examplePicker = $('examples');
   const examples = setupExamples(ctx, examplePicker);
   const board = setupBoardFocus(ctx, sceneLayer);
@@ -306,8 +317,9 @@ function main() {
   const tips = setupTooltips(ctx);
   function drawNotes() {
     // A player who has finished no job has yet to learn what an orange dot asks.
-    const labelOpen = view.placing ? undefined : !game.outline.some((shift, c) => shift.levels.some((_, i) => game.isSolved(c, i)));
-    notes.moved(labelOpen, !view.placing && game.nameNoteShows(), game.unknownNoteFits());
+    if (view.placing || view.moving) { notes.moved(undefined, false, false); return; }
+    const labelOpen = !game.outline.some((shift, c) => shift.levels.some((_, i) => game.isSolved(c, i)));
+    notes.moved(labelOpen, game.nameNoteShows(), game.unknownNoteFits());
   }
   const markTargets = wireTargets(ctx);
   new ResizeObserver(() => { if (game.opened) { toolbar.resize(); toolbar.point(); } }).observe(svg);

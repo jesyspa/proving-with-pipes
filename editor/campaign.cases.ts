@@ -15,7 +15,7 @@ import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import type { Rect } from './app/board.ts';
 import { MAX_SCALE } from './app/camera.ts';
-import { arrange, context, findSpot, GRID, hasRoom, K, layerOfPart, layerRect, numberControls, textW } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
 import { renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
 import { addPortControl, buildControls, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
@@ -25,6 +25,8 @@ import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
 import { inline } from './app/interact/dialog.ts';
 import { paletteItems } from './app/interact/palette.ts';
+import { placementOutcome, placementWash } from './app/interact/placement.ts';
+import type { View } from './app/view.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
 import { boardGeometry, stageBoard } from './app/scenes/draw.ts';
 import { portKey, rootOf, samePort } from './graph.ts';
@@ -341,6 +343,8 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       game.open(c, i, true);
       const name = `${shift.chapter.id}/${job.id}`;
       checkTagRoom(game.scene, `${name} opening`);
+      // Sample openings throughout every chapter without sweeping every level twice.
+      if (i % 3 === 0 || i === shift.chapter.levels.length - 1) checkLandingWash(game, name);
       // The deep audit drains the router twice on every board. Nightly keeps
       // the full route check for jobs with Number or Build controls.
       const route = process.env.PIPES_ALL_LAYOUTS === '1' || !!job.allows.numerals
@@ -366,6 +370,24 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
   }
 });
 
+function checkLandingWash(game: ReturnType<typeof deferredGame>, name: string) {
+  const view = { placing: { kind: 'lambda' }, feeding: null, camera: { x: 0, y: 0, scale: 1 } } as View;
+  const wash = placementWash(game, view);
+  for (const zone of game.scene.nodes.filter(v => v.shape === 'zone')) {
+    for (const surface of zone.banded ? [zone, ...zone.islands, zone.floor!] : [zone]) {
+      for (const x of [.09, .5, .91]) for (const y of [.12, .55, .87]) {
+        const at = { x: surface.x + x * surface.w, y: surface.y + y * surface.h };
+        const { target, plan, gesture } = placementOutcome(game, view, at);
+        if (target?.feeds) continue; // This wash is for the unpiped tool.
+        const aim = plan?.land(gesture);
+        const washed = wash.some(box => inside(box, at));
+        assert.equal(!!aim?.box && !aim.refusal, washed, `${name}/${zone.id} at ${at.x},${at.y}`);
+        if (washed) assert.ok(inside(aim!.box!, at));
+      }
+    }
+  }
+}
+
 // Leave room to work in a flat blueprint, and put it left of its Build so
 // the function pipe can meet the Build's left input from outside the block.
 test('an empty blueprint has room to work and feeds a Build from the left', () => {
@@ -383,8 +405,9 @@ test('an empty blueprint has room to work and feeds a Build from the left', () =
   assert.ok(zone.x + zone.w < build.x);
   checkSidePorts(scene, game.result.core, zone, build);
   const { x, y, w, h } = zone.floor!;
-  const { refusal, grown } = game.placementCheck({ kind: 'lambda', blueprint: true }, zone.id, { x: x + w / 2, y: y + h / 2 }, { centerd: true });
-  assert.deepEqual([refusal, grown], [undefined, []]);
+  const plan = game.exactLanding({ kind: 'const', name: 'Nat.succ' }, { zone: zone.id, layer: zone.layer });
+  assert.ok(plan.land({ kind: 'auto', at: { x: x + w / 2, y: y + h / 2 } }).box);
+  assert.ok(plan.wash().length);
 });
 
 test('Hint trims an unwired trailing input on a supplied Build', () => {

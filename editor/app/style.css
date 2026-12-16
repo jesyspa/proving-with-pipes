@@ -301,7 +301,6 @@ svg#board.placing.sizing { cursor: crosshair; }
 #board.placing :is(.part.block, [data-move-face], .plug) { cursor: inherit; }
 #board .carried { opacity: .25; }
 #board .rewired { visibility: hidden; }
-#board .placement-dim { fill: var(--bg); opacity: .58; }
 #board .placement-fit { fill: var(--accent); opacity: .15; }
 #board .layer-obscured, #board .layer-obscured * { pointer-events: none; }
 :is(#board, .scene-board) .layer-above { opacity: .12; }

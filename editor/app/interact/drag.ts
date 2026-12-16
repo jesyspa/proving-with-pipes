@@ -4,12 +4,14 @@ import { otherKind, parseOutlet, parseSocket, pendingPlug, plugAt, plugBounds, p
 import type { Plug } from './wire.ts';
 import { canCap } from '../../edit.ts';
 import type { End, Outlet } from '../../graph.ts';
-import { holderAt, local, plugOf, route } from '../canvas/scene.ts';
-import { inside, layerAt } from '../canvas/geometry.ts';
+import { plugOf, route } from '../canvas/scene.ts';
+import type { LandingValue } from '../canvas/scene.ts';
+import { inside } from '../canvas/geometry.ts';
 import { shows } from '../canvas/visible.ts';
 import { portLayer } from '../layers.ts';
 import type { Pt } from '../board.ts';
-import { BETWEEN_ARMS, NO_ROOM, currentDraft, drawTo, movedAside, noZone, overMatch, pinCorner, placementOutcome } from './placement.ts';
+import { currentDraft, drawTo, moveOutcome, pinCorner, placementOutcome } from './placement.ts';
+import type { LandingAction } from './placement.ts';
 import { cancelAction } from './keyboard.ts';
 import { pastDragDistance } from './gesture.ts';
 import type { Ctx } from '../view.ts';
@@ -39,61 +41,33 @@ export function zoomPreset(ctx: Ctx, scale: number) {
   ctx.draw();
 }
 
-// Where a part dragged by `delta` lands: its zone, its layer there, and its corner.
-export function dropTarget(ctx: Ctx, id: string, delta: Pt, pointer: Pt) {
-  const { game } = ctx;
-  const v = game.scene.byId.get(id);
-  if (!v) return;
-  const zone = holderAt(game.scene, pointer, new Set([id]));
-  if (!zone) return;
-  const relLayer = layerAt(game.scene.ctx, zone.id, local(zone, pointer));
-  return { zone: zone.id, relLayer, at: { x: v.x + delta.x, y: v.y + delta.y } };
-}
-
-export function moveAim(ctx: Ctx, id: string, delta: Pt, pointer: Pt) {
-  const v = ctx.game.scene.byId.get(id)!;
-  const held = { x: v.x + delta.x, y: v.y + delta.y, w: v.w, h: v.h };
-  const target = dropTarget(ctx, id, delta, pointer);
-  let aim = target ? ctx.game.dropCheck(id, target.zone, target.at, target.relLayer)
-    : { refusal: noZone(ctx.game, pointer) };
-  const { box } = aim;
-  if (target && overMatch(ctx.game, target.zone, pointer, id)) aim = { refusal: BETWEEN_ARMS };
-  else if (!aim.refusal && box && movedAside(ctx.game, box, held, target!.zone, pointer, id)) aim = { refusal: NO_ROOM };
-  return { target, held, aim };
-}
-
-export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean) {
+export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean,
+  values: () => readonly LandingValue[] | undefined = () => undefined) {
   const { svg, view, game } = ctx;
   const point = (e: { clientX: number; clientY: number }) => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const world = (e: { clientX: number; clientY: number }) => { const p = point(e); return toWorld(view.camera, p.x, p.y); };
 
   // Shift keeps the block chosen for another one.
-  type Outcome = Pick<ReturnType<typeof placementOutcome>, 'zone' | 'at' | 'options' | 'aim' | 'blocked'>;
-  const put = (shiftKey: boolean, { zone, at, options, aim, blocked }: Outcome) => {
+  const commit = ({ gesture, plan, refusal }: LandingAction) => {
+    if (plan) return plan.commit(gesture).id;
+    game.message = refusal!;
+  };
+  const put = (shiftKey: boolean, action: LandingAction) => {
     if (!view.placing) return;
     view.zoneDraft = undefined;
-    if (blocked || !zone) {
-      game.message = aim.refusal!;
-      ctx.refresh(); return;
-    }
-    if (view.placing.kind === 'build-from') {
-      const id = game.applyFunction(view.placing.from, zone, at, options.layer, options.size);
-      if (!id) { ctx.refresh(); return; }
-      view.selected = { kind: 'node', id };
-      view.placing = null; view.carry.raise = 0;
-    } else {
-      const refused = game.place(view.placing, zone, at, options);
-      if (!refused) {
-        if (!shiftKey || view.feeding) { view.placing = null; view.carry.raise = 0; }
-        view.feeding = null;
-      }
+    const id = commit(action);
+    if (id !== undefined) {
+      const build = view.placing.kind === 'build-from';
+      if (build) view.selected = { kind: 'node', id };
+      if (build || !shiftKey || view.feeding) { view.placing = null; view.carry.raise = 0; }
+      view.feeding = null;
     }
     ctx.refresh();
   };
-  const place = (e: { clientX: number; clientY: number; shiftKey: boolean }, outcome = placementOutcome(game, view, world(e))) => {
+  const place = (e: { clientX: number; clientY: number; shiftKey: boolean }) => {
     if (!view.placing) return;
     view.carry.at = world(e);
-    put(e.shiftKey, outcome);
+    put(e.shiftKey, placementOutcome(game, view, view.carry.at, values()));
   };
   // Where the mouse or pen rests, followed over the whole page: a list that
   // closes may uncover the board under a pointer that does not move.
@@ -120,7 +94,10 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     const layer = view.feeding ? portLayer(game.layers, view.feeding.node, view.feeding.port) : v.layer;
     const blocked = !game.scene.byId.has(v.id) || !shows(game.scene.range, layer);
     view.carry.at = null;
-    put(shiftKey, { zone: v.id, at: center, options: { layer, feeds: view.feeding ?? undefined, centerd: true, size: undefined }, aim: { refusal: 'That layer is hidden' }, blocked });
+    const gesture = { kind: 'auto', at: center } as const;
+    put(shiftKey, blocked ? { gesture, refusal: 'That layer is hidden' } : {
+      gesture, plan: game.exactLanding(view.placing!, { zone: v.id, layer, feeds: view.feeding ?? undefined }, values()),
+    });
   };
 
   const cancelWire = () => { view.wiring = null; view.preview = null; };
@@ -187,7 +164,8 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
   }
 
   type Origin = { x: number; y: number; moved: boolean; edges?: string };
-  type Drag = Origin & ({ kind: 'pan' | 'wire' | 'move' | 'resize'; id?: string; capOnClick?: boolean }
+  type Drag = Origin & ({ kind: 'pan' | 'wire' | 'resize'; id?: string; capOnClick?: boolean }
+    | { kind: 'move'; id: string; grab: Pt }
     | { kind: 'divider'; id: string; min: number; max: number }
     | { kind: 'place-zone'; id?: never; pointerId: number });
   let drag: Drag | null = null;
@@ -299,7 +277,8 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     if (wid) { view.selected = { kind: 'wire', id: wid }; cancelWire(); ctx.draw(); return; }
     if (nid && moveFace && part?.kind !== 'arm') {
       if (!game.canMove(nid)) { selectNode(nid); return; }
-      drag = { kind: 'move', x: p.x, y: p.y, moved: false, id: nid };
+      const at = world(e);
+      drag = { kind: 'move', x: p.x, y: p.y, moved: false, id: nid, grab: { x: at.x - part!.x, y: at.y - part!.y } };
       svg.setPointerCapture(e.pointerId);
       selectNode(nid);
       return;
@@ -336,8 +315,8 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     } else if (drag.kind === 'divider' && drag.moved) {
       view.dividing = { id: drag.id, dx: Math.max(drag.min, Math.min(drag.max, deltaOf(drag, p).x)) };
       ctx.draw();
-    } else if (drag.kind === 'move' && drag.moved && drag.id) {
-      view.moving = { chain: [drag.id], delta: deltaOf(drag, p), pointer: world(e) };
+    } else if (drag.kind === 'move' && drag.moved) {
+      view.moving = { id: drag.id, grab: drag.grab, pointer: world(e) };
       ctx.draw();
     } else if (drag.kind === 'wire' && view.preview) {
       movePreview(e);
@@ -354,7 +333,7 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
       const draft = currentDraft(game, view);
       if (!draft) { ctx.draw(); return; }
       drawTo(draft, view.camera, world(e));
-      place(e, placementOutcome(game, view, draft.press));
+      place(e);
       return;
     }
     const wasMoved = d.moved;
@@ -363,7 +342,7 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     if (d.kind === 'resize') {
       view.resizing = null;
       const r = d.moved && resizeAt(d, point(e));
-      if (r) game.resize(r.id, r, r.sides);
+      if (r) game.resize(r.id, r, r.sides, values());
       // A click on a blueprint's margin selects it, as one on the rest of it does.
       else if (d.id && game.scene.byId.get(d.id)?.blueprint) view.selected = { kind: 'node', id: d.id };
       ctx.refresh();
@@ -377,10 +356,8 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     }
     if (d.kind === 'move') {
       view.moving = null;
-      const moved = d.moved && d.id ? moveAim(ctx, d.id, deltaOf(d, point(e)), world(e)) : undefined;
+      if (d.moved) commit(moveOutcome(game, { ...d, pointer: world(e) }, values()));
       view.carry.raise = 0;
-      if (moved?.aim.refusal) game.message = moved.aim.refusal;
-      else if (moved?.target) game.drop(d.id!, moved.target.zone, moved.target.at, moved.target.relLayer);
       ctx.refresh();
       return;
     }
@@ -415,7 +392,7 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
   function nudge(id: string, dx: number, dy: number) {
     const v = game.scene.byId.get(id);
     if (!v || drag) return;
-    game.resize(id, { w: v.w + dx * RESIZE_STEP, h: v.h + dy * RESIZE_STEP });
+    game.resize(id, { w: v.w + dx * RESIZE_STEP, h: v.h + dy * RESIZE_STEP }, undefined, values());
     ctx.refresh();
   }
   function activate(el: Element, shiftKey = false, byKey = false) {
@@ -489,8 +466,10 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     },
     drop(e: { clientX: number; clientY: number; shiftKey: boolean }) {
       if (overBoard(e)) place({ clientX: e.clientX, clientY: e.clientY, shiftKey: false });
-      view.placing = null; view.feeding = null; view.carry = { raise: 0, at: null };
-      ctx.draw();
+      else {
+        view.placing = null; view.feeding = null; view.carry = { raise: 0, at: null };
+        ctx.draw();
+      }
     },
   };
 }

@@ -3,13 +3,10 @@ import test from 'node:test';
 import { rootOf, samePort } from '../graph.ts';
 import { spine } from '../../core/terms.ts';
 import { inside } from './canvas/geometry.ts';
-import { aimed } from './canvas/render.ts';
-import { PALETTES } from './canvas/theme.ts';
 import { controlSelector } from './interact/first-use.ts';
 import { tour, unseenSteps, WalkthroughRun } from './interact/walkthrough.ts';
 import { SaveStore } from './persistence.ts';
-import { BETWEEN_ARMS, NO_ROOM, placementAreas, placementOutcome, plainWash } from './interact/placement.ts';
-import { GRID } from './canvas/geometry.ts';
+import { placementOutcome, placementWash } from './interact/placement.ts';
 import type { Placement } from './state.ts';
 import type { View } from './view.ts';
 import { paletteItems } from './interact/palette.ts';
@@ -134,17 +131,6 @@ test('a pair Match shows its input shape before wiring and opens only for a pair
   assert.ok(game.machine.nodes.some(n => n.kind === 'arm' && n.ctor === 'Prod.mk'));
 });
 
-test('a Match let go just under a block lands below it, close by', () => {
-  const game = open('not_not_elim');
-  const f = game.scene.nodes[0].floor!;
-  assert.equal(game.place({ kind: 'const', name: 'Classical.em' }, root(game), { x: f.x + f.w / 2, y: f.y + 100 }, { centerd: true }), undefined);
-  const above = game.scene.nodes.find((v) => v.title === 'excluded middle')!;
-  const view = { placing: { kind: 'match' }, feeding: null, zoneDraft: null, camera: { x: 0, y: 0, scale: 1 } } as unknown as View;
-  const { aim } = placementOutcome(game, view, { x: above.x + above.w / 2, y: above.y + above.h + 14 });
-  assert.equal(aim.refusal, undefined);
-  assert.ok(aim.box!.y > above.y + above.h);
-});
-
 function placing(tool: Placement) {
   return { placing: tool, feeding: null, camera: { x: 0, y: 0, scale: 1 } } as unknown as View;
 }
@@ -161,51 +147,14 @@ test('a Match gap masks the parent floor; only a clear spot in a case takes the 
   const [left, right] = game.scene.nodes.filter(v => v.holder === match.id);
   const floor = right.floor!;
   const view = placing({ kind: 'const', name: 'Nat.succ' });
-  const areas = placementAreas(game, view);
-  const areaAt = (p: { x: number; y: number }) => areas.findLast(a => inside(a.box, p))!;
+  const wash = placementWash(game, view);
   const center = { x: floor.x + floor.w / 2, y: floor.y + floor.h / 2 };
   const gap = { x: (left.x + left.w + right.x) / 2, y: center.y };
-  const beside = { x: match.x - 1, y: center.y };
-  assert.deepEqual([areaAt(beside).fits, areaAt(gap).fits, areaAt(center).fits], [true, false, true]);
   const refused = placementOutcome(game, view, gap);
-  assert.ok(refused.blocked && refused.aim.refusal === BETWEEN_ARMS);
-
-  const washed = (p: typeof center) => {
-    const { tint, holes } = areaAt(p);
-    return !!tint && inside(tint, p) && !holes.some(h => inside(h, p));
-  };
-  const nearTag = { ...center, y: right.y + 1 };
+  assert.ok(refused.plan!.land(refused.gesture).refusal);
+  assert.ok(!wash.some(box => inside(box, gap)));
   const landing = placementOutcome(game, view, center);
-  assert.equal(landing.zone, right.id);
-  assert.equal(landing.aim.refusal, undefined);
-  assert.ok(washed(center));
-  assert.equal(placementOutcome(game, view, nearTag).aim.refusal, NO_ROOM);
-  assert.ok(!washed(nearTag));
-});
-
-test('the starting pair case takes a pair without growing', () => {
-  const game = open('swap');
-  const arm = game.scene.nodes.find(v => v.kind === 'arm')!;
-  const { x, y, w, h } = arm.floor!;
-  const { zone, aim } = placementOutcome(game, placing({ kind: 'const', name: 'Prod.mk' }), { x: x + w / 2, y: y + h / 2 });
-  assert.equal(zone, arm.id);
-  assert.deepEqual([aim.refusal, aim.grown], [undefined, []]);
-});
-
-// A narrow break in the wash reads as a drawing fault, not a drop boundary.
-test('the wash keeps a wide gap but paints over a narrow notch', () => {
-  const band = (x: number) => ({ x, y: 0, w: 4 * GRID, h: 4 * GRID });
-  const { tint, holes } = plainWash([band(0), band(5 * GRID), band(12 * GRID)]);
-  const middle = (x: number) => ({ x: x * GRID, y: 2 * GRID });
-  assert.ok(tint && inside(tint, middle(10)));
-  assert.equal(holes.length, 1);
-  assert.ok(inside(holes[0], middle(10)));
-  assert.ok(!inside(holes[0], middle(4.5)));
-});
-
-test('a placed block stays under the pointer, with its landing marked apart', () => {
-  const held = { x: 100, y: 100, w: 80, h: 30 };
-  const drawn = (box: typeof held) => [...aimed(held, { box }, PALETTES.light, 1).matchAll(/<rect x="([\d.]+)" y="([\d.]+)"/g)].map(([, x, y]) => [+x, +y]);
-  assert.deepEqual(drawn({ ...held, x: 104 }), [[100, 100]]);
-  assert.deepEqual(drawn({ ...held, x: 160 }), [[160, 100], [100, 100]]);
+  assert.equal(landing.target?.zone, right.id);
+  assert.equal(landing.plan!.land(landing.gesture).refusal, undefined);
+  assert.ok(wash.some(box => inside(box, center)));
 });

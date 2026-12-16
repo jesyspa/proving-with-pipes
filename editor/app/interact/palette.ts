@@ -296,7 +296,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
       // The layer under the pointer, or under a pinned corner, is the one a
       // placed block stands on.
       const at = currentDraft(ctx.game, view)?.press ?? view.carry.at;
-      const layer = view.placing && at ? placementAt(ctx.game, view, at).layer : 0;
+      const layer = view.placing && at ? placementAt(ctx.game, view, at)?.layer ?? 0 : 0;
       carry.hidden = !view.placing || !at || (layer === 0 && !ctx.game.hasLayerWork);
       carryLayer.textContent = `Layer ${Math.max(0, layer)}`;
       raise.hidden = lower.hidden = true;

@@ -21,7 +21,7 @@ export const controlGroups: [heading: string, rows: Row[]][] = [
     ['parts', 'Delete', 'Hover or select, then {control:Delete}', 'Del'],
   ]],
   ['Zones and functions', [
-    ['size-part', 'Size a part', 'Drag on the board to place; drag an edge later', 'Arrows on corner'],
+    ['size-part', 'Size a part', 'Draw a zone or Match on the board; drag an edge to resize', 'Arrows on corner'],
     ['rename-input', 'Edit input', 'Double-click its output', 'F2'],
     ['add-input', 'Add input', '{control:+} on the zone', 'I'],
     ['build', '{control:Use function}', 'Hover or select an output, then {control:Use function}', 'A'],

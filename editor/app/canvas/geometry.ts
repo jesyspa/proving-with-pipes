@@ -1432,32 +1432,6 @@ export function hasRoom(ctx: Ctx, zone: NodeId, r: number, id: NodeId, shape: Ct
   return [SPACE, 2].some(gap => !!nearestFit(obstaclesFor(gap), lo, hi, lo));
 }
 
-// Where on layer r a part may be held and still land close by (see
-// `movedAside`): areas for its corner, or undefined for anywhere, where the
-// layer has to grow for it. `shape` is as for `spotsFor`.
-export function holdAreas(ctx: Ctx, zone: NodeId, r: number, id: NodeId, shape: Ctx = ctx): { size: Size; areas?: Rect[] } {
-  const box = shape.p.boxes[id] ?? arrangePart({ ...shape, p: structuredClone(shape.p) }, id);
-  const f = factor(shape, id), size = { w: box.w * f, h: box.h * f };
-  if (!hasRoom(ctx, zone, r, id, shape)) return { size };
-  const { lo, hi, obstaclesFor } = spotsFor(ctx, zone, r, box, id, shape);
-  const dx = size.w / 2 + K.PILL - GRID, dy = size.h / 2 + K.PORTS + K.PILL - GRID;
-  // The free part of the corners between `lo` and `to`, cut at obstacle edges.
-  const free = (blocked: Rect[], to: Pt) => {
-    const cuts = (a: number, b: number, edges: number[]) => {
-      const at = [...new Set([a, b, ...edges.filter(v => v > a && v < b)])].sort((x, y) => x - y);
-      return at.length > 1 ? at.slice(1).map((v, i) => [at[i], v]) : [[a, a]];
-    };
-    if (to.x < lo.x || to.y < lo.y) return [];
-    const ys = cuts(lo.y, to.y, blocked.flatMap(b => [b.y, b.y + b.h]));
-    return cuts(lo.x, to.x, blocked.flatMap(b => [b.x, b.x + b.w])).flatMap(([x0, x1]) => ys.flatMap(([y0, y1]) => {
-      const x = (x0 + x1) / 2, y = (y0 + y1) / 2;
-      return blocked.some(b => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) ? [] : [{ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }];
-    }));
-  };
-  const gap = nearestFit(obstaclesFor(SPACE), lo, hi, lo) ? SPACE : 2;
-  return { size, areas: free(obstaclesFor(gap), hi).map(c => grown(c, dx, dy)) };
-}
-
 // Keep a placement in the space already available before growing the zone.
 export function findSpot(ctx: Ctx, zone: NodeId, r: number, { w, h }: Size, skip: NodeId, near?: Pt, above?: number): Pt {
   const { lo, hi, obstaclesFor } = spotsFor(ctx, zone, r, { w, h }, skip);
@@ -2003,22 +1977,6 @@ function stretch(ctx: Ctx, id: NodeId, dx: number, dy: number, into?: NodeId) {
   sizeZone(ctx, id, b.w + dx, b.h + dy);
 }
 
-// `stretch`, with the part's far corner fixed. A holder without room for the
-// moved wall stretches the same way.
-function stretchOut(ctx: Ctx, id: NodeId, dx: number, dy: number, into?: NodeId) {
-  stretch(ctx, id, dx, dy, into);
-  const b = ctx.p.boxes[id], f = factor(ctx, id);
-  b.x -= dx * f; b.y -= dy * f;
-  const up = ctx.parts.byId.get(id)!.holder;
-  if (up === undefined) return;
-  const e = extent(ctx, id), { area } = region(ctx, up, layerOfPart(ctx, id), id);
-  const over = { x: dx > 0 ? Math.max(0, area.x + 4 - e.x) : 0, y: dy > 0 ? Math.max(0, area.y - e.y) : 0 };
-  if (!over.x && !over.y) return;
-  const holder = ctx.parts.byId.get(up)!;
-  if (holder.kind === 'arm') stretchOut(ctx, holder.holder!, over.x, over.y, up);
-  else stretchOut(ctx, up, over.x, over.y);
-}
-
 // The least size a resize from these walls can reach.
 export function leastFrom(ctx: Ctx, id: NodeId, { left, top }: Sides): Size {
   if (!left && !top || cramped(ctx, id)) return leastSize(ctx, id);
@@ -2034,15 +1992,11 @@ export function resizeTo(ctx: Ctx, id: NodeId, size: Size, sides: Sides = {}) {
   if (sides.left || sides.top) {
     const least = leastFrom(ctx, id, sides), b = ctx.p.boxes[id];
     const dx = sides.left ? Math.max(least.w, size.w) - b.w : 0, dy = sides.top ? Math.max(least.h, size.h) - b.h : 0;
-    // A cramped Match has nothing laid out to keep in place.
-    if (cramped(ctx, id)) { b.x -= dx; b.y -= dy; b.w += dx; b.h += dy; clampIn(ctx, id); }
-    else stretchOut(ctx, id, dx, dy);
-    const now = ctx.p.boxes[id];
-    size = { w: sides.left ? now.w : size.w, h: sides.top ? now.h : size.h };
+    if (cramped(ctx, id)) { b.w += dx; b.h += dy; }
+    else stretch(ctx, id, dx, dy);
+    const f = factor(ctx, id);
+    b.x -= dx * f; b.y -= dy * f;
+    size = { w: sides.left ? b.w : size.w, h: sides.top ? b.h : size.h };
   }
   resizePart(ctx, id, size);
-  // Fit from the changed part outwards, keeping each part on its assigned
-  // layer. Its resized center can be across a boundary that must grow.
-  for (let at: NodeId | undefined = id; at !== undefined; at = ctx.parts.byId.get(at)!.holder) fitContents(ctx, at);
-  terrace(ctx);
 }
