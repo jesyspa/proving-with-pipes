@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { rootOf, samePort } from '../graph.ts';
 import { spine } from '../../core/terms.ts';
@@ -11,9 +12,11 @@ import type { Placement } from './state.ts';
 import type { View } from './view.ts';
 import { paletteItems } from './interact/palette.ts';
 import { deferredGame, layered, shiftFixtures } from './game-fixture.ts';
-import type { Game } from './state.ts';
+import { Game } from './state.ts';
 import { readChapter } from '../../campaign/read.mjs';
 import { Shift } from '../level.ts';
+import { CampaignFiles } from './campaign-files.ts';
+import { parseManifest } from '../../campaign/schema.mjs';
 
 const files = ['fixtures/boards.json'];
 const shifts = layered(shiftFixtures(...files));
@@ -23,6 +26,15 @@ function open(id: string) {
   return game;
 }
 const root = (game: Game) => game.machine.nodes.find((n) => n.kind === 'machine')!.id;
+
+test('sandbox has no curriculum highlights', () => {
+  const files = new CampaignFiles('sandbox', '/campaign/sandbox/');
+  files.manifest = parseManifest(JSON.parse(readFileSync('campaign/sandbox/campaign.json', 'utf8')));
+  const shift = new Shift(readChapter('sandbox/sandbox.json'), true);
+  const game = new Game({ outline: files.outline, shift: () => shift });
+  game.open(0, 0, true);
+  assert.deepEqual(game.highlights, []);
+});
 
 test('a palette badge marks blocks, not actions', () => {
   assert.equal(controlSelector('built'), '#palette [data-palette="build"]');

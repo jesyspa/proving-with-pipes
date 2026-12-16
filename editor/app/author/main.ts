@@ -23,7 +23,7 @@ const campaigns = [
   { dir: '', manifest: 'campaign.json', title: 'Main campaign' },
 ];
 // A shift's file is fetched when it is first opened.
-interface Entry { file: string; dir: string; title: string; draft?: Draft }
+interface Entry { file: string; dir: string; title: string; outline: CampaignManifest['outline'][number]; draft?: Draft }
 const lists: { title: string; entries: Entry[] }[] = [];
 const open = new Set<Draft>();
 let selection: Selection | null = null;
@@ -191,6 +191,7 @@ function jobForm(chapter: Chapter, job: Level): Node[] {
 function boardScreen(draft: Draft, job: Level, row: Row): Node[] {
   const host: BoardHost = {
     chapter: draft.chapter,
+    outline: lists.flatMap(l => l.entries).find(e => e.file === draft.file)?.outline,
     job: job.id,
     write(start) {
       for (const key of ['startingBlocks', 'start'] as const) setField(job, key, start[key]);
@@ -330,7 +331,7 @@ initReview(async ({ campaign, file, job, scene }) => {
 for (const { dir, manifest: name, title } of campaigns) {
   const manifest: CampaignManifest = await (await fetch(`/campaign/${name}`)).json();
   const listed = new Set(lists.flatMap((l) => l.entries.map((e) => e.file)));
-  lists.push({ title, entries: manifest.chapters.map((file, i) => ({ file: `${dir}${file}`, dir, title: manifest.outline[i].title }))
+  lists.push({ title, entries: manifest.chapters.map((file, i) => ({ file: `${dir}${file}`, dir, title: manifest.outline[i].title, outline: manifest.outline[i] }))
     .filter((e) => !listed.has(e.file)) });
 }
 const first = lists[0].entries[0];

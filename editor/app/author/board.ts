@@ -3,7 +3,7 @@
 // instead of the campaign. Start writes the board back to the job; Solution and
 // Player view only look.
 import { highlightable, outlineOf, parseChapter } from '../../../campaign/schema.mjs';
-import type { Chapter, Level } from '../../../campaign/schema.mjs';
+import type { Chapter, ChapterOutline, Level } from '../../../campaign/schema.mjs';
 import { elementName, elementOf, findElement, startOf } from '../../start-term.ts';
 import type { Element, Start } from '../../start-term.ts';
 import { Shift } from '../../level.ts';
@@ -14,6 +14,7 @@ import { el } from './dom.ts';
 // What the editor's page hands this one.
 export interface BoardHost {
   chapter: Chapter;
+  outline?: ChapterOutline;
   job: string;
   write(start: Start): void;
   highlight(name: string): void;
@@ -29,7 +30,11 @@ const index = chapter.levels.findIndex((l) => l.id === host.job);
 let shift: Shift;
 const rebuild = () => { shift = new Shift(parseChapter(chapter, chapter.id)); };
 rebuild();
-const files = { get outline() { return [outlineOf(shift.chapter)]; }, shift: () => shift, manifest: { hint: false } };
+const files = { get outline() {
+  const outline = outlineOf(shift.chapter);
+  outline.levels = outline.levels.map(level => ({ ...level, marks: host.outline?.levels.find(l => l.id === level.id)?.marks }));
+  return [outline];
+}, shift: () => shift, manifest: { hint: false } };
 
 type Mode = 'Start' | 'Solution' | 'Player view';
 

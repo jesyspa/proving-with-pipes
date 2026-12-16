@@ -16,7 +16,10 @@ export class CampaignFiles implements ShiftSource {
 
   constructor(id: string, dir: string, file = 'campaign.json') { this.id = id; this.dir = dir; this.file = file; }
 
-  get outline() { return this.manifest?.outline ?? []; }
+  get outline() {
+    const outline = this.manifest?.outline ?? [];
+    return this.id === 'sandbox' ? outline.map(chapter => ({ ...chapter, levels: chapter.levels.map(({ marks, ...level }) => level) })) : outline;
+  }
   shift(c: number) { return this.held?.c === c ? this.held.shift : undefined; }
 
   open(): Promise<CampaignManifest> {
