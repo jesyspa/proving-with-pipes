@@ -295,7 +295,7 @@
     {
       "id": "open_and",
       "before": "end_signals",
-      "title": "Reading a report",
+      "title": "One side of an and",
       "beats": [
         {
           "id": "b1",
@@ -320,7 +320,7 @@
     {
       "id": "or",
       "before": "both_panels",
-      "title": "One signal is enough",
+      "title": "One side is enough",
       "beats": [
         {
           "id": "b1",
@@ -354,7 +354,7 @@
     {
       "id": "open_or",
       "before": "cases",
-      "title": "Which signal?",
+      "title": "Which side?",
       "beats": [
         {
           "id": "b1",
@@ -478,7 +478,7 @@
     {
       "id": "not",
       "before": "not_elim",
-      "title": "The lamp is off",
+      "title": "Leading to False",
       "beats": [
         {
           "id": "b1",

@@ -132,7 +132,7 @@
     {
       "id": "read_option",
       "before": "with_default",
-      "title": "Reading or no reading",
+      "title": "A value or none",
       "beats": [
         {
           "id": "present",

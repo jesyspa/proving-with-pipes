@@ -98,9 +98,9 @@
       ],
       "scenes": [
         { "id": "sums", "before": "wrap", "title": "A shape or a color" },
-        { "id": "open_sum", "before": "fill_part", "title": "Opening a request" },
-        { "id": "choices", "before": "turn_if", "title": "A signal with two cases" },
-        { "id": "unit", "before": "nothing", "title": "A reply without a shape" }
+        { "id": "open_sum", "before": "fill_part", "title": "Opening a sum" },
+        { "id": "choices", "before": "turn_if", "title": "A Bool with two cases" },
+        { "id": "unit", "before": "nothing", "title": "A value for no shape" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 1 }
     },
@@ -168,7 +168,7 @@
         { "id": "layers", "before": "pair_types" },
         { "id": "one_function", "before": "switch", "title": "Choosing a color or a shape" },
         { "id": "a_number_above", "before": "batch", "title": "Where does 3 go?" },
-        { "id": "box_label", "before": "batch_switch", "title": "The number on the box" }
+        { "id": "box_label", "before": "batch_switch", "title": "The count inside a Box" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "layers": 0, "size-part": 2, "step-count": 6 }
     },
@@ -190,7 +190,7 @@
       ],
       "scenes": [
         { "id": "maybe", "before": "shape_reply" },
-        { "id": "read_option", "before": "with_default", "title": "Reading or no reading" },
+        { "id": "read_option", "before": "with_default", "title": "A value or none" },
         { "id": "type_blocks", "before": "MaybePair", "title": "One absence or two" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 0, "rename-input": 4, "blueprint": 4, "build": 5, "step-count": 5 }
@@ -288,12 +288,12 @@
         { "id": "claims", "before": "use_rule" },
         { "id": "always", "before": "use_true", "title": "No arrow needed" },
         { "id": "and", "before": "both", "title": "Two proofs on one pipe" },
-        { "id": "open_and", "before": "end_signals", "title": "Reading a report" },
-        { "id": "or", "before": "both_panels", "title": "One signal is enough" },
-        { "id": "open_or", "before": "cases", "title": "Which signal?" },
+        { "id": "open_and", "before": "end_signals", "title": "One side of an and" },
+        { "id": "or", "before": "both_panels", "title": "One side is enough" },
+        { "id": "open_or", "before": "cases", "title": "Which side?" },
         { "id": "make_if", "before": "signal_rule", "title": "Proving an if" },
         { "id": "two_reasons", "before": "from_curried", "title": "Two proofs, one at a time" },
-        { "id": "not", "before": "not_elim", "title": "The lamp is off" },
+        { "id": "not", "before": "not_elim", "title": "Leading to False" },
         { "id": "any_proposition", "before": "double_negation", "title": "Any proposition" },
         { "id": "false", "before": "explosion", "title": "Nothing to open" },
         { "id": "both_ways", "before": "sensor_rule", "title": "If and only if" },
@@ -324,7 +324,7 @@
       "scenes": [
         { "id": "claim_from_number", "before": "pick_claim", "title": "A proposition about a number" },
         { "id": "values", "before": "generalize", "title": "All the arrows" },
-        { "id": "every_part", "before": "forall_trans", "title": "Reports about parts" },
+        { "id": "every_part", "before": "forall_trans", "title": "Proofs about values" },
         { "id": "some_value", "before": "some_number", "title": "At least one" },
         { "id": "which_arrow", "before": "match_exists_build", "title": "Which arrow?" }
       ],
@@ -399,7 +399,7 @@
       "scenes": [
         { "id": "running", "before": "two_counts" },
         { "id": "which_input", "before": "first_true", "title": "How much has to run?" },
-        { "id": "same_switch", "before": "both_same", "title": "One switch" }
+        { "id": "same_switch", "before": "both_same", "title": "One Bool, twice" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "step-count": 0, "layers": 0, "size-part": 2 }
     },
@@ -423,8 +423,8 @@
         { "id": "double_is_sum", "title": "Double is sum" }
       ],
       "scenes": [
-        { "id": "extra_part", "before": "add_succ", "title": "When to count the extra part" },
-        { "id": "self_proof", "before": "zero_add", "title": "An empty tray" },
+        { "id": "extra_part", "before": "add_succ", "title": "Where the +1 goes" },
+        { "id": "self_proof", "before": "zero_add", "title": "Starting from zero" },
         { "id": "closing", "before": "add_right_comm", "title": "Every number" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "layers": 0, "size-part": 1, "blueprint": 1 }

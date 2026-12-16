@@ -115,7 +115,7 @@
     {
       "id": "same_switch",
       "before": "both_same",
-      "title": "One switch",
+      "title": "One Bool, twice",
       "beats": [
         {
           "id": "stuck",

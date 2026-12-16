@@ -263,7 +263,7 @@
     {
       "id": "box_label",
       "before": "batch_switch",
-      "title": "The number on the box",
+      "title": "The count inside a Box",
       "beats": [
         {
           "id": "label",

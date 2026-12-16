@@ -177,7 +177,7 @@
     {
       "id": "open_sum",
       "before": "fill_part",
-      "title": "Opening a request",
+      "title": "Opening a sum",
       "introduces": "match",
       "short": [
         {
@@ -241,7 +241,7 @@
     {
       "id": "choices",
       "before": "turn_if",
-      "title": "A signal with two cases",
+      "title": "A Bool with two cases",
       "beats": [
         {
           "id": "b2",
@@ -279,7 +279,7 @@
     {
       "id": "unit",
       "before": "nothing",
-      "title": "A reply without a shape",
+      "title": "A value for no shape",
       "beats": [
         {
           "id": "b1",

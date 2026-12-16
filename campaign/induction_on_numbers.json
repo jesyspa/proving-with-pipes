@@ -121,7 +121,7 @@
     {
       "id": "extra_part",
       "before": "add_succ",
-      "title": "When to count the extra part",
+      "title": "Where the +1 goes",
       "beats": [
         {
           "id": "two_trays",
@@ -147,7 +147,7 @@
     {
       "id": "self_proof",
       "before": "zero_add",
-      "title": "An empty tray",
+      "title": "Starting from zero",
       "beats": [
         {
           "id": "stalled",

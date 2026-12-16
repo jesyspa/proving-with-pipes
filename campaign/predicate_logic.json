@@ -202,7 +202,7 @@
     {
       "id": "every_part",
       "before": "forall_trans",
-      "title": "Reports about parts",
+      "title": "Proofs about values",
       "beats": [
         {
           "id": "b4",
