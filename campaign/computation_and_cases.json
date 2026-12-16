@@ -1,7 +1,7 @@
 {
   "id": "ComputationAndCases",
   "title": "Computation and cases",
-  "intro": "The board can recognize equal values even when it shows different calculations. When an unknown input stops a calculation, a `Match` can give it a known value in each case.",
+  "intro": "An equality can ask whether two different calculations give the same value. When a calculation needs an input the board does not yet know, a `Match` can give that input a value in each case.",
   "needs": ["Functions", "Products", "Sums", "NaturalNumbersAndRecursion", "Equality"],
   "track": "proofs",
   "library": [
@@ -21,49 +21,52 @@
       "title": "Equal sums",
       "kind": "theorem",
       "statement": ": 2 + 3 = 4 + 1",
-      "intro": "The output shows two different sums. The `refl` block needs just one value if both sums give the same result.",
+      "intro": "The output now compares two sums. This time the proof has to show that both calculations give the same number.",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "noInfer": ["Eq.refl 1"],
       "start": "Eq.refl _",
-      "solution": "Eq.refl 5",
-      "outro": "The next level asks how far a calculation can run when one input is still unknown."
+      "solution": "Eq.refl 5"
     },
     {
       "id": "first_true",
       "title": "First input true",
-      "intro": "On the left of the equality, `both true` already has `true` as its first input. Does it need to know `b` to give the value on the right?",
+      "intro": "With `true` at the first input, the proof has to show that `both true` gives back `b`.",
       "kind": "theorem",
       "statement": "(b : Bool) : both_true Bool.true b = b",
-      "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Eq.refl 1"],
+      "start": "Eq.refl _",
       "solution": "Eq.refl b"
     },
     {
       "id": "both_same",
       "title": "Same `Bool` twice",
-      "intro": "The left case already proves the equality for `false`. In the right case, the `Match` replaces both inputs to `both true` with `true`, so the block can run there too.",
+      "intro": "The two inputs to `both true` are both `b`. Only the `true` case still needs a proof that the result equals `b`.",
       "kind": "theorem",
       "statement": "(b : Bool) : both_true b b = b",
-      "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match b with\n  | Bool.false => Eq.refl _\n  | Bool.true => _",
       "solution": "match b with\n  | Bool.false => Eq.refl _\n  | Bool.true => Eq.refl _"
     },
     {
       "id": "either_order",
       "title": "Either order",
-      "intro": "The first input to `both true` is `a` on the left and `b` on the right. A `Match` on just one of these values lets one side run, but the other still needs to know its first input.",
+      "intro": "The two sides put a different value first: `a` on the left and `b` on the right. The proof has to show that swapping them leaves the result unchanged.",
       "kind": "theorem",
       "statement": "(a b : Bool) : both_true a b = both_true b a",
-      "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "start": "match a with\n  | Bool.false =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _\n  | Bool.true => _",
       "solution": "match a with\n  | Bool.false =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _\n  | Bool.true =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _"
     },
     {
       "id": "use_the_result",
       "title": "From the result",
-      "intro": "This time `both true` appears in the type of the input proof. A `Match` on `a` changes that type as well as the goal. What does the input proof become when `a` is `false`?",
+      "intro": "The input `h` proves that `both true` gives `true` for `a` and `b`. The output needs a proof that `a` itself is `true`.",
       "kind": "theorem",
       "statement": "(a b : Bool) (h : both_true a b = Bool.true) : a = Bool.true",
-      "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "showNames": ["h"],
+      "start": "match a with\n  | Bool.false => _\n  | Bool.true => Eq.refl _",
       "solution": "match a with\n  | Bool.false => h\n  | Bool.true => Eq.refl _"
     }
   ],
@@ -73,20 +76,17 @@
       "before": "two_counts",
       "card": true,
       "beats": [
-        {
-          "id": "b1",
-          "text": "Can `refl` prove an equality when one side is a calculation and the other is a number?"
-        },
+        { "id": "b1", "text": "Can a proof that one value equals itself fit an equality whose sides look different?" },
         {
           "id": "b2",
-          "text": "The output asks for a proof of `2 + 3 = 5`. The two sides look different: one is an addition and the other is a number.",
-          "board": { "statement": ": 2 + 3 = 5", "term": { "detached": "_" }, "upper": true },
+          "text": "The output asks for `2 + 3 = 5`, with an addition on one side and a number on the other.",
+          "board": { "statement": ": 2 + 3 = 5", "term": "Eq.refl 5", "upper": true },
           "subject": { "at": "output" }
         },
+        { "id": "b3", "text": "The `+` block adds `2` and `3` to give `5`.", "subject": { "at": "Nat.add" } },
         {
-          "id": "b3",
-          "text": "The board can run `2 + 3` to get `5`, so the proof that `5` equals itself fits.",
-          "board": { "statement": ": 2 + 3 = 5", "term": "Eq.refl _", "upper": true },
+          "id": "fits",
+          "text": "Since both sides give `5`, `refl` can prove the equality with that one value.",
           "subject": { "at": "Eq.refl" }
         }
       ]
@@ -98,17 +98,18 @@
       "beats": [
         {
           "id": "off",
-          "text": "A calculation can run even with an unknown input. When the first input to `both true` is `false`, the result is `false` no matter what the second input is.",
+          "text": "The `both true` block gives `false` when its first input is `false`, even if `b` is unknown.",
           "board": {
             "statement": "(b : Bool) : both_true Bool.false b = Bool.false",
             "term": "Eq.refl Bool.false",
             "upper": true
-          }
+          },
+          "subject": { "at": "both_true" }
         },
         {
           "id": "on",
-          "text": "When the first input is `true`, `both true` gives back its second input `b`. Can `refl` prove that equality without knowing what `b` is?",
-          "board": { "statement": "(b : Bool) : both_true Bool.true b = b", "term": "_", "upper": true }
+          "text": "That lets `refl` prove the equality without knowing `b`: both sides give `false`.",
+          "subject": { "at": "Eq.refl" }
         }
       ]
     },
@@ -119,18 +120,27 @@
       "beats": [
         {
           "id": "stuck",
-          "text": "Here the same unknown value `b` goes to both inputs of `both true`. Since the block checks its first input, it can’t run until it knows whether `b` is `false` or `true`.",
-          "board": { "statement": "(b : Bool) : both_true b b = b", "term": "_", "upper": true },
-          "subject": { "at": "b" }
+          "text": "The `both true` block cannot give a result yet: its first input, `b`, is unknown.",
+          "board": {
+            "statement": "(b : Bool) : both_true b b = b",
+            "term": "match b with | Bool.false => Eq.refl _ | Bool.true => _",
+            "upper": true
+          },
+          "subject": { "at": "both_true" }
         },
         {
           "id": "split",
-          "text": "A `Match` on `b` gives `both true` the known first input it needs. In the `false` case, both inputs become `false`, so the block can run and `refl` fits.",
+          "text": "The `Match` gives the two cases different equalities: one with `b` set to `false` and one with `b` set to `true`.",
           "board": {
             "statement": "(b : Bool) : both_true b b = b",
             "term": "match b with | Bool.false => Eq.refl _ | Bool.true => _",
             "upper": true
           }
+        },
+        {
+          "id": "fits",
+          "text": "In the `false` case, both sides give `false`, so `refl` fits.",
+          "subject": { "at": "Eq.refl" }
         }
       ]
     }
