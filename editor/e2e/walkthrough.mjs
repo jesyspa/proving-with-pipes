@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const campaign = JSON.parse(await readFile(new URL('../../campaign/campaign.json', import.meta.url), 'utf8'));
 
 // Exercise the real authored targets, including the ones created by a click.
 export async function walkthrough(page, origin) {
@@ -14,7 +17,11 @@ export async function walkthrough(page, origin) {
     await shown(id, holes);
     await page.keyboard.press('Enter');
   }
-  async function open(chapter, level) {
+  async function open(chapterId, levelId) {
+    const chapter = campaign.outline.findIndex(c => c.id === chapterId);
+    assert.notEqual(chapter, -1, chapterId);
+    const level = campaign.outline[chapter].levels.findIndex(l => l.id === levelId);
+    assert.notEqual(level, -1, levelId);
     await page.evaluate(([c, i]) => window.__next.open(c, i), [chapter, level]);
     assert.equal(await dialog.evaluate(el => el.open), false);
     await page.keyboard.press('Escape');
@@ -57,46 +64,46 @@ export async function walkthrough(page, origin) {
   await dialog.waitFor({ state: 'hidden' });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await open(0, 0);
+  await open('Functions', 'pick_shape');
   await clickPort(await node('machine'), 1);
   await board.locator('[data-socket$="|result"] [data-plug-hit]').first().click();
   await advance('next');
   await page.keyboard.press('Escape'); // Leave the solved card, not the board.
 
-  await open(0, 1);
+  await open('Functions', 'turn_shape');
   const turn = block(await node('const'));
   await turn.hover();
   assert.equal(await dialog.evaluate(el => el.open), false);
   await turn.click();
   await advance('selected', 2);
-  await open(0, 2);
+  await open('Functions', 'turn_twice');
   await advance('blocks');
   await advance('hotkeys');
   assert.ok(await page.locator('#palette .new-block').count());
 
-  await open(0, 6);
+  await open('Functions', 'zone_part');
   const zone = await node('lambda');
   await clickHeader(zone);
   await advance('resize');
   await clickPort(zone, 0);
   await advance('edit');
-  await open(0, 7);
+  await open('Functions', 'apply');
+  await clickPort(await node('machine'), 0);
+  await advance('apply');
+  await open('Functions', 'pick_color');
+  await shown('count', 2);
+  await page.keyboard.press('Escape');
+  await open('Functions', 'zone_pipe');
   await page.locator('#help-btn').click();
   assert.equal(await page.locator('[data-show-step="blueprint"]').count(), 0);
   await page.keyboard.press('Escape');
   await clickHeader(await node('lambda'));
   await advance('blueprint');
-  await open(0, 9);
-  await clickPort(await node('machine'), 0);
-  await advance('apply');
-  await open(0, 11);
-  await shown('count', 2);
-  await page.keyboard.press('Escape');
-  await open(0, 12);
+  await open('Functions', 'paint_any');
   await clickHeader(await node('lambda'));
   await advance('add');
 
-  await open(3, 0);
+  await open('InductiveTypes', 'add_on_top');
   await advance('layers');
   const pair = block(await node('const'));
   const box = await pair.boundingBox();
