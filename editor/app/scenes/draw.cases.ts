@@ -15,17 +15,22 @@ const apply = 'Nat.succ n';
 const blueprint = 'let f := fun x => Nat.succ x; f n';
 const draw = (board: Parameters<typeof drawBoard>[2]) => drawBoard(flat, 0, board, PALETTES.light);
 
-test('board ports stay one-way while zone boundary tags show pass-through', () => {
-  const board = { statement, term: blueprint };
-  const { machine } = flat.sceneBoard(0, board);
-  const root = machine.nodes.find(n => n.kind === 'machine')!;
-  const zone = machine.nodes.find(n => n.kind === 'lambda')!;
-  const { markup } = draw(board);
-  const vertices = (id: string) => [...markup.matchAll(/<g data-(?:outlet|socket)="([^"]+)" class="plug">([\s\S]*?)<\/g>/g)]
-    .filter(([, key]) => key.startsWith(`${id}|`))
-    .flatMap(([, , body]) => [...body.matchAll(/<path data-plug-hit="" d="([^"]+)"/g)].map(([, d]) => points(d).length));
-  assert.deepEqual(vertices(root.id).filter(n => n >= 4).sort(), [4, 4]);
-  assert.deepEqual(vertices(zone.id).filter(n => n >= 4).sort(), [5, 5]);
+// The pointed tag says one value has a pipe on both sides of the border.
+test('only a plain zone\'s border tags point through; all other port tags are one-way', () => {
+  // The sorted corner counts of the tags on the ports of each `kind` of part.
+  const corners = (kind: string, statement: string, term: string) => {
+    const { machine } = flat.sceneBoard(0, { statement, term });
+    const ids = machine.nodes.filter(n => n.kind === kind).map(n => n.id);
+    return [...draw({ statement, term }).markup.matchAll(/<g data-(?:outlet|socket)="([^"|]+)\|[^"]*" class="plug">([\s\S]*?)<\/g>/g)]
+      .filter(([, id]) => ids.includes(id))
+      .flatMap(([, , body]) => [...body.matchAll(/<path data-plug-hit="" d="([^"]+)"/g)].map(([, d]) => points(d).length))
+      .filter(n => n >= 4).sort();
+  };
+  assert.deepEqual(corners('lambda', statement, '(fun x => Nat.succ x) n'), [5, 5]);
+  assert.deepEqual(corners('lambda', statement, blueprint), [4, 4]);
+  assert.deepEqual(corners('machine', statement, blueprint), [4, 4]);
+  assert.deepEqual(corners('pi', '(α : Type) : Prop', '(x : α) → x = x'), [4, 4]);
+  assert.deepEqual(corners('arm', statement, 'match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => k'), [4, 4, 4]);
 });
 
 test('focus spotlights an input with what it feeds, or the output', () => {

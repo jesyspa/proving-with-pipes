@@ -351,6 +351,10 @@ export const terraced = (part: PartInfo) => part.shape === 'zone' && part.kind !
 // Whether a part's port tags sit centred on its drawn borders. The board's own
 // ports and a Match arm's stand inside their walls.
 export const bordered = (part: PartInfo) => terraced(part) && part.kind !== 'machine';
+// Whether a part's border tags carry a value through: a plain λ zone has the
+// same value on a pipe on both sides. A blueprint's or Π's input is only a
+// parameter inside, and what leaves it comes from its side port.
+export const passesThrough = (part: PartInfo) => part.kind === 'lambda' && !part.blueprint;
 const bandTop = (part: PartInfo) => part.kind === 'machine' ? 0 : K.TITLE;
 const body = (ctx: Ctx, zone: NodeId): Rect => {
   const b = ctx.p.boxes[zone], y = bandTop(ctx.parts.byId.get(zone)!);

@@ -5,7 +5,7 @@ import { CLOSED_START, FAR_END, OPEN_START, PRESET } from '../camera.ts';
 import type { Pt, Rect } from '../board.ts';
 import { portKey } from '../../graph.ts';
 import type { Selection } from '../view.ts';
-import { GRID as GRID_STEP, K, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
+import { GRID as GRID_STEP, K, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
 import type { Area } from '../interact/placement.ts';
 import type { Aim } from '../state.ts';
 import { dotCenter, frameOf, headerWidth, plugOf, route, stepsOf, wireUnit, shoulder } from './scene.ts';
@@ -476,7 +476,7 @@ function drawOwnPlug(v: Part, q: Plug, o: DrawOpts, inset?: Inset): string {
     const bottom = q.side === 'left' ? x : x + w - K.SLANT;
     const wall = q.side === 'left' ? x + w : x;
     s += `<path data-plug-hit="" d="M${n(wall)} ${n(y)}H${n(top)}L${n(bottom)} ${n(y + h)}H${n(wall)}Z" fill="${P.pillFill}" stroke="${outlineOf(q, P) ?? (kind === 'type' ? P.type : P.belt)}" stroke-width="1.7"/>`;
-  } else if (q.pill) s += drawPill(q, o, kind, typed, v.kind !== 'machine' && q.outlet?.kind !== 'out', v.kind !== 'machine');
+  } else if (q.pill) s += drawPill(q, o, kind, typed, v.kind !== 'machine' && q.outlet?.kind !== 'out', passesThrough(v));
   if (typed) s += typeTerminal(v, q, P, inset!.unit);
   // The badge shows a dot only while a wire ends there or one is missing.
   const dot = dotCenter(q);
