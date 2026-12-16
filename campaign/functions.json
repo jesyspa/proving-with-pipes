@@ -164,7 +164,7 @@
       "solution": "Image.stack (Image.paint c s) ((fun x => Image.paint c (Shape.turn (Shape.turn x))) t)",
       "allows": { "constants": ["Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": true },
       "start": "Image.stack (Image.paint c s) _",
-      "intro": "The Zone control in Blocks places a zone with one input. The first image is already piped. This level calls for a zone that turns `t` twice and paints it with the color from outside.",
+      "intro": "The painted `s` already reaches the “stack”. The other image should come from a zone of your own that turns `t` twice and paints it in the color from outside.",
       "values": [
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" },
         { "c": "Color.yellow", "s": "Shape.arrow", "t": "Shape.square" }
@@ -490,7 +490,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A zone frames one part of a board. Pipes bring its inputs in at the top, and its result leaves at the bottom.",
+          "text": "This zone frames one part of the board: two “paint” blocks, a “turn” and a “stack”. The shape comes in through the port at the top of the zone, and the stacked image leaves through the port at the bottom.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -500,7 +500,7 @@
         },
         {
           "id": "b2",
-          "text": "Pipes from outside can reach in, like the pipe carrying red to “paint”. A value from inside can leave only through the zone’s bottom port.",
+          "text": "The color pipe comes from outside the zone and runs straight to both “paint” blocks inside it. Pipes can come into a zone this way, but a value made inside the zone leaves only through the port at its bottom.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -517,7 +517,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A board holds blocks, and pipes carry values between them. So far each zone has stood in place like a block, and a pipe has brought it a shape.",
+          "text": "Every board holds blocks, and pipes that carry values between them. On this board the zone stands in place like a block, and a pipe brings it its shape.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
@@ -527,7 +527,7 @@
         },
         {
           "id": "b2",
-          "text": "The Make blueprint action puts the zone itself on a pipe, which leaves from the plug on the right. The zone’s input stays empty, because the shape arrives only when the zone is used.",
+          "text": "Here the Make blueprint action has turned the zone into a blueprint, and a pipe from the plug on its right carries the whole zone to the Build. The port at the top of the zone has no pipe, because the zone gets its shape only where it is used.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
@@ -537,7 +537,7 @@
         },
         {
           "id": "b3",
-          "text": "A Build does the reverse: it turns the zone on the pipe back into a block. The zone comes in at the side and a shape at the top, and the Build sends out the image that the zone makes from that shape.",
+          "text": "The Build does the reverse: it turns the zone arriving on that pipe back into a block. The zone comes in at its side and the shape at its top, and the Build sends out the image that the zone makes from that shape.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
