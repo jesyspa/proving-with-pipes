@@ -314,11 +314,11 @@
       ],
       "track": "proofs",
       "levels": [
-        { "id": "pick_claim", "title": "Arrow 3" },
-        { "id": "generalize", "title": "Every arrow" },
+        { "id": "pick_claim", "title": "At 3" },
+        { "id": "generalize", "title": "For every number" },
         { "id": "forall_trans", "title": "Same input" },
-        { "id": "some_number", "title": "A red arrow" },
-        { "id": "witness", "title": "Two proofs, one value" },
+        { "id": "some_number", "title": "At least one number" },
+        { "id": "witness", "title": "Both at one value" },
         { "id": "match_exists_build", "title": "A number and proof" },
         { "id": "match_exists", "title": "Same value" },
         { "id": "not_exists", "title": "No such value" },
@@ -326,11 +326,11 @@
         { "id": "moved_witness", "title": "New value" }
       ],
       "scenes": [
-        { "id": "claim_from_number", "before": "pick_claim", "title": "A proposition about a number" },
-        { "id": "values", "before": "generalize", "title": "All the arrows" },
-        { "id": "every_part", "before": "forall_trans", "title": "Proofs about values" },
+        { "id": "claim_from_number", "before": "pick_claim", "title": "For every number" },
+        { "id": "values", "before": "generalize", "title": "An or proof for each number" },
+        { "id": "every_part", "before": "forall_trans", "title": "A rule for each value" },
         { "id": "some_value", "before": "some_number", "title": "At least one" },
-        { "id": "which_arrow", "before": "match_exists_build", "title": "Which arrow?" }
+        { "id": "which_arrow", "before": "match_exists_build", "title": "Open a proof about one value" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "build": 0, "step-count": 0, "layers": 0, "size-part": 1, "rename-input": 1, "blueprint": 1 }
     },
