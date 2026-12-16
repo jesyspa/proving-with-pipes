@@ -265,7 +265,7 @@ function inputTagLayout(sockets: PlugInfo[], edge: { x: number; y: number; w: nu
 export function resultPill(part: PartInfo, floor: Rect, result: PlugInfo): Rect {
   // A short form grows back into room the floor has anyway.
   const w = grownW(resultW(part, result), plugTagW(result, portText(result), false, resultTyped(part)), floor.w - 2 * K.PAD - 40);
-  return { x: floor.x + (floor.w - w) / 2 + lean(isBoxed(result, resultTyped(part))), y: floor.y + floor.h - K.PILL, w, h: K.PILL };
+  return { x: floor.x + (floor.w - w) / 2 + lean(isBoxed(result, resultTyped(part))), y: floor.y + floor.h - (bordered(part) ? K.PILL / 2 : K.PILL), w, h: K.PILL };
 }
 
 // A block's or Match's own size, from its name and input tags.
@@ -348,6 +348,9 @@ export function held(ctx: Ctx, id: NodeId, b: Rect = ctx.p.boxes[id]): Rect {
 export const hasLayers = (floor: Rect | undefined) => !!floor && floor.y > K.TITLE + 0.5;
 const banded = (ctx: Ctx, zone: NodeId) => hasLayers(ctx.p.floors[zone]);
 export const terraced = (part: PartInfo) => part.shape === 'zone' && part.kind !== 'arm';
+// Whether a part's port tags sit centred on its drawn borders. The board's own
+// ports and a Match arm's stand inside their walls.
+export const bordered = (part: PartInfo) => terraced(part) && part.kind !== 'machine';
 const bandTop = (part: PartInfo) => part.kind === 'machine' ? 0 : K.TITLE;
 const body = (ctx: Ctx, zone: NodeId): Rect => {
   const b = ctx.p.boxes[zone], y = bandTop(ctx.parts.byId.get(zone)!);
@@ -516,7 +519,9 @@ export function zonePortTags(ctx: Ctx, part: PartInfo) {
     const rail = r === 0 ? ctx.p.floors[part.id] : above ?? layerRect(ctx, part.id, r) ?? ctx.p.floors[part.id];
     const topWall = !above && r === (banded(ctx, part.id) ? 1 : 0);
     const u = regionUnit(ctx, part.id, r);
-    const y = topWall ? 0 : regionTop(ctx, part.id, r) + stepGutter(ctx, part.id, r);
+    const gutter = stepGutter(ctx, part.id, r);
+    // A lower layer's row under a step has no wall to sit on.
+    const y = (topWall ? 0 : regionTop(ctx, part.id, r) + gutter) - (bordered(part) && !gutter ? K.PILL * u / 2 : 0);
     const opening = r === 0 && part.kind === 'machine' ? ctx.p.floorInputs : undefined;
     const inset = portInset(part) * u;
     let ordered = ports, gap = 0, slot = 0;
@@ -1249,8 +1254,12 @@ export function extent(ctx: Ctx, id: NodeId, b: Rect = held(ctx, id)): Rect {
   const pills = [outletPill(part, w, h)?.rect, fn && functionPort(0, h, 'left')].filter((r): r is Rect => !!r);
   const y0 = sheet ? sheet.y : -headroom(part);
   const y1 = Math.max(sheet ? sheet.y + sheet.h : h, ...pills.map(r => r.y + r.h));
+  // The tags on a zone's borders reach half their height past them.
+  const over = !sheet && bordered(part) ? K.PILL / 2 : 0;
+  const top = part.outlets.some(o => o.outlet?.kind === 'port') ? Math.min(y0, -over) : y0;
+  const bottom = part.sockets.some(s => s.key === 'result') ? Math.max(y1, h + over) : y1;
   const x0 = Math.min(sheet?.x ?? 0, ...pills.map(r => r.x)), x1 = Math.max(sheet ? sheet.x + sheet.w : w, ...pills.map(r => r.x + r.w));
-  return { x: b.x + x0 * u, y: b.y + y0 * u, w: (x1 - x0) * u, h: (y1 - y0) * u };
+  return { x: b.x + x0 * u, y: b.y + top * u, w: (x1 - x0) * u, h: (bottom - top) * u };
 }
 // Keep the room beside tags available without allowing another block through
 // them.

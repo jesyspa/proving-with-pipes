@@ -3,7 +3,7 @@
 import { portKey } from '../../graph.ts';
 import type { NodeId, Wire } from '../../graph.ts';
 import type { Pt, Rect } from '../board.ts';
-import { K, armChip, badgeRect, factor, fnPlug, functionAnchor, functionPort, inside, isBoxed, layerAt, outletPill, sheetOf, portType, resultPill, resultTyped, portText, tagText, tagAnchor, tagBox, topTagLayout, zonePortTags, blockersOf, cramped, hasLayers, stepWidths } from './geometry.ts';
+import { K, armChip, badgeRect, bordered, factor, fnPlug, functionAnchor, functionPort, inside, isBoxed, layerAt, outletPill, sheetOf, portType, resultPill, resultTyped, portText, tagText, tagAnchor, tagBox, topTagLayout, zonePortTags, blockersOf, cramped, hasLayers, stepWidths } from './geometry.ts';
 import type { Ctx } from './geometry.ts';
 import type { PartInfo, PlugInfo, WireInfo } from './parts.ts';
 import { JOG, wireWidth, RIM, clearPath } from './routing.ts';
@@ -131,16 +131,34 @@ function zonePlugs(ctx: Ctx, part: PartInfo, w: number, h: number): Plug[] {
     // the floor and in at the type box's end; a zone's, through the band below.
     if (type && !type.folded) plugs.push({ ...type, at: { x: box.x + box.w / 2, y: box.y + box.h / 2 }, side: part.kind === 'machine' ? 'left' : 'bottom' });
   }
-  // A λ's gap takes its input's value from outside, above the input's tag.
-  plugs.push(...topPlugs(ctx, part, w, ports));
+  // A λ's gap takes its input's value from outside, into the far side of the
+  // input's tag on the top border.
+  plugs.push(...topPlugs(ctx, part, w, ports).map(q => {
+    if (!bordered(part)) return q;
+    const port = q.socket?.kind === 'gap' ? portKey({ kind: 'port', port: q.socket.port }) : undefined;
+    const tag = ports.find(t => t.o.key === port);
+    // An input on an inner wall leaves the gap a stem of its own on the outer one.
+    if (!tag || tag.pill.y >= 0) return lowered(q, K.PILL / 2);
+    return across(q, tag.at.x, tag.pill, tag.pill.y, tag.u);
+  }));
   const out = outletPlug(part, w, h);
-  if (out) {
+  if (out && out.side === 'bottom' && bordered(part)) {
+    // It leaves from the far side of the result's tag, where that is on this border.
+    const tag = plugs.find(q => q.tag?.result);
+    plugs.push(floor && tag && floor.y + floor.h >= h ? across(out, tag.at.x, tag.pill!, tag.pill!.y + tag.pill!.h) : lowered(out, -K.PILL / 2));
+  } else if (out) {
     // The right plug must stand on the widest part of a terraced zone.
     const down = out.side === 'right' && floor && hasLayers(floor) ? Math.max(0, floor.y - out.pill!.y) : 0;
     plugs.push(down ? { ...out, at: { x: out.at.x, y: out.at.y + down }, pill: { ...out.pill!, y: out.pill!.y + down } } : out);
   }
   return plugs;
 }
+
+// A plug on the outside of a border tag: it shares the tag, which the inside
+// plug draws.
+const across = (q: Plug, x: number, pill: Rect, y: number, unit = 1): Plug =>
+  ({ ...q, at: { x, y }, pill, text: undefined, boxed: false, ...(unit === 1 ? {} : { unit }) });
+const lowered = (q: Plug, dy: number): Plug => ({ ...q, at: { x: q.at.x, y: q.at.y + dy }, pill: { ...q.pill!, y: q.pill!.y + dy } });
 
 const stub = (p: Pt, side: Side, d = 12): Pt => side === 'top' ? { x: p.x, y: p.y - d } : side === 'bottom' ? { x: p.x, y: p.y + d }
   : side === 'left' ? { x: p.x - d, y: p.y } : { x: p.x + d, y: p.y };

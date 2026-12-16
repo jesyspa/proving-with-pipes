@@ -145,6 +145,28 @@ test('a Π zone has a bare output on the right', () => {
   checkSidePorts(scene, game.result.core, pi);
 });
 
+// A zone's port tags are its border's openings: a tag standing inside the wall
+// reads as floating, and a dot on a stub beyond it as a stray one.
+test('a zone centres its port tags on its border, one for both sides of a port', () => {
+  const shift = new Shift({ id: 'zone_ports', title: 'Zone ports', intro: '', levels: [{
+    id: 'increment', title: 'Increment', kind: 'def', statement: '(n : Nat) : Nat',
+    solution: '(fun x => Nat.succ x) n', allows: { constants: ['Nat.succ'], lambda: true },
+  }] });
+  const game = deferredGame([shift]);
+  game.open(0, 0, true);
+  game.load(game.referenceBoard(game.machine));
+  const zone = game.scene.full!.nodes.find(v => v.kind === 'lambda')!;
+  const [input, gap, result, out] = [
+    zone.plugs.find(q => q.outlet?.kind === 'port')!, zone.plugs.find(q => q.socket?.kind === 'gap')!,
+    zone.plugs.find(q => q.key === 'result')!, zone.plugs.find(q => q.outlet?.kind === 'out')!,
+  ];
+  for (const [inside, outside, wall] of [[input, gap, zone.y], [result, out, zone.y + zone.h]] as const) {
+    assert.deepEqual(outside.pill, inside.pill);
+    assert.ok(Math.abs(inside.pill!.y + inside.pill!.h / 2 - wall) < 1e-6);
+    assert.deepEqual([inside.at.y, outside.at.y].sort((a, b) => a - b), [inside.pill!.y, inside.pill!.y + inside.pill!.h]);
+  }
+});
+
 // Leave room to work in a flat blueprint, and put it left of its Build so
 // the function pipe can meet the Build's left input from outside the block.
 test('an empty blueprint has room to work and feeds a Build from the left', () => {
