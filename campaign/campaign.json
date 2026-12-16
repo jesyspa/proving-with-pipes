@@ -493,7 +493,7 @@
         { "id": "count", "title": "Row length" },
         { "id": "count_is_index", "title": "Length equals index" },
         { "id": "join", "title": "Joined rows" },
-        { "id": "pair_up", "title": "A color for each" },
+        { "id": "pair_up", "title": "Paired rows" },
         { "id": "unpair", "title": "Unpaired rows" },
         { "id": "flatten", "title": "Flatten rows" }
       ],

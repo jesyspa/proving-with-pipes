@@ -1,7 +1,7 @@
 {
   "id": "IndexedData",
   "title": "Indexed data",
-  "intro": "A row is a list of values with a length in its type. A port labeled `Vec Shape 1` takes a row of exactly one shape.",
+  "intro": "A row holds values in sequence, with its length in its type. A port labeled `Vec Shape 1` takes a row of exactly one shape.",
   "needs": ["ListsAndTrees", "InductionOnNumbers"],
   "types": [
     {
@@ -25,7 +25,7 @@
     {
       "id": "one_item",
       "title": "One-value row",
-      "intro": "The `cons` block already has the value that belongs in the row. The result port takes `Vec α 1`, a row with room for just that value.",
+      "intro": "The result needs a row with just the given value. The value is already piped into `cons`, and the `1` in `Vec α 1` is the length the row must have.",
       "kind": "def",
       "statement": "(α : Type) (x : α) : Vec α 1",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Nat.zero"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -33,14 +33,14 @@
       "noInfer": ["Vec.cons 1"],
       "start": "Vec.cons _ x _",
       "solution": "Vec.cons Nat.zero x Vec.nil",
-      "values": [{ "α": "Shape", "x": "Shape.triangle" }],
-      "exampleLabels": ["`Shape`: triangle"],
+      "values": [{ "α": "Shape", "x": "Shape.arrow" }],
+      "exampleLabels": ["`Shape`: arrow"],
       "outro": "The length in a row’s type is called an index."
     },
     {
       "id": "first_item",
       "title": "First value",
-      "intro": "The result needs the first value of `v`. Its length is `n + 1`, so the `Match` has no `empty` case: every row that fits has a first value.",
+      "intro": "The result needs the first value of `v`. The `Match` has no `empty` case because every row of length `n + 1` has a first value.",
       "kind": "def",
       "statement": "(α : Type) (n : Nat) (v : Vec α (n + 1)) : α",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -56,7 +56,7 @@
     {
       "id": "copies",
       "title": "Copies",
-      "intro": "The result is a row of copies of the given value. This time a `Nat` input sets how many values belong in the row.",
+      "intro": "The result needs a row with the given number of copies of the value. Each `Match` case has a different length in its result label: zero in one, one more than `k` in the other.",
       "kind": "def",
       "statement": "(α : Type) (x : α) (n : Nat) : Vec α n",
       "allows": { "constants": ["Vec.nil", "Vec.cons"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -64,13 +64,12 @@
       "noInfer": ["Self 2"],
       "solution": "match n with\n  | Nat.zero => Vec.nil\n  | Nat.succ k => Vec.cons k x (copies α x k)",
       "values": [{ "α": "Shape", "x": "Shape.square", "n": "3" }, { "α": "Shape", "x": "Shape.square", "n": "0" }],
-      "exampleLabels": ["`Shape`: square, 3 copies", "`Shape`: square, 0 copies"],
-      "leanNote": "Matching on the index `n` specializes the result type in each case."
+      "exampleLabels": ["`Shape`: square, 3 copies", "`Shape`: square, 0 copies"]
     },
     {
       "id": "count",
       "title": "Row length",
-      "intro": "The length is part of the row’s type on {canvasLevel:1}, but the result port needs the count itself on {canvasLevel}.",
+      "intro": "The result needs the number of values in the row. The length in the row’s type is on {canvasLevel:1}, but the result port takes the number itself on {canvasLevel}.",
       "kind": "def",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -85,7 +84,7 @@
     {
       "id": "count_is_index",
       "title": "Length equals index",
-      "intro": "The result needs a proof that `count` gives the length in the row’s type. In the `cons` case, the board already has that proof for the shorter row, not the whole row.",
+      "intro": "The goal asks for a proof that `count` gives the length in the row’s type. In the `cons` case, the `Self` block gives that equality for the shorter row.",
       "kind": "theorem",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : count α n v = n",
       "allows": { "constants": ["Eq.refl", "congrArg", "Nat.succ"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -96,7 +95,7 @@
     {
       "id": "join",
       "title": "Joined rows",
-      "intro": "The joined row starts with the values of `xs` and ends with those of `ys`. The result label adds `n` and `m`, the lengths of `ys` and `xs`.",
+      "intro": "The joined row needs the values of `xs` before the values of `ys`. The result label puts the length of `xs` second in `n + m`, where `+` can use its length in each `Match` case.",
       "kind": "def",
       "statement": "(α : Type) (m n : Nat) (xs : Vec α m) (ys : Vec α n) : Vec α (n + m)",
       "allows": { "constants": ["Vec.cons", "Nat.add"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -112,8 +111,8 @@
     },
     {
       "id": "pair_up",
-      "title": "A color for each",
-      "intro": "The result needs one pair for each position in `xs` and `ys`. Both input labels have length `n`, so every value in either row has a partner.",
+      "title": "Paired rows",
+      "intro": "The result needs one pair for each position in `xs` and `ys`. The input labels share the length `n`, so every value in either row has a partner.",
       "kind": "def",
       "statement": "(α β : Type) (n : Nat) (xs : Vec α n) (ys : Vec β n) : Vec (α × β) n",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -137,7 +136,7 @@
       "highlights": ["Vec.cons"],
       "title": "Unpaired rows",
       "kind": "def",
-      "intro": "The result needs two rows from the same input: one of first values and one of second values. Both result rows are as long as the input row.",
+      "intro": "The result needs one row of first values and one row of second values. The result port takes the two rows as a pair, both with the same length as the input.",
       "statement": "(α β : Type) (n : Nat) (v : Vec (α × β) n) : Vec α n × Vec β n",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "start": "match v with\n  | Vec.nil => Prod.mk Vec.nil Vec.nil\n  | Vec.cons k p t =>\n    match p with\n    | Prod.mk a b =>\n      match unpair α β k t with\n      | Prod.mk xs ys => Prod.mk _ _",
@@ -156,7 +155,7 @@
       "id": "flatten",
       "title": "Flatten rows",
       "kind": "def",
-      "intro": "The result port needs one row containing all the values in `v`. The `*` block multiplies the two lengths in the result label: two rows of three values give six values.",
+      "intro": "The result needs all the values in `v` in a single row, in the same order. The `*` block on {canvasLevel:1} sets the result length: two rows of three values give six values.",
       "statement": "(α : Type) (m n : Nat) (v : Vec (Vec α m) n) : Vec α (m * n)",
       "showNames": ["v"],
       "allows": { "constants": ["Vec.nil", "Nat.mul", "join"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -185,7 +184,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A `Vec` is a row of values with a length in its type. The `Vec Shape 1` input takes a row of exactly one shape.",
+          "text": "The `Vec Shape 1` input takes a row of exactly one shape: the `1` in the row’s type is its length.",
           "board": {
             "statement": "(x : Shape) (xs : Vec Shape 1) : Vec Shape 2",
             "term": "Vec.cons _ x xs",
@@ -195,7 +194,7 @@
         },
         {
           "id": "b2",
-          "text": "The `cons` block adds a value at the front of a row: here it puts the arrow in front of the square.",
+          "text": "The `cons` block puts the arrow in front of the square in that row.",
           "subject": { "at": "Vec.cons" }
         },
         {
@@ -212,7 +211,7 @@
       "beats": [
         {
           "id": "left_zero",
-          "text": "The second input of `pair` is open: it needs length `0 + n`, but the row has length `n`. The `+` can’t simplify while its second input is unknown.",
+          "text": "The second row in the result needs length `0 + n`, but the available row has length `n`. The `+` can’t reduce `0 + n` without knowing `n`.",
           "board": {
             "statement": "(n : Nat) (row : Vec Shape n) : Vec Shape (n + 0) × Vec Shape (0 + n)",
             "term": "Prod.mk row _"
@@ -220,7 +219,7 @@
         },
         {
           "id": "right_zero",
-          "text": "The `Vec Shape n` input does fit the first port of `pair`: with zero as the second input of `+`, `n + 0` simplifies to `n`.",
+          "text": "The row from the `Vec Shape n` input does fit as the first row: `n + 0` reduces to `n` even when `n` is unknown.",
           "subject": { "at": "row" }
         }
       ]
