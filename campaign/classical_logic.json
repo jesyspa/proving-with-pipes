@@ -1,7 +1,7 @@
 {
   "id": "ClassicalLogic",
   "title": "Classical logic",
-  "intro": "A part can pass inspection whether or not its arrow is red. When you don’t know its color, the “excluded middle” block lets you make a case for each possibility.",
+  "intro": "The “excluded middle” block gives a proof that a proposition or its negation holds. A Match on that proof lets you work toward the same goal in both cases, even when you don’t know which case holds.",
   "needs": ["PropositionalLogic", "PredicateLogic"],
   "track": "proofs",
   "matchFamilies": ["Or", "False"],
@@ -9,7 +9,7 @@
     {
       "id": "excluded_middle",
       "title": "Whether or not",
-      "intro": "The orange port on “excluded middle” takes a proposition on {canvasLevel:1}. The inspector needs a proof of `Pass` in each case, but the two rules need different evidence.",
+      "intro": "The orange port on “excluded middle” takes a proposition on {canvasLevel:1}. The two rules can each give a proof of `Pass`: one needs a proof of `Red`, and the other needs a proof of `¬Red`.",
       "kind": "theorem",
       "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -21,7 +21,7 @@
     {
       "id": "by_contrapositive",
       "title": "Red after all",
-      "intro": "If the arrow isn’t red, the lamp stays off. You can see the light, but you can’t see the arrow. This time one of the two cases has to be impossible.",
+      "intro": "The `Red` case already has the proof the output needs. In the `¬Red` case, the rule gives `¬Lit`, which contradicts the input proof of `Lit`.",
       "kind": "theorem",
       "statement": "(Red Lit : Prop) (h : ¬Red → ¬Lit) (on : Lit) : Red",
       "allows": { "constants": ["Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -59,7 +59,7 @@
       "id": "forall_em",
       "title": "All or not",
       "kind": "theorem",
-      "intro": "This time the record says which trays have faults: `Faulty n` means there’s a faulty part on tray `n`. The `Π` zone on {canvasLevel:1} needs a proposition that says tray `n` is clear.",
+      "intro": "The `Π` zone on {canvasLevel:1} forms the proposition about every number. Its result port inside the zone needs a proposition about one number `n`: `¬Faulty n`.",
       "statement": "(Faulty : Nat → Prop) : (∀ (n : Nat), ¬Faulty n) ∨ ¬(∀ (n : Nat), ¬Faulty n)",
       "allows": { "constants": ["Nat", "Not", "Classical.em", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "pi": true },
       "highlights": ["Not"],
@@ -83,7 +83,7 @@
     {
       "id": "no_counterexample",
       "title": "No counterexample",
-      "intro": "If `P x` means that part `x` passes inspection, a counterexample is a part that fails. The input rules out any counterexample. A blueprint has to prove that the part it receives passes, even in the case where you assume it fails.",
+      "intro": "A counterexample to `∀ x, P x` is a value `x` with a proof of `¬P x`. The input rules out any such value, so the blueprint’s case where `P x` doesn’t hold can lead to `False`.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∃ x, ¬P x)) : ∀ x, P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "Exists.intro"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -93,7 +93,7 @@
     {
       "id": "exists_counterexample",
       "title": "Counterexample",
-      "intro": "You know that not every part passed, but you don’t know which part failed. The Match splits on whether a counterexample exists. What did you prove in the last level about the case where there isn’t one?",
+      "intro": "The input rules out `∀ x, P x`. The Match splits on whether `¬P x` holds for some value. In the case with no such value, the proof from “No counterexample” is available as a block.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∀ x, P x)) : ∃ x, ¬P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "no_counterexample", "Not", "Exists"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
