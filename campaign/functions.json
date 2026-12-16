@@ -503,23 +503,23 @@
           "id": "b1",
           "text": "A zone frames one part of a board. The shape enters at the top of the frame, and the stacked image leaves at the bottom.",
           "board": {
-            "statement": "(ink : Color) (first second : Shape) : Image",
-            "term": "Image.stack ((fun x => let picture := Image.paint ink x; Image.stack picture picture) first) (Image.paint ink second)",
-            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "statement": "(c : Color) (s t : Shape) : Image",
+            "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
             "focus": ["x"]
           },
-          "bubble": { "text": "Shape for the zone", "ports": ["first"] }
+          "bubble": { "text": "Shape for the zone", "ports": ["s"] }
         },
         {
           "id": "b2",
           "text": "Pipes from outside can reach in, like the pipe carrying red to “paint”. A value from inside can leave only through the zone’s bottom port.",
           "board": {
-            "statement": "(ink : Color) (first second : Shape) : Image",
-            "term": "Image.stack ((fun x => let picture := Image.paint ink x; Image.stack picture picture) first) (Image.paint ink second)",
-            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
-            "focus": ["ink"]
+            "statement": "(c : Color) (s t : Shape) : Image",
+            "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
+            "focus": ["c"]
           },
-          "bubble": { "text": "Color from outside", "ports": ["ink"] }
+          "bubble": { "text": "Color from outside", "ports": ["c"] }
         }
       ]
     },
@@ -532,9 +532,9 @@
           "id": "b1",
           "text": "When a shape goes straight into a zone, the zone runs where it stands. A blueprint lets another block supply the shape instead.",
           "board": {
-            "statement": "(ink : Color) (first second : Shape) : Image",
-            "term": "Image.stack ((fun x => let picture := Image.paint ink x; Image.stack picture picture) first) (Image.paint ink second)",
-            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "statement": "(c : Color) (s t : Shape) : Image",
+            "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
             "focus": ["x"]
           }
         },
@@ -542,9 +542,9 @@
           "id": "b2",
           "text": "Make blueprint turns the zone into a function: the input at the top stays open, and the plug on the right carries the whole zone on a pipe.",
           "board": {
-            "statement": "(ink : Color) (first second : Shape) : Image",
-            "term": "let f := fun x => let picture := Image.paint ink x; Image.stack picture picture; Image.stack (f first) (Image.paint ink second)",
-            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
+            "statement": "(c : Color) (s t : Shape) : Image",
+            "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
             "focus": ["x"]
           }
         },
@@ -552,12 +552,12 @@
           "id": "b3",
           "text": "A Build takes the function on the side and a shape at the top. It runs the function and sends out the resulting image.",
           "board": {
-            "statement": "(ink : Color) (first second : Shape) : Image",
-            "term": "let f := fun x => let picture := Image.paint ink x; Image.stack picture picture; Image.stack (f first) (Image.paint ink second)",
-            "values": { "ink": "Color.red", "first": "Shape.arrow", "second": "Shape.triangle" },
-            "focus": ["first"]
+            "statement": "(c : Color) (s t : Shape) : Image",
+            "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
+            "focus": ["s"]
           },
-          "bubble": { "text": "Shape for the Build", "ports": ["first"] }
+          "bubble": { "text": "Shape for the Build", "ports": ["s"] }
         }
       ]
     },
