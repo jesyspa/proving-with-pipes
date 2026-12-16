@@ -206,8 +206,8 @@
     },
     {
       "id": "badge_zone",
-      "title": "Use the badge zone",
-      "intro": "This zone makes a badge, red over blue, from the shape that arrives at the zone’s input, and sends it out of its output. The `+` in a zone’s corner gives the zone another input.",
+      "title": "Use the image zone",
+      "intro": "This zone makes an image, red over blue, from the shape that arrives at the zone’s input, and sends it out of its output. The `+` in a zone’s corner gives the zone another input.",
       "kind": "def",
       "statement": "(s : Shape) : Image",
       "solution": "(fun x => Image.stack (Image.paint Color.red x) (Image.paint Color.blue x)) (Shape.turn s)",

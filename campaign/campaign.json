@@ -33,13 +33,13 @@
         { "id": "blue_arrow", "title": "Blue arrow" },
         { "id": "shape_and_turn", "title": "Before and after" },
         { "id": "badge_zone", "title": "Inside a zone" },
-        { "id": "two_badges", "title": "Badge recipe" },
-        { "id": "paint_with", "title": "Custom badge" },
+        { "id": "two_badges", "title": "Stacked images" },
+        { "id": "paint_with", "title": "Two colors" },
         { "id": "apply", "title": "A function input" },
         { "id": "twice", "title": "Two uses" },
         { "id": "pick_color", "title": "Only the color" },
         { "id": "paint_any", "title": "Yellow backing" },
-        { "id": "paint_blueprint", "title": "Paint recipe" },
+        { "id": "paint_blueprint", "title": "Paint function" },
         { "id": "plus_five", "title": "Five more" }
       ],
       "scenes": [

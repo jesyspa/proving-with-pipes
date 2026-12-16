@@ -1,7 +1,7 @@
 {
   "id": "Functions",
   "title": "Functions",
-  "intro": "Shapes become badges, and a badge recipe can go down a pipe for another station to use.",
+  "intro": "Shapes become images, and a function that makes an image can go down a pipe for another station to use.",
   "needs": [],
   "layers": false,
   "types": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "two_badges",
-      "title": "Badge recipe",
+      "title": "Stacked images",
       "kind": "def",
       "statement": ": Shape → Image",
       "start": {
@@ -128,14 +128,14 @@
       "values": [{}],
       "allows": { "constants": ["Color.yellow", "Image.paint", "Shape.turn", "Image.stack"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
       "solution": "fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))",
-      "intro": "The output needs the recipe, not a finished badge. The zone’s Make blueprint action puts the recipe on its side port.",
+      "intro": "The output needs a function, not a finished image. The zone’s Make blueprint action puts the function on its side port.",
       "toolValues": ["Shape.arrow"],
       "highlights": ["blueprint"],
-      "outro": "The inner `Image` port is for the finished badge. The bare side port carries the function that makes it."
+      "outro": "The inner `Image` port is for the finished image. The bare side port carries the function that makes it."
     },
     {
       "id": "paint_with",
-      "title": "Custom badge",
+      "title": "Two colors",
       "kind": "def",
       "statement": "(top bottom : Color) : Shape → Image",
       "values": [{ "top": "Color.red", "bottom": "Color.blue" }, { "top": "Color.blue", "bottom": "Color.red" }],
@@ -211,12 +211,12 @@
     },
     {
       "id": "paint_blueprint",
-      "title": "Paint recipe",
+      "title": "Paint function",
       "kind": "def",
       "statement": ": Color → Shape → Image",
       "values": [{}],
       "toolValues": ["Color.blue", "Shape.arrow"],
-      "intro": "This recipe is only one block. The “paint” block’s Make blueprint action turns its two empty inputs into the color and shape inputs of the function.",
+      "intro": "This function needs only one block. The “paint” block’s Make blueprint action turns its two empty inputs into the color and shape inputs of the function.",
       "allows": { "constants": ["Image.paint"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
       "solution": "fun c s => Image.paint c s",
       "start": { "detached": "Image.paint _ _" }
@@ -307,7 +307,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The last board had badge pipes out on the open floor. Here a zone keeps the blocks and pipes for a yellow badge together behind one border.",
+          "text": "The last board had its blocks and pipes out on the open floor. Here a zone keeps the blocks and pipes for a stacked yellow image together behind one border.",
           "board": {
             "statement": "(s : Shape) : Image",
             "term": "(fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) s",
@@ -317,7 +317,7 @@
         },
         {
           "id": "b2",
-          "text": "The shape enters at the top of the zone. Inside, it feeds both pictures; the “stack” sends the completed badge through the zone’s bottom port.",
+          "text": "The shape enters at the top of the zone. Inside, it feeds both pictures; the “stack” sends the completed image through the zone’s bottom port.",
           "board": {
             "statement": "(s : Shape) : Image",
             "term": "(fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) s",
@@ -335,7 +335,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The two zones make the same kind of badge, one with an arrow and one with a triangle. Changing the recipe means editing both zones.",
+          "text": "Each zone stacks a yellow shape above a turned copy: one uses an arrow and the other a triangle. Changing how they make their images means editing both zones.",
           "board": {
             "statement": "(s t : Shape) : Image",
             "term": "Image.stack ((fun x => let ink := Color.yellow; Image.stack (Image.paint ink x) (Image.paint ink (Shape.turn x))) s) ((fun y => let ink := Color.yellow; Image.stack (Image.paint ink y) (Image.paint ink (Shape.turn y))) t)",
@@ -345,7 +345,7 @@
         },
         {
           "id": "b2",
-          "text": "One blueprint now sends the same recipe to both Builds. Each Build takes the recipe on the side and a shape at the top, giving the same badges as before.",
+          "text": "One blueprint now sends the same function to both Builds. Each Build takes the function on the side and a shape at the top, giving the same images as before.",
           "board": {
             "statement": "(s t : Shape) : Image",
             "term": "let recipe := fun z => let ink := Color.yellow; Image.stack (Image.paint ink z) (Image.paint ink (Shape.turn z)); Image.stack (recipe s) (recipe t)",
@@ -355,7 +355,7 @@
         },
         {
           "id": "b3",
-          "text": "The recipe on the pipe is a function of type `Shape → Image`: it takes a shape and gives back an image."
+          "text": "The function on the pipe has type `Shape → Image`: it takes a shape and gives back an image."
         }
       ]
     },
@@ -394,7 +394,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Both recipes turn and paint an arrow. On the left, the outer blueprint takes a color and sends out the inner blueprint; on the right, one blueprint has both inputs.",
+          "text": "Both functions turn and paint an arrow. On the left, the outer blueprint takes a color and sends out the inner blueprint; on the right, one blueprint has both inputs.",
           "board": {
             "statement": "(ink : Color) (s : Shape) : Image",
             "term": "let f := fun c => fun s => Image.paint c (Shape.turn s); let g := fun c s => Image.paint c (Shape.turn s); let h := f ink; Image.stack (h s) (g ink s)",

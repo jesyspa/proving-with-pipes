@@ -278,7 +278,7 @@
         },
         {
           "id": "unknown",
-          "text": "The pink `P` badge shows what the Match has to prove: `P 2`. A proof of `P w` won’t fit. The red arrow might be number 5."
+          "text": "The pink `P` in the Match header shows what the Match has to prove: `P 2`. A proof of `P w` won’t fit. The red arrow might be number 5."
         },
         {
           "id": "paint",

@@ -50,7 +50,7 @@
       "start": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
       "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (zero_add k)",
       "outro": "For a tray of three, Self needs the proof at two, which needs the proof at one, which needs the proof at zero. There “refl” is enough. From that proof, three steps with “+1” give you the proof for three.",
-      "leanNote": "This is proof by induction. The proposition Self proves for the smaller number is called the induction hypothesis. The P badge in the Match header shows the motive: the proposition as a function of the number being matched."
+      "leanNote": "This is proof by induction. The proposition Self proves for the smaller number is called the induction hypothesis. The P in the Match header shows the motive: the proposition as a function of the number being matched."
     },
     {
       "id": "succ_add",
@@ -161,7 +161,7 @@
         },
         {
           "id": "b1",
-          "text": "The pink `P` badge shows the equality to prove. When `n` is zero, `0 + 0` runs to `0`, so “refl” settles that case. When `n` is one more than `k`, the sum can take one step.",
+          "text": "The pink `P` in the Match header shows the equality to prove. When `n` is zero, `0 + 0` runs to `0`, so “refl” settles that case. When `n` is one more than `k`, the sum can take one step.",
           "board": {
             "statement": "(n : Nat) : 0 + n = n",
             "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
