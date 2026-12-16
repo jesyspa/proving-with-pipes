@@ -1,7 +1,7 @@
 {
   "id": "Products",
   "title": "Products",
-  "intro": "A pair carries two values on one pipe. A structure carries several values together, with a name for each part.",
+  "intro": "A pair puts two values together so they can travel on one pipe.",
   "needs": ["Functions"],
   "layers": false,
   "types": [
@@ -28,11 +28,11 @@
       "id": "pack",
       "title": "Pair",
       "kind": "def",
-      "intro": "The output needs a color and a shape on one pipe. The `pair` block already has the color in its first port; its second port is for the shape.",
+      "intro": "The output needs the color and shape together, and the color is already piped to `pair`.",
       "statement": "(c : Color) (s : Shape) : Color × Shape",
       "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "hideBlocks": true,
-      "values": [{ "c": "Color.blue", "s": "Shape.triangle" }, { "c": "Color.yellow", "s": "Shape.square" }],
+      "values": [{ "c": "Color.red", "s": "Shape.arrow" }, { "c": "Color.yellow", "s": "Shape.square" }],
       "start": "Prod.mk c _",
       "solution": "Prod.mk c s",
       "leanNote": "Lean writes a pair as `(a, b)`, and `pair` is the constant `Prod.mk`."
@@ -41,7 +41,7 @@
       "id": "tag_batch",
       "title": "Pair in a pair",
       "kind": "def",
-      "intro": "The first input is already a `Color × Shape` pair. A second `pair` block can take that whole pair in its first port and the count in its second.",
+      "intro": "The color and shape already arrive as one pair. The output needs that whole pair together with the count.",
       "statement": "(art : Color × Shape) (n : Nat) : (Color × Shape) × Nat",
       "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Prod.mk"],
@@ -55,19 +55,19 @@
       "id": "paint_pair",
       "title": "Painted pair",
       "kind": "def",
-      "intro": "A `Match` opens the incoming pair. Inside its case, one port already sends the color to `paint` and the other sends out the shape.",
+      "intro": "The image needs both parts of the pair. The color already reaches `paint` inside the case.",
       "statement": "(x : Color × Shape) : Image",
       "allows": { "constants": ["Image.paint"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "hideBlocks": true,
       "start": "match x with\n  | Prod.mk c s => Image.paint c _",
-      "values": [{ "x": "Prod.mk Color.blue Shape.triangle" }, { "x": "Prod.mk Color.yellow Shape.square" }],
+      "values": [{ "x": "Prod.mk Color.red Shape.arrow" }, { "x": "Prod.mk Color.blue Shape.triangle" }],
       "solution": "match x with\n  | Prod.mk c s => Image.paint c s"
     },
     {
       "id": "swap",
       "title": "Shape first",
       "kind": "def",
-      "intro": "A `Match` opens the pair so its color and shape are available on separate ports. The output type `Shape × Color` puts the shape first.",
+      "intro": "The input pair has the color first, but the output port asks for a pair with the shape first.",
       "statement": "(x : Color × Shape) : Shape × Color",
       "allows": { "constants": ["Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["match"],
@@ -78,7 +78,7 @@
       "id": "uncurry",
       "title": "Pair input",
       "kind": "def",
-      "intro": "The function input takes a `Color` and a `Shape` separately. The new blueprint takes a `Color × Shape` on one pipe.",
+      "intro": "The new function gets the color and shape together, but it needs to give the same image as the function that takes them separately. The blueprint already has a port for the whole pair.",
       "statement": "(f : Color → Shape → Image) : (Color × Shape) → Image",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun p => _",
@@ -87,14 +87,13 @@
         { "f": "fun c s => Image.stack (Image.paint c s) (Image.paint Color.yellow Shape.square)" }
       ],
       "toolValues": ["Prod.mk Color.red Shape.arrow"],
-      "solution": "fun p => match p with\n  | Prod.mk c s => f c s",
-      "outro": "The next level goes the other way: from a function that takes a pair to one that takes separate inputs."
+      "solution": "fun p => match p with\n  | Prod.mk c s => f c s"
     },
     {
       "id": "curry",
       "title": "Separate inputs",
       "kind": "def",
-      "intro": "This time the function input takes a pair. The started blueprint needs a second input.",
+      "intro": "The new function needs to give the same image without asking for a pair. The blueprint already has its color input.",
       "statement": "(f : Color × Shape → Image) : Color → Shape → Image",
       "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": { "detached": "fun c => f (Prod.mk c _)" },
@@ -110,7 +109,7 @@
       "id": "batch_shape",
       "title": "Shape inside",
       "kind": "def",
-      "intro": "Inside the `Match` case, one port gives the count and the other gives a `Color × Shape` pair. The shape is still inside that pair.",
+      "intro": "The output needs just the shape, but the case still gives the color and shape together.",
       "statement": "(x : (Color × Shape) × Nat) : Shape",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Prod.mk p n => _",
@@ -122,9 +121,9 @@
     },
     {
       "id": "order_part",
-      "title": "Order preview",
+      "title": "Paint from fields",
       "kind": "def",
-      "intro": "The customer wants to see one finished piece before printing the whole order. The `color` and `shape` blocks can both take the same order, so `paint` can get those two values without using the count.",
+      "intro": "The image needs the shape and color from the `Order` value. Its color already reaches `paint`.",
       "highlights": ["Order.shape"],
       "statement": "(o : Order) : Image",
       "allows": { "constants": ["Order.color", "Order.shape", "Order.count", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -139,9 +138,9 @@
     },
     {
       "id": "recolor_order",
-      "title": "Recolored order",
+      "title": "New color",
       "kind": "def",
-      "intro": "The customer has chosen a new color but wants the same shape and quantity. The new color is already piped to the `order` block, which puts the three fields into a new order.",
+      "intro": "Only the color field needs to change. The `order` block already has the new color.",
       "statement": "(o : Order) (c : Color) : Order",
       "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Order.count"],
@@ -155,9 +154,9 @@
     {
       "id": "merge_orders",
       "highlights": ["Nat.add"],
-      "title": "One print run",
+      "title": "Combined count",
       "kind": "def",
-      "intro": "There will be one design on this print run, but both customers still need their copies. The combined order already takes its color from the first order.",
+      "intro": "The new `Order` already takes its color from `first`, but needs the shape from `second` and the total count. The `+` block adds two `Nat` values.",
       "statement": "(first : Order) (second : Order) : Order",
       "showNames": ["first", "second"],
       "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count", "Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -175,17 +174,56 @@
       "before": "pack",
       "card": true,
       "beats": [
-        { "id": "b1", "text": "One pipe carries one value at a time. How can red and an arrow both travel on it?" },
+        {
+          "id": "b1",
+          "text": "One pipe carries one value at a time. How can red and an arrow travel on the same pipe?"
+        },
         {
           "id": "b2",
-          "text": "The `pair` block sends red and an arrow together as one value, a pair of type `Color × Shape`. This is a product type: its values are pairs with a color first and a shape second.",
+          "text": "The `pair` block puts red and the arrow together as one value, called a pair.",
           "board": {
-            "statement": ": Color × Shape",
-            "term": "Prod.mk Color.red Shape.arrow",
-            "play": "run",
-            "values": {}
+            "statement": "(c : Color) (s : Shape) : Color × Shape",
+            "term": "Prod.mk c s",
+            "values": { "c": "Color.red", "s": "Shape.arrow" }
           },
-          "subject": { "at": "output", "callout": "The pair arrives here" }
+          "subject": { "at": "Prod.mk" }
+        },
+        {
+          "id": "type",
+          "text": "The output port is labeled `Color × Shape`, a product type whose pairs have a color first and a shape second.",
+          "subject": { "at": "output" }
+        }
+      ]
+    },
+    {
+      "id": "nested_pair",
+      "before": "tag_batch",
+      "title": "Pair in a pair",
+      "beats": [
+        {
+          "id": "two_ports",
+          "text": "The count at the `Nat` port needs somewhere to go. Red and the arrow already fill the first `pair` block’s two ports.",
+          "board": {
+            "statement": "(c : Color) (s : Shape) (n : Nat) : (Color × Shape) × Nat",
+            "term": "Prod.mk (Prod.mk c s) _",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "n": "3" }
+          },
+          "subject": { "at": "n" }
+        },
+        {
+          "id": "whole_pair",
+          "text": "The count from the `Nat` port fits beside the red-and-arrow pair in a second `pair` block.",
+          "board": {
+            "statement": "(c : Color) (s : Shape) (n : Nat) : (Color × Shape) × Nat",
+            "term": "Prod.mk (Prod.mk c s) n",
+            "values": { "c": "Color.red", "s": "Shape.arrow", "n": "3" }
+          },
+          "subject": { "at": "n" }
+        },
+        {
+          "id": "groups",
+          "text": "The output label `(Color × Shape) × Nat` puts parentheses around the pair that goes first.",
+          "subject": { "at": "output" }
         }
       ]
     },
@@ -197,37 +235,35 @@
       "short": [
         {
           "id": "s1",
-          "text": "The input is a pair, but the output needs only the shape. A `Match` opens the pair in one case so the arrow can go out on its own.",
+          "text": "The shape port in the `Match` case carries the arrow on its own.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",
-            "play": "deliver",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
-          "subject": { "at": "output", "callout": "Only the shape comes out" }
+          "subject": { "at": "s" }
         }
       ],
       "beats": [
         {
           "id": "b1",
-          "text": "Red and the arrow arrive as one pair, but the output needs just the arrow. A `Match` opens the pair in one case, with a port for each part.",
+          "text": "The input port gives a pair, but the output needs just the arrow.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
-          "subject": { "at": "x", "callout": "The pair arrives here" }
+          "subject": { "at": "x" }
+        },
+        {
+          "id": "case",
+          "text": "In the `Match`’s one case, the `Shape` port gives the second part of the pair on its own.",
+          "subject": { "at": "s" }
         },
         {
           "id": "b2",
-          "text": "What the case sends out becomes the `Match`’s result: here it’s the arrow, with the color left unused.",
-          "board": {
-            "statement": "(x : Color × Shape) : Shape",
-            "term": "match x with\n  | Prod.mk c s => s",
-            "play": "deliver",
-            "values": { "x": "Prod.mk Color.red Shape.arrow" }
-          },
-          "subject": { "at": "output", "callout": "Only the shape comes out" }
+          "text": "The output port gets whatever the case sends out. Here it gets just the arrow.",
+          "subject": { "at": "output" }
         }
       ]
     },
@@ -238,33 +274,32 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The left pipe carries a request for three red arrows as a pair inside a pair: a color and a shape, paired with a count.",
+          "text": "The `(Color × Shape) × Nat` input holds red and the arrow in its inner pair, with 3 as the other part.",
           "board": {
-            "statement": "(p : (Color × Shape) × Nat) (o : Order) : Color × Color",
-            "term": "Prod.mk (match p with | Prod.mk art n => match art with | Prod.mk c s => c) (Order.color o)",
-            "values": { "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3", "o": "Order.mk Color.red Shape.arrow 3" }
+            "statement": "(p : (Color × Shape) × Nat) (c : Color) (s : Shape) (n : Nat) : Color × Color",
+            "term": "Prod.mk (match p with | Prod.mk art count => match art with | Prod.mk hue form => hue) (Order.color (Order.mk c s n))",
+            "values": {
+              "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3",
+              "c": "Color.red",
+              "s": "Shape.arrow",
+              "n": "3"
+            }
           },
-          "subject": { "at": "p", "callout": "A pair inside a pair" }
+          "subject": { "at": "p" }
         },
         {
           "id": "two_in",
-          "text": "Two `Match` blocks open it. The color is the first part of the first part.",
-          "subject": { "at": "c" }
+          "text": "The innermost `Color` port gives the red, but it takes two `Match` blocks to reach it.",
+          "subject": { "at": "hue" }
         },
         {
           "id": "b2",
-          "text": "The right pipe carries an `Order`, a structure with three named fields: color, shape and count.",
-          "board": {
-            "statement": "(p : (Color × Shape) × Nat) (o : Order) : Color × Color",
-            "term": "Prod.mk (match p with | Prod.mk art n => match art with | Prod.mk c s => c) (Order.color o)",
-            "play": "deliver",
-            "values": { "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3", "o": "Order.mk Color.red Shape.arrow 3" }
-          },
-          "subject": { "at": "o", "callout": "The same request, with field names" }
+          "text": "The `order` block keeps the same three values together in an `Order`, a structure with three named fields: color, shape and count.",
+          "subject": { "at": "Order.mk" }
         },
         {
           "id": "field",
-          "text": "The `color` block reads the color field directly, and gives the same red as the two `Match` blocks.",
+          "text": "The `color` block takes the whole `Order` and gives just its color field, without a `Match`.",
           "subject": { "at": "Order.color" }
         }
       ]

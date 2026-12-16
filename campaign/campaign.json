@@ -68,12 +68,13 @@
         { "id": "uncurry", "title": "Pair input" },
         { "id": "curry", "title": "Separate inputs" },
         { "id": "batch_shape", "title": "Shape inside" },
-        { "id": "order_part", "title": "Order preview" },
-        { "id": "recolor_order", "title": "Recolored order" },
-        { "id": "merge_orders", "title": "One print run" }
+        { "id": "order_part", "title": "Paint from fields" },
+        { "id": "recolor_order", "title": "New color" },
+        { "id": "merge_orders", "title": "Combined count" }
       ],
       "scenes": [
         { "id": "pairs", "before": "pack" },
+        { "id": "nested_pair", "before": "tag_batch", "title": "Pair in a pair" },
         { "id": "open_pair", "before": "paint_pair", "title": "Opening a pair" },
         { "id": "opening", "before": "order_part", "title": "Named fields" }
       ],
