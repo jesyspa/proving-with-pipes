@@ -54,7 +54,7 @@ const fence = /^```lean[ \t]*\n[\s\S]*?\n```[ \t]*$/gm;
 /** @param {string} text */
 const proseRuns = (text) => inlineRuns(text.replace(fence, '\n\n'), { level: 'layer', levels: 'layers', name: n => `layer ${n}` });
 /** Text without exact block names or button references. @param {string | undefined} text */
-const unquoted = (text) => proseRuns(text ?? '').map(run =>
+export const prose = (text) => proseRuns(text ?? '').map(run =>
   run.kind === 'control' || (run.kind === 'code' && boardNames.has(run.text)) ? '…' : run.text).join('');
 
 // Capitalized names and multiword button labels can be checked without guessing
@@ -141,7 +141,7 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
   const found = [];
   /** @param {Omit<Problem, 'message' | 'code' | 'term'>} at @param {string | undefined} text */
   const avoided = (at, text) => {
-    const shown = names ? unquoted(text) : undefined;
+    const shown = names ? prose(text) : undefined;
     for (const [word, instead] of banned) {
       const hit = shown?.match(word);
       if (hit) found.push({ ...at, code: 'banned-word', term: hit[0], message: `“${hit[0]}” is not a word for the player: say “${instead}”` });
@@ -165,7 +165,7 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
     // Exact block names can use Lean vocabulary, as in `excluded middle`.
     const key = [chapter.id, at.job ?? at.scene, beatId, at.field].filter(Boolean).join('/');
     const taught = taughtVocabulary.get(key);
-    const word = vocabulary && [...(unquoted(text) ?? '').matchAll(leanVocabulary)].find(([word]) => word.toLowerCase() !== taught);
+    const word = vocabulary && [...(prose(text) ?? '').matchAll(leanVocabulary)].find(([word]) => word.toLowerCase() !== taught);
     if (word) found.push({ ...at, code: 'lean-vocabulary', term: word[0], message: `“${word[0]}” belongs in the Lean note` });
   };
   named({ field: 'title' }, chapter.title);
