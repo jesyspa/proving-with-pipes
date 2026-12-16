@@ -13,7 +13,6 @@
       "kind": "theorem",
       "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "highlights": ["Classical.em"],
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
       "solution": "match Classical.em Red with\n  | Or.inl a => onRed a\n  | Or.inr b => onOther b",
@@ -45,6 +44,7 @@
     },
     {
       "id": "not_not_elim",
+      "highlights": ["Classical.em"],
       "title": "Without the two nots",
       "intro": "In “Not not”, you went from `p` to `¬¬p`. Here the rule for proving `q` needs a proof of `p`, but the other input gives you only `¬¬p`. Can one of the two cases for `p` be ruled out?",
       "kind": "theorem",
@@ -97,7 +97,7 @@
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∀ x, P x)) : ∃ x, ¬P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "no_counterexample", "Not", "Exists"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
-      "highlights": ["no_counterexample", "Exists"],
+      "highlights": ["no_counterexample"],
       "start": "match Classical.em (∃ x, ¬P x) with\n  | Or.inl he => _\n  | Or.inr hne => _",
       "solution": "match Classical.em (∃ x, ¬P x) with\n  | Or.inl he => he\n  | Or.inr hne => nomatch (h (no_counterexample _ _ hne))"
     }

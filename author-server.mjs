@@ -15,11 +15,13 @@ import { anchorChanges, anchoredText, anchorName, append, authoringDir, baseFor,
 import { namedInCode } from './campaign/behavior.mjs';
 import { formatChapter } from './campaign/format.mjs';
 import { format as formatManifest, manifests, outlined } from './campaign/outline.mjs';
-import { highlightProblems } from './campaign/lints.mjs';
+import { boardActionHighlightProblems } from './campaign/lints.mjs';
 import { needsProblems } from './campaign/needs.mjs';
 import { manifestFile, manifestFolder } from './campaign/read.mjs';
-import { anchorPlace, parseManifest } from './campaign/schema.mjs';
+import { anchorPlace, parseChapter, parseManifest } from './campaign/schema.mjs';
 import { checkShift } from './editor/check.ts';
+import { Shift } from './editor/level.ts';
+import { paletteHighlightProblems, palettePlacements } from './editor/palette-placements.ts';
 import { assetFor, createPlaytestServer, editorAliases, media, pagePolicy, playtestTag, securityHeaders } from './playtest-server.mjs';
 
 const checkout = fileURLToPath(new URL('.', import.meta.url));
@@ -113,8 +115,19 @@ function saveShift(root, name, body, version, commentsDir) {
     const problems = checkShift(value, name, { vocabulary: entry.dir === '' });
     const twin = listed.find(({ file }) => file !== name && load(file).id === value.id);
     if (twin) throw new Error(`${name}.id: ${twin.file} already has the id ${value.id}`);
-    const siblings = listed.filter(({ manifest }) => manifest === entry.manifest).map(({ file }) => file === name ? value : load(file));
-    if (entry.dir === '') problems.push(...highlightProblems(siblings).filter((p) => p.chapter === value.id));
+    const files = listed.filter(({ manifest }) => manifest === entry.manifest);
+    const siblings = files.map(({ file }) => file === name ? value : load(file));
+    if (entry.dir === '' && !problems.length) {
+      problems.push(...boardActionHighlightProblems(siblings).filter((p) => p.chapter === value.id));
+      const marked = new Set();
+      for (const [i, sibling] of siblings.entries()) {
+        const shift = new Shift(parseChapter(sibling, files[i].file));
+        for (const { level, first } of palettePlacements(shift, marked)) {
+          if (sibling === value) problems.push(...paletteHighlightProblems(level, first));
+        }
+        if (sibling === value) break;
+      }
+    }
     problems.push(...needsProblems(siblings).filter((p) => p.shift === value.id).map(({ code, message }) => ({ field: 'needs', code, message })));
     const first = value.levels[0];
     if (siblings[0] === value && !first.intro && !value.scenes?.some((scene) => scene.before === first.id)) {

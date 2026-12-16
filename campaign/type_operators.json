@@ -20,7 +20,7 @@
       "intro": "The Match already opens the old sum reply. The left case sends “none”; the right case has a shape for the “some” block.",
       "statement": "(reply : Unit ⊕ Shape) : Option Shape",
       "allows": { "constants": ["Option.some", "Option.none"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Option.some", "Option.none"],
+      "highlights": ["Option.some"],
       "start": "match reply with\n  | Sum.inl u => Option.none\n  | Sum.inr s => _",
       "solution": "match reply with\n  | Sum.inl u => Option.none\n  | Sum.inr s => Option.some s",
       "values": [
@@ -46,6 +46,7 @@
     },
     {
       "id": "split_sides",
+      "highlights": ["Option.none"],
       "title": "Two readings",
       "kind": "def",
       "intro": "One sensor reports either a count or a yes-or-no inspection result. The display has a spot for each, so a report in one spot leaves the other spot blank.",
@@ -62,7 +63,6 @@
       "intro": "A shipment report has both readings or no report at all. The `Option` block is already in place; `Prod` makes a pair type from two types, whereas the “pair” block you used before took two readings.",
       "statement": ": Type",
       "allows": { "constants": ["Option", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Option"],
       "start": "Option _",
       "solution": "Option (Nat × Bool)",
       "outro": "A function from types to types, like `Option`, is called a type operator."
@@ -84,7 +84,6 @@
       "intro": "The station uses one report type for comparing counts and another for comparing yes-or-no results. The `MaybeTwo` block sends out the function you made. A Build already gives `Nat` to that function for the first sensor; the same function can serve the other sensor.",
       "statement": ": Type",
       "allows": { "constants": ["MaybeTwo", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "highlights": ["MaybeTwo"],
       "start": "Prod (MaybeTwo Nat) _",
       "solution": "let report := MaybeTwo; Prod (report Nat) (report Bool)"
     },

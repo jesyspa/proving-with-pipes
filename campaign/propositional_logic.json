@@ -36,12 +36,13 @@
       "intro": "The sensor and the lamp each sent a report. The output port takes one pipe, which needs to carry a proof of both facts.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["And.intro", "And.left", "And.right"],
+      "highlights": ["And.intro"],
       "solution": "And.intro arrow lamp",
       "leanNote": "Lean calls the “both” block `And.intro`."
     },
     {
       "id": "end_signals",
+      "highlights": ["And.right"],
       "title": "Overlapping reports",
       "kind": "theorem",
       "intro": "The two reports overlap: they both tell you the lamp is lit. The red-arrow proof is already piped, but the inspector needs the open-gate proof from the other report too.",
@@ -58,7 +59,7 @@
       "intro": "The only report says the lamp is lit. It already serves the first panel; the other panel lists the lamp on the opposite side.",
       "statement": "(Red Lit Open : Prop) (lamp : Lit) : (Red ∨ Lit) ∧ (Lit ∨ Open)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Or.inl", "Or.inr"],
+      "highlights": ["Or.inl"],
       "start": "And.intro (Or.inr lamp) _",
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
       "outro": "The next level starts with a proof of an “or” instead of asking you to make one.",
@@ -160,6 +161,7 @@
     },
     {
       "id": "not_or_to_and_not",
+      "highlights": ["Or.inr"],
       "title": "Neither",
       "kind": "theorem",
       "intro": "The input rules out `p ∨ q`. The finished blueprint shows why even a proof of `p` alone would cause a clash. What about `q` alone?",
@@ -170,6 +172,7 @@
     },
     {
       "id": "or_not_to_not_and",
+      "highlights": ["And.left"],
       "title": "Not both",
       "kind": "theorem",
       "intro": "This time you know that at least one of `p` and `q` fails. Both cases of the Match can use the pair of proofs from the blueprint’s input.",
@@ -196,7 +199,6 @@
       "intro": "One rule tells you about the lamp from the color of the arrow. The other lets you work out the color from the light. The order of `Red` and `Lit` tells you which rule goes where.",
       "statement": "(Red Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit",
       "allows": { "constants": ["Iff.intro"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Iff.intro"],
       "start": "Iff.intro _ _",
       "solution": "Iff.intro sensor onlyRed",
       "leanNote": "Lean calls “both ways” `Iff.intro`. Its inputs are implications in opposite directions."
@@ -208,7 +210,7 @@
       "intro": "If the arrow isn’t red, could the lamp be on? The first blueprint turns that question into a search for a contradiction. The second needs the argument in the other direction.",
       "statement": "(Red Lit : Prop) (sensor : Red ↔ Lit) : ¬Red ↔ ¬Lit",
       "allows": { "constants": ["Iff.intro", "Iff.mp", "Iff.mpr"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
-      "highlights": ["Iff.mp", "Iff.mpr"],
+      "highlights": ["Iff.mp"],
       "start": "Iff.intro (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor _)) (fun (off : ¬Lit) => _)",
       "solution": "Iff.intro\n  (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor lit))\n  (fun (off : ¬Lit) => fun red => off (Iff.mp sensor red))",
       "leanNote": "For a proof `h` of `p ↔ q`, Lean writes `Iff.mp h` for the implication `p → q` and `Iff.mpr h` for `q → p`."

@@ -83,7 +83,13 @@ test('author saves only openable, unsolved wired starts', async (t) => {
     ]);
   });
   const partial = { id: 'step', kind: 'built', x: 0, y: 0, inputs: { fn: '@h' }, delivers: true };
-  const withStart = (block) => ({ ...chapter, levels: [{ ...chapter.levels[0], startingBlocks: [block] }] });
+  const withStart = (block, highlights) => ({ ...chapter, levels: [{ ...chapter.levels[0], startingBlocks: [block], highlights }] });
+  const unmarked = await put('apply.json', chapter);
+  assert.equal(unmarked.status, 422);
+  assert.equal((await unmarked.json()).code, 'missing-new-placement');
+  const alreadySupplied = await put('apply.json', withStart(partial, ['built']));
+  assert.equal(alreadySupplied.status, 422);
+  assert.equal((await alreadySupplied.json()).code, 'not-new-placement');
   const response = await put('apply.json', withStart(partial));
   assert.equal(response.status, 200, await response.text());
   const reloaded = await fetch(`${origin}/author/api/file/campaign/apply.json`);

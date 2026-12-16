@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { implicitInfo } from '../core/lean.ts';
-import { numeral } from '../core/notation.ts';
 import { leanCore } from '../core/prelude.ts';
-import { blockBlueprintReference, starterParts } from '../editor/job-hint.ts';
 import { Shift, startMachine } from '../editor/level.ts';
+import { paletteHighlightProblems, palettePlacements } from '../editor/palette-placements.ts';
 import { declareTypes } from './elaborate.mjs';
-import { highlightProblems, isGoalTask, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
+import { boardActionHighlightProblems, isGoalTask, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
 import { inferable, parseNoInfer } from './no-infer.mjs';
 import { format, manifests, outlined } from './outline.mjs';
 import { readChapter as load, readChapters } from './read.mjs';
@@ -55,61 +54,30 @@ test('every campaign level has an intro', () => {
   }
 });
 
-// Mark every first-visible palette block, not just a solution choice.
-test('campaigns highlight newly introduced controls that the job makes available', () => {
-  assert.deepEqual(highlightProblems(chapters), []);
+test('campaigns highlight newly introduced board actions once', () => {
+  assert.deepEqual(boardActionHighlightProblems(chapters), []);
 });
 
-// Practice means placing the block, not just seeing it in a scene, starter
-// board, or palette. Keep first placements separate so each gets its own turn.
-test('each campaign level asks for at most one new block placement', () => {
+// Mark only the first required palette placement in campaign order. A badge
+// on a familiar, supplied, or unused block doesn't teach the player a move.
+// Practice means placing the block, so keep first placements separate.
+test('first block placements are taught separately and marked once', () => {
   const practiced = new Map();
+  const marked = new Set();
   const problems = [];
   for (const [j, chapter] of chapters.entries()) {
     const shift = new Shift(chapter);
     const seen = new Set([...needsClosure(chapters, j)].flatMap(id => [...practiced.get(id)]));
-    for (const [i, level] of chapter.levels.entries()) {
+    for (const { level, placed, first } of palettePlacements(shift, marked)) {
       const at = `${chapter.id}/${level.id}`;
-      const start = startMachine(shift, i);
-      let ref = shift.machine(i, { solution: true, locked: true });
-      if (level.allows.blueprint && !level.allows.lambda) ref = blockBlueprintReference(ref, start);
-      const supplied = starterParts(start, ref);
-      assert.ok(supplied, `${at}: starter parts must fit the reference solution`);
-      const missing = new Map(ref.nodes.filter(n => !n.locked && n.kind !== 'arm' && !supplied.has(n.id))
-        .map(n => [n.id, n.kind === 'const' ? numeral(n.name) ? 'number' : n.name : n.kind]));
-      // A Map or Bind palette block places its implementation and callback
-      // zone together. The callback's body still needs its own blocks.
-      const nodes = new Map(ref.nodes.map(n => [n.id, n]));
-      const incoming = Map.groupBy(ref.wires, w => w.to.node);
-      for (const kind of ['map', 'bind']) for (const impl of shift.zones[i][kind] ?? []) {
-        for (const [id, name] of missing) {
-          if (nodes.get(id).kind !== 'const' || name !== impl.name) continue;
-          const fn = incoming.get(id)?.find(w => w.to.port.kind === 'arg' && w.to.port.index === (impl.first ? 3 : 2));
-          const callback = fn?.from.port.kind === 'out' && nodes.get(fn.from.node);
-          if (callback?.kind !== 'lambda' || callback.zone !== nodes.get(id).zone ||
-              callback.ports.length !== 1 || callback.blueprint?.abstract.length !== 1) continue;
-          missing.set(id, kind);
-          missing.delete(callback.id);
-        }
-      }
-      const placed = new Set(missing.values());
-      const first = [...placed].filter(kind => !seen.has(kind));
-      if (first.length > 1) problems.push(`${at}: ${first.join(', ')}`);
+      const unfamiliar = [...placed].filter(kind => !seen.has(kind));
+      if (unfamiliar.length > 1) problems.push(`${at}: ${unfamiliar.join(', ')}`);
       if (!level.star) for (const kind of placed) seen.add(kind);
+      for (const { message } of paletteHighlightProblems(level, first)) problems.push(`${at}: ${message}`);
     }
     practiced.set(chapter.id, seen);
   }
   assert.deepEqual(problems, []);
-});
-
-test('block introductions follow visible palettes and shift dependencies', () => {
-  const job = (id, constants, highlights = [], hideBlocks = false) => ({ id, allows: { constants }, highlights, hideBlocks });
-  const a = { id: 'a', needs: [], levels: [job('hidden', ['x'], [], true), job('shown', ['x', 'y'], ['x'])] };
-  assert.equal(highlightProblems([a]).length, 1);
-  a.levels[1].highlights.push('y');
-  const b = { id: 'b', needs: ['a'], levels: [job('later', ['x', 'y'])] };
-  const c = { id: 'c', needs: [], levels: [job('parallel', ['x'], ['x'])] };
-  assert.deepEqual(highlightProblems([a, b, c]), []);
 });
 
 test('palettes are complete and offer the relevant proof machines', () => {
@@ -393,12 +361,12 @@ test('needs must name shifts, avoid cycles and follow the order of chapters', ()
   assert.equal(problems(['c'], undefined, [])[0].code, 'order');
 });
 
-test('a highlight is new only to the shifts that build on its shift', () => {
-  const chapter = (id, needs, highlights) => ({ id, ...(needs ? { needs } : {}), levels: [{ id: `${id}1`, allows: { constants: [], build: true }, highlights }] });
-  const problem = (chapters) => highlightProblems(chapters).map(({ chapter }) => chapter);
-  assert.deepEqual(problem([chapter('a', [], ['built']), chapter('b', ['a'], ['built'])]), ['b']);
-  assert.deepEqual(problem([chapter('a', [], ['built']), chapter('b', [], ['built'])]), []);
-  assert.deepEqual(problem([chapter('a', [], ['built']), chapter('b', undefined, ['built'])]), ['b']);
+test('a board action is new only to the shifts that build on its shift', () => {
+  const chapter = (id, needs) => ({ id, ...(needs ? { needs } : {}), levels: [{ id: `${id}1`, highlights: ['input'] }] });
+  const problem = (chapters) => boardActionHighlightProblems(chapters).map(({ chapter }) => chapter);
+  assert.deepEqual(problem([chapter('a', []), chapter('b', ['a'])]), ['b']);
+  assert.deepEqual(problem([chapter('a', []), chapter('b', [])]), []);
+  assert.deepEqual(problem([chapter('a', []), chapter('b', undefined)]), ['b']);
 });
 
 test('every campaign lists its shifts after the shifts they need', () => {

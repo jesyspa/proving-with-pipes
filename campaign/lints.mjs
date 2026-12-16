@@ -238,10 +238,10 @@ export function paletteUseProblems(chapter, zones) {
   });
 }
 
-const tools = /** @type {const} */ ({ built: 'build', lambda: 'lambda', input: 'lambda', blueprint: 'blueprint', match: 'match', self: 'self', pi: 'pi', map: 'map', bind: 'bind', number: 'numerals' });
+export const boardActionHighlights = new Set(['input', 'blueprint']);
 
-/** A campaign highlights an available control once, where it is introduced: a shift's highlights are new to everything it builds on, not to shifts beside it. @param {Chapter[]} chapters */
-export function highlightProblems(chapters) {
+/** Board action highlights are new to the shifts a job builds on, not to shifts beside it. @param {Chapter[]} chapters */
+export function boardActionHighlightProblems(chapters) {
   /** @type {Map<string, Set<string>>} */
   const introduced = new Map();
   /** @type {(Problem & { chapter: string })[]} */
@@ -251,17 +251,11 @@ export function highlightProblems(chapters) {
     const own = new Set();
     introduced.set(chapter.id, own);
     for (const level of chapter.levels) {
-      // Every first-visible palette block is marked, so the mark cannot single out a solution.
-      if (!level.hideBlocks) for (const control of level.allows.constants) {
-        if (!known.has(control) && !own.has(control) && !(level.highlights ?? []).includes(control)) {
-          found.push({ chapter: chapter.id, job: level.id, field: 'highlights', message: `${control} is newly available` });
-        }
-      }
       for (const control of level.highlights ?? []) {
-        const tool = control in tools ? tools[/** @type {keyof typeof tools} */ (control)] : undefined;
-        const at = { chapter: chapter.id, job: level.id, field: 'highlights' };
-        if (!(tool ? level.allows[tool] : level.allows.constants.includes(control))) found.push({ ...at, message: `${control} is unavailable` });
-        if (known.has(control) || own.has(control)) found.push({ ...at, message: `${control} was already introduced` });
+        if (!boardActionHighlights.has(control)) continue;
+        if (known.has(control) || own.has(control)) {
+          found.push({ chapter: chapter.id, job: level.id, field: 'highlights', message: `${control} was already introduced` });
+        }
         own.add(control);
       }
     }

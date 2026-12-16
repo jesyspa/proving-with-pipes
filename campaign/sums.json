@@ -30,7 +30,7 @@
       "intro": "This station sends its chosen color as a paint request. When “left” or “right” feeds the `Shape ⊕ Color` output, the block’s input port takes a value of the type on that side of `⊕`.",
       "statement": "(c : Color) : Shape ⊕ Color",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Sum.inl", "Sum.inr"],
+      "highlights": ["Sum.inr"],
       "solution": "Sum.inr c",
       "values": [{ "c": "Color.yellow" }, { "c": "Color.blue" }]
     },
@@ -56,7 +56,7 @@
       "intro": "The Match already opens one case for a shape request and one for a color request. The next station reads `Color ⊕ Shape`, so a shape leaves on the right and a color leaves on the left.",
       "statement": "(x : Shape ⊕ Color) : Color ⊕ Shape",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["match"],
+      "highlights": ["Sum.inl"],
       "start": "match x with\n  | Sum.inl s => _\n  | Sum.inr c => _",
       "solution": "match x with\n  | Sum.inl s => Sum.inr s\n  | Sum.inr c => Sum.inl c",
       "values": [{ "x": "Sum.inl Shape.arrow" }, { "x": "Sum.inr Color.blue" }]
@@ -79,7 +79,7 @@
       "intro": "The printer checks whether the shape is ready (`a`) and whether the paint is ready (`b`). The Match already checks `a`. In the first two examples, one check passes and one fails, but a different check fails in each.",
       "showNames": ["a", "b"],
       "allows": { "constants": ["Bool.true", "Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Bool.true", "Bool.false"],
+      "highlights": ["Bool.false"],
       "start": "match a with\n  | Bool.false => _\n  | Bool.true => _",
       "solution": "match a with\n  | Bool.false => Bool.false\n  | Bool.true => b",
       "values": [
@@ -91,6 +91,7 @@
     },
     {
       "id": "swap_red_blue",
+      "highlights": ["Color.red"],
       "title": "Ink swap",
       "kind": "def",
       "intro": "A Match that takes a `Color` has three cases: red, blue and yellow. The red and yellow cases are already piped; the blue case still needs to send red.",
@@ -133,6 +134,7 @@
     },
     {
       "id": "same_side",
+      "highlights": ["Bool.true"],
       "title": "Same side?",
       "kind": "def",
       "statement": "(x y : Shape ⊕ Color) : Bool",

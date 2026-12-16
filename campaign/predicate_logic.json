@@ -45,7 +45,6 @@
       "kind": "theorem",
       "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : ∃ n, Q n",
       "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
-      "highlights": ["Exists.intro"],
       "solution": "Exists.intro 7 (h 7)",
       "start": "Exists.intro 7 _",
       "noInfer": ["Build 0"],
@@ -75,6 +74,7 @@
     },
     {
       "id": "match_exists",
+      "highlights": ["Exists.intro"],
       "title": "One painted shape",
       "kind": "theorem",
       "intro": "The inspector kept the report from “Dry paint” but lost the original labels. Can you make a new report that says at least one shape is painted, without finding out which one it was?",

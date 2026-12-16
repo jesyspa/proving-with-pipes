@@ -20,7 +20,7 @@
       "kind": "theorem",
       "statement": ": Even 4",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Even.zero", "Even.step"],
+      "highlights": ["Even.step"],
       "start": { "detached": "Even.zero" },
       "solution": "Even.step _ (Even.step _ Even.zero)",
       "leanNote": "`Even` is an inductive predicate: its proofs are made from the two rules shown here. The number a proof is about is called its index."
@@ -76,7 +76,7 @@
       "intro": "The first blueprint turns a proof of `Even n` into a proof that some number of pairs gives exactly `n` parts. In the other direction, if you prove that `2 * k` is even, what lets you use that proof for `n`?",
       "statement": "(n : Nat) : Even n ↔ ∃ k, 2 * k = n",
       "allows": { "constants": ["Iff.intro", "even_double", "even_half"], "match": true, "self": false, "blueprint": true, "build": false, "lambda": true },
-      "highlights": ["even_double", "even_half"],
+      "highlights": ["even_double"],
       "start": "Iff.intro (fun h => even_half n h) (fun e => _)",
       "solution": "Iff.intro (fun h => even_half n h)\n  (fun e =>\n    match e with\n    | Exists.intro k hk =>\n      match hk with\n      | Eq.refl _ => even_double k)"
     }

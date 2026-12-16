@@ -125,7 +125,7 @@
       "title": "Order preview",
       "kind": "def",
       "intro": "The customer wants to see one finished piece before printing the whole order. The “color” and “shape” blocks can both take the same order, so “paint” can get those two values without using the count.",
-      "highlights": ["Order.color", "Order.shape", "Order.count"],
+      "highlights": ["Order.shape"],
       "statement": "(o : Order) : Image",
       "allows": { "constants": ["Order.color", "Order.shape", "Order.count", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
@@ -144,7 +144,7 @@
       "intro": "The customer has chosen a new color but wants the same shape and quantity. The new color is already piped to the “order” block, which puts the three fields into a new order.",
       "statement": "(o : Order) (c : Color) : Order",
       "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Order.mk"],
+      "highlights": ["Order.count"],
       "values": [
         { "o": "Order.mk Color.yellow Shape.triangle 2", "c": "Color.blue" },
         { "o": "Order.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
@@ -154,6 +154,7 @@
     },
     {
       "id": "merge_orders",
+      "highlights": ["Nat.add"],
       "title": "One print run",
       "kind": "def",
       "intro": "There will be one design on this print run, but both customers still need their copies. The combined order already takes its color from the first order.",

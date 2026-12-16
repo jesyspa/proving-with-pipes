@@ -144,7 +144,6 @@
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (f : α → List β) : List β",
       "allows": { "constants": ["List.nil", "List.append"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
-      "highlights": ["List.append"],
       "start": "match xs with\n  | List.nil => List.nil\n  | List.cons h t => List.append (f h) _",
       "solution": "match xs with\n  | List.nil => List.nil\n  | List.cons h t => List.append (f h) (for_each α β t f)",
       "values": [
@@ -187,7 +186,6 @@
       "kind": "def",
       "statement": ": State Nat",
       "allows": { "constants": ["State.mk", "Prod.mk", "Nat.succ"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
-      "highlights": ["State.mk"],
       "start": "State.mk (fun n => Prod.mk _ _)",
       "solution": "State.mk (fun n => Prod.mk n (Nat.succ n))"
     },
@@ -225,7 +223,7 @@
       "kind": "def",
       "statement": ": State (Nat × Nat)",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true, "bind": true },
-      "highlights": ["tick"],
+      "highlights": ["State.mk"],
       "start": "pass_count _ _ tick (fun before => pass_count _ _ tick (fun after => _))",
       "solution": "pass_count _ _ tick (fun before =>\n  pass_count _ _ tick (fun after =>\n    State.mk (fun n => Prod.mk (Prod.mk before after) n)))",
       "leanNote": "Handing back a value without changing the state is `pure` for `State`. A monad supports both operations: bind chains steps, and `pure` returns a value without taking a step."
