@@ -27,7 +27,7 @@
       "needs": [],
       "levels": [
         { "id": "pick_shape", "title": "The same shape" },
-        { "id": "turn_shape", "title": "Quarter turn" },
+        { "id": "turn_shape", "title": "One turn" },
         { "id": "turn_twice", "title": "Two turns" },
         { "id": "first_floor", "title": "First image" },
         { "id": "blue_arrow", "title": "Blue arrow" },

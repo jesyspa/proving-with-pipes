@@ -4,7 +4,7 @@
 import { implicitInfo } from '../core/lean.ts';
 import { boardWords } from '../core/notation.ts';
 import { leanCore } from '../core/prelude.ts';
-import { behaviorGoal, proofGoal, proofReading } from './behavior-goals.mjs';
+import { behaviorGoal, proofReading } from './behavior-goals.mjs';
 import { declareTypes } from './elaborate.mjs';
 import { hiddenMentions } from './names.mjs';
 import { needsClosure } from './needs.mjs';
@@ -79,7 +79,7 @@ export function orderProblems(chapter) {
   check({ field: 'intro' }, chapter.intro);
   for (const job of chapter.levels) {
     for (const field of /** @type {const} */ (['intro', 'outro', 'leanNote'])) check({ job: job.id, field }, job[field]);
-    check({ job: job.id, field: 'goal' }, job.kind === 'theorem' ? proofGoal : behaviorGoal(chapter.id, job.id));
+    // A task can be phrased directly; a formula’s reading still states a proposition.
     if (job.kind === 'theorem') check({ job: job.id, field: 'goal reading' }, proofReading(chapter.id, job.id));
   }
   for (const scene of chapter.scenes ?? []) allBeats(scene).forEach(({ text, bubble }, beat) => {

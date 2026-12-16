@@ -59,7 +59,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 
 ### Words and text
 
-- Player-facing campaign text states facts about the game: what a block or control does, what the goal is, or what happens on the board. It never gives orders, even for a single move or in a hint, because the player decides what to do and in what order. A whole-campaign test checks for sentences that open with a command verb.
+- A goal line may state the task directly, such as “Double the number.” Say what the board must deliver, not which moves to make. Elsewhere, including in hints, describe what a block or control does or what happens on the board, so the player decides what to do and in what order. A whole-campaign test checks for sentences that open with a command verb, except in the task text of a goal line.
 - Each word the game uses has one plain meaning, and the game defines the words it needs. A "block" is what the player places and pipes; the "board" is where a level's blocks go. A "pipe" carries a value, and a "port" is where a pipe meets a block. A port’s label gives a type and a pipe carries a value of that type, and text keeps the two apart.
 - Making a zone, or a single block, a blueprint puts the whole of it on a pipe, and what the pipe carries is called a function. Text says the pipe carries the zone or the function, not "the work".
 - Text says what each blueprint takes and sends out as the board shows it: one that holds another takes its own input and sends out the inner blueprint, a function, while one with two inputs takes both and sends out the result, though both have the same type.

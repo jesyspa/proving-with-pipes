@@ -35,7 +35,7 @@
     },
     {
       "id": "turn_shape",
-      "title": "Quarter turn",
+      "title": "One turn",
       "kind": "def",
       "statement": "(s : Shape) : Shape",
       "hideBlocks": true,
