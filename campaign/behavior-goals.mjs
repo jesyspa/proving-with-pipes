@@ -5,7 +5,7 @@ const numbers = {
   plusTwo: 'Add two to the number.',
   pred: 'Give the number before `n`, or zero if `n` is zero.',
   double: 'Double the number.',
-  add: 'Add `m` and `n`, with `Self` working on smaller values of `n`.',
+  add: 'Add `m` and `n`.',
   iterate: 'Start at `x` and apply the function `n` times.',
 };
 const lists = {
@@ -91,7 +91,7 @@ const goals = {
     packing_trays: 'Count the images left after splitting the outer stack and any stacks directly inside it. Give 1 for a single painted shape.',
   },
   NaturalNumbersAndRecursion: { ...only(choices, 'pred', 'try_pred'), ...only(numbers, 'two', 'double', 'iterate'),
-    add: 'Add `m` and `n`, with `Self` working on smaller values of `n`.',
+    add: 'Add `m` and `n`.',
     half: 'Divide the input by 2, rounding down to a whole number.',
     try_sub: 'Give `m` minus `n`, or no number if the difference would be below 0.' },
 
@@ -102,7 +102,7 @@ const goals = {
     independent: 'Choose red if `useRed` is true and blue otherwise. Choose an arrow if `useArrow` is true and a square otherwise. Pair the color with the shape.',
     whole_pair: 'Pick the first pair when the `Bool` is true and the second pair when it is false.',
     batch: 'Make a `Batch` with as many copies of the shape as the number input specifies.',
-    batch_switch: 'Make a `Box` labeled 3 with three arrows when the `Bool` is true, or one labeled 5 with five squares when it is false.',
+    batch_switch: 'Make a `Box` containing the count 3 and three arrows when the `Bool` is true, or the count 5 and five squares when it is false.',
   },
   Functions: {
     pick_shape: 'Send the shape out unchanged.',
@@ -211,10 +211,10 @@ const readings = {
     not_iff: 'not `Red` if and only if not `Lit`',
   },
   PredicateLogic: {
-    pick_claim: 'arrow 3 is red',
-    generalize: 'every arrow is red or blue',
+    pick_claim: '`Q` holds for 3',
+    generalize: 'for every number `n`, `Q n` or `B n` holds',
     forall_trans: '`Q` holds for every value',
-    some_number: 'at least one arrow is red',
+    some_number: '`Q` holds for at least one number',
     witness: '`P` and `Q` both hold for at least one value',
     match_exists: '`P` holds for at least one value',
     not_exists: '`P` holds for no value',
@@ -222,7 +222,7 @@ const readings = {
     moved_witness: '`Q` holds for at least one value',
   },
   ClassicalLogic: {
-    by_contrapositive: 'the arrow is red',
+    by_contrapositive: '`Red` holds',
     de_morgan: 'not `p` or not `q`',
     forall_em: 'either no number is `Faulty`, or it’s not the case that no number is `Faulty`',
     no_counterexample: '`P` holds for every value',

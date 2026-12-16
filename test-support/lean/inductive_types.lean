@@ -17,7 +17,7 @@ inductive Image : Type where
 
 inductive Design : Type where
   | plain (shape : Shape) : Design
-  | solid (ink : Color) (shape : Shape) : Design
+  | solid (color : Color) (shape : Shape) : Design
   | duo (upper : Color) (lower : Color) (shape : Shape) : Design
 
 def add_on_top (c : Color) (s : Shape) (i : Image) : Image :=
@@ -34,7 +34,7 @@ def two_inks (upper : Color) (lower : Color) (s : Shape) : Design :=
 def print_design (d : Design) (fallback : Color) : Image :=
   match d with
   | Design.plain shape => Image.paint fallback shape
-  | Design.solid ink shape => Image.paint ink shape
+  | Design.solid color shape => Image.paint color shape
   | Design.duo upper lower shape => Image.stack (Image.paint upper shape) (Image.paint lower shape)
 
 def packing_trays (i : Image) : Nat :=
