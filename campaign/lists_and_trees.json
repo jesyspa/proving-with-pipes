@@ -1,7 +1,7 @@
 {
   "id": "ListsAndTrees",
   "title": "Lists and trees",
-  "intro": "Lists hold values in order. A tree can hold values on a left side and on a right side.",
+  "intro": "Lists hold values in order. A tree can hold a value with another tree on each side.",
   "needs": ["NaturalNumbersAndRecursion", "TypeOperators"],
   "types": [
     {
@@ -15,7 +15,7 @@
     {
       "id": "two_list",
       "title": "Two-number list",
-      "intro": "The `cons` on the board already makes the list `[n]`. The output needs both numbers, with `m` first.",
+      "intro": "The `cons` block already makes a one-number list with `n`. The output needs a two-number list with `m` first and `n` second.",
       "kind": "def",
       "statement": "(m n : Nat) : List Nat",
       "allows": { "constants": ["List.nil", "List.cons"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -28,7 +28,7 @@
     {
       "id": "first_or",
       "title": "First value",
-      "intro": "The output needs one number: the first number in the list, or the separate `Nat` input when the list is empty.",
+      "intro": "The `Match` opens the list. The output needs the first number from that list, or the number from the separate `Nat` input when the list is empty.",
       "kind": "def",
       "statement": "(d : Nat) (xs : List Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -45,7 +45,7 @@
     {
       "id": "length",
       "title": "Count",
-      "intro": "The output needs the number of values in the list. Repeated values each count, so `[8, 8, 2]` has three values.",
+      "intro": "The output needs the number of values, including repeats. The first example, `[8, 8, 2]`, needs a count of 3: both 8s count.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -66,7 +66,7 @@
       "id": "append",
       "title": "Join",
       "kind": "def",
-      "intro": "The output needs one list with all of `xs` before any of `ys`. In the first example, `[1, 2]` and `[3]` become `[1, 2, 3]`.",
+      "intro": "Both inputs have the same type, so the names tell them apart. The output needs one list with the values of `xs` followed by the values of `ys`: `[1, 2, 3]` in the first example.",
       "statement": "(α : Type) (xs ys : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "showNames": ["xs", "ys"],
@@ -93,7 +93,7 @@
       "highlights": ["List.nil"],
       "title": "List of results",
       "kind": "def",
-      "intro": "The output needs one result of the function for each value in the input list, in the same order. In the example, those results are numbers wrapped in `some`.",
+      "intro": "The input list holds values of type `α`, but the output needs a list of results of type `β`, one per input value in the same order. In the example, the function puts each number in a `some` value.",
       "statement": "(α β : Type) (f : α → β) (xs : List α) : List β",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => List.cons _ _",
@@ -113,13 +113,16 @@
           "xs": "List.nil (A := Nat)"
         }
       ],
-      "exampleLabels": ["Function: `some`; list: `[3, 0, 2]`", "Function: `some`; list: `[]`"],
+      "exampleLabels": [
+        "`Nat → Option Nat`: `some`; `List Nat`: `[3, 0, 2]`",
+        "`Nat → Option Nat`: `some`; `List Nat`: `[]`"
+      ],
       "outro": "Applying a function to each value in a list is called mapping it over the list."
     },
     {
       "id": "reverse",
       "title": "Reverse",
-      "intro": "The result keeps every value but reads from last to first: `[1, 2, 3]` becomes `[3, 2, 1]`.",
+      "intro": "The input and output have the same list type. The output needs those same values from last to first, so `[1, 2, 3]` becomes `[3, 2, 1]`.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -138,7 +141,7 @@
     {
       "id": "single",
       "title": "One-value tree",
-      "intro": "The `branch` already holds the given value. The output needs a tree that holds just that value, with no values on either side.",
+      "intro": "The `branch` block already takes the given value at its middle port. The output needs a tree with just that value, with no values on either side.",
       "kind": "def",
       "statement": "(α : Type) (x : α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -151,7 +154,7 @@
     {
       "id": "mirror",
       "title": "Mirror",
-      "intro": "The output needs the mirror of the whole tree, not just of the top branch. In the example, 1 starts to the left of 2 and belongs to its right in the result.",
+      "intro": "The output needs left and right swapped at every branch, with each branch keeping its own value. In the first example, even 1, which starts to the left of 2, has to end up on its right.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -171,7 +174,7 @@
     {
       "id": "flatten",
       "title": "Flatten",
-      "intro": "The output needs a list of the tree’s values from left to right. In the example, 2 is left of 5 and 8 is right of it, so the list is `[2, 5, 8]`.",
+      "intro": "This time the output takes a list, not another tree. It needs the values from left to right: 2 is left of 5 and 8 is right of it, so the first example needs `[2, 5, 8]`.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -193,7 +196,7 @@
     {
       "id": "zip",
       "title": "Zip",
-      "intro": "The output needs pairs from matching positions in the two lists. A position counts only if both lists have a value there, so the first example needs two pairs, not three.",
+      "intro": "The `Match` opens `xs`, but each output pair needs a value from the same position in `ys` as well. The first example needs just two pairs because `ys` runs out first.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (ys : List β) : List (α × β)",
       "allows": { "constants": ["List.nil", "List.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -232,7 +235,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A pair always holds two values. A `List Nat` keeps numbers in order and can hold any number of them, including none."
+          "text": "Unlike a pair, a `List Nat` can hold any number of values, including none. It keeps those numbers in order."
         },
         {
           "id": "b3",
@@ -254,26 +257,27 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The input pipe carries one whole list, not a number by itself. A `Match` gives the parts of the list their own ports.",
+          "text": "The `List Nat` input carries the whole list, so its pipe cannot give just the first number.",
           "board": {
             "statement": "(xs : List Nat) : List Nat",
             "term": "match xs with\n  | List.nil => List.nil\n  | List.cons h t => t",
             "values": { "xs": "List.cons 4 (List.cons 7 (List.cons 2 List.nil))" }
-          }
+          },
+          "subject": { "at": "xs" }
         },
         {
           "id": "b2",
-          "text": "The `h` port in the `cons` case gives 4, the first number. The first value is called the head.",
+          "text": "The `Match` gives the head, or first value, its own port in the `cons` case: `h` gives 4.",
           "subject": { "at": "h" }
         },
         {
           "id": "tail",
-          "text": "The `t` port gives the rest of the list, `[7, 2]`. That rest is called the tail.",
+          "text": "The other port, `t`, gives the tail: the list of values after the head, here `[7, 2]`.",
           "subject": { "at": "t" }
         },
         {
           "id": "empty",
-          "text": "The `empty` case has no ports at the top because `[]` has no first value and no tail."
+          "text": "In contrast, the `empty` case has no ports at the top: `[]` has neither a head nor a tail."
         }
       ]
     },
@@ -284,17 +288,17 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A list with a first value has one tail. A `Tree Nat` can instead hold a number with one tree to its left and another to its right.",
+          "text": "A list continues in one direction, along its tail. A `Tree Nat` can hold a number with a tree to its left and another to its right.",
           "board": { "statement": "(n : Nat) : Tree Nat", "term": "Tree.node Tree.leaf n _", "values": { "n": "6" } }
         },
         {
           "id": "b2",
-          "text": "The `branch` block needs a tree on each side even when it holds the only number.",
+          "text": "The `branch` block has 6 at the middle port, but it still needs a tree at the open port on the right.",
           "subject": { "at": "Tree.node" }
         },
         {
           "id": "b3",
-          "text": "The `leaf` block gives a tree with no numbers, as on the left of `branch`.",
+          "text": "That tree need not hold a number: the `leaf` block gives an empty tree, as on the left.",
           "subject": { "at": "Tree.leaf" }
         }
       ]
@@ -306,16 +310,25 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The input pipe carries the whole tree. A `Match` gives access to the left and right trees separately.",
+          "text": "The `Tree Nat` input carries the whole tree, not its left and right parts separately.",
           "board": {
             "statement": "(t : Tree Nat) : Tree Nat",
             "term": "match t with\n  | Tree.leaf => Tree.leaf\n  | Tree.node l x r => l",
             "values": { "t": "Tree.node (Tree.node Tree.leaf 2 Tree.leaf) 4 (Tree.node Tree.leaf 9 Tree.leaf)" }
-          }
+          },
+          "subject": { "at": "t" }
         },
-        { "id": "left", "text": "The `l` port gives the whole tree to the left of 4.", "subject": { "at": "l" } },
+        {
+          "id": "left",
+          "text": "The `Match` opens the branch: the `l` port gives the whole tree to the left of 4.",
+          "subject": { "at": "l" }
+        },
+        { "id": "middle", "text": "The middle port, `x`, gives the branch’s own number, 4.", "subject": { "at": "x" } },
         { "id": "right", "text": "The `r` port gives the whole tree to the right of 4.", "subject": { "at": "r" } },
-        { "id": "b2", "text": "The `leaf` case has no ports at the top because a leaf has no trees on either side." }
+        {
+          "id": "b2",
+          "text": "Unlike the `branch` case, the `leaf` case has no ports at the top: a leaf has no parts to give."
+        }
       ]
     }
   ]
