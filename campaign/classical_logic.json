@@ -16,7 +16,7 @@
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
       "solution": "match Classical.em Red with\n  | Or.inl a => onRed a\n  | Or.inr b => onOther b",
-      "leanNote": "Lean calls this rule `Classical.em`. It is the law of excluded middle: for any proposition, it or its negation holds."
+      "leanNote": "Lean calls this rule `Classical.em`. It is the law of excluded middle: either a proposition holds or its negation does."
     },
     {
       "id": "by_contrapositive",
@@ -52,7 +52,7 @@
       "noInfer": ["Classical.em 0"],
       "solution": "match Classical.em p with\n  | Or.inl hp => hpq hp\n  | Or.inr hnp => nomatch (h hnp)",
       "outro": "Getting from `¬¬p` back to `p` is called double negation elimination.",
-      "leanNote": "With `q` taken to be `p`, this is `¬¬p → p`, double negation elimination, which relies on the law of excluded middle."
+      "leanNote": "When `q` is `p`, the key step is `¬¬p → p`, called double negation elimination. It relies on the law of excluded middle."
     },
     {
       "id": "forall_em",

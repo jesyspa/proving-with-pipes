@@ -89,7 +89,7 @@
     {
       "id": "length_append",
       "title": "Joined length",
-      "intro": "The lengths are in reverse order because “join” checks its first list and `+` checks its second number. Both can take a step when the first list loses its front value. What two lists should Self get then?",
+      "intro": "The lengths are in reverse order because “join” checks its first list and `+` checks its second number. When Match finds a front value in the first list, “join” and `+` can both take a step. What two lists should Self get then?",
       "kind": "theorem",
       "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
       "allows": { "constants": ["Nat.succ", "Nat.add", "Eq.refl", "congrArg", "length", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -103,7 +103,7 @@
       "title": "Joining an empty list",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) : append α xs List.nil = xs",
-      "intro": "Self has proved that joining an empty list onto the tail `t` changes nothing. Both sides still need their front value `h` back. With one input of “cons” connected, Make blueprint leaves the other input free.",
+      "intro": "Self has proved that joining an empty list onto the tail `t` changes nothing. Both sides still need their front value `h` back. Make blueprint turns “cons” into a function that takes only the input you leave open.",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg _ (append_nil α t)",
       "noInfer": ["congrArg 4", "List.cons 1"],
@@ -126,7 +126,7 @@
       "title": "Double reversal",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) : reverse α (reverse α xs) = xs",
-      "intro": "The first “reverse” leaves `h` at the end, just as it did with `7`. The second step of the proof already handles reversing the tail twice. What list is in front of `h` when the second “reverse” starts?",
+      "intro": "The first “reverse” leaves `h` at the end, just as it did with `7`. The second step of the proof already handles reversing the tail twice. What list comes before `h` when the second “reverse” starts?",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "Eq.symm", "Eq.trans", "append", "reverse", "reverse_append_singleton"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["reverse_append_singleton 1", "reverse_append_singleton 2"],
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans _ (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
@@ -144,7 +144,7 @@
       "noInfer": ["Self 1"],
       "start": "match t with\n  | Tree.leaf => Eq.refl _\n  | Tree.node l x r => Eq.trans (congrArg (fun a => Tree.node a x (mirror α (mirror α r))) _) (congrArg (fun b => Tree.node l x b) _)",
       "solution": "match t with\n  | Tree.leaf => Eq.refl _\n  | Tree.node l x r =>\n    Eq.trans (congrArg (fun a => Tree.node a x (mirror α (mirror α r))) (mirror_mirror α l))\n      (congrArg (fun b => Tree.node l x b) (mirror_mirror α r))",
-      "leanNote": "This is induction on trees, with one induction hypothesis for every subtree."
+      "leanNote": "This is induction on trees, with one induction hypothesis for each of the branch’s two smaller trees."
     },
     {
       "id": "length_reverse",

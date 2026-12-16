@@ -40,7 +40,7 @@
     {
       "id": "some_number",
       "title": "A red arrow",
-      "intro": "The “witness” block calls its condition `P`. Here the goal tells us that `P` is `Q`, so the port marked `P 7` needs a proof of `Q 7`. How can the report about every arrow help?",
+      "intro": "The “witness” block calls its proposition about a value `P`. Here the goal tells us that `P` is `Q`, so the port marked `P 7` needs a proof of `Q 7`. How can the report about every arrow help?",
       "kind": "theorem",
       "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : ∃ n, Q n",
       "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
@@ -48,7 +48,7 @@
       "solution": "Exists.intro 7 (h 7)",
       "start": "Exists.intro 7 _",
       "noInfer": ["Build 0"],
-      "outro": "In the next level, only one of the painted shapes has the second proof you need."
+      "outro": "In the next level, the inspector has proof that both shapes are painted, but proof that the paint is dry for only one."
     },
     {
       "id": "witness",
@@ -105,7 +105,7 @@
       "id": "moved_witness",
       "title": "Next arrow",
       "kind": "theorem",
-      "intro": "On this belt, `P` means blue, `Q` means red, and `f` gives the next arrow. Every blue arrow is followed by a red one. The Match gives you a blue arrow `w`, so which arrow does the rule prove red?",
+      "intro": "On this belt, `P` means blue, `Q` means red, and `f` gives the next arrow. Every blue arrow is followed by a red one. If the Match gives you an arrow `w` and a proof that it’s blue, which arrow does the rule prove red?",
       "statement": "(α : Type) (P Q : α → Prop) (f : α → α) (h : ∀ x, P x → Q (f x)) (he : ∃ x, P x) : ∃ y, Q y",
       "allows": { "constants": ["Exists.intro"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Exists.intro 2"],

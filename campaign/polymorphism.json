@@ -21,7 +21,7 @@
     {
       "id": "pair_types",
       "title": "Two layers",
-      "intro": "The values already reach “pair,” but one type pipe is missing. With an empty port selected, a block placed from the Blocks panel goes on that port’s layer, already piped to it.",
+      "intro": "The values already reach “pair,” but one type pipe is missing. If you select an empty port and place a block from the Blocks panel, the block appears on that port’s layer and feeds it.",
       "kind": "def",
       "statement": "(n : Nat) (b : Bool) : Nat × Bool",
       "layerIntro": "upper",
@@ -35,7 +35,7 @@
     {
       "id": "pair_values",
       "title": "The values below",
-      "intro": "This “pair” has its type pipes but no values. Only the upper layer is active.",
+      "intro": "The type ports on “pair” have pipes, but its value ports are empty. Only the upper layer is active.",
       "kind": "def",
       "statement": "(s : Shape) (c : Color) : Color × Shape",
       "layerIntro": "lower",
@@ -49,7 +49,7 @@
     {
       "id": "switch",
       "title": "Switch",
-      "intro": "The same type input feeds both offers, `yes` and `no`. That’s why both ports say `α` (alpha) instead of naming a fixed type. The upper pipes show what else gets that type.",
+      "intro": "The same type input feeds both offers, `yes` and `no`. That’s why both ports say `α` (alpha) instead of naming a fixed type. The upper pipes show which other ports use that type.",
       "kind": "def",
       "statement": "(α : Type) (b : Bool) (yes no : α) : α",
       "showNames": ["yes", "no"],
@@ -98,7 +98,7 @@
     {
       "id": "batch",
       "title": "A batch of shapes",
-      "intro": "The stock port carries a batch of five, but the order can ask for three. “Copies” already has the requested shape; its empty port takes a number even though it sits on layer 1.",
+      "intro": "The stock pipe carries a batch of five, but the order can ask for three. “Copies” already has the requested shape; its empty port takes a number even though it sits on layer 1.",
       "kind": "def",
       "statement": "(n : Nat) (s : Shape) (stock : Batch 5) : Batch n",
       "hideBlocks": true,
@@ -117,7 +117,7 @@
     {
       "id": "batch_switch",
       "title": "Two sizes",
-      "intro": "The box label is blank, but the batch already has a number switch. Layers starts at `0–1`; the right arrow can also reach layer 2, above the number switch.",
+      "intro": "The box label is blank, but the batch already gets its size from a “switch” block. Layers starts at `0–1`; the right arrow can also reach layer 2, above the number switch.",
       "kind": "def",
       "statement": "(b : Bool) : Box",
       "layerIntro": "upper",

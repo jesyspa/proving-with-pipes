@@ -1,7 +1,7 @@
 {
   "id": "InductivePredicates",
   "title": "Inductive predicates",
-  "intro": "An empty tray can be filled with parts two at a time: first 0, then 2, then 4. The board turns those steps into rules for making proofs that a count is even. A Match can open one of those proofs and tell you how it was made.",
+  "intro": "A tray starts empty and gains two parts at a time: first it holds 0, then 2, then 4. The board turns those steps into rules for making proofs that a count is even. A Match can open one of those proofs and tell you how it was made.",
   "needs": ["PredicateLogic", "InductionOnNumbers"],
   "track": "proofs",
   "types": [
@@ -38,7 +38,7 @@
       "id": "even_add",
       "title": "Even sum",
       "kind": "theorem",
-      "intro": "Two trays each hold an even number of parts. A Match on a count takes off one part, but a Match on a proof takes off a whole pair. Which proof should you open to let `m + n` run?",
+      "intro": "Two trays each hold an even number of parts. A Match on a count can give you the count one smaller, but a Match on a proof of evenness can give you a proof about the count two smaller. Which proof should you open to let `m + n` run?",
       "statement": "(m n : Nat) (hm : Even m) (hn : Even n) : Even (m + n)",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 3"],
@@ -71,7 +71,7 @@
       "id": "even_iff_double",
       "title": "Even means double",
       "kind": "theorem",
-      "intro": "You can show a count is even by adding pairs, or by naming the number of pairs and proving they give exactly that count. Going from the second description to the first leaves a gap. Why does a proof about `2 * k` also tell you about `n`?",
+      "intro": "You can show a count is even by adding pairs, or by naming the number of pairs and proving they give exactly that count. If you prove that `2 * k` is even, what lets you use that proof for `n`?",
       "statement": "(n : Nat) : Even n ↔ ∃ k, 2 * k = n",
       "allows": { "constants": ["Iff.intro", "even_double", "even_half"], "match": true, "self": false, "blueprint": true, "build": false, "lambda": true },
       "highlights": ["even_double", "even_half"],

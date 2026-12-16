@@ -10,7 +10,7 @@
       "id": "use_rule",
       "title": "Red arrow",
       "kind": "theorem",
-      "intro": "The rule is already piped into the Build. It’s waiting for the sensor’s report about the arrow.",
+      "intro": "The rule is already piped into the Build, which is waiting for the sensor’s report about the arrow.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "lamp _",
@@ -32,7 +32,7 @@
       "id": "both",
       "title": "Two signals",
       "kind": "theorem",
-      "intro": "The sensor and the lamp each sent a report. The output has room for just one pipe, and it needs both proofs.",
+      "intro": "The sensor and the lamp each sent a report. The output port takes one pipe, which needs to carry a proof of both facts.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["And.intro", "And.left", "And.right"],
@@ -92,7 +92,7 @@
       "statement": "(Red Lit Open : Prop) (sensor : Red → Lit) (gate : Lit → Open) : Red → Open",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "solution": "fun a => gate (sensor a)",
-      "leanNote": "This is transitivity of implication. The same proof works for any three propositions."
+      "leanNote": "Chaining two implications this way is called transitivity of implication. The same proof works for any three propositions."
     },
     {
       "id": "from_curried",
@@ -132,11 +132,11 @@
       "id": "double_negation",
       "title": "Not not",
       "kind": "theorem",
-      "intro": "In `¬¬p`, the outer “not” rules out `¬p`. The blueprint you need will get a proof of `¬p` through its wall. What can that proof do?",
+      "intro": "In `¬¬p`, the outer “not” rules out `¬p`. The blueprint you need takes a proof of `¬p` at its input. What can that proof do?",
       "statement": "(p : Prop) (hp : p) : ¬¬p",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "solution": "fun hnp => hnp hp",
-      "outro": "A later topic asks whether the two nots can be taken off again."
+      "outro": "A later topic asks whether a proof of `¬¬p` is enough to prove `p`."
     },
     {
       "id": "explosion",
@@ -171,12 +171,12 @@
       "id": "or_not_to_not_and",
       "title": "Not both",
       "kind": "theorem",
-      "intro": "This time you know that at least one of `p` and `q` fails. The pair of proofs coming through the blueprint wall is available in both cases of the Match.",
+      "intro": "This time you know that at least one of `p` and `q` fails. Both cases of the Match can use the pair of proofs from the blueprint’s input.",
       "statement": "(p q : Prop) (h : ¬p ∨ ¬q) : ¬(p ∧ q)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun hpq => match h with\n  | Or.inl hnp => _\n  | Or.inr hnq => _",
       "solution": "fun hpq => match h with\n  | Or.inl hnp => hnp (And.left hpq)\n  | Or.inr hnq => hnq (And.right hpq)",
-      "leanNote": "This is one of De Morgan’s laws. Of their four directions, only `¬(p ∧ q) → ¬p ∨ ¬q` cannot be proved in general with the rules of this topic."
+      "leanNote": "This is one of De Morgan’s laws. The other direction of this law, `¬(p ∧ q) → ¬p ∨ ¬q`, needs an additional rule that a later topic introduces."
     },
     {
       "id": "and_or",

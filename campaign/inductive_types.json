@@ -65,7 +65,7 @@
         { "i": "Image.paint Color.red Shape.arrow" },
         { "i": "Image.stack (Image.paint Color.blue Shape.triangle) (Image.paint Color.yellow Shape.square)" }
       ],
-      "outro": "“Stack” is a recursive constructor: it takes images to make an image."
+      "outro": "“Stack” is a recursive constructor: it takes values of the same type it returns, here `Image`."
     },
     {
       "id": "two_inks",
@@ -102,7 +102,7 @@
       "id": "packing_trays",
       "title": "Shipping trays",
       "kind": "def",
-      "intro": "In the first image, one shape sits above a stack of three. In the second, two shapes sit above two. The supplied Match finds the outer seam; what’s left for the trays depends on where the next seams are.",
+      "intro": "In the first image, one shape sits above a stack of three. In the second, two shapes sit above two. The supplied Match opens the outer stack, but either image it gives out could itself be a stack.",
       "statement": "(i : Image) : Nat",
       "allows": { "constants": ["Nat.add"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "start": "match i with\n  | Image.paint c s => 1\n  | Image.stack top bottom => Nat.add _ _",

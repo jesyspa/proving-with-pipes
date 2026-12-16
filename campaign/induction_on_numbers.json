@@ -40,7 +40,7 @@
     {
       "id": "zero_add",
       "title": "Zero plus",
-      "intro": "The waiting block puts “+1” back on both sides. It needs a proof of the same kind as the whole board, but for a smaller tray count. Which number can Self use?",
+      "intro": "The waiting block puts “+1” back on both sides of an equality. It needs a proof of `0 + k = k` for the smaller tray count. Which number can Self use?",
       "kind": "theorem",
       "statement": "(n : Nat) : 0 + n = n",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -48,7 +48,7 @@
       "noInfer": ["Self 0"],
       "start": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
       "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (zero_add k)",
-      "leanNote": "This is proof by induction. The proposition Self proves for the smaller number is called the induction hypothesis. The P in the Match header shows the motive: the proposition as a function of the number being matched."
+      "leanNote": "This is proof by induction. The proposition Self proves for the smaller number is called the induction hypothesis. The `P` in the Match header shows the motive: a function that takes the count and gives the proposition to prove for that count."
     },
     {
       "id": "succ_add",
@@ -85,7 +85,7 @@
     {
       "id": "add_comm",
       "title": "Swapped sum",
-      "intro": "At zero, one sum can run and the other needs an earlier proof. In the “+1” case Self has already swapped the smaller sum. How can `+1 (k + m)` become `+1 k + m`?",
+      "intro": "At zero, one sum can run and the other needs an earlier proof. In the “+1” case Self has already swapped the smaller sum. What earlier proof connects `+1 (k + m)` to `+1 k + m`?",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + n = n + m",
       "allows": { "constants": ["Eq.refl", "succ_congr", "zero_add", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },

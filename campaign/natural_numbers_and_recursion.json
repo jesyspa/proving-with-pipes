@@ -38,7 +38,7 @@
     {
       "id": "try_pred",
       "title": "Maybe one back",
-      "intro": "After taking a part, a 0 on the pipe could mean the tray is now empty or that there was never a part to take. The two sides of `Unit ⊕ Nat` can tell those stories apart, as in “No shape”.",
+      "intro": "If the board sent back 0 in both cases, the next station couldn’t tell whether the tray had one part to take or none. The two sides of `Unit ⊕ Nat` can tell those stories apart, as in “No shape”.",
       "kind": "def",
       "statement": "(n : Nat) : Unit ⊕ Nat",
       "allows": { "constants": ["Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -57,14 +57,14 @@
       "start": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => Nat.succ (Nat.succ _)",
       "solution": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => Nat.succ (Nat.succ (double k))",
       "values": [{ "n": "3" }, { "n": "1" }, { "n": "0" }],
-      "outro": "A board calling itself is recursion.",
-      "leanNote": "A function using itself is recursive. Lean checks here that the call takes a structurally smaller count."
+      "outro": "Using Self to run the same board on another input is called recursion.",
+      "leanNote": "A function that calls itself is recursive. Here Lean checks that Self gets the smaller count from the “+1” case."
     },
     {
       "id": "add",
       "title": "Addition",
       "kind": "def",
-      "intro": "One tray starts with `m` parts and another has `n` parts to tip in. The Match opens `n`, but Self now has a port for each tray; only one count is a tally of parts still to move.",
+      "intro": "One tray starts with `m` parts and another has `n` parts to tip in. The Match opens `n`, the count of parts still to move. Self now has a port for each tray.",
       "statement": "(m n : Nat) : Nat",
       "allows": { "constants": ["Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0", "Self 1"],
@@ -107,7 +107,7 @@
       "id": "try_sub",
       "title": "Maybe subtract",
       "kind": "def",
-      "intro": "A tray holds `m` parts against an order for `n`. Running out with the order filled is different from running out a part too soon. “−1 if possible” in the Blocks panel comes from “Maybe one back” and checks a single withdrawal.",
+      "intro": "A tray holds `m` parts against an order for `n`. Running out with the order filled is different from running out a part too soon. “−1 if possible” in the Blocks panel comes from “Maybe one back” and checks whether you can take one part.",
       "statement": "(m n : Nat) : Unit ⊕ Nat",
       "allows": { "constants": ["try_pred", "Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0", "Self 1"],

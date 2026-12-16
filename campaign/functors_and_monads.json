@@ -38,7 +38,7 @@
     {
       "id": "and_then",
       "title": "An optional step",
-      "intro": "This time the function can fail, so its result is already an option. `some 0` reaches the function and can fail there; `none` never reaches it.",
+      "intro": "This time the function can fail, so its result is already an option. With `some 0`, the function gets `0` and can return `none`. With `none`, the board never runs the function.",
       "kind": "def",
       "statement": "(α β : Type) (box : Option α) (f : α → Option β) : Option β",
       "allows": { "constants": ["Option.none"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -65,9 +65,9 @@
         }
       ],
       "exampleLabels": [
-        "Nat option: step back from some 3",
-        "Nat option: step back from some 0",
-        "Nat option: step back from none"
+        "Option Nat: step back from some 3",
+        "Option Nat: step back from some 0",
+        "Option Nat: step back from none"
       ],
       "outro": "Chaining an option with a step that returns another option is called bind.",
       "leanNote": "Lean calls this `Option.bind`."
@@ -91,7 +91,7 @@
     {
       "id": "pair_maybe",
       "title": "Pair, if present",
-      "intro": "Map zone in Blocks comes with a blueprint, just like Bind zone. Map opens the second option and wraps the plain pair made inside. That pair needs the first number from Bind’s blueprint and the second from Map’s.",
+      "intro": "Map zone in Blocks comes with a blueprint, just like Bind zone. Map opens the second option and gives its number to Map’s blueprint. The blueprint can pair that number with the one from Bind’s blueprint, and Map puts the pair in `some`.",
       "kind": "def",
       "statement": "(a b : Option Nat) : Option (Nat × Nat)",
       "showNames": ["a", "b"],
@@ -139,7 +139,7 @@
     {
       "id": "for_each",
       "title": "Join the results",
-      "intro": "The Build already makes the first value’s list of results. This board supplies a built-in `join`. Like the one from Lists and trees, it puts its first list before its second.",
+      "intro": "The Build already makes the first value’s list of results. This board supplies a “join” block. Like the one from Lists and trees, it puts its first list before its second.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (f : α → List β) : List β",
       "allows": { "constants": ["List.nil", "List.append"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
@@ -182,7 +182,7 @@
     {
       "id": "tick",
       "title": "One tick",
-      "intro": "The `state` block holds a blueprint for later. The starting count enters that blueprint when it runs. The pair keeps the reading apart from the count to pass on.",
+      "intro": "The `state` block holds a blueprint for later. When “run” uses that blueprint, it gives the blueprint the starting count. The pair keeps the reading apart from the count to pass on.",
       "kind": "def",
       "statement": ": State Nat",
       "allows": { "constants": ["State.mk", "Prod.mk", "Nat.succ"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
@@ -193,7 +193,7 @@
     {
       "id": "two_readings",
       "title": "Read again",
-      "intro": "In the first example, the meter’s first reading is 8, but the next count is 5. The `run` block takes a `State` and a count; the Match separates the two numbers it gives back.",
+      "intro": "In the first example, the meter’s first reading is 8, but the next count is 5. The `run` block takes a `State` and a count; the Match separates the two numbers that “run” gives back.",
       "kind": "def",
       "statement": "(meter : State Nat) (n : Nat) : Nat × Nat",
       "allows": { "constants": ["State.run", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -209,7 +209,7 @@
     {
       "id": "pass_count",
       "title": "Pass the count",
-      "intro": "The first run sends its value to Build, which makes the next `State`. Which count goes into the next run?",
+      "intro": "The first “run” sends its reading to the Build, which makes the next `State`. Which count goes into the next “run”?",
       "kind": "def",
       "statement": "(α β : Type) (first : State α) (f : α → State β) : State β",
       "allows": { "constants": ["State.mk", "State.run"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -220,14 +220,14 @@
     {
       "id": "count_twice",
       "title": "Keep both readings",
-      "intro": "Both ticks are already attached to Bind zones. In Bind zone (State), the blueprint gets the reading and the block passes on the count separately. The inner blueprint still needs a `State` that reports the pair without taking another tick.",
+      "intro": "Both ticks are already attached to Bind zones. In Bind zone (State), the blueprint gets the reading and the block passes on the count separately. The second Bind’s blueprint still needs a `State` that reports the pair without advancing the count.",
       "kind": "def",
       "statement": ": State (Nat × Nat)",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true, "bind": true },
       "highlights": ["tick"],
       "start": "pass_count _ _ tick (fun before => pass_count _ _ tick (fun after => _))",
       "solution": "pass_count _ _ tick (fun before =>\n  pass_count _ _ tick (fun after =>\n    State.mk (fun n => Prod.mk (Prod.mk before after) n)))",
-      "leanNote": "Handing back a value without changing the state is `pure` for `State`. Together with bind, it makes `State` a monad."
+      "leanNote": "Handing back a value without changing the state is `pure` for `State`. A monad supports both operations: bind chains steps, and `pure` returns a value without taking a step."
     },
     {
       "id": "number_all",

@@ -1,7 +1,7 @@
 {
   "id": "IndexedData",
   "title": "Indexed data",
-  "intro": "A batch of three has type `Batch 3`. A row does the same for a list of parts: `Vec Shape 3` can hold three different shapes, but a row of any other length won’t fit.",
+  "intro": "A batch of three has type `Batch 3`. A row is like a list with the length in its type. A port labeled `Vec Shape 3` takes a row of exactly three shapes, which need not be the same shape.",
   "needs": ["ListsAndTrees", "InductionOnNumbers"],
   "types": [
     {
@@ -84,7 +84,7 @@
     {
       "id": "count_is_index",
       "title": "Check the counter",
-      "intro": "This Proofs crossover uses the “count” that goes through the row one part at a time. Its nonempty case uses Self’s equality for the shorter row. Blocks on {canvasLevel:1} also have the Make blueprint action.",
+      "intro": "The “count” block counts the parts one at a time. In the case with a first part, Self gives a proof about the shorter row. Blocks on {canvasLevel:1} also have the Make blueprint action.",
       "kind": "theorem",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : count α n v = n",
       "allows": { "constants": ["Eq.refl", "congrArg", "Nat.succ"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -95,7 +95,7 @@
     {
       "id": "join",
       "title": "Join shipments",
-      "intro": "The parts in `xs` go first. Its length `m` is the one Match reveals, so `m` goes on the side of `n + m` that the addition block counts down.",
+      "intro": "The parts in `xs` go first. The Match reveals the length `m` of `xs`. In `n + m`, the addition block counts down `m`, not `n`.",
       "kind": "def",
       "statement": "(α : Type) (m n : Nat) (xs : Vec α m) (ys : Vec α n) : Vec α (n + m)",
       "allows": { "constants": ["Vec.cons", "Nat.add"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -135,7 +135,7 @@
       "id": "unpair",
       "title": "Separate the supplies",
       "kind": "def",
-      "intro": "Shapes and colors go to separate stations but must stay lined up. Self delivers a pair of shorter rows; Match opens that pair as well as the first shape-color pair.",
+      "intro": "Shapes and colors go to separate stations but must stay lined up. One Match opens the first shape-color pair. Another opens the pair of shorter rows that Self gives you.",
       "statement": "(α β : Type) (n : Nat) (v : Vec (α × β) n) : Vec α n × Vec β n",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "start": "match v with\n  | Vec.nil => Prod.mk Vec.nil Vec.nil\n  | Vec.cons k p t =>\n    match p with\n    | Prod.mk a b =>\n      match unpair α β k t with\n      | Prod.mk xs ys => Prod.mk _ _",

@@ -14,7 +14,7 @@
     {
       "id": "two_list",
       "title": "Two-number list",
-      "intro": "The “cons” on the board already has `m` in the front slot. Its open port takes a list, but `n` is still a single number.",
+      "intro": "The “cons” on the board already gets `m` at its first input port. Its open port takes a list, but `n` is still a single number.",
       "kind": "def",
       "statement": "(m n : Nat) : List Nat",
       "allows": { "constants": ["List.nil", "List.cons"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -44,7 +44,7 @@
     {
       "id": "length",
       "title": "Count",
-      "intro": "In the number puzzles, Self got the number one smaller. Here the numbers inside don’t tell Self where to stop; only the list does.",
+      "intro": "In the number puzzles, Self got the number one smaller. Here Self needs a shorter list, no matter what numbers it holds.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -65,7 +65,7 @@
       "id": "append",
       "title": "Join",
       "kind": "def",
-      "intro": "Joining `[1, 2]` to `[3]` keeps 3 at the back. The Match opens only `xs`, so Self has two list ports but only one shorter list.",
+      "intro": "Joining `[1, 2]` to `[3]` keeps 3 at the back. Self has two list ports, but the Match gives you a shorter list only for `xs`.",
       "statement": "(α : Type) (xs ys : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "showNames": ["xs", "ys"],
@@ -136,7 +136,7 @@
     {
       "id": "single",
       "title": "One-value tree",
-      "intro": "The “branch” already has its value, but both sides need trees. A “leaf” fills a tree port without adding a value.",
+      "intro": "The “branch” already has its value, but both sides need trees. A “leaf” sends out a tree that holds no value.",
       "kind": "def",
       "statement": "(α : Type) (x : α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -169,7 +169,7 @@
     {
       "id": "flatten",
       "title": "Flatten",
-      "intro": "The example tree reads `[2, 5, 8]` from left to right. Unlike Mirror, Self now gives lists, so the two results have to meet in one line.",
+      "intro": "The example tree reads `[2, 5, 8]` from left to right. Unlike in “Mirror”, Self now gives lists. The output needs both lists and the branch’s own value in order.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -191,7 +191,7 @@
     {
       "id": "zip",
       "title": "Zip",
-      "intro": "In the example, each number is paired with the `Bool` in the same position in the other list. Even if one Match finds a front value, a pair is possible only if the other does too.",
+      "intro": "In the example, each number is paired with the `Bool` in the same position in the other list. Even if one Match gives a front value, the other Match must give one too before you can make a pair.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (ys : List β) : List (α × β)",
       "allows": { "constants": ["List.nil", "List.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },

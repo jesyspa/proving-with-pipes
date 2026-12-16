@@ -41,7 +41,7 @@
     {
       "id": "both_same",
       "title": "Same Bool twice",
-      "intro": "The proof on the left covers the switch in the off position. On the right, the same switch turns both lights on. What does each side of the equality become?",
+      "intro": "The left case already proves the equality when the switch is off. In the right case, the same switch turns both lights on. What does each side of the equality become?",
       "kind": "theorem",
       "statement": "(b : Bool) : both_true b b = b",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -51,7 +51,7 @@
     {
       "id": "either_order",
       "title": "Either order",
-      "intro": "The lights have separate switches again. Each side of the equality checks a different light first. Knowing the setting of one switch lets one side run, but what about the other?",
+      "intro": "The lights have separate switches again. Each side of the equality checks a different light first. If a Match reveals the setting of one switch, “both true” can run on one side, but can it run on the other?",
       "kind": "theorem",
       "statement": "(a b : Bool) : both_true a b = both_true b a",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },

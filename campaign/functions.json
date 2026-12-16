@@ -239,7 +239,7 @@
           "delivers": true
         }
       ],
-      "intro": "The Build already has `s` at the top, and its side input takes the zone.",
+      "intro": "The Build already has `s` at the top. Its side input takes a function: the zone after Make blueprint puts it on a pipe.",
       "values": [
         { "c": "Color.yellow", "s": "Shape.triangle", "t": "Shape.arrow" },
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
@@ -340,7 +340,7 @@
           "inputs": { "arg:0": "p1", "arg:1": "p2" }
         }
       ],
-      "intro": "The output wants a `Shape → Image`, the type of a zone that takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until a Build uses it.",
+      "intro": "The output port takes a function of type `Shape → Image`: the function takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until a Build runs the function.",
       "values": [{ "c": "Color.blue" }, { "c": "Color.red" }],
       "toolValues": ["Shape.arrow"]
     },
@@ -384,7 +384,7 @@
         { "f": "fun c s => Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))", "c": "Color.blue" }
       ],
       "toolValues": ["Shape.arrow"],
-      "intro": "The Build has a color but no shape. With one input, the Build sends out a function instead of an image.",
+      "intro": "The Build has a color but no shape. With just the color, the Build sends out a function instead of an image.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "solution": "f c",
       "start": { "detached": "f c _" },
@@ -410,7 +410,7 @@
       "statement": ": Color → Shape → Image",
       "values": [{}],
       "toolValues": ["Color.blue", "Shape.arrow"],
-      "intro": "This function needs only one block. The “paint” block’s Make blueprint action turns its two empty inputs into the color and shape inputs of the function.",
+      "intro": "This function needs only one block. Make blueprint turns “paint” into a function on a pipe. The function takes the color and shape through the two open ports.",
       "allows": { "constants": ["Image.paint"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
       "solution": "fun c s => Image.paint c s",
       "start": { "detached": "Image.paint _ _" }
@@ -422,7 +422,7 @@
       "statement": "(n : Nat) : Nat",
       "start": "n + 0",
       "values": [{ "n": "3" }, { "n": "0" }, { "n": "8" }],
-      "intro": "The count is a `Nat`: 0, 1, 2 and so on. The “+” block adds its inputs, while the − and + on the Number block change the number it supplies.",
+      "intro": "The count is a `Nat`: 0, 1, 2 and so on, never below zero. The “+” block adds its inputs, while the − and + on the Number block change the number it supplies.",
       "leanNote": "Lean calls a number written out like this a numeral.",
       "allows": { "constants": ["Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "highlights": ["Nat.add"],
