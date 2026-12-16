@@ -148,9 +148,9 @@ const BEND = 5;
 // How a Match passes values on, drawn as thin bands in the Match's color: the
 // matched value goes to the inputs of every arm (to the label of an arm without
 // any), and each arm's result becomes what the Match gives.
-function matchFlow(v: Part, arms: Part[], P: Palette): string {
+function matchBranches(v: Part, arms: Part[]) {
   const from = v.plugs.find(q => q.socket?.kind === 'scrutinee'), to = v.plugs.find(q => q.outlet?.kind === 'out');
-  if (!from || !to || !arms.length) return '';
+  if (!from || !to || !arms.length) return [];
   const inputs = arms.flatMap(a => {
     const ports = a.plugs.filter(q => q.outlet?.kind === 'port').map(q => q.at.x);
     return (ports.length ? ports : [a.chip!.x + a.chip!.w / 2]).map(x => ({ x, y: a.y }));
@@ -159,16 +159,21 @@ function matchFlow(v: Part, arms: Part[], P: Palette): string {
   // Branches off one rail, each one stroke with rounded turns.
   const fork = (x: number, end: number, rail: number, branches: Pt[]) => {
     // A lone branch a few pixels off the trunk runs straight, not with a jog.
-    if (branches.length === 1 && Math.abs(branches[0].x - x) < JOG) x = branches[0].x;
-    return branches.map(p => {
-      const across = Math.sign(p.x - x), into = Math.sign(rail - end), out = Math.sign(p.y - rail);
-      const r = Math.min(BEND, Math.abs(p.x - x) / 2, Math.abs(rail - end), Math.abs(p.y - rail));
-      return `M${n(x)} ${n(end)}V${n(rail - into * r)}Q${n(x)} ${n(rail)} ${n(x + across * r)} ${n(rail)}` +
-        `H${n(p.x - across * r)}Q${n(p.x)} ${n(rail)} ${n(p.x)} ${n(rail + out * r)}V${n(p.y)}`;
-    }).join('');
+    if (branches.length === 1 && Math.abs(branches[0].x - x) < JOG * v.unit) x = branches[0].x;
+    return branches.map(p => ({ x, end, rail, p }));
   };
   const bottom = v.y + v.h;
-  const d = fork(from.at.x, v.y, v.y + K.TITLE + 7, inputs) + fork(to.at.x, bottom, bottom - K.ARM_FOOT / 2 - 2, results);
+  return [...fork(from.at.x, v.y, v.y + (K.TITLE + 7) * v.unit, inputs), ...fork(to.at.x, bottom, bottom - (K.ARM_FOOT / 2 + 2) * v.unit, results)];
+}
+
+function matchFlow(v: Part, arms: Part[], P: Palette): string {
+  const d = matchBranches(v, arms).map(({ x, end, rail, p }) => {
+    const across = Math.sign(p.x - x), into = Math.sign(rail - end), out = Math.sign(p.y - rail);
+    const r = Math.min(BEND, Math.abs(p.x - x) / 2, Math.abs(rail - end), Math.abs(p.y - rail));
+    return `M${n(x)} ${n(end)}V${n(rail - into * r)}Q${n(x)} ${n(rail)} ${n(x + across * r)} ${n(rail)}` +
+      `H${n(p.x - across * r)}Q${n(p.x)} ${n(rail)} ${n(p.x)} ${n(rail + out * r)}V${n(p.y)}`;
+  }).join('');
+  if (!d) return '';
   return `<g class="match-flow" pointer-events="none"><path d="${d}" fill="none" stroke="${P.match}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 
@@ -588,13 +593,14 @@ const sourceOf = (w: WireView) => `${w.wire.from.node}|${portKey(w.wire.from.por
 
 // What the value tags of a board have to keep clear of: plugs and their tags,
 // blocks, headers and whole blueprint sheets, then each value tag as it is placed.
-export function valueRoom(scene: Scene, crossings = hops(scene.wires)) {
+export function valueRoom(scene: Scene, crossings = hops(scene.wires), forCallout = false) {
   const taken = scene.nodes.flatMap(v => [
     ...v.plugs.flatMap(q => {
       const at = dotCenter(q), r = K.PLUG_R * (q.unit ?? 1);
       return [{ x: at.x - r, y: at.y - r, w: 2 * r, h: 2 * r }, ...(q.pill ? [q.pill] : [])];
     }),
-    ...(v.shape === 'block' ? [v, ...stepsOf(v).map(s => s.box)] : v.kind === 'machine' ? [] : v.chip ? [v.chip] : [{ x: v.x, y: v.y, w: headerWidth(v), h: K.TITLE * v.unit }]),
+    ...(v.shape === 'block' ? [v, ...stepsOf(v).map(s => s.box)] : v.kind === 'machine' ? [] : v.chip ? [v.chip] : [{ x: v.x, y: v.y,
+      w: forCallout && v.shape === 'zone' ? Math.min(headerWidth(v), (textW(v.title, K.NAME_FONT) + 2 * K.TITLE_INSET) * v.unit) : headerWidth(v), h: K.TITLE * v.unit }]),
     ...(v.sheet ? [v.sheet] : []),
     ...boardControls(v),
   ]);
@@ -608,6 +614,16 @@ export function valueRoom(scene: Scene, crossings = hops(scene.wires)) {
       box: { x: x - HOP - r, y: w.path[i].y - HOP - r, w: 2 * (HOP + r), h: HOP + 2 * r } }))) ?? [];
     return [...straight, ...curves];
   });
+  if (forCallout) for (const v of scene.nodes) if (v.shape === 'match') {
+    const arms = scene.nodes.filter(p => p.holder === v.id && p.kind === 'arm');
+    for (const { x, end, rail, p } of matchBranches(v, arms)) {
+      // The rounded corners stay within this padding around the orthogonal run.
+      const r = (BEND + 1) * v.unit;
+      taken.push({ x: x - r, y: Math.min(end, rail) - r, w: 2 * r, h: Math.abs(rail - end) + 2 * r },
+        { x: Math.min(x, p.x) - r, y: rail - r, w: Math.abs(x - p.x) + 2 * r, h: 2 * r },
+        { x: p.x - r, y: Math.min(p.y, rail) - r, w: 2 * r, h: Math.abs(rail - p.y) + 2 * r });
+    }
+  }
   const floor = scene.nodes[0] && visibleFloor(scene.nodes[0]);
   return { taken, runs, floor, tags: [] as Rect[], marks: [] as { source: string; at: Pt }[] };
 }

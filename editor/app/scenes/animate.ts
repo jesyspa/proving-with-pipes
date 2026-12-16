@@ -74,9 +74,9 @@ function seal(scene: Scene, P: Palette) {
 
 // In a run, each value pops up as its wire lights; one on a wire that takes no
 // step is there from the start, as every value is on a still board.
-export function valueRuns(scene: Scene, values: ReadonlyMap<string, string>, P: Palette, idle?: ReadonlySet<string>, run = true) {
+export function valueRuns(scene: Scene, values: ReadonlyMap<string, string>, P: Palette, room: ReturnType<typeof valueRoom>, idle?: ReadonlySet<string>, run = true) {
   const steps = new Map(run ? stepRuns(scene, idle).map(({ wire, step }) => [wire.wire.id, step]) : []);
-  const room = valueRoom(scene), ports = portValueTags(scene, values, P, room);
+  const ports = portValueTags(scene, values, P, room);
   return ports + scene.wires.map((w) => {
     const value = values.get(w.wire.id), step = steps.get(w.wire.id);
     if (value === undefined) return '';

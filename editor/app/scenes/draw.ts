@@ -1,6 +1,6 @@
 // A scene board as static SVG, drawn by the game's renderer. No DOM here.
 import { zoneLabels } from '../../../campaign/container-implementations.mjs';
-import type { Beat, Bubble, SceneBoard } from '../../../campaign/schema.mjs';
+import type { Beat, Bubble, SceneBoard, Subject } from '../../../campaign/schema.mjs';
 import { portKey, rootOf } from '../../graph.ts';
 import type { Machine } from '../../graph.ts';
 import type { Shift } from '../../level.ts';
@@ -10,15 +10,16 @@ import { sameFloor, visibleFloor } from '../canvas/framing.ts';
 import type { SceneLanding } from '../canvas/framing.ts';
 import { context, settle } from '../canvas/geometry.ts';
 import { readParts } from '../canvas/parts.ts';
-import { renderScene } from '../canvas/render.ts';
+import { renderScene, valueRoom } from '../canvas/render.ts';
 import { buildScene, stepsOf } from '../canvas/scene.ts';
 import type { Part } from '../canvas/scene.ts';
+import { PALETTES } from '../canvas/theme.ts';
 import type { Palette } from '../canvas/theme.ts';
 import { assignLayers } from '../layers.ts';
 import { exampleInputs, wireValues } from '../../values.ts';
 import { overlay, valueRuns } from './animate.ts';
 import { BUBBLE_LANE, bubbleRoom, drawBubble } from './bubble.ts';
-import type { Callout } from './bubble.ts';
+import { drawCallout, placeCallout, resolveSubject } from './subject.ts';
 
 // A small board keeps the scale of one this size instead of filling the screen.
 const LEAST = { w: 480, h: 270 };
@@ -27,8 +28,7 @@ const MARGIN = 12;
 // `names` says what `focus` calls a drawn element, keyed `kind:id` as its data attribute.
 // `animation` goes over `markup` to play the beat; without the editor's styles
 // the board stands still as `markup` draws it.
-// `bubble` is for standalone pictures; the player uses `callout` for a DOM card.
-export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; bubble: string; callout?: Callout; names: Map<string, string> }
+export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; bubble: string; calloutBox?: Rect; names: Map<string, string> }
 
 // The board on the stage at beat i: its own, or else the last one before it,
 // standing still. None before the scene's first board.
@@ -36,7 +36,7 @@ export function stageBoard(beats: readonly { board?: SceneBoard }[], i: number, 
   if (beats[i].board) return beats[i].board;
   const board = beats.slice(0, i).findLast((b) => b.board)?.board;
   if (board) {
-    const { play: _, ...still } = board;
+    const { play: _, focus: __, ...still } = board;
     return still;
   }
   // A title card stands over the board the scene opens on, whole and still.
@@ -48,9 +48,9 @@ export function stageBoard(beats: readonly { board?: SceneBoard }[], i: number, 
 
 // The shared frame is in coordinates relative to the floor's upper-left corner.
 export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], card = false, landing?: SceneLanding) {
-  const room = bubbleRoom(beats);
+  const room = bubbleRoom(beats.filter(b => !b.subject));
   const measured = new Map<string, { floor: Rect; frame: Rect }>();
-  const boards = beats.map((_, b) => {
+  const boards = beats.map(({ id, subject }, b) => {
     const board = stageBoard(beats, b, card);
     if (!board) return;
     const key = JSON.stringify([board.statement, board.term, !!board.spelledOut, !!board.upper]);
@@ -60,11 +60,19 @@ export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], car
       geometry = { floor, frame };
       measured.set(key, geometry);
     }
-    return { board, ...geometry };
+    let calloutBox: Rect | undefined;
+    if (subject?.callout) {
+      try { ({ calloutBox } = drawBoard(shift, i, board, PALETTES.light, { subject })); }
+      catch (cause) { throw new Error(`${id}: ${cause instanceof Error ? cause.message : cause}`, { cause }); }
+    }
+    return { board, ...geometry, calloutBox };
   });
   const relative = (frame: Rect, floor: Rect) => ({ ...frame, x: frame.x - floor.x, y: frame.y - floor.y });
-  const extents = boards.flatMap(b => b ? [relative(b.frame, b.floor)] : []);
-  const stage = extents.length ? viewFrame(enclose(extents), room, LEAST) : undefined;
+  const extents = boards.flatMap(b => b ? [
+    relative(viewFrame(b.frame, room, { w: 0, h: 0 }), b.floor),
+    ...(b.calloutBox ? [relative(padded(b.calloutBox), b.floor)] : []),
+  ] : []);
+  const stage = extents.length ? viewFrame(enclose(extents), 0, LEAST) : undefined;
   const last = boards.at(-1);
   const match = landing && last && sameFloor(last.floor, landing.floor) ? landing : undefined;
   // Fit the incoming job before the cut: it can show more than the scene did.
@@ -84,6 +92,8 @@ function viewFrame({ x, y, w, h }: Rect, room: number, least: { w: number; h: nu
   const width = Math.max(least.w, w + 2 * room), height = Math.max(least.h, h + (room ? 2 * BUBBLE_LANE : 0));
   return { x: x + (w - width) / 2, y: y + (h - height) / 2, w: width, h: height };
 }
+
+const padded = ({ x, y, w, h }: Rect): Rect => ({ x: x - MARGIN, y: y - MARGIN, w: w + 2 * MARGIN, h: h + 2 * MARGIN });
 
 const svgViewBox = ({ x, y, w, h }: Rect) => [x, y, w, h].map(v => +v.toFixed(1)).join(' ');
 
@@ -105,12 +115,11 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   const floor = visibleFloor(root);
   const shown = board.upper ? [scene.bounds]
     : [floor, ...root.plugs.flatMap((q) => q.pill && q.tag && q.layer === 0 ? [q.pill] : [])];
-  const b = enclose(shown);
-  const frame = { x: b.x - MARGIN, y: b.y - MARGIN, w: b.w + 2 * MARGIN, h: b.h + 2 * MARGIN };
+  const frame = padded(enclose(shown));
   return { machine, result, report, scene, root, floor, frame };
 }
 
-export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { bubble, room = 0, small, live = false }: { bubble?: Bubble; room?: number; small?: { w: number; h: number }; live?: boolean } = {}): BoardDrawing {
+export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { subject, bubble, room = 0, small }: { subject?: Subject; bubble?: Bubble; room?: number; small?: { w: number; h: number } } = {}): BoardDrawing {
   const { machine, result, report, scene, root, floor, frame } = boardGeometry(shift, i, board, { small });
   const { x, y, w, h } = frame;
   // A wire that would run out of the frame is left out whole.
@@ -127,28 +136,59 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   }
   // A statement block goes whole, or its outlet would peek in at the top.
   const nodes = board.upper ? scene.nodes : scene.nodes.filter((v) => v === root || v.y + v.h > floor.y);
-  let markup = renderScene({ ...scene, nodes, wires: board.upper ? scene.wires : framed }, 1, { P, selected: null, core: result.core, canResize: () => false });
-  if (board.focus) markup = classed(markup, 'scene-halo', spotlight(machine, board.focus, (name) => shift.blockName(i, name)));
+  const visible = { ...scene, nodes, wires: board.upper ? scene.wires : framed };
+  let markup = renderScene(visible, 1, { P, selected: null, core: result.core, canResize: () => false });
+  const blockName = (name: string) => shift.blockName(i, name);
+  const picked = subject && resolveSubject(subject, machine, visible, frame, blockName);
+  if (picked) markup = classed(markup, 'scene-halo', picked.picked, kind => kind === 'wire' ? '' : ' filter="url(#scene-subject-halo)"');
+  else if (board.focus) markup = classed(markup, 'scene-halo', spotlight(machine, board.focus, blockName));
   const idle = new Set<string>();
   const values = board.values && wireValues(machine, report, result.core, exampleInputs(shift, i, board.statement, board.values), [], idle);
   const played = board.play ? overlay(board.play, scene, P, idle) : undefined;
   const shownValues = values && new Map([...values].filter(([key]) => !played?.covered(key)));
-  const tags = shownValues ? valueRuns(scene, shownValues, P, idle, !!played) : '';
+  const roomForValues = shownValues && valueRoom(scene);
+  const tags = shownValues && roomForValues ? valueRuns(scene, shownValues, P, roomForValues, idle, !!played) : '';
   if (played?.folded.size) markup = classed(markup, 'scene-fold', (kind, id) => kind === 'wire' && played.folded.has(id));
   // A run brings the values with it; a still board has them all along.
   if (!played) markup += tags;
-  markup = `<clipPath id="scene-frame"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#scene-frame)">${markup}</g>`;
-  // The root is a frame, not a solid block: its upper layers hold the tags.
-  const obstacles = bubble && board.upper ? nodes.flatMap(part => [
-    ...(part === root ? [] : [{ box: part.sheet ?? part }, ...stepsOf(part)]),
-    ...part.plugs.flatMap(plug => plug.pill ? [{ box: plug.pill }] : []),
-  ]) : undefined;
-  const callout = bubble && { frame, targets: portTags(machine, root, bubble.ports), obstacles };
-  const said = bubble && callout && !live ? drawBubble(bubble, callout.targets, frame, P, obstacles) : '';
-  const reserved = Math.max(room, bubbleRoom([{ bubble }]));
-  return { floor, bubble: said, callout, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(frame, reserved, small ? { w: 0, h: 0 } : LEAST)), markup,
-    names: elementNames(machine, shift.chapter.levels.slice(0, i).map((job) => job.id), (name) => shift.blockName(i, name)) };
+  markup = `${picked ? subjectHalo(P) : ''}<clipPath id="scene-frame"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#scene-frame)">${markup}</g>`;
+  let said = '', calloutBox: Rect | undefined;
+  if (subject?.callout && picked) {
+    const { taken, runs } = valueRoom(visible, undefined, true), hit = picked.target.box!;
+    // A blueprint's sheet is a background for the things drawn inside it.
+    const backgrounds = new Set(nodes.flatMap(({ sheet }) => sheet && contains(sheet, hit) ? [sheet] : []));
+    const obstacles = [...taken.filter(box => !backgrounds.has(box)), ...runs.map(r => r.box), ...(roomForValues ? roomForValues.tags : [])]
+      .flatMap(box => box.x === hit.x && box.y === hit.y && box.w === hit.w && box.h === hit.h ? [] : clipped(box, frame));
+    const placed = placeCallout(subject.callout, picked.target, obstacles, frame);
+    if (!placed) throw new Error(`subject.callout ${subject.at}: no clear placement`);
+    calloutBox = placed.box;
+    said = drawCallout(subject.at, placed, P);
+  } else if (!subject && bubble) {
+    // The root is a frame, not a solid block: its upper layers hold the tags.
+    const obstacles = board.upper ? nodes.flatMap(part => [
+      ...(part === root ? [] : [{ box: part.sheet ?? part }, ...stepsOf(part)]),
+      ...part.plugs.flatMap(plug => plug.pill ? [{ box: plug.pill }] : []),
+    ]) : undefined;
+    said = drawBubble(bubble, portTags(machine, root, bubble.ports), frame, P, obstacles);
+  }
+  const reserved = Math.max(room, subject ? 0 : bubbleRoom([{ bubble }]));
+  const paddedFrame = calloutBox ? enclose([frame, padded(calloutBox)]) : frame;
+  return { floor, bubble: said, calloutBox, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(paddedFrame, reserved, small ? { w: 0, h: 0 } : LEAST)), markup,
+    names: elementNames(machine, shift.chapter.levels.slice(0, i).map((job) => job.id), blockName) };
 }
+
+function clipped(a: Rect, b: Rect): Rect[] {
+  const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
+  const w = Math.min(a.x + a.w, b.x + b.w) - x, h = Math.min(a.y + a.h, b.y + b.h) - y;
+  return w > 0 && h > 0 ? [{ x, y, w, h }] : [];
+}
+
+const contains = (a: Rect, b: Rect) => b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
+
+// An SVG filter also appears in still pictures rasterized outside a browser.
+const subjectHalo = (P: Palette) => `<style>.scene-halo > .wire-halo{stroke:${P.accent};opacity:.35}</style><filter id="scene-subject-halo" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">` +
+  `<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feFlood flood-color="${P.accent}"/><feComposite in2="blur" operator="in"/>` +
+  '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
 
 // Where the board writes the named inputs and `output`.
 function portTags(machine: Machine, view: Part, names: readonly string[]) {
@@ -219,6 +259,6 @@ function spotlight(machine: Machine, names: readonly string[], blockName: (name:
 }
 
 // Adds a class to the picked elements the renderer drew, so nothing moves.
-const classed = (markup: string, name: string, picked: (kind: string, id: string) => boolean) => markup.replace(
+const classed = (markup: string, name: string, picked: (kind: string, id: string) => boolean, attribute = (_kind: string) => '') => markup.replace(
   /data-(node|socket|outlet|wire)="([^"]*)" class="([^"]*)"/g,
-  (all, kind, id, classes) => !picked(kind, id) ? all : `data-${kind}="${id}" class="${classes} ${name}"`);
+  (all, kind, id, classes) => !picked(kind, id) ? all : `data-${kind}="${id}" class="${classes} ${name}"${attribute(kind)}`);

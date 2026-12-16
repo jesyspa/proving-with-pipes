@@ -2,14 +2,14 @@
 // renderer without a browser.
 import type { Anchor } from '../campaign/comments.mjs';
 import { parseChapter } from '../campaign/schema.mjs';
-import type { Bubble, SceneBoard } from '../campaign/schema.mjs';
+import type { Beat, SceneBoard } from '../campaign/schema.mjs';
 import type { Core } from '../core/checker.ts';
 import { renderScene } from './app/canvas/render.ts';
 import type { Scene } from './app/canvas/scene.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import type { Palette, Scheme } from './app/canvas/theme.ts';
 import { decodeBoard, LAYOUT_VERSION } from './app/persistence.ts';
-import { drawBoard, stageBoard } from './app/scenes/draw.ts';
+import { drawBoard, sceneLayout, stageBoard } from './app/scenes/draw.ts';
 import { Game } from './app/state.ts';
 import { Shift } from './level.ts';
 
@@ -40,10 +40,11 @@ function jobSvg(shift: Shift, i: number, colors: Scheme) {
   return svgOf(game.scene, game.result.core, colors);
 }
 
-function beatSvg(shift: Shift, before: string, { focus: _, values: __, play: ___, ...board }: SceneBoard, bubble: Bubble | undefined, colors: Scheme) {
+function beatSvg(shift: Shift, i: number, board: SceneBoard, { subject, bubble }: Beat, colors: Scheme, viewBox?: string) {
   const palette = PALETTES[colors];
-  const drawing = drawBoard(shift, shift.anchor(before), board, palette, { bubble });
-  return standaloneSvg(drawing.viewBox, palette, () => drawing.markup + drawing.bubble);
+  const { focus: _, values: __, play: ___, ...still } = board;
+  const drawing = drawBoard(shift, i, subject ? board : still, palette, { subject, bubble });
+  return standaloneSvg(viewBox ?? drawing.viewBox, palette, () => drawing.markup + drawing.bubble);
 }
 
 // The anchored board, or null when the anchor names none. A bubble can point
@@ -60,8 +61,11 @@ export function anchorSvg({ file, job, scene, beat }: Anchor, chapter: unknown, 
     const i = beats.findIndex((b) => beat === undefined ? !!b.board : b.id === beat);
     if (i === -1) continue;
     const frame = beats[i];
-    const board = frame.bubble ? stageBoard(beats, i) : frame.board;
-    return board ? beatSvg(shift, found.before, board, frame.bubble, colors) : null;
+    const board = frame.subject || frame.bubble ? stageBoard(beats, i) : frame.board;
+    if (!board) return null;
+    const index = shift.anchor(found.before);
+    const layout = sceneLayout(shift, index, beats, found.card);
+    return beatSvg(shift, index, board, frame, colors, layout.beats[i]?.viewBox);
   }
   return null;
 }

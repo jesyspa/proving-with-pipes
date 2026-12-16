@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { implicitInfo } from '../core/lean.ts';
 import { leanCore } from '../core/prelude.ts';
+import { PALETTES } from '../editor/app/canvas/theme.ts';
+import { drawBoard, stageBoard } from '../editor/app/scenes/draw.ts';
 import { Shift, startMachine } from '../editor/level.ts';
 import { paletteHighlightProblems, palettePlacements } from '../editor/palette-placements.ts';
 import { declareTypes } from './elaborate.mjs';
@@ -98,6 +100,23 @@ test('every scene board reads', () => {
   }
 });
 
+test('every scene subject resolves and each callout fits with a clear arrow', () => {
+  for (const chapter of [...chapters, ...sandbox]) {
+    if (!chapter.scenes?.some(scene => allBeats(scene).some(beat => beat.subject))) continue;
+    const shift = new Shift(chapter);
+    for (const scene of chapter.scenes) for (const beats of [scene.beats, scene.short ?? []]) for (const [i, beat] of beats.entries()) {
+      if (!beat.subject) continue;
+      const at = `${chapter.id}/${scene.id}/${beat.id}`;
+      const board = stageBoard(beats, i);
+      assert.ok(board, at);
+      assert.doesNotThrow(() => {
+        const drawing = drawBoard(shift, shift.anchor(scene.before), board, PALETTES.light, beat);
+        if (beat.subject?.callout) assert.ok(drawing.calloutBox);
+      }, at);
+    }
+  }
+});
+
 test('a broken scene fails at the field that broke it', () => {
   const read = () => JSON.parse(readFileSync(new URL('fixtures/scenes.json', import.meta.url), 'utf8'));
   const fails = (change, error) => {
@@ -115,6 +134,10 @@ test('a broken scene fails at the field that broke it', () => {
   fails((s) => { s[1].beats[0].bubble = bubble(['h', 'hz']); }, /beats\[0\]\.bubble\.ports\[1\]/);
   fails((s) => { s[1].beats[0].bubble = bubble([]); }, /beats\[0\]\.bubble\.ports/);
   fails((s) => { s[0].beats[0].bubble = bubble(['output']); }, /beats\[0\]\.bubble/);
+  fails((s) => { s[0].beats[0].subject = { at: 'output' }; }, /beats\[0\]\.subject\.at/);
+  for (const callout of ['', 'a'.repeat(49), '`code`', 'two\nlines']) {
+    fails((s) => { s[1].beats[0].subject = { at: 'output', callout }; }, /beats\[0\]\.subject\.callout/);
+  }
 });
 
 test('a scene with a short version names what it introduces, and the version reads', () => {

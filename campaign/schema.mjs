@@ -53,7 +53,8 @@ const animations = /** @type {const} */ (['deliver', 'run', 'seal']);
  * A beat's id is unique in its scene and stays when beats move: comments name it.
  * A bubble points at ports of the board on the stage: inputs by name, and `output`.
  * @typedef {{ text: string, ports: string[] }} Bubble
- * @typedef {{ id: string, text: string, board?: SceneBoard, bubble?: Bubble }} Beat
+ * @typedef {{ at: string, callout?: string }} Subject
+ * @typedef {{ id: string, text: string, board?: SceneBoard, subject?: Subject, bubble?: Bubble }} Beat
  * A full-screen sequence shown before the job `before`, or after the last job
  * when `before` is `end`. Scenes in any shift with the same `introduces` key
  * introduce one thing: the first of them the player plays shows `beats`, and
@@ -387,12 +388,28 @@ function parseBubble(value, at) {
   return { text: words, ports: names };
 }
 
-// A bubble names ports of its beat's board, or of the one the beat keeps.
+/** @param {unknown} value @param {string} path @returns {Subject} */
+function parseSubject(value, path) {
+  const { at, callout, ...rest } = object(value, path);
+  for (const k of Object.keys(rest)) invalid(`${path}.${k}`, 'unknown subject field');
+  const name = text(at, `${path}.at`);
+  if (!name.trim() || name.trim() !== name) invalid(`${path}.at`, 'expected a board name');
+  if (callout === undefined) return { at: name };
+  const line = text(callout, `${path}.callout`);
+  if (!line.trim() || [...line].length > bubbleLength || /[`\p{Cc}\p{Zl}\p{Zp}]/u.test(line))
+    invalid(`${path}.callout`, `expected 1 to ${bubbleLength} characters of plain text`);
+  return { at: name, callout: line };
+}
+
 /** @param {Beat[]} beats @param {string} at */
-function checkBubbles(beats, at) {
-  beats.forEach(({ bubble }, i) => {
+function checkPointers(beats, at) {
+  /** @type {SceneBoard | undefined} */
+  let board;
+  beats.forEach((beat, i) => {
+    const { subject, bubble } = beat;
+    board = beat.board ?? board;
+    if (!board && subject) invalid(`${at}[${i}].subject.at`, 'there is no board to point at');
     if (!bubble) return;
-    const board = beats.slice(0, i + 1).findLast((beat) => beat.board)?.board;
     if (!board) invalid(`${at}[${i}].bubble`, 'there is no board to point at');
     const inputs = parseStatement(board.statement).parameters;
     bubble.ports.forEach((name, n) => {
@@ -403,13 +420,14 @@ function checkBubbles(beats, at) {
 
 /** @param {unknown} value @param {string} at @returns {Beat} */
 function parseBeat(value, at) {
-  const { id, text: caption, board, bubble, ...rest } = object(value, at);
+  const { id, text: caption, board, subject, bubble, ...rest } = object(value, at);
   for (const k of Object.keys(rest)) invalid(`${at}.${k}`, 'unknown beat field');
   const prose = text(caption, `${at}.text`);
   if (prose.includes('```')) invalid(`${at}.text`, 'a caption has no code blocks');
   return {
     id: text(id, `${at}.id`), text: prose,
     ...(board === undefined ? {} : { board: parseSceneBoard(board, `${at}.board`) }),
+    ...(subject === undefined ? {} : { subject: parseSubject(subject, `${at}.subject`) }),
     ...(bubble === undefined ? {} : { bubble: parseBubble(bubble, `${at}.bubble`) }),
   };
 }
@@ -440,8 +458,8 @@ function parseScenes(value, at, jobs) {
     if (twin >= 0) invalid(`${at}.${twin < frames.length ? `beats[${twin}]` : `short[${twin - frames.length}]`}.id`, `duplicate beat ${every[twin].id}`);
     if (card && frames[0].board) invalid(`${at}.beats[0].board`, 'a title card has no board');
     if (card && brief?.[0].board) invalid(`${at}.short[0].board`, 'a title card has no board');
-    checkBubbles(frames, `${at}.beats`);
-    if (brief) checkBubbles(brief, `${at}.short`);
+    checkPointers(frames, `${at}.beats`);
+    if (brief) checkPointers(brief, `${at}.short`);
     return {
       id: name, before: anchor,
       ...(title === undefined ? {} : { title: text(title, `${at}.title`) }),

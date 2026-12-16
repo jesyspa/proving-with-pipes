@@ -450,7 +450,7 @@ dialog.scene[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto
 .scene-board { width: 100%; height: 100%; user-select: none; }
 /* Paint the pipe halo behind the pipe; nested spotlights share one glow. */
 .scene-board .wire.scene-halo > .wire-halo { stroke: var(--accent); opacity: .35; }
-.scene-board .scene-halo:not(.wire) { filter: drop-shadow(0 0 4px var(--accent)); }
+.scene-board .scene-halo:not(.wire, [filter]) { filter: drop-shadow(0 0 4px var(--accent)); }
 .scene-board .scene-halo .scene-halo { filter: none; }
 /* Each rule rests at the end of its animation, which is all reduced motion shows. */
 /* A wire lights only in its step, then goes back to rest. */

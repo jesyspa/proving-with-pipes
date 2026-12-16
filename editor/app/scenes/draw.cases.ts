@@ -7,6 +7,7 @@ import { PALETTES } from '../canvas/theme.ts';
 import { shiftFixtures } from '../game-fixture.ts';
 import { bubbleRoom } from './bubble.ts';
 import { boardGeometry, drawBoard, sceneLayout, stageBoard } from './draw.ts';
+import { placeCallout } from './subject.ts';
 
 const shift = new Shift(readChapter('fixtures/scenes.json'));
 const flat = new Shift({ ...shift.chapter, layers: false });
@@ -83,6 +84,62 @@ test('a spotlight on what feeds a Match leaves the Match and its arms without a 
 });
 
 const points = (d: string) => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [+x, +y]);
+const haloKinds = (markup: string) => [...markup.matchAll(/data-(node|outlet|socket|wire)="[^"]*" class="([^"]*)"/g)]
+  .filter(([, , classes]) => classes.includes('scene-halo')).map(([, kind]) => kind).sort();
+
+test('a subject lights only the port and its own outgoing pipes, or the named blocks', () => {
+  const subject = (at: string, term = apply, callout?: string) =>
+    drawBoard(flat, 0, { statement, term }, PALETTES.light, { subject: { at, callout } });
+  assert.deepEqual(haloKinds(subject('n').markup), ['outlet', 'wire']);
+  assert.deepEqual(haloKinds(subject('output').markup), ['socket']);
+  assert.deepEqual(haloKinds(subject('k', 'match n with\n| Nat.zero => Nat.zero\n| Nat.succ k => Nat.succ k').markup), ['outlet', 'wire']);
+  assert.deepEqual(haloKinds(subject('zone:x', '(fun x => Nat.succ x) n').markup), ['node']);
+  assert.deepEqual(haloKinds(subject('Nat.succ', 'Nat.succ (Nat.succ n)').markup), ['node', 'node']);
+  assert.throws(() => subject('Nat.succ', 'Nat.succ (Nat.succ n)', 'Adds one'), /subject\.at/);
+  assert.throws(() => subject('missing'), /subject\.at/);
+  assert.throws(() => subject('n', '(fun n => Nat.succ n) n'), /subject\.at/);
+});
+
+test('a callout can bend once to avoid a pipe but refuses a boxed-in target', () => {
+  const box = { x: 0, y: 0, w: 60, h: 20 }, frame = { x: -250, y: -250, w: 500, h: 500 };
+  const target = { kind: 'socket' as const, id: 'target', box, sides: ['top' as const] };
+  const pipe = { x: -2, y: -120, w: 5, h: 80 };
+  const route = placeCallout('A longer callout', target, [pipe], frame)!;
+  assert.ok(route);
+  assert.equal(route.path.length, 3);
+  assert.equal(route.path.at(-1)!.y, box.y);
+  const hits = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.min(a.x, b.x) <= pipe.x + pipe.w && Math.max(a.x, b.x) >= pipe.x
+    && Math.min(a.y, b.y) <= pipe.y + pipe.h && Math.max(a.y, b.y) >= pipe.y;
+  assert.ok(route.path.slice(1).every((p, i) => !hits(route.path[i], p)));
+  assert.equal(placeCallout('No route', target, [{ x: -1, y: -15, w: 62, h: 14 }], frame), undefined);
+});
+
+test('the standalone picture and scene stage share a kept beat’s subject and frame', () => {
+  const file = 'fixtures/scenes.json';
+  const board = { statement, term: apply, focus: ['Nat.succ'] };
+  const subject = { at: 'n', callout: 'Input < the edge' };
+  const scene = { id: 'picture', title: 'Picture', before: 'end', beats: [
+    { id: 'first', text: 'Board.', board }, { id: 'kept', text: 'Same board.', subject }, { id: 'quiet', text: 'Same board.' },
+  ] };
+  const chapter = { ...readChapter(file), layers: false, scenes: [scene] };
+  const shift = new Shift(chapter), i = shift.anchor(scene.before);
+  const layout = sceneLayout(shift, i, scene.beats);
+  const [first, kept, quiet] = layout.beats;
+  assert.ok(first && kept && quiet);
+  assert.ok(kept.calloutBox && fits(kept.calloutBox, kept.viewBox));
+  assert.equal(first.viewBox, kept.viewBox);
+  assert.equal(quiet.viewBox, kept.viewBox);
+  const drawing = drawBoard(shift, i, kept.board, PALETTES.light, { subject });
+  const svg = anchorSvg({ campaign: 'main', file, scene: scene.id, beat: 'kept' }, chapter)!;
+  assert.ok(svg.includes(drawing.bubble));
+  assert.equal(svg.match(/viewBox="([^"]*)"/)![1], kept.viewBox);
+  assert.deepEqual(haloKinds(svg), ['outlet', 'wire']);
+  const plain = drawBoard(shift, i, quiet.board, PALETTES.light);
+  assert.deepEqual(haloKinds(plain.markup), []);
+  assert.equal(plain.bubble, '');
+});
+
 const steps = (animation: string) => [...animation.matchAll(/class="scene-lit" d="([^"]*)"[^>]*style="--delay:([\d.]+)s/g)]
   .map(([, d, delay]) => ({ d, delay: +delay }));
 // The step that ends lowest is the one that reaches the output.

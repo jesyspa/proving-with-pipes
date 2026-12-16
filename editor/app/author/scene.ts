@@ -14,7 +14,7 @@ import { el, scheme, marked } from './dom.ts';
 import { setKey, toggled } from './model.ts';
 
 const sceneOrder = ['id', 'before', 'title', 'card', 'introduces', 'beats', 'short'];
-const beatOrder = ['id', 'text', 'board', 'bubble'];
+const beatOrder = ['id', 'text', 'board', 'subject', 'bubble'];
 const boardOrder = ['statement', 'term', 'focus', 'play', 'spelledOut', 'values', 'upper'];
 
 // Random, so that a deleted beat's id does not come back under its comments.
@@ -46,15 +46,15 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
   function drawings(): (BoardDrawing | Error | null)[] {
     let shift: Shift;
     try { shift = new Shift(parseChapter(chapter, chapter.id)); } catch (error) { return beats().map(() => error as Error); }
-    const anchor = shift.anchor(scene.before), room = bubbleRoom(beats());
+    const anchor = shift.anchor(scene.before), room = bubbleRoom(beats().filter(b => !b.subject));
     let layout: ReturnType<typeof sceneLayout> | undefined;
     // A beat that fails to draw shows its own error below.
     try { layout = sceneLayout(shift, anchor, beats(), scene.card); } catch { /* as above */ }
-    return beats().map(({ bubble }, i) => {
+    return beats().map(({ subject, bubble }, i) => {
       const placed = layout?.beats[i], board = placed?.board ?? stageBoard(beats(), i, scene.card);
       if (!board) return null;
       try {
-        const drawing = drawBoard(shift, anchor, board, PALETTES[scheme()], { bubble, room });
+        const drawing = drawBoard(shift, anchor, board, PALETTES[scheme()], { subject, bubble, room });
         return placed ? { ...drawing, viewBox: placed.viewBox } : drawing;
       } catch (error) { return error as Error; }
     });
@@ -62,7 +62,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
 
   // Each drawing clips by id, so each copy on the page needs its own.
   const svg = (drawing: BoardDrawing, id: string) =>
-    `<svg class="scene-board" viewBox="${drawing.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup.replaceAll('scene-frame', id)}${drawing.bubble}</svg>`;
+    `<svg class="scene-board" viewBox="${drawing.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup.replaceAll('scene-frame', id).replaceAll('scene-subject-halo', `${id}-halo`)}${drawing.bubble}</svg>`;
 
   function paint() {
     const drawn = drawings();
@@ -71,7 +71,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
     if (shown instanceof Error) stage.append(el('p', { className: 'bad' }, shown.message));
     else if (shown) {
       stage.innerHTML = svg(shown, 'preview-clip');
-      if (beat().board) stage.onclick = (event) => {
+      if (beat().board && !beat().subject) stage.onclick = (event) => {
         for (let at = event.target as Element | null; at && at !== stage; at = at.parentElement) {
           for (const kind of ['outlet', 'socket', 'node', 'wire']) {
             const name = shown.names.get(`${kind}:${at.getAttribute(`data-${kind}`)}`);
@@ -138,7 +138,8 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
   }
 
   function fill() {
-    const b = beat(), bubble = b.bubble;
+    const b = beat(), { bubble, subject } = b;
+    const hasStage = !!stageBoard(beats(), current);
     form.replaceChildren(
       field('beat', el('span', {}, `${current + 1} of ${beats().length} `, el('button', {
         type: 'button', disabled: beats().length === 1,
@@ -150,7 +151,15 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
         fill();
       }), 'board'),
       ...(b.board ? boardFields(b.board) : []),
-      ...(bubble || stageBoard(beats(), current) ? [field('bubble', toggle('has a bubble', 'checkbox', !!bubble, (v) => {
+      ...(subject || hasStage ? [field('subject', toggle('has a subject', 'checkbox', !!subject, (v) => {
+        setKey(b, 'subject', v ? { at: 'output' } : undefined, beatOrder);
+        fill();
+      }), 'subject')] : []),
+      ...(subject ? [
+        input('subject name', subject.at, (v) => { subject.at = v; }, { mono: true, key: 'subject.at' }),
+        input('callout', subject.callout ?? '', (v) => { setKey(subject, 'callout', v || undefined, ['at', 'callout']); }, { key: 'subject.callout' }),
+      ] : []),
+      ...(bubble || hasStage ? [field('bubble', toggle('has a bubble', 'checkbox', !!bubble, (v) => {
         setKey(b, 'bubble', v ? { text: 'Output', ports: ['output'] } : undefined, beatOrder);
         fill();
       }), 'bubble')] : []),

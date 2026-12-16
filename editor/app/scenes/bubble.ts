@@ -45,9 +45,9 @@ export interface Callout {
   obstacles?: Obstacle[];
 }
 
-export function bubblePointers({ targets, frame, obstacles = [] }: Callout, box: Rect, color: string, live = false) {
+function bubblePointers({ targets, frame, obstacles = [] }: Callout, box: Rect, color: string) {
   const { x, y, w, h } = box, middle = x + w / 2;
-  const edge = live ? frame.x + frame.w + 4 : middle;
+  const edge = middle;
   const bounds = { x: frame.x, y: frame.y - BUBBLE_LANE, w: edge - frame.x, h: frame.h + 2 * BUBBLE_LANE };
   return targets.map(({ name, tag, below }) => {
     const lane = below ? frame.y + frame.h + BUBBLE_LANE / 2 : frame.y - BUBBLE_LANE / 2;
@@ -59,12 +59,10 @@ export function bubblePointers({ targets, frame, obstacles = [] }: Callout, box:
       && Math.min(lane, back) < b.y + b.h + 1 && Math.max(lane, back) > b.y - 1);
     const route = blocked ? routeAround({ at: elbow, side: 'left' }, { at: end, side: below ? 'bottom' : 'top' }, 1.5, obstacles, [], bounds)
       : [elbow, { x: at, y: lane }, end];
-    if (!route && !live) throw new Error(`no clear route to port ${name}`);
-    const lead = x > edge ? y + h / 2 : y + h;
-    const path = live ? [{ x: middle, y: lead }, { x: edge, y: lead }, ...(route ?? [elbow, { x: at, y: lane }, end])]
-      : [{ x: middle, y: below ? y + h : y }, ...route!];
+    if (!route) throw new Error(`no clear route to port ${name}`);
+    const path = [{ x: middle, y: below ? y + h : y }, ...route];
     const d = 'M' + path.map(({ x, y }) => `${n(x)} ${n(y)}`).join('L');
-    return `<g data-points="${esc(name)}"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"${live ? ' vector-effect="non-scaling-stroke"' : ''}/>` +
+    return `<g data-points="${esc(name)}"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>` +
       `<path d="M${n(at)} ${n(tip)}L${n(at - 4.5)} ${n(back)}L${n(at + 4.5)} ${n(back)}Z" fill="${color}"/></g>`;
   }).join('');
 }

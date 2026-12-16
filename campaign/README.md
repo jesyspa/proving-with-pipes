@@ -9,7 +9,7 @@ Campaigns teach logic and programming through factories of piped blocks. They ar
 - `format.mjs` writes a shift file in the house style, which `author-server.cases.mjs` checks for every shift. The [author server](../README.md#authoring) saves through it.
 - `schema.mjs` is the authoring format: the types of a manifest and a shift, and `parseManifest` and `parseChapter`, which validate campaign files. A parser returns the authored value unchanged or throws with the path of the bad field. `read.mjs` reads and validates a campaign from disk for Node scripts and tests (`readChapters(dir)`, `readChapter(file)`). `fixtures/zones.json` is a shift no campaign lists, for the map and bind zone tests. `fixtures/boards.json` is one no campaign lists, holding copies of boards the editor tests need.
 - `text.mjs` renders the prose fields of a job (the format is under [Jobs](#jobs)). `editor/app/interact/dialog.ts::prose` supplies the board's names for layers.
-- `node campaign/render.mjs <shift.json> <out-dir> [<job or scene id> …]` draws a shift without a browser. It saves light-mode PNGs of jobs' starting boards and of beats that define a board or have a bubble, plus `index.md` with the text and pictures in play order. Beat pictures use the player's layers and draw each beat's bubble, including on an inherited board. They fit each beat separately and omit spotlight, values and animation. It needs `rsvg-convert`.
+- `node campaign/render.mjs <shift.json> <out-dir> [<job or scene id> …]` draws a shift without a browser. It saves light-mode PNGs of jobs' starting boards and of beats that define a board or name a subject or bubble, plus `index.md` with the text and pictures in play order. Beat pictures use the player's layers, scene frame, subject highlight and callout, including on a kept board. They omit animation. It needs `rsvg-convert`.
 - `solution.mjs` parses the Lean subset that solutions use and lists the editor features and constants a solution needs.
 - `elaborate.mjs` declares a shift's types in the core and turns a job's statement and solution into core terms, with holes where Lean would infer a term (implicit arguments, unannotated binder types, match motives). The editor imports these as boards.
 - `jobs.mjs::ChapterJobs`, extended by `editor/level.ts::Shift`, builds terms, implementations and rules for a job and its prerequisites on demand. `validate()` builds every job and checks its starting blocks in tests. `completes` checks that the definition's type is convertible to the reference solution's and a `def` passes its behavioral cases.
@@ -45,7 +45,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - The game states each rule of the board as a rule where the player first meets it, such as that a value can feed any number of inputs and a pipe carries one value at a time.
 - Consecutive slides keep the board's scale and position, so only what changes moves, and each step shows its result. Check the parts inside the board too: an empty blueprint can shrink when filled. To explain a finished proof, keep one board and point out its parts in turn.
 - A scene that compares constructions, such as two blueprints and the Builds that use them, shows them all on one board for every beat, so that nothing moves while the captions take them in turn.
-- A scene points at what its caption talks about with the spotlight and with bubbles, and draws no frame around a port or block. A spotlight marks exactly what the caption talks about, or nothing: a focus on an input or a case's port also lights the pipes and blocks it feeds, so use it only when the caption talks about those too. A bubble's text names what its pointer reaches: a bubble can point only at the board's inputs and output, so it speaks of the value arriving there, not of the Match or block that value feeds.
+- Name the one thing a beat talks about as its `subject`, or leave it unmarked. Write a callout only when the shape alone does not identify what the caption names. Its arrow reaches the named part without crossing a block, tag or pipe.
 - The beat that shows the solution keeps in view the inside of what it explains, rather than folding a zone into a closed box.
 - A scene animates only boards without a blueprint: a blueprint is put on a pipe rather than used, so it takes no values. A test checks this. A board with a blueprint still shows the example values on the pipes outside it, standing still, so its results can be compared.
 
@@ -173,11 +173,18 @@ A shift's `scenes` are short full-screen sequences of captions and boards, each 
 | `card` | Optional, opening scene only: draw the first beat, which then has no `board`, as a title card: the shift's title over the board the scene opens on. |
 | `introduces` | Optional, and only with `short`. A key naming what the scene introduces, such as `match`. Scenes with the same key, in this shift or another, introduce the same thing. |
 | `short` | Optional, and only with `introduces`. A shorter list of beats, written like `beats`, whose ids differ from the ids in `beats`. |
-| `beats` | The frames in order, each an `id` unique in the scene, a `text` and an optional `board`; a beat without one keeps the last board before it, standing still, or else gives its text the stage. Comments name a beat by its `id`, so keep it when the beat moves. A beat may also have a `bubble`. |
+| `beats` | The frames in order, each an `id` unique in the scene, a `text` and an optional `board`; a beat without one keeps the last board before it, standing still, or else gives its text the stage. Comments name a beat by its `id`, so keep it when the beat moves. A beat may also have a `subject` or `bubble`. |
 
 The first scene with a given `introduces` key that the player plays shows its `beats`, the full introduction, and each later scene with that key shows its `short`. Playing it counts even when the player skips it. A scene keeps the version it showed the first time, so the Jobs list replays that one. Saved progress records, for each scene, whether it showed `beats` or `short`, and each key played. Give a key to two or more scenes, each written so that either may come first; a test fails for a key used by one scene alone. A scene with `short` and a title card shows the card first in either version.
 
 A `text` is one or two sentences, without code blocks.
+
+A beat's `subject` applies only to that beat, including when it keeps a board. Without one, the beat has no highlight or callout unless it uses `focus` or `bubble`. A subject takes precedence over both fields.
+
+| `subject` field | meaning |
+| --- | --- |
+| `at` | `output`, a named board input, a case or zone binder, a constant's name (use the job id for an earlier job), or `zone:x` for the whole zone that binds `x`. The name must identify one visible thing. Without a callout, a constant name can highlight all copies of that block. Inputs and binders highlight their own ports and outgoing pipes, not the parts they feed. |
+| `callout` | Optional. Up to 48 characters of plain text on one line, with an arrow to the subject. The tests reject a callout with no clear place near its target. |
 
 A beat's `bubble`, such as `{ "text": "Input and output ports", "ports": ["c", "s", "output"] }`, is a speech bubble beside the board with a pointer to each port: `text` is up to 48 characters of plain text, and `ports` names inputs of the statement and `output`. It points at the beat's board, or the one the beat keeps. A pointed input must be on a layer the board shows (see `upper`).
 
@@ -187,7 +194,7 @@ A `board` has:
 | --- | --- |
 | `statement` | As in a job. It need not be the next job's. |
 | `term` | What the board shows, written as a [partial start](#partial-starts). It may solve the statement. It may use the prelude, the shift's types, the jobs before `before` and `Self`, the board's recursive call. |
-| `focus` | Optional. Names to spotlight while the rest dims: `output`, inputs, the binders and constants of the term, and `zone:x` for the whole zone whose input is `x`. |
+| `focus` | Optional. Names to spotlight: `output`, inputs, the binders and constants of the term, and `zone:x` for the whole zone whose input is `x`. Use a beat's `subject` for new scenes. |
 | `spelledOut` | Optional. `true` keeps parentheses around an arrow's arrow result, `p → (q → r)`, and shows `p → False` as written instead of `¬p`. A `¬p` written in the statement stays `¬p`. |
 | `upper` | Optional. `true` shows the layers above layer 0, which a board otherwise cuts off, with their blocks at full size; set it when the caption is about them. |
 | `play` | Optional animation. `deliver` and `run` send values along the pipes to the output, one step after another. `seal` folds each λ zone on layer 0 into a closed block where its output leaves. |

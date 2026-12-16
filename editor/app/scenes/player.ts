@@ -4,11 +4,9 @@ import type { Shift } from '../../level.ts';
 import type { Rect } from '../board.ts';
 import type { BoardPose, SceneLanding } from '../canvas/framing.ts';
 import type { Palette } from '../canvas/theme.ts';
+import { esc } from '../canvas/render.ts';
 import { inline, plain, prose } from '../interact/dialog.ts';
 import { drawBoard, sceneLayout } from './draw.ts';
-import { bubblePointers } from './bubble.ts';
-import type { Callout } from './bubble.ts';
-import { positionTip, tipCard } from '../tip-card.ts';
 
 export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
   dialog.innerHTML = `<div class="scene-stage"></div><div class="scene-caption prose" aria-live="polite"></div>
@@ -20,34 +18,11 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
   const dots = dialog.querySelector<HTMLElement>('.scene-dots')!;
   const button = (step: string) => dialog.querySelector<HTMLButtonElement>(`[data-step="${step}"]`)!;
   let playing: { shift: Shift; number: number; scene: Scene; beat: number; last: string; tall: boolean; layout: ReturnType<typeof sceneLayout>; done(from?: BoardPose): void } | undefined;
-  let floor: Rect | undefined, callout: Callout | undefined;
-  const note = tipCard('note');
-  note.element.classList.add('scene-note');
-  const moveNote = () => {
-    if (!dialog.open || !callout) return;
-    const svg = stage.querySelector('svg')!;
-    const m = svg.getScreenCTM();
-    if (!m?.a) return;
-    const { frame } = callout, r = stage.getBoundingClientRect();
-    const left = frame.x * m.a + m.e, top = frame.y * m.d + m.f;
-    const board = new DOMRect(left, top, frame.w * m.a, frame.h * m.d);
-    const right = r.right - board.right - 20;
-    const beside = right >= 112;
-    const card = note.element;
-    card.style.maxWidth = `${Math.min(220, beside ? right : r.width - 16)}px`;
-    const w = card.offsetWidth, h = card.offsetHeight;
-    const x = beside ? board.right + 12 : Math.max(r.left + 8, Math.min(board.right - w, r.right - w - 8));
-    const y = Math.max(r.top + 8, Math.min(beside ? board.top + (board.height - h) / 2 : board.top - h - 10, r.bottom - h - 8));
-    positionTip(card, x, y, new DOMRect(beside ? board.right : x + w / 2, beside ? y + h / 2 : board.top, 0, 0), beside ? 'right' : 'above');
-    svg.querySelector('[data-callout]')!.innerHTML = bubblePointers(callout, {
-      x: (x - m.e) / m.a, y: (y - m.f) / m.d, w: w / m.a, h: h / m.d,
-    }, 'var(--accent)', true);
-  };
-  new ResizeObserver(moveNote).observe(stage);
+  let floor: Rect | undefined;
 
   function show() {
     const { shift, scene, beat, last, tall, layout } = playing!;
-    const { text, bubble } = scene.beats[beat];
+    const { text, subject, bubble } = scene.beats[beat];
     const placed = layout.beats[beat];
     // With nothing for the stage, the text takes it.
     dialog.classList.toggle('boardless', !placed && !(scene.card && beat === 0));
@@ -56,13 +31,13 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     // Keep the title's slot after it is hidden, so the SVG viewport stays still too.
     stage.classList.toggle('titled', !!scene.card);
     stage.innerHTML = scene.card ? `<div class="scene-card"${beat === 0 ? '' : ' aria-hidden="true"'}><p>Topic</p><h2>${inline(shift.chapter.title)}</h2></div>` : '';
-    floor = callout = undefined;
+    floor = undefined;
     if (placed) {
-      const drawing = drawBoard(shift, shift.anchor(scene.before), placed.board, palette(), { bubble, live: true });
+      const drawing = drawBoard(shift, shift.anchor(scene.before), placed.board, palette(), { subject, bubble });
       floor = drawing.floor;
-      callout = drawing.callout;
-      stage.insertAdjacentHTML('beforeend', `<svg class="scene-board" aria-hidden="true" viewBox="${placed.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup}${drawing.animation}<g data-callout=""/></svg>`);
-      if (bubble) { note.body.innerHTML = inline(bubble.text); stage.append(note.element); }
+      const note = subject ? subject.callout : bubble && plain(bubble.text);
+      const accessible = note ? `role="img" aria-label="${esc(note)}"` : 'aria-hidden="true"';
+      stage.insertAdjacentHTML('beforeend', `<svg class="scene-board" ${accessible} viewBox="${placed.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup}${drawing.animation}${drawing.bubble}</svg>`);
     }
     // Every caption of the scene takes the same place, the current one shown,
     // so the caption area is the height of the longest and the board keeps its scale.
@@ -71,7 +46,6 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     dots.innerHTML = scene.beats.map((_, i) => `<i${i === beat ? ' class="current"' : ''}></i>`).join('');
     button('back').disabled = beat === 0;
     button('next').textContent = beat === scene.beats.length - 1 ? last : 'Next';
-    moveNote();
   }
 
   function finish() {
@@ -129,7 +103,6 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     dialog.setAttribute('aria-label', plain(scene.title ?? shift.chapter.title));
     show();
     dialog.showModal();
-    moveNote();
     dialog.focus();
   });
 }
