@@ -1,4 +1,4 @@
-import { keepShown, toScreen } from '../camera.ts';
+import { CLOSED_END, keepShown, toScreen } from '../camera.ts';
 import type { Camera, Framed } from '../camera.ts';
 import type { Scene } from '../canvas/scene.ts';
 import type { Ctx } from '../view.ts';
@@ -30,17 +30,17 @@ export function setupToolbar(ctx: Ctx, root: ParentNode, count: (key: PlaytestCo
   const zoom = (factor: number) => zoomPreset(ctx, view.camera.scale * factor);
   // A fit requested while the SVG is hidden completes when it has a size,
   // provided the player has not changed the camera in the meantime.
-  let pendingFit: { camera: Camera; from?: BoardPose } | undefined;
-  const frame = (from?: BoardPose) => {
+  let pendingFit: { camera: Camera; from?: BoardPose; most?: number } | undefined;
+  const frame = (from?: BoardPose, most?: number) => {
     const width = svg.clientWidth, height = svg.clientHeight;
     const clear = clearOf();
     const rect = from && svg.getBoundingClientRect();
     const aim = from && rect && { ...from, center: { x: from.center.x - rect.left - clear.left, y: from.center.y - rect.top - clear.top } };
-    const camera = floorCamera(game.scene, width - clear.left - clear.right, height - clear.top - clear.bottom, aim);
+    const camera = floorCamera(game.scene, width - clear.left - clear.right, height - clear.top - clear.bottom, aim, most);
     view.camera = { ...camera, x: camera.x - clear.left / camera.scale, y: camera.y - clear.top / camera.scale };
-    pendingFit = width && height ? undefined : { camera: view.camera, from };
+    pendingFit = width && height ? undefined : { camera: view.camera, from, most };
   };
-  const fit = () => { count('fitFloorPresses'); frame(); ctx.draw(); };
+  const fit = () => { count('fitFloorPresses'); frame(undefined, CLOSED_END); ctx.draw(); };
   // The board as last shown, to follow it when an edit grows it out of view.
   let shown: (Framed & { job: string }) | undefined;
   const follow = () => {
@@ -83,7 +83,7 @@ export function setupToolbar(ctx: Ctx, root: ParentNode, count: (key: PlaytestCo
     },
     resize() {
       if (pendingFit?.camera === view.camera && svg.clientWidth && svg.clientHeight) {
-        frame(pendingFit.from); ctx.draw();
+        frame(pendingFit.from, pendingFit.most); ctx.draw();
       }
     },
     point,

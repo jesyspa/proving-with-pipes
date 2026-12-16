@@ -1,5 +1,5 @@
 // Cameras that frame the board or a place in it.
-import { CLOSED_END, fit } from '../camera.ts';
+import { fit } from '../camera.ts';
 import type { Camera } from '../camera.ts';
 import type { Pt, Rect } from '../board.ts';
 import type { Scene } from './scene.ts';
@@ -11,6 +11,7 @@ export interface SceneLanding {
   insets: { left: number; top: number; right: number; bottom: number };
 }
 export const FIT_EDGE = 8;
+export const OPENING_SCALE = 1; // CSS pixels per board unit.
 
 export const visibleFloor = (root: Scene['nodes'][number]): Rect => (root.banded && root.floor) || root;
 export const sameFloor = (a: Rect, b: Rect) => Math.abs(a.w - b.w) < 0.1 && Math.abs(a.h - b.h) < 0.1;
@@ -27,11 +28,11 @@ export function floorBounds(scene: Scene): Rect {
 }
 
 // A scene handoff keeps the floor where it was, if it fits.
-export function floorCamera(scene: Scene, w: number, h: number, from?: BoardPose): Camera {
+export function floorCamera(scene: Scene, w: number, h: number, from?: BoardPose, most = OPENING_SCALE): Camera {
   const b = floorBounds(scene), floor = visibleFloor(scene.nodes[0]);
   const m = 24, edge = FIT_EDGE;
   if (from && sameFloor(floor, from.floor) && w > 2 * edge && h > 2 * edge) {
-    const scale = Math.min(from.scale, (w - 2 * edge) / b.w, (h - 2 * edge) / b.h);
+    const scale = Math.min(most, from.scale, (w - 2 * edge) / b.w, (h - 2 * edge) / b.h);
     const origin = (center: number, aim: number, start: number, size: number, room: number) => {
       const min = start + size - (room - edge) / scale, max = start - edge / scale;
       return Math.max(min, Math.min(max, center - aim / scale));
@@ -41,9 +42,9 @@ export function floorCamera(scene: Scene, w: number, h: number, from?: BoardPose
       y: origin(floor.y + floor.h / 2, from.center.y, b.y, b.h, h),
     };
   }
-  const fitted = (margin: number) => fit(b.w + 2 * margin, b.h + 2 * margin, w, h, CLOSED_END).scale;
+  const fitted = (margin: number) => fit(b.w + 2 * margin, b.h + 2 * margin, w, h, most).scale;
   // Margin gives way before tags shrink below their own size.
-  const scale = Math.max(fitted(m), Math.min(1, fitted(edge)));
+  const scale = Math.max(fitted(m), Math.min(OPENING_SCALE, fitted(edge)));
   return { scale, x: b.x + (b.w - w / scale) / 2, y: b.y + (b.h - h / scale) / 2 };
 }
 

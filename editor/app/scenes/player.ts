@@ -2,6 +2,7 @@
 import type { Scene } from '../../../campaign/schema.mjs';
 import type { Shift } from '../../level.ts';
 import type { Rect } from '../board.ts';
+import { OPENING_SCALE } from '../canvas/framing.ts';
 import type { BoardPose, SceneLanding } from '../canvas/framing.ts';
 import type { Palette } from '../canvas/theme.ts';
 import { esc } from '../canvas/render.ts';
@@ -38,6 +39,10 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
       const note = plain(subject?.callout ?? '');
       const accessible = note ? `role="img" aria-label="${esc(note)}"` : 'aria-hidden="true"';
       stage.insertAdjacentHTML('beforeend', `<svg class="scene-board" ${accessible} viewBox="${placed.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup}${drawing.animation}${drawing.callout}</svg>`);
+      // Let the stage shrink the SVG, but not enlarge its viewBox past opening scale.
+      const svg = stage.querySelector('svg')!;
+      svg.style.maxWidth = `${svg.viewBox.baseVal.width * OPENING_SCALE}px`;
+      svg.style.maxHeight = `${svg.viewBox.baseVal.height * OPENING_SCALE}px`;
     }
     // Every caption of the scene takes the same place, the current one shown,
     // so the caption area is the height of the longest and the board keeps its scale.

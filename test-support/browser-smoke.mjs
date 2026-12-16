@@ -11,7 +11,9 @@ import { walkthrough } from '../editor/e2e/walkthrough.mjs';
 const level = { id: 'connect', title: 'Connect', kind: 'theorem', statement: '(p : True) : True',
   intro: 'One pipe joins the ports.', solution: 'p',
   allows: { constants: [], match: false, self: false, blueprint: false, build: false, lambda: false } };
-const chapter = { id: 'smoke', title: 'Smoke', intro: 'A test board.', layers: false, levels: [level] };
+const chapter = { id: 'smoke', title: 'Smoke', intro: 'A test board.', layers: false, levels: [level], scenes: [
+  { id: 'intro', before: level.id, beats: [{ id: 'pipe', text: 'Follow the pipe.', board: { statement: level.statement, term: level.solution } }] },
+] };
 const feedbackText = 'Browser smoke feedback';
 
 async function center(locator) {
@@ -28,6 +30,19 @@ async function play(page, origin) {
   await page.locator('#privacy-dismiss').press('Enter');
   await button('Campaign').press('Enter');
   await button('Start').press('Enter');
+  const scene = page.locator('#scene[open] .scene-board');
+  const scale = () => scene.evaluate(svg => svg.getScreenCTM().a);
+  const small = page.viewportSize();
+  await scene.waitFor();
+  assert.ok(await scale() < 1, 'a scene shrinks to fit a small frame');
+  await page.setViewportSize({ width: 1800, height: 1100 });
+  assert.ok(Math.abs(await scale() - 1) < 1e-6, 'a scene stays at 1 CSS px per unit in a large frame');
+  await page.setViewportSize(small);
+  const before = await scale();
+  await page.locator('#scene [data-step="next"]').click();
+  await page.locator('#level-intro.shown').waitFor({ state: 'attached' });
+  assert.ok(Math.abs(await page.evaluate(() => window.__next.view.camera.scale) - before) < 1e-6,
+    'the level keeps the scene scale on the same floor');
   await page.locator('html[data-solved="false"]').waitFor({ state: 'attached' });
   const [from, to] = await Promise.all([
     center(page.locator('#board [data-outlet*="|port:"] circle')),

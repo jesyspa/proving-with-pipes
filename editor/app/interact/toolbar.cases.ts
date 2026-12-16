@@ -14,6 +14,22 @@ function board(clientWidth: number, clientHeight: number, clear = { left: 0, rig
   return { toolbar: setupToolbar(ctx, el, () => {}, () => clear), svg, view, scene: ctx.game.scene };
 }
 
+test('opening fits smaller frames but never magnifies a board to fill a large frame', () => {
+  const { toolbar, svg, view } = board(1600, 1000);
+  toolbar.frame();
+  assert.equal(view.camera.scale, 1);
+  assert.deepEqual(toScreen(view.camera, 310, 220), { x: 800, y: 500 });
+  toolbar.fit();
+  assert.ok(view.camera.scale > 1, 'manual Fit can still enlarge the board');
+
+  svg.clientWidth = 400;
+  svg.clientHeight = 600;
+  toolbar.frame();
+  assert.ok(view.camera.scale < 1);
+  const right = toScreen(view.camera, 610, 220).x;
+  assert.ok(right > 380 && right < 400, 'the board uses the narrow frame without clipping');
+});
+
 test('changing the viewport does not reframe a fitted board', () => {
   const { toolbar, svg, view } = board(820, 600);
   toolbar.frame();
@@ -41,16 +57,20 @@ test('a fit made without a measurable SVG completes once when it is visible', ()
 
 test('a scene handoff keeps the floor in place, moving or shrinking it only to clear the panels', () => {
   const { toolbar, svg, view } = board(1000, 800, { left: 60, right: 80, top: 50, bottom: 20 });
-  const pose = { floor: { x: 0, y: 0, w: 600, h: 400 }, center: { x: 550, y: 440 }, scale: 1.25 };
+  const pose = { floor: { x: 0, y: 0, w: 600, h: 400 }, center: { x: 550, y: 440 }, scale: 1 };
   const center = () => toScreen(view.camera, 310, 220);
   toolbar.frame(pose);
   assert.equal(view.camera.scale, pose.scale);
   assert.deepEqual(center(), { x: 530, y: 400 }); // SVG has a screen offset.
 
-  toolbar.frame({ ...pose, center: { ...pose.center, x: 650 } });
+  toolbar.frame({ ...pose, center: { ...pose.center, x: 750 } });
   assert.equal(view.camera.scale, pose.scale);
   assert.equal(center().y, 400);
   assert.equal(toScreen(view.camera, 610, 220).x, 912); // Right panel's clearance.
+
+  toolbar.frame({ ...pose, scale: 0.8 });
+  assert.equal(view.camera.scale, 0.8);
+  assert.deepEqual(center(), { x: 530, y: 400 });
 
   svg.clientWidth = 740;
   toolbar.frame(pose);

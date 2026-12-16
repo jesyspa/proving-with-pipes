@@ -89,7 +89,7 @@ Follow these when changing how the board looks or responds to the player.
 - Show a Build’s set number of argument ports before its function is piped, at least one, so the player can pipe arguments first.
 - The player sees several layers at once, within a range they choose. Layers above the range fade, layers below darken, and the board stays in place when the range changes.
 - Zooming out removes detail smoothly: at a middle zoom an ordinary block shows its input and output types, and further out only its output.
-- A level opens on a view scaled to the level: a small board fills the screen at a readable size, and a large one may start zoomed out, because players zoom and pan around large boards. When a scene ends on the same size floor as the level, leave room for the incoming controls in the scene and keep the floor in place at the cut. Fit a different floor as if the level opened directly.
+- Fit scenes and opening level views at no more than one CSS pixel per board unit, so extra screen space does not make blocks bulky beside the panel text. Zoom out further when the board needs more room; let the player zoom in manually. When a scene ends on the same size floor as the level, leave room for the incoming controls in the scene and keep the floor in place at the cut. Fit a different floor as if the level opened directly.
 - Keep type information whole: inference fills in only what was unknown.
 - The board uses few text sizes. Blocks on layer 1 and above are drawn smaller on purpose, and their text shrinks with them.
 
