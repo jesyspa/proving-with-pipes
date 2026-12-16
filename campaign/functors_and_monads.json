@@ -249,7 +249,7 @@
       "beats": [
         {
           "id": "twice",
-          "text": "Both steps start from 3. Doubling gives the number 6 and needs `some` to put it in an option; stepping back gives `some 2` directly.",
+          "text": "Both sides of the output pair need an option, but the Builds give different types of result. At 3, doubling gives 6 and needs “some”, while stepping back already gives `some 2`.",
           "board": {
             "statement": "(n : Nat) (double : Nat → Nat) (back : Nat → Option Nat) : Option Nat × Option Nat",
             "term": "Prod.mk (Option.some (double n)) (back n)",
@@ -288,7 +288,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "This step gives a number and its predecessor if there is one, and no results at 0. For the inputs 2 and 0, the Builds give `[2, 1]` and `[]`.",
+          "text": "Each Build can give a whole list, but the output needs one list of all the results. At 2 and 0, the Builds give `[2, 1]` and `[]`, so “join” has nothing to add after `[2, 1]`.",
           "board": {
             "statement": "(a b : Nat) (f : Nat → List Nat) : List Nat",
             "term": "List.append (f a) (f b)",
@@ -336,7 +336,7 @@
         },
         {
           "id": "b2",
-          "text": "Each input can make a whole group. If the step also has a list to work through, one input can make a group of pairs."
+          "text": "To get every pair from two lists, the step can pair one value from the first list with every value in the second. That gives one group of pairs per value in the first list, ready to join."
         }
       ]
     },
@@ -347,7 +347,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Numbering a list from 4 means giving the first value 4 and leaving 5 for the next. A `State Nat` holds a function that can report a number and pass on a count.",
+          "text": "Numbering a list from 4 means giving the first value 4 and passing 5 to the next step. A `State Nat` holds a function that takes a count and gives both a number and the next count.",
           "board": {
             "statement": "(s : State Nat) (n : Nat) : Nat × Nat",
             "term": "State.run s n",
@@ -357,8 +357,8 @@
         },
         {
           "id": "b2",
-          "text": "The `run` block takes the starting count. In the result `(4, 5)`, 4 is the reading and 5 is the count that belongs to the next step.",
-          "subject": { "at": "output", "callout": "(reading, next count)" }
+          "text": "Given the starting count 4, “run” gives the pair `(4, 5)`: the number for the first value and the count for the next step.",
+          "subject": { "at": "output", "callout": "(result, next count)" }
         }
       ]
     },
@@ -369,7 +369,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Starting from 3, the first run gives a reading of 6 and a new count of 4. The next step adds the reading to the new count and doubles the count, giving `(10, 8)`.",
+          "text": "Starting from 3, the first run gives `(6, 4)`. The result, 6, goes to the Build that makes the next `State`.",
           "board": {
             "statement": "(first : State Nat) (f : Nat → State Nat) (n : Nat) : Nat × Nat",
             "term": "State.run (pass_count _ _ first f) n",
@@ -383,8 +383,12 @@
         },
         {
           "id": "b2",
-          "text": "If the next run got the original count, 3, it would give `(9, 6)` instead. The reading picks the next step; the count tells it where to start.",
-          "subject": { "at": "output", "callout": "(reading, final count)" }
+          "text": "The count, 4, starts the next run, which gives `(10, 8)`: 6 plus 4 as the result, and twice 4 as the new count.",
+          "subject": { "at": "output", "callout": "(result, final count)" }
+        },
+        {
+          "id": "original_count",
+          "text": "Starting that second run from the old count of 3 instead would give `(9, 6)`."
         }
       ]
     },
@@ -405,7 +409,7 @@
         },
         {
           "id": "b2",
-          "text": "With lists, every value can open up more results. Here 0 contributes nothing, but 3 still contributes `[3, 2]`.",
+          "text": "An empty list also skips the next step, but a list with values runs it once per value. Here the step on 0 gives nothing, while the step on 3 adds `[3, 2]`.",
           "board": {
             "statement": "(xs : List Nat) (f : Nat → List Nat) : List Nat",
             "term": "for_each _ _ xs f",
@@ -437,8 +441,12 @@
           }
         },
         {
+          "id": "pass_value",
+          "text": "A chain also needs a way to pass a value on without running another step. Option uses “some”, List uses a one-value list, and State returns the value without changing the count."
+        },
+        {
           "id": "b4",
-          "text": "Option, List and State are monads: each has a way to chain steps with Bind and a way to return a plain value. Option puts it in `some`, List puts it in a one-entry list, and State reports it without changing the count."
+          "text": "Option, List and State are called monads because each can pass a value on this way and chain steps with Bind."
         }
       ]
     }

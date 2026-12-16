@@ -121,7 +121,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The arrows on a belt are numbered `0`, `1`, `2`, and so on. Here `Q 2` means “arrow 2 is red”, and `Q 3` would mean “arrow 3 is red”.",
+          "text": "Each arrow in this example has a number. The proof at `h` is of `Q 2`, which means “arrow 2 is red”.",
           "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : Q 2", "term": "h" },
           "subject": { "at": "h", "callout": "A proof that arrow 2 is red" }
         },
@@ -142,7 +142,7 @@
         },
         {
           "id": "pi",
-          "text": "On {canvasLevel:1}, the Build sends `Q n` to the bottom of the `Π` (pi) zone. The pipe on its right carries the whole proposition `∀ n, Q n` to the output’s type port."
+          "text": "The output’s type must cover every number, not just one `n`. On {canvasLevel:1}, the `Π` (pi) zone takes `Q n` at the bottom and sends the whole proposition `∀ n, Q n` out to the right."
         },
         {
           "id": "blueprint",
@@ -184,7 +184,7 @@
         },
         {
           "id": "b2",
-          "text": "One blueprint can cover all the arrows. Inside, the “left” block needs a proof of “red” to give a proof of “red or blue”.",
+          "text": "Inside the blueprint for all arrows, the “left” block can turn a proof that arrow `n` is red into a proof that it’s red or blue.",
           "board": {
             "statement": "(Q B : Nat → Prop) (h : ∀ n, Q n) : ∀ n, Q n ∨ B n",
             "term": "fun n => Or.inl (h _)",
@@ -194,7 +194,7 @@
         },
         {
           "id": "b3",
-          "text": "The report at the top works for every arrow. Inside the blueprint we need a proof about the particular arrow numbered `n`, whatever number that turns out to be."
+          "text": "The input proof works for every arrow, so the Build inside the blueprint can use it at the particular number `n` that comes in."
         }
       ],
       "title": "All the arrows"
@@ -206,7 +206,7 @@
       "beats": [
         {
           "id": "b4",
-          "text": "What if the proof is about a value rather than a number? Here `x` is the value itself, and its type is called `α`.",
+          "text": "A proposition can be about a shape as well as a number. Here `x` is the value the proof is about, and `α` is its type.",
           "board": { "upper": true, "statement": "(α : Type) (P : α → Prop) (x : α) (h : P x) : P x", "term": "h" },
           "subject": { "at": "x" }
         },
@@ -217,12 +217,12 @@
         },
         {
           "id": "rule",
-          "text": "The shipping department needs a different report: `Q x` says part `x` can ship. A rule for every part turns the inspection report for that part into permission to ship it.",
+          "text": "Now the output needs a proof of `Q x` for every value. The rule `∀ x, P x → Q x` turns a proof of `P x` into one of `Q x` for the same value `x`.",
           "board": {
             "statement": "(α : Type) (P Q : α → Prop) (h : ∀ x, P x → Q x) (hp : ∀ x, P x) : ∀ x, Q x",
             "term": "_"
           },
-          "subject": { "at": "h", "callout": "For each part, a rule about that part" }
+          "subject": { "at": "h", "callout": "A rule about the same value" }
         }
       ]
     },
@@ -239,11 +239,11 @@
         },
         {
           "id": "b2",
-          "text": "The blueprint on {canvasLevel:1} gives a function that takes `n` and returns `Q n`. The `Exists` block takes that function and makes the proposition `∃ n, Q n`."
+          "text": "The output’s type asks about some number, without choosing one. On {canvasLevel:1}, the `Exists` block takes the blueprint from `n` to `Q n` and makes the proposition `∃ n, Q n`."
         },
         {
           "id": "proof",
-          "text": "The “witness” block proves it by pairing the number `2` with a proof of `Q 2`. A proof about a different arrow wouldn’t fit.",
+          "text": "To prove that proposition on the bottom layer, “witness” pairs the number `2` with the proof of `Q 2`. A proof about a different number wouldn’t fit.",
           "subject": { "at": "h", "callout": "A proof about the chosen number" }
         },
         {
@@ -272,22 +272,21 @@
         },
         {
           "id": "paint",
-          "text": "Can we prove `Q`? Here `Q` is a proposition that mentions no number.",
+          "text": "The number from Match can still help if the goal is a proposition that doesn’t depend on which number it is. This output asks for such a proposition, `Q`.",
           "board": {
             "statement": "(P : Nat → Prop) (Q : Prop) (h : ∃ n, P n) (f : ∀ n, P n → Q) : Q",
             "term": "match h with | Exists.intro w k => _"
           },
-          "subject": { "at": "output", "callout": "Can we prove Q?" }
+          "subject": { "at": "output", "callout": "Q names no particular arrow" }
         },
         {
           "id": "paint_rule",
-          "text": "This rule says that for any number `n`, a proof of `P n` gives a proof of `Q`.",
+          "text": "The rule `∀ n, P n → Q` gives a proof of that same `Q` from a proof of `P n`, for any number `n`.",
           "subject": { "at": "f" }
         },
         {
           "id": "any_arrow",
-          "text": "The rule works even when we don’t know which arrow was red. It needs a number and a proof about that number, just what the Match gives us.",
-          "subject": { "at": "f", "callout": "The same result for every arrow" }
+          "text": "The Match gives just what the rule needs: a number and a proof that the arrow with that number is red."
         }
       ]
     }

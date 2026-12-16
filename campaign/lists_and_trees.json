@@ -241,25 +241,25 @@
         },
         {
           "id": "b4",
-          "text": "A “cons” puts one value in front of a list. Here it puts 5 in front of `[]` to make `[5]`.",
+          "text": "To make a list with one number, “cons” starts with the empty list and puts 5 in front of it, giving `[5]`.",
           "board": {
             "statement": "(n : Nat) (rest : List Nat) : List Nat",
             "term": "List.cons n rest",
             "values": { "n": "5", "rest": "List.nil" },
             "play": "run"
           },
-          "subject": { "at": "rest", "callout": "The list coming in" }
+          "subject": { "at": "rest", "callout": "The empty list" }
         },
         {
           "id": "b2",
-          "text": "The same “cons” can take a list that already has something in it. With 3 and `[5]` at its inputs, it gives `[3, 5]`.",
+          "text": "The list at the “cons” input can already hold a number: putting 3 in front of `[5]` gives `[3, 5]`.",
           "board": {
             "statement": "(n : Nat) (rest : List Nat) : List Nat",
             "term": "List.cons n rest",
             "values": { "n": "3", "rest": "List.cons 5 List.nil" },
             "play": "run"
           },
-          "subject": { "at": "rest", "callout": "The list coming in" }
+          "subject": { "at": "rest", "callout": "The list to extend" }
         }
       ]
     },
@@ -300,7 +300,7 @@
         },
         {
           "id": "b2",
-          "text": "A `Tree Nat` holds numbers. A “leaf” has no number, so two leaves and the number 6 make a branch with just one number in it.",
+          "text": "To make a `Tree Nat` that holds only 6, the “branch” block still needs a tree on each side. Each side can be a “leaf”, a tree that holds no numbers.",
           "board": {
             "statement": "(left : Tree Nat) (n : Nat) (right : Tree Nat) : Tree Nat",
             "term": "Tree.node left n right",
@@ -332,7 +332,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A Match opens a tree one branch at a time. Here the branch case sends out 4, the number at the top, and leaves the two smaller trees unopened.",
+          "text": "The input carries a whole tree, but the output needs just the number at the top. The Match gives 4 its own port in the branch case without opening either smaller tree.",
           "board": {
             "statement": "(d : Nat) (t : Tree Nat) : Nat",
             "term": "match t with\n  | Tree.leaf => d\n  | Tree.node l x r => x",
@@ -345,7 +345,7 @@
         },
         {
           "id": "b2",
-          "text": "A leaf has no number and no smaller trees. On this board the leaf case uses the spare number instead.",
+          "text": "A leaf has no number of its own, so the leaf case sends out the spare number, 0, instead.",
           "board": {
             "statement": "(d : Nat) (t : Tree Nat) : Nat",
             "term": "match t with\n  | Tree.leaf => d\n  | Tree.node l x r => x",

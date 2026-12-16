@@ -224,22 +224,22 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A sensor watches arrows go past. The words “the arrow is red” say something that could be true or false. That’s a proposition. On this board it’s called `Red`."
+          "text": "A proposition says something that could be true or false. On this board `Red` is the proposition “the arrow is red”."
         },
         {
           "id": "b2",
-          "text": "This time the sensor has seen a red arrow. The purple pipe carries a proof of `Red`, not the arrow itself. The proposition `Red` is the type of that proof.",
+          "text": "The purple pipe carries a proof that the arrow is red, not the arrow itself. The proposition `Red` is the type of that proof.",
           "board": { "statement": "(Red : Prop) (arrow : Red) : Red", "term": "arrow", "play": "deliver" }
         },
         {
           "id": "b3",
-          "text": "Is the lamp on? The output asks for a proof of `Lit`. The sensor’s proof of `Red` won’t fit there.",
+          "text": "The output asks for a proof of a different proposition, `Lit`, so a proof of `Red` won’t fit there.",
           "board": { "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit", "term": "lamp _" },
           "subject": { "at": "output" }
         },
         {
           "id": "b4",
-          "text": "`Red → Lit` reads “if the arrow is red, then the lamp is on”. A proof of this rule is a function: it takes a proof of `Red` and gives a proof of `Lit`. That’s why it fits the side of a Build.",
+          "text": "`Red → Lit` reads “if Red, then Lit”. Its proof fits the side of a Build because it’s a function that turns a proof of `Red` into the needed proof of `Lit`.",
           "board": { "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit", "term": "lamp _" },
           "subject": { "at": "lamp" }
         }
@@ -252,12 +252,12 @@
       "beats": [
         {
           "id": "test",
-          "text": "How can we test the lamp when the belt is empty? Holding the test button down should light the lamp whether or not an arrow comes past.",
+          "text": "The last board needed a proof of `Red` to get a proof of `Lit`. Can this board give a proof of `Lit` even without a proof about the arrow?",
           "board": { "statement": "(Lit : Prop) (test : True → Lit) : Lit", "term": "test _" }
         },
         {
           "id": "condition",
-          "text": "The test rule still needs a proof, but now it asks for `True`. Unlike “the arrow is red”, `True` always holds.",
+          "text": "The rule `True → Lit` takes a proof of `True` instead of `Red`. Unlike “the arrow is red”, `True` always holds.",
           "subject": { "at": "test", "callout": "A different condition" }
         },
         {
@@ -274,7 +274,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The lamp is back in normal use. An inspector wants to know that the arrow is red and the lamp is on. The sign `∧` means “and”, so the output says `Red ∧ Lit`.",
+          "text": "This output needs both proofs on one pipe. Its type is `Red ∧ Lit`, which reads “Red and Lit”.",
           "board": {
             "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
             "term": "And.intro arrow _"
@@ -299,7 +299,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The two proofs now arrive on one pipe. If we only want to know about the lamp, “second” gives us the proof of `Lit`.",
+          "text": "Now the input carries both proofs on one pipe, but the output needs only `Lit`. Since `Lit` is on the right of `Red ∧ Lit`, “second” gives that proof on its own.",
           "board": {
             "statement": "(Red Lit : Prop) (report : Red ∧ Lit) : Lit",
             "term": "And.right report",
@@ -308,7 +308,7 @@
         },
         {
           "id": "gate",
-          "text": "There’s a gate at the end of the belt. The next report says the lamp is lit and the gate is open. Now “first” gives us the proof of `Lit`.",
+          "text": "When the input carries a proof of `Lit ∧ Open` instead, `Lit` is on the left. This time “first” gives the proof of `Lit`.",
           "board": {
             "statement": "(Lit Open : Prop) (report : Lit ∧ Open) : Lit",
             "term": "And.left report",
@@ -324,7 +324,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A panel asks for a red arrow or a lit lamp: `Red ∨ Lit`. The sign `∨` means “or”. A proof of either side is enough, even if both signals are present.",
+          "text": "The output type `Red ∨ Lit` reads “Red or Lit”. Unlike with “and”, a proof of either side is enough, even if both propositions hold.",
           "board": { "statement": "(Red Lit : Prop) (arrow : Red) : Red ∨ Lit", "term": "Or.inl arrow" },
           "subject": { "at": "output" }
         },
@@ -335,14 +335,19 @@
         },
         {
           "id": "right",
-          "text": "If we know only that the lamp is lit, “right” works instead. The proof comes from the other side, but the output is the same.",
+          "text": "With a proof of `Lit` instead, “right” gives the same output type, `Red ∨ Lit`.",
           "board": { "statement": "(Red Lit : Prop) (light : Lit) : Red ∨ Lit", "term": "Or.inr light", "play": "run" }
         },
         {
           "id": "two_panels",
-          "text": "A second panel asks for a lit lamp or an open gate. The parentheses keep each panel’s condition together. The `∧` between them says the inspector wants both.",
+          "text": "The same proof of `Lit` fits on the right of `Red ∨ Lit` and on the left of `Lit ∨ Open`.",
           "board": { "statement": "(Red Lit Open : Prop) (lamp : Lit) : (Red ∨ Lit) ∧ (Lit ∨ Open)", "term": "_" },
-          "subject": { "at": "output", "callout": "One “or” for each panel" }
+          "subject": { "at": "lamp" }
+        },
+        {
+          "id": "both_goals",
+          "text": "The output needs a proof of each “or” on one pipe. The parentheses group the two propositions that `∧` joins.",
+          "subject": { "at": "output" }
         }
       ]
     },
@@ -353,7 +358,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Now the first panel sends us a proof of `Red ∨ Lit`. Which signal did it use? Unlike a proof of “and”, a proof of “or” carries just one of the two proofs.",
+          "text": "The input now carries a proof of `Red ∨ Lit`. Unlike a proof of “and”, that proof carries just one of the two proofs, and the type alone doesn’t tell us which.",
           "board": {
             "statement": "(Red Lit Open : Prop) (signal : Red ∨ Lit) (sensor : Red → Open) (lamp : Lit → Open) : Open",
             "term": "match signal with | Or.inl a => _ | Or.inr b => _"
@@ -394,12 +399,12 @@
         },
         {
           "id": "group",
-          "text": "The output `Red → Lit ∧ Open` groups as `Red → (Lit ∧ Open)`. The whole “and” is the result. If we’re given a proof of `Red`, we owe both reports.",
+          "text": "The output type `Red → Lit ∧ Open` groups as `Red → (Lit ∧ Open)`, so the whole “and” is the result.",
           "subject": { "at": "output", "callout": "If Red, then both Lit and Open" }
         },
         {
           "id": "function",
-          "text": "A proof of an “if” is a function from one proof to another. In “Red arrow” we used one in a Build. Here we make one, so the proof of `Red` comes in at the blueprint’s input.",
+          "text": "To make an “if” proof instead of using one, the board uses a blueprint. Its input stands for the proof of `Red` the function will receive later.",
           "board": {
             "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
             "term": "fun arrow => And.intro _ (gate _)"
@@ -429,7 +434,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "This gate needs two signals. Its rule `Red → Lit → Open` means `Red → (Lit → Open)`. After the first Build gets a proof of `Red`, what comes out is still a function.",
+          "text": "The rule `Red → Lit → Open` groups as `Red → (Lit → Open)`. The first Build takes a proof of `Red` and gives a function that still needs a proof of `Lit`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "let k := gate arrow; k lamp",
@@ -439,7 +444,7 @@
         },
         {
           "id": "b3",
-          "text": "The remaining rule is `Lit → Open`. The second Build gives it the proof about the lamp. Only now do we have a proof of `Open`.",
+          "text": "The second Build supplies the proof of `Lit` to that remaining function and gets a proof of `Open`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "let k := gate arrow; k lamp",
@@ -458,11 +463,15 @@
         },
         {
           "id": "b1",
-          "text": "What if both proofs arrive on one pipe? `Red ∧ Lit → Open` means `(Red ∧ Lit) → Open`. A Match on “and” opens the pair in one case, so we get both proofs together.",
+          "text": "What if both proofs arrive on one pipe? The new goal `Red ∧ Lit → Open` groups as `(Red ∧ Lit) → Open`, so the blueprint takes one proof of “and”.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) : Red ∧ Lit → Open",
             "term": "fun x => match x with | And.intro a b => _"
           }
+        },
+        {
+          "id": "unpack",
+          "text": "A Match on that proof has one case, with both proofs on separate ports for the rule."
         }
       ]
     },
@@ -473,7 +482,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A report says the lamp is off. The board writes this as `Lit → False`: a proof that the lamp is on would lead to a contradiction.",
+          "text": "How can a proof show that `Lit` doesn’t hold? The rule `Lit → False` says that a proof of `Lit` would lead to a contradiction.",
           "board": {
             "statement": "(Lit : Prop) (on : Lit) (off : Lit → False) : False",
             "term": "off _",
@@ -501,12 +510,12 @@
       "beats": [
         {
           "id": "lamp",
-          "text": "When the lamp is lit, a report that it’s off would lead to `False`. Nothing about this Build depends on the report being about a lamp.",
+          "text": "This Build gets `False` by applying a proof of `¬Lit` to a proof of `Lit`.",
           "board": { "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False", "term": "off on", "play": "run" }
         },
         {
           "id": "p",
-          "text": "The letter `p` can stand for any proposition. Whether `p` means “the lamp is lit” or “the gate is open”, a proof of `p` clashes with a proof of `¬p`.",
+          "text": "The same Build works when `p` stands for any proposition: a proof of `p` and a proof of `¬p` give `False`.",
           "board": { "statement": "(p : Prop) (yes : p) (no : ¬p) : False", "term": "no yes", "play": "run" }
         },
         {
@@ -522,7 +531,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "Could a Match on a Bool prove the lamp is lit? A Bool can be made two ways. Both cases need a proof of `Lit`, and neither case gives us one.",
+          "text": "A Match on a `Bool` has two cases, but neither gives the proof of `Lit` that the output needs.",
           "board": {
             "statement": "(Lit : Prop) (x : Bool) : Lit",
             "term": "match x with | Bool.false => _ | Bool.true => _"
@@ -542,13 +551,13 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Does a lit lamp mean the arrow is red? Not necessarily. The first rule only says that a red arrow lights the lamp. The test button could light it too.",
+          "text": "The rule `Red → Lit` takes a proof of `Red`, so it can’t use the proof of `Lit` to give the output a proof of `Red`.",
           "board": { "statement": "(Red Lit : Prop) (sensor : Red → Lit) (lamp : Lit) : Red", "term": "_" },
           "subject": { "at": "sensor" }
         },
         {
           "id": "b2",
-          "text": "A new sensor guarantees the reverse as well. `Red ↔ Lit` reads “the arrow is red if and only if the lamp is lit”. The “both ways” block needs a rule in each direction.",
+          "text": "With rules in both directions, the “both ways” block gives a proof of `Red ↔ Lit`. This reads “Red if and only if Lit”.",
           "board": {
             "statement": "(Red Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit",
             "term": "Iff.intro _ _"
@@ -572,7 +581,7 @@
         },
         {
           "id": "back",
-          "text": "“backwards” uses the very same rule. This time we know the lamp is lit, so we can tell the arrow is red. What can we tell when the lamp is off?",
+          "text": "“backwards” uses that same rule in the other direction, giving a proof of `Red` from a proof of `Lit`.",
           "board": {
             "statement": "(Red Lit : Prop) (rule : Red ↔ Lit) (lamp : Lit) : Red",
             "term": "Iff.mpr rule lamp",
