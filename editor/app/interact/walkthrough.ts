@@ -16,7 +16,7 @@ const steps = {
   hotkeys: ['Hotkeys', 'Use a number key to pick a block from the bar. Drag blocks onto the bar to change its slots.', '#hotbar'],
   resize: ['Resize grip', 'Drag this corner to make more or less room. The edges work too.', '.resize-grip.shown'],
   edit: ['Edit input', 'Give the input a name that tells you what it carries. Double-click its port to edit it directly.', '#edit-input'],
-  blueprint: ['Make blueprint', 'Turn this part into a function you can pipe elsewhere. A Build can use the function to fill in its inputs.', '#blueprint[data-make]'],
+  blueprint: ['Make blueprint', 'Put this whole part on a pipe, so it can travel to another part of the board. A Build there takes it from the pipe and uses it as a block again.', '#blueprint[data-make]'],
   apply: ['Use function', 'Place a Build that is already piped to this function. Then pipe values into the Build’s other inputs.', '#build'],
   count: ['Build inputs', 'Use + to add another input, or × to remove the last unused one. With inputs left over, the Build sends out a function.', '[data-stepbuild]'],
   add: ['Add input', 'Use + on the zone to add an input. Its new port can feed more than one pipe.', '[data-addport]:not([aria-disabled])'],
