@@ -100,12 +100,70 @@ test('routing an off-column inlet keeps the rendered dock fixed across zooms', (
   for (const scale of [0.35, 0.75, 1, 2]) assert.deepEqual(dots(routed, scale), home);
 });
 
-test('a halo paints its pipe glow behind the pipe and its hit target', () => {
-  const { markup } = draw({ statement, term: apply }, 'n');
-  const wire = markup.match(/<g data-wire="[^"]*" class="[^"]*scene-halo[\s\S]*?<\/g>/)?.[0];
-  assert.ok(wire);
-  assert.match(wire, /class="wire-halo"[^>]*stroke="transparent"/);
-  assert.ok(wire.indexOf('class="wire-halo"') < wire.lastIndexOf('stroke="transparent"'));
+test('highlighted branches and their port share one glow behind the board marks', () => {
+  const { markup } = draw({ statement, term: 'Nat.add n (Nat.succ n)' }, 'n');
+  assert.deepEqual(haloKinds(markup), ['outlet', 'wire', 'wire']);
+  const halos = [...markup.matchAll(/filter="url\(#scene-subject-halo\)"/g)];
+  assert.equal(halos.length, 1);
+  const layer = markup.slice(markup.indexOf('data-halo-layer'), markup.indexOf('<g data-wire='));
+  assert.match(layer, /pointer-events="none"/);
+  assert.match(layer, /stroke="black"/);
+  assert.match(layer, /class="plug"/);
+  assert.doesNotMatch(layer, /data-(?:wire|outlet|socket)=/);
+  assert.equal((markup.match(/<feGaussianBlur\b/g) ?? []).length, 1);
+});
+
+test('a scene shows indexed rows with their items drawn as values', () => {
+  const [chapter] = shiftFixtures('indexed_data.json');
+  const board = chapter.chapter.scenes!.find(s => s.id === 'vec')!.beats[0].board!;
+  const { scene, root } = boardGeometry(chapter, 0, board);
+  const output = scene.wires.find(w => w.wire.to.node === root.id && w.wire.to.port.kind === 'result')!;
+  const { markup } = drawBoard(chapter, 0, board, PALETTES.light);
+  const badge = markup.split(`data-value="${output.wire.id}"`)[1];
+  assert.ok(badge);
+  const row = badge.split('<g data-value=')[0];
+  assert.equal((row.match(/role="img"/g) ?? []).length, 1);
+  assert.match(row, /<polygon\b/);
+  assert.match(row, /<rect x="2" y="2"/);
+  assert.deepEqual([...row.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(([, t]) => t.trim()), ['[', ',', ']']);
+});
+
+test('a scene shows the name of the earlier proof job it refers to', () => {
+  const [chapter] = shiftFixtures('induction_on_numbers.json');
+  const beat = chapter.chapter.scenes!.find(s => s.id === 'self_proof')!.beats[0];
+  const i = chapter.anchor('succ_add');
+  const { scene } = boardGeometry(chapter, i, beat.board!);
+  const congruence = scene.nodes.find(p => p.node.kind === 'const' && p.node.name === chapter.blockName(i, 'succ_congr'))!;
+  const { markup } = drawBoard(chapter, i, beat.board!, PALETTES.light);
+  assert.match(markup.split(`data-node="${congruence.id}"`)[1].split('</g>')[0], /<text\b/);
+});
+
+test('an open case shows its specialized proof goal before its result is wired', () => {
+  const board = { statement: '(n : Nat) : n = n', term: 'match n with\n| Nat.zero => _\n| Nat.succ k => _' };
+  const { scene } = boardGeometry(flat, 0, board);
+  const tags = scene.nodes.filter(v => v.kind === 'arm').map(v => ({ id: v.id, ...v.plugs.find(q => q.tag?.result)! }));
+  assert.equal(tags.length, 2);
+  assert.ok(tags.every(q => q.missing && !q.wired && q.type && !q.type.includes('?')));
+  const { markup } = draw(board);
+  const visible = tags.map(q => markup.split(`data-socket="${q.id}|result"`)[1].split('</g>')[0].match(/<text\b[^>]*>([^<]+)<\/text>/)?.[1]);
+  assert.ok(visible.every(Boolean));
+  assert.notEqual(visible[0], visible[1]);
+});
+
+test('a short output drop shows its example without moving the pipe or covering the plugs', () => {
+  const board = { statement: '(n : Nat) : Nat × Nat', term: 'Prod.mk n (Nat.succ n)', values: { n: '4' } };
+  const { scene, root } = boardGeometry(flat, 0, board);
+  const wire = scene.wires.find(w => w.wire.to.node === root.id && w.wire.to.port.kind === 'result')!;
+  const { markup } = draw(board), bare = draw({ ...board, values: undefined }).markup;
+  const pipe = (svg: string) => svg.split(`data-wire="${wire.wire.id}"`)[1].split('</g>')[0];
+  assert.equal(pipe(markup), pipe(bare));
+  const badge = markup.split(`data-value="${wire.wire.id}"`)[1];
+  assert.ok(badge);
+  const [, y, h] = badge.match(/<rect[^>]* y="([\d.]+)"[^>]* height="([\d.]+)"/)!.map(Number);
+  const [a, b] = [wire.path[0], wire.path.at(-1)!];
+  const clearance = K.DOT_OUT + K.PLUG_R;
+  assert.equal(a.x, b.x);
+  assert.ok(y > a.y + clearance && y + h < b.y - clearance);
 });
 
 test('a halo on what feeds a Match leaves the Match and its arms without a halo', () => {

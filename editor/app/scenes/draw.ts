@@ -1,6 +1,7 @@
 // A scene board as static SVG, drawn by the game's renderer. No DOM here.
 import { zoneLabels } from '../../../campaign/container-implementations.mjs';
 import type { Beat, SceneBoard, Subject } from '../../../campaign/schema.mjs';
+import { blockLabel, isFloorConstant } from '../../../core/notation.ts';
 import { rootOf } from '../../graph.ts';
 import type { Shift } from '../../level.ts';
 import { blankPresentation } from '../board.ts';
@@ -137,7 +138,12 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   const report = result.machines.at(-1)!, { analysis } = report;
   const layers = assignLayers(machine, analysis);
   const parts = readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(shift.zones[i] ?? {}), shift.declaredNames(i));
-  if (!small) for (const part of parts.byId.values()) part.fullTags = true;
+  for (const part of parts.byId.values()) {
+    if (!small) part.fullTags = true;
+    // Worked examples refer to earlier jobs by name. Library theorem blocks
+    // still identify themselves by their output alone.
+    if (!part.title && part.node.kind === 'const' && isFloorConstant(part.node.name)) part.title = blockLabel(part.node.name);
+  }
   const ctx = context(parts, blankPresentation(), machine.wires, board.upper ? 1 : undefined);
   // A `small` board is a picture: its floor and its frame are no larger than asked.
   ctx.floor = small;
@@ -175,10 +181,10 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   // A statement block goes whole, or its outlet would peek in at the top.
   const nodes = board.upper ? scene.nodes : scene.nodes.filter((v) => v === root || v.y + v.h > floor.y);
   const visible = { ...scene, nodes, wires: board.upper ? scene.wires : framed };
-  let markup = renderScene(visible, 1, { P, selected: null, core: result.core, canResize: () => false });
   const blockName = (name: string) => shift.blockName(i, name);
   const picked = subject && resolveSubject(subject, machine, visible, frame, blockName);
-  if (picked) markup = classed(markup, 'scene-halo', picked.picked, kind => kind === 'wire' ? '' : ' filter="url(#scene-subject-halo)"');
+  let markup = renderScene(visible, 1, { P, selected: null, core: result.core, canResize: () => false, halo: picked?.picked });
+  if (picked) markup = classed(markup, 'scene-halo', picked.picked);
   const idle = new Set<string>();
   const values = board.values && wireValues(machine, report, result.core, exampleInputs(shift, i, board.statement, board.values), [], idle);
   const played = board.play ? overlay(board.play, scene, P, idle) : undefined;
@@ -188,7 +194,7 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   if (played?.folded.size) markup = classed(markup, 'scene-fold', (kind, id) => kind === 'wire' && played.folded.has(id));
   // A run brings the values with it; a still board has them all along.
   if (!played) markup += tags;
-  markup = `${picked ? subjectHalo(P) : ''}<clipPath id="scene-frame"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#scene-frame)">${markup}</g>`;
+  markup = `<clipPath id="scene-frame"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#scene-frame)">${markup}</g>`;
   let callout = '', calloutBox: Rect | undefined;
   if (subject?.callout && picked) {
     const { taken, runs } = valueRoom(visible, undefined, true);
@@ -249,12 +255,7 @@ function clipped(a: Rect, b: Rect): Rect[] {
 
 const contains = (a: Rect, b: Rect) => b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
 
-// An SVG filter also appears in still pictures rasterized outside a browser.
-const subjectHalo = (P: Palette) => `<style>.scene-halo > .wire-halo{stroke:${P.accent};opacity:.35}</style><filter id="scene-subject-halo" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">` +
-  `<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feFlood flood-color="${P.accent}"/><feComposite in2="blur" operator="in"/>` +
-  '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-
 // Adds a class to the picked elements the renderer drew, so nothing moves.
-const classed = (markup: string, name: string, picked: (kind: string, id: string) => boolean, attribute = (_kind: string) => '') => markup.replace(
+const classed = (markup: string, name: string, picked: (kind: string, id: string) => boolean) => markup.replace(
   /data-(node|socket|outlet|wire)="([^"]*)" class="([^"]*)"/g,
-  (all, kind, id, classes) => !picked(kind, id) ? all : `data-${kind}="${id}" class="${classes} ${name}"${attribute(kind)}`);
+  (all, kind, id, classes) => !picked(kind, id) ? all : `data-${kind}="${id}" class="${classes} ${name}"`);

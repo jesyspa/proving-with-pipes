@@ -137,7 +137,7 @@ export type Piece = { text: string } | { picture: Picture };
 export function pieces(value: string): Piece[] | undefined {
   // A function keeps its constants as words.
   if (value.includes('↦')) return undefined;
-  const tokens = value.match(/[()]|,|→|[^\s(),→]+|\s+/g) ?? [];
+  const tokens = value.match(/[()[\],→]|[^\s()[\],→]+|\s+/g) ?? [];
   const out: Piece[] = [];
   const text = (s: string) => {
     const last = out[out.length - 1];
@@ -145,9 +145,9 @@ export function pieces(value: string): Piece[] | undefined {
   };
   for (let at = 0; at < tokens.length;) {
     let found: { end: number; picture: Picture } | undefined;
-    if (/^[^\s(),→]/.test(tokens[at])) {
+    if (/^[^\s()[\],→]/.test(tokens[at])) {
       for (let end = tokens.length; end > at && !found; end--) {
-        const picture = /^[^\s(),→]/.test(tokens[end - 1]) || tokens[end - 1] === ')' ? parsePicture(tokens.slice(at, end).join('')) : undefined;
+        const picture = /^[^\s()[\],→]/.test(tokens[end - 1]) || tokens[end - 1] === ')' ? parsePicture(tokens.slice(at, end).join('')) : undefined;
         if (picture) found = { end, picture };
       }
     }
@@ -170,10 +170,15 @@ export const PAGE_INK: Ink = { outline: 'var(--ink)', metal: 'var(--paint-metal)
 // Page text with its pictures in place: each item of a list, such as `c = Color.red, s = Shape.arrow`,
 // that is a picture becomes one, and anything else is text.
 export function inlinePictures(text: string): string {
-  return text.split(/(, | → | = |\n)/).map((part, k) => {
-    const picture = k % 2 === 0 ? parsePicture(part) : undefined;
-    if (!picture) return escape(part);
+  const image = (picture: Picture) => {
     const { w, h, svg } = drawPicture(picture, PAGE_INK), said = escape(pictureWords(picture));
     return `<svg class="picture" role="img" aria-label="${said}" data-tip="${said}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${svg}</svg>`;
+  };
+  return text.split(/(\[[^\n]*\])/).map((row, i) => {
+    if (i % 2) return pieces(row)?.map(p => 'picture' in p ? image(p.picture) : escape(p.text)).join('') ?? escape(row);
+    return row.split(/(, | → | = |\n)/).map((part, k) => {
+      const picture = k % 2 === 0 ? parsePicture(part) : undefined;
+      return picture ? image(picture) : escape(part);
+    }).join('');
   }).join('');
 }

@@ -19,7 +19,11 @@ export function exampleInputs(shift: Shift, i: number, statement: string, exampl
   return new Map(Object.entries(example).map(([name, expression]) => {
     const { docks, body } = shift.boardTerms(i, statement, expression);
     if (!docks.some((d) => d.name === name)) throw new Error(`no input ${name}`);
-    return [name, earlierJobs(body, (job) => { const j = shift.index.get(job); return j !== undefined && j < i; })];
+    return [name, mapTerm(body, (t) => {
+      if (t.tag !== 'const') return t;
+      const j = shift.index.get(t.name);
+      return j !== undefined && j < i ? constant(floorConstant(t.name)) : t;
+    })];
   }));
 }
 
@@ -36,20 +40,34 @@ export const hidesExamples = (shift: Shift, i: number, statement: string): boole
 export const toolInputs = (shift: Shift, i: number, statement: string, expressions: string[]): Term[] =>
   expressions.map((expression) => shift.boardTerms(i, statement, expression).body);
 
-// An example may name an earlier job, which the checker declares as a board.
-function earlierJobs(term: Term, earlier: (name: string) => boolean): Term {
+function mapTerm(term: Term, map: (term: Term) => Term): Term {
   const go = (t: Term): Term => {
     switch (t.tag) {
-      case 'const': return earlier(t.name) ? constant(floorConstant(t.name)) : t;
-      case 'app': return { ...t, fn: go(t.fn), args: t.args.map(go) };
-      case 'lam': case 'pi': return { ...t, domain: go(t.domain), body: go(t.body) };
-      case 'match': return { ...t, scrutinee: go(t.scrutinee), indices: t.indices.map(go), motive: go(t.motive),
-        arms: t.arms.map((a) => ({ ...a, body: go(a.body) })) };
-      case 'self': return { ...t, args: t.args.map(go) };
-      default: return t;
+      case 'app': return map({ ...t, fn: go(t.fn), args: t.args.map(go) });
+      case 'lam': case 'pi': return map({ ...t, domain: go(t.domain), body: go(t.body) });
+      case 'match': return map({ ...t, scrutinee: go(t.scrutinee), indices: t.indices.map(go), motive: go(t.motive),
+        arms: t.arms.map((a) => ({ ...a, body: go(a.body) })) });
+      case 'self': return map({ ...t, args: t.args.map(go) });
+      default: return map(t);
     }
   };
   return go(term);
+}
+
+// Closed Vec values use the same bracketed rows as lists. Only the display
+// drops the length indices: the evaluated values and their types stay indexed.
+function valuePrinter(core: Core) {
+  const hooks = { ...coreHooks(core), dataNotation: true, boardNames: true };
+  return (value: Term) => show(mapTerm(value, (t) => {
+    if (t.tag !== 'app') return t;
+    const [head, args] = spine(t);
+    if (head.tag !== 'const') return t;
+    if (head.name === 'Vec.nil' && args.length === 1) return app(constant('List.nil'), args[0]);
+    if (head.name !== 'Vec.cons' || args.length !== 4) return t;
+    const [tail] = spine(args[3]);
+    return tail.tag === 'const' && (tail.name === 'List.nil' || tail.name === 'List.cons')
+      ? app(constant('List.cons'), args[0], args[2], args[3]) : t;
+  }), hooks);
 }
 
 // An example as the board writes it, for picking it.
@@ -58,12 +76,12 @@ export function exampleLabel(shift: Shift, i: number, statement: string, example
 }
 
 export function inputsLabel(shift: Shift, i: number, statement: string, inputs: Map<string, Term>, core: Core): string {
-  const hooks = { ...coreHooks(core), dataNotation: true, boardNames: true };
+  const print = valuePrinter(core);
   const shown = shownNames(statement, shift.level(i).showNames);
   // In the order of the job's inputs, as the board lays them out.
   const order = shift.boardTerms(i, statement, '_').docks.map((d) => d.name);
   return [...inputs].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
-    .map(([name, term]) => `${shown.has(name) ? `${name} = ` : ''}${show(term, hooks)}`).join(', ');
+    .map(([name, term]) => `${shown.has(name) ? `${name} = ` : ''}${print(term)}`).join(', ');
 }
 
 export const pickedExampleLabel = (shift: Shift, i: number, statement: string, row: Example, k: number, core: Core): string =>
@@ -79,13 +97,13 @@ export function readableRows(shift: Shift, i: number, statement: string, core: C
 // The job's examples with what each should give, where that is data.
 export function valueExamples(shift: Shift, i: number, core: Core, name: string) {
   const { statement, values = [] } = shift.level(i);
-  const hooks = { ...coreHooks(core), dataNotation: true, boardNames: true };
+  const print = valuePrinter(core);
   return readableRows(shift, i, statement, core).flatMap((k) => {
     const row = values[k], inputs = exampleInputs(shift, i, statement, row);
     const args = shift.boardTerms(i, statement, '_').docks.map((d) => inputs.get(d.name));
     if (args.some((a) => !a)) return [];
     const result = evaluate(core, app(constant(name), ...args as Term[]));
-    const input = pickedExampleLabel(shift, i, statement, row, k, core), expected = show(result, hooks);
+    const input = pickedExampleLabel(shift, i, statement, row, k, core), expected = print(result);
     return isData(core, result) && readable(expected) ? [{ input, expected, arrow: true }] : [];
   });
 }
@@ -185,13 +203,13 @@ export function wireValues(machine: Machine, { analysis, verdict, problems }: Ma
     return is;
   };
   const values = new Map<string, string>(); // by wire id, or `node|port` for an unwired input of the job or an arm
-  const hooks = { ...coreHooks(core), dataNotation: true, boardNames: true };
+  const print = valuePrinter(core);
   const carry = (key: string, term: Term | undefined, zone: () => NodeId | undefined) => {
     if (!term) return;
     try {
       const bound = within(zone());
       const value = bound && run(term, bound);
-      if (value && isData(core, value)) values.set(key, show(value, hooks));
+      if (value && isData(core, value)) values.set(key, print(value));
     } catch { /* An ill-typed wire has no value. */ }
   };
   for (const wire of machine.wires) {
@@ -222,7 +240,7 @@ export function wireValues(machine: Machine, { analysis, verdict, problems }: Ma
     try {
       const bound = within(root.id)!;
       const made = run(app(tool, ...fed), bound);
-      if (isData(core, made)) values.set(delivered.id, `${fed.map((t) => show(t, hooks)).join(', ')} → ${show(made, hooks)}`);
+      if (isData(core, made)) values.set(delivered.id, `${fed.map(print).join(', ')} → ${print(made)}`);
     } catch { /* An ill-typed function makes nothing. */ }
   }
   return values;

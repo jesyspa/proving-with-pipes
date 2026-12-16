@@ -41,6 +41,12 @@ test('pictures inside a pair, an order and a sum are drawn in place', () => {
   assert.deepEqual(shape('(paint red arrow, 3)'), ['"("', 'paint red arrow', '", 3)"']);
 });
 
+test('pictures in nested rows keep their grouping in example pickers', () => {
+  const html = inlinePictures('[[Shape.arrow], [], [(Shape.square, Color.red)]]');
+  assert.equal((html.match(/<svg\b/g) ?? []).length, 3);
+  assert.equal(html.replace(/<svg\b[\s\S]*?<\/svg>/g, '●'), '[[●], [], [(●, ●)]]');
+});
+
 test('values that look alike are told apart, and values that differ draw differently', () => {
   const same = (a: string, b: string) => sameDrawing(parsePicture(a)!, parsePicture(b)!, ink);
   const turns = (n: number) => Array.from({ length: n }, () => 'Shape.turn (').join('') + 'Shape.arrow' + ')'.repeat(n);

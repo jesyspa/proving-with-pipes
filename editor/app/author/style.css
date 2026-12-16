@@ -69,7 +69,6 @@ select { font: inherit; color: inherit; background: var(--panel); border: 1px so
 .scene-board .layer-below { opacity: .32; }
 .scene-board .flow { display: none; }
 /* Paint the pipe halo behind the pipe. */
-.scene-board .wire.scene-halo > .wire-halo { stroke: var(--accent, #1f6feb); opacity: .35; }
 #form.board { display: flex; flex-direction: column; padding: 6px; }
 #form.board iframe { flex: 1; border: 1px solid var(--line); }
 #form.board > p { margin: 0 0 6px; }

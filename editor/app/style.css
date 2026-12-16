@@ -462,8 +462,6 @@ dialog.scene[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto
   padding: max(16px, var(--landing-top, 0px)) max(16px, var(--landing-left, 0px), var(--landing-right, 0px)) 16px;
 }
 .scene-board { width: 100%; height: 100%; user-select: none; }
-/* Paint the pipe halo behind the pipe. */
-.scene-board .wire.scene-halo > .wire-halo { stroke: var(--accent); opacity: .35; }
 /* Each rule rests at the end of its animation, which is all reduced motion shows. */
 /* A wire lights only in its step, then goes back to rest. */
 .scene-lit { opacity: 0; animation: scene-flash var(--run) ease-in-out var(--delay); pointer-events: none; }

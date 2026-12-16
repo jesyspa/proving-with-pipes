@@ -53,6 +53,7 @@ export interface DrawOpts {
   canDivide?: boolean;
   values?: ReadonlyMap<string, string>; // see `wireValues`
   outcome?: Outcome; // marked under the job's output
+  halo?: (kind: 'node' | 'outlet' | 'socket' | 'wire', id: string) => boolean;
 }
 
 function zoneColors(P: Palette, v: Part): { fill: string; stroke: string } {
@@ -322,7 +323,7 @@ function drawWire(w: WireView, scene: Scene, o: DrawOpts, over?: number[][], tub
   const d = pathData(w.path, over);
   // A function runs in a hollow double line, a value in a solid one.
   const outer = w.info.tool ? width + 3 * unit : width;
-  let s = !shade ? `<path class="wire-halo" d="${d}" fill="none" stroke="transparent" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>` : '';
+  let s = '';
   if (sel && !shade) s += `<path d="${d}" fill="none" stroke="${P.select}" stroke-width="${outer + 5}" stroke-linejoin="round" opacity=".7"/>`;
   const paint = tube ?? d;
   if (paint) {
@@ -571,6 +572,8 @@ const covered = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x + a.w, b.x + b.w)
   * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 const VALUE_H = 20;
 const VALUE_GAP = 4;
+const COMPACT_VALUE_FONT = 11;
+const COMPACT_VALUE_H = 12;
 const aligned = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 // Coalesce straight leads, including the coincident points from aligned plugs.
@@ -689,7 +692,7 @@ function wireSpot(path: readonly Pt[], look: ValueLook, room: ReturnType<typeof 
       const at = level ? r.x : r.y, end = at + (level ? r.w : r.h);
       if (at - half - gap < hi && end + half + gap > lo) cuts.push([at - half - gap, end + half + gap]);
     };
-    for (const r of room.taken) cut(r, 3);
+    for (const r of room.taken) cut(r, look.compact ? 1 : 3);
     for (const r of room.tags) cut(r, VALUE_GAP + 2);
     for (const r of room.runs) if (!(r.source === source && r.level === level && r.lane !== undefined && aligned(r.lane, lane))) cut(r.box, VALUE_GAP + 1);
     const trySpan = (left: number, right: number) => {
@@ -722,7 +725,7 @@ const inkOf = (P: Palette): Ink => ({ ...(P.page === PALETTES.light.page ? INKS.
 
 // What a value tag holds and how much room it takes: its text, or its pictures
 // with the text that joins them. A tag is as tall as its tallest picture.
-interface ValueLook { w: number; h: number; value: string; parts?: { piece: Piece; w: number; h: number; svg: string }[] }
+interface ValueLook { w: number; h: number; value: string; compact?: boolean; parts?: { piece: Piece; w: number; h: number; svg: string }[] }
 function lookOf(value: string, P: Palette): ValueLook {
   const found = pieces(value);
   if (!found) return { w: Math.min(180, textW(value, K.NAME_FONT) + 12), h: VALUE_H, value };
@@ -740,10 +743,23 @@ function wireValueSpot(w: WireView, scene: Scene, value: string, P: Palette, roo
   // Wires from one outlet that share a run are one value there, tagged once.
   const source = sourceOf(w);
   if (room.marks.some(m => m.source === source && onPath(w.path, m.at))) return;
-  const look = lookOf(value, P);
+  let look = lookOf(value, P);
   const floor = room.floor;
-  const onFloor = floor && w.path.every(p => inside({ ...p, w: 0, h: 0 }, floor));
-  const spot = wireSpot(w.path, look, room, source, onFloor ? floor : undefined);
+  const fitsFloor = floor && w.path.every(p => inside({ ...p, w: 0, h: 0 }, floor)) ? floor : undefined;
+  let spot = wireSpot(w.path, look, room, source, fitsFloor);
+  // A short, straight pipe can still hold a one-line text badge with a thin
+  // rim. Don't squeeze pictures, clip a value, or tuck a badge into a bend.
+  if (!spot && !look.parts) {
+    const [run, next] = straightRuns(w.path);
+    if (run && !next && Math.abs(run.b.x - run.a.x) + Math.abs(run.b.y - run.a.y)
+      <= (run.level ? look.w : look.h) + 2 * (VALUE_GAP + 1)) {
+      const width = textW(value, COMPACT_VALUE_FONT) + 10;
+      if (width <= 180) {
+        look = { value, w: width, h: COMPACT_VALUE_H, compact: true };
+        spot = wireSpot(w.path, look, room, source, fitsFloor);
+      }
+    }
+  }
   if (!spot) return;
   room.tags.push(spot.box);
   room.marks.push({ source, at: spot.at });
@@ -786,18 +802,19 @@ export function landingValueBoxes(scene: Scene, values: ReadonlyMap<string, stri
 }
 
 function valueBox(key: string, box: Rect, look: ValueLook, stroke: string, P: Palette) {
-  const frame = rect(box, `rx="10" fill="${P.page}" stroke="${stroke}" stroke-width="2"`);
+  const frame = rect(box, `rx="${look.compact ? 6 : 10}" fill="${P.page}" stroke="${stroke}" stroke-width="${look.compact ? 1 : 2}"`);
   const said = look.parts && ` role="img" aria-label="${esc(valueWords(look.parts.map((p) => p.piece)))}"`;
   return `<g data-value="${esc(key)}"${said ?? ''}>${frame}${valueContent(box, look, P)}</g>`;
 }
 
 function valueContent(box: Rect, look: ValueLook, P: Palette) {
-  if (!look.parts) return label(look.value, box.x + box.w / 2, box.y + box.h / 2, box.w - 6, { size: K.NAME_FONT, fill: P.text, anchor: 'middle', weight: 750 });
+  if (!look.parts) return label(look.value, box.x + box.w / 2, box.y + box.h / 2, look.compact ? Infinity : box.w - 6,
+    { size: look.compact ? COMPACT_VALUE_FONT : K.NAME_FONT, fill: P.text, anchor: 'middle', weight: 750 });
   let x = box.x + (box.w - look.parts.reduce((sum, p) => sum + p.w, 0)) / 2;
   const row = look.parts.map(({ piece, w, h, svg }) => {
     const at = x;
     x += w;
-    return 'text' in piece ? label(piece.text, at + w / 2, box.y + box.h / 2, w, { size: K.NAME_FONT, fill: P.text, anchor: 'middle', weight: 750 })
+    return 'text' in piece ? label(piece.text, at + w / 2, box.y + box.h / 2, Infinity, { size: K.NAME_FONT, fill: P.text, anchor: 'middle', weight: 750 })
       : `<g transform="translate(${at} ${box.y + (box.h - h) / 2})">${svg}</g>`;
   }).join('');
   return `<g data-tip-passive="" data-tip="${esc(valueWords(look.parts.map((p) => p.piece)))}">${row}</g>`;
@@ -832,6 +849,7 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
   let zones = '', blocks = '', wires = '', plugs = '', grips = '', over = '', buttons = '';
   const insets = new Map<string, Inset>();
   const full = scene.full ?? scene, quiet = { ...o, selected: null };
+  let halo = '';
   // Small parts are drawn at their own size and scaled down.
   const own = new Map<Part, Part>(full.nodes.map(v => [v, ownSize(v)]));
   for (const part of full.nodes) {
@@ -844,9 +862,13 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
     const inset = !shade && signatureVisible && v.shape === 'block' && seen >= PRESET.open && o.core ? signatureInset(v, seen, o.core) : undefined;
     if (inset) insets.set(v.id, inset);
     // Under the wires, which cross it to reach what stands on it.
-    if (v.sheet) zones += obscured(at(drawSheet(v, opts)), partShade(scene, v));
+    const nodeHalo = (markup: string) => {
+      if (!shade && o.halo?.('node', v.id)) halo += scaledAbout(part, part.unit, markup);
+      return markup;
+    };
+    if (v.sheet) zones += obscured(at(nodeHalo(drawSheet(v, opts))), partShade(scene, v));
     if (v.shape === 'block') {
-      blocks += at(obscured(drawBlock(v, opts, !!inset, seen), partShade(scene, v)) + (inset ? drawInset(v, inset, o.P) : ''));
+      blocks += at(obscured(nodeHalo(drawBlock(v, opts, !!inset, seen)), partShade(scene, v)) + (inset ? drawInset(v, inset, o.P) : ''));
       const stepper = !shade && v.kind === 'const' ? o.canStepNumber?.(v.id) : undefined;
       if (stepper) plugs += at(stepButtons(v, o, stepper));
       if (!shade && v.kind === 'build') buttons += at(buildButtons(v, o, scene));
@@ -858,12 +880,12 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
         return { ...arm, ...pt(arm), w: arm.w / part.unit, h: arm.h / part.unit,
           chip: arm.chip && { ...arm.chip, ...pt(arm.chip), w: arm.chip.w / part.unit }, plugs: arm.plugs.map(q => ({ ...q, at: pt(q.at) })) };
       });
-      zones += at(obscured(drawZone(v, opts, false, scene.range, seen, 0, arms), partShade(scene, v)));
+      zones += at(obscured(nodeHalo(drawZone(v, opts, false, scene.range, seen, 0, arms)), partShade(scene, v)));
     }
     else {
       const hasAddPort = !shade && v.shape === 'zone' && (o.canAddPort?.(v.id) ?? false);
       const index = v.kind === 'arm' ? scene.ctx.children.get(v.holder!)?.indexOf(v.id) ?? 0 : 0;
-      zones += obscured(at(drawZone(v, opts, hasAddPort, shade ? full.range : scene.range, seen, index)), shade);
+      zones += obscured(at(nodeHalo(drawZone(v, opts, hasAddPort, shade ? full.range : scene.range, seen, index))), shade);
       if (hasAddPort) plugs += at(addPort(v, o));
     }
     if (!shade && v.kind !== 'arm' && !v.armless && (o.canResize?.(v.id) ?? true)) {
@@ -883,6 +905,7 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
     const draw = (q: Plug) => {
       const state = shadeOf(scene.range, q.layer);
       const markup = scaledAbout(part, part.unit, drawPlug(v, q, state ? quiet : o, inset));
+      if (!state && o.halo?.(q.outlet ? 'outlet' : 'socket', esc(`${v.id}|${q.key}`))) halo += markup;
       return obscured((q.unit ?? 1) * part.unit < 1 ? `<g class="context">${markup}</g>` : markup, state);
     };
     for (const q of v.plugs) if (q.pill) plugs += draw(q);
@@ -898,21 +921,40 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
     const b = plugOf(full.byId.get(to.node), 'socket', portKey(to.port))!;
     return JSON.stringify([from.node, a.key, w.info.carries, wireShade(scene, w), wireUnit(a, b)]);
   });
+  const haloWires = new Map<number, string>();
   for (const group of groups.values()) {
     if (group.length > 1 && o.selected?.kind === 'wire') {
       const id = o.selected.id;
       group.sort((a, b) => Number(b.wire.id === id) - Number(a.wire.id === id));
     }
     const tube = group.length > 1 ? group.map(w => pathData(w.path, crossings.get(w.wire.id))).join('') : undefined;
-    for (const [i, w] of group.entries()) wires += drawWire(w, scene, o, crossings.get(w.wire.id), i ? '' : tube);
+    for (const [i, w] of group.entries()) {
+      const over = crossings.get(w.wire.id);
+      wires += drawWire(w, scene, o, over, i ? '' : tube);
+      if (!wireShade(scene, w) && o.halo?.('wire', w.wire.id)) {
+        const width = wireWidth(w.info.carries) + (w.info.tool ? 3 : 0);
+        haloWires.set(width, (haloWires.get(width) ?? '') + pathData(w.path, over));
+      }
+    }
   }
+  for (const [width, path] of haloWires) halo += `<path d="${path}" fill="none" stroke="black" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const room = valueRoom(full, crossings);
   let values = o.values ? `<g class="zoom-detail" pointer-events="none">${portValueTags(scene, o.values, o.P, room)}</g>` : '';
   for (const w of full.wires) {
     const value = o.values?.get(w.wire.id);
     if (value !== undefined) values += `<g class="zoom-detail" pointer-events="none">${valueTag(w, scene, value, o.P, room)}</g>`;
   }
-  return `${!o.preview && full.nodes.some(v => v.sheet) ? grid(o.P) : ''}${zones}${wires}${blocks}${grips}${plugs}${over}${values}${buttons}${o.outcome ? outcomeTag(scene, o.outcome, o.P) : ''}${o.preview ? '' : inTheWay(scene, o.P)}`;
+  return `${!o.preview && full.nodes.some(v => v.sheet) ? grid(o.P) : ''}${zones}${haloLayer(halo, o.P)}${wires}${blocks}${grips}${plugs}${over}${values}${buttons}${o.outcome ? outcomeTag(scene, o.outcome, o.P) : ''}${o.preview ? '' : inTheWay(scene, o.P)}`;
+}
+
+// Blur the union once, then color it. Painting translucent glows separately
+// would make a shared trunk, or a pipe meeting its port, brighter at the join.
+function haloLayer(source: string, P: Palette) {
+  if (!source) return '';
+  return `<defs><filter id="scene-subject-halo" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">` +
+    '<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feComposite in="blur" in2="SourceAlpha" operator="out" result="edge"/>' +
+    `<feFlood flood-color="${P.accent}"/><feComposite in2="edge" operator="in"/></filter></defs>` +
+    `<g data-halo-layer="" aria-hidden="true" pointer-events="none" filter="url(#scene-subject-halo)">${source.replace(/ data-[\w-]+="[^"]*"/g, '')}</g>`;
 }
 
 // What `renderScene` and the board's labels draw differently across scales,
