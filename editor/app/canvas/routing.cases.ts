@@ -41,6 +41,21 @@ test('a wire can go around the end of a short perpendicular track in an empty gu
   assert.equal(path.at(-2)?.x, 50, 'enters the socket straight');
 });
 
+test('a forced crossing passes through the other pipe, not its end cap', () => {
+  const a = { at: { x: 0, y: 40 }, side: 'right' as const };
+  const b = { at: { x: 160, y: 40 }, side: 'left' as const };
+  const other = from(80, 40), width = wireWidth('data');
+  const tracks = remember([other.at, { x: 80, y: 220 }], width, other);
+  const ceiling = { box: { x: -40, y: 0, w: 240, h: 39 } };
+  const path = routeAround(a, b, width, [ceiling], tracks, { x: 0, y: 0, w: 160, h: 180 })!;
+  assert.deepEqual([path.at(0), path.at(-1)], [a.at, b.at]);
+  const crossings = segments(path).filter(([p, q]) => p.y === q.y && Math.min(p.x, q.x) <= 80 && Math.max(p.x, q.x) >= 80);
+  assert.equal(crossings.length, 1);
+  const [[p, q]] = crossings;
+  assert.ok(p.y > other.at.y + width && p.y < 220 - width);
+  assert.ok(Math.min(Math.abs(p.x - 80), Math.abs(q.x - 80)) > 6, 'leave room for the hop');
+});
+
 test('a descending wire crosses tracks rather than returning above its outlet', () => {
   const width = wireWidth('data');
   const tracks = [37, 42].flatMap(x => remember([{ x, y: 12 }, { x, y: 150 }], width, from(x, 12)));

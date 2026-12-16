@@ -19,7 +19,7 @@ import { drawPicture, INKS, pieces, valueWords } from './picture.ts';
 import type { Ink, Piece } from './picture.ts';
 import { PALETTES } from './theme.ts';
 import type { Palette } from './theme.ts';
-import { JOG, wireWidth } from './routing.ts';
+import { HOP, JOG, wireWidth } from './routing.ts';
 import { partShade, shadeOf, wireShade } from './visible.ts';
 import type { Range } from './visible.ts';
 
@@ -274,7 +274,6 @@ function wireColor(P: Palette, w: WireView) {
 }
 
 const FLOW_LIMIT = 40;
-const HOP = 6;
 // Where each wire's level runs cross another outlet's upright ones, by wire and
 // segment: it hops up over them, so that no crossing reads as a junction.
 export function hops(wires: readonly WireView[]): Map<string, number[][]> {

@@ -6,7 +6,7 @@ import type { Pt, Rect } from '../board.ts';
 import { K, armChip, badgeRect, bordered, factor, fnPlug, functionAnchor, functionPort, inside, isBoxed, layerAt, outletPill, sheetOf, portType, resultPill, resultTyped, portText, tagText, tagAnchor, tagBox, topTagLayout, zonePortTags, blockersOf, cramped, hasLayers, stepWidths } from './geometry.ts';
 import type { Ctx } from './geometry.ts';
 import type { PartInfo, PlugInfo, WireInfo } from './parts.ts';
-import { JOG, wireWidth, RIM, clearPath } from './routing.ts';
+import { JOG, wireWidth, RIM, clearPath, remember, trackConflict } from './routing.ts';
 import type { Obstacle } from './routing.ts';
 import type { Range } from './visible.ts';
 import { Routes } from './routes.ts';
@@ -330,16 +330,44 @@ export function routedWires(scene: Scene, wires: readonly Wire[], routes: Routes
     const ends = wireEnds(scene, wire);
     if (ends) views.push({ wire, info: ends.info, from: ends.a.at, to: ends.b.at, path });
   }
+  const runs = (v: WireView, path = v.path) => {
+    const { a, b, info } = wireEnds(scene, v.wire)!;
+    return remember(path, wireWidth(info.carries) * wireUnit(a, b), a);
+  };
+  let tracks: Map<WireView, ReturnType<typeof runs>> | undefined;
+  // Check a bundle against all routes, not just those entering the same block.
+  const setLevels: SetLevels = (levels, dry = false) => {
+    const moves = levels.filter(([v, y]) => y !== v.path[1].y).map(([v, y]) => {
+      const path = atLevel(v, y);
+      return { v, path, tracks: runs(v, path) };
+    });
+    if (!moves.length) return true;
+    tracks ??= new Map(views.map(v => [v, runs(v)]));
+    const moved = new Map(moves.map(m => [m.v, m.tracks]));
+    for (const { v, path, tracks: next } of moves) {
+      const { from, to, a, b } = wireEnds(scene, v.wire)!;
+      if (!clearPath(path, a, b, wireObstacles(scene.nodes, scene.byId, from, a, to, b).obstacles)) return false;
+      for (const [u, other] of tracks) {
+        if (next.some(p => (moved.get(u) ?? other).some(q => trackConflict(p, q)))) return false;
+      }
+    }
+    if (!dry) for (const { v, path, tracks: next } of moves) {
+      v.path = path;
+      tracks.set(v, next);
+    }
+    return true;
+  };
   // Above a block's inputs there is room to move a run; around a zone, not.
-  tidyBundles(views.filter(v => scene.byId.get(v.wire.to.node)?.shape === 'block'));
-  splitOnce(scene, views);
+  tidyBundles(views.filter(v => scene.byId.get(v.wire.to.node)?.shape === 'block'), setLevels);
+  splitOnce(views, setLevels);
   return views;
 }
 
 // Down, across, down.
 const dogleg = ({ path }: WireView) => path.length === 4 && path[0].x === path[1].x && path[1].y === path[2].y && path[2].x === path[3].x
   && path[1].y > path[0].y && path[3].y > path[2].y;
-const level = (w: WireView, y: number) => { w.path = [w.path[0], { ...w.path[1], y }, { ...w.path[2], y }, w.path[3]]; };
+const atLevel = ({ path: [a, p, q, b] }: WireView, y: number) => [a, { ...p, y }, { ...q, y }, b];
+type SetLevels = (levels: [WireView, number][], dry?: boolean) => boolean;
 
 // Whether an upright and a level run cross; touching counts.
 function crosses(a: Pt, b: Pt, c: Pt, d: Pt) {
@@ -349,29 +377,27 @@ function crosses(a: Pt, b: Pt, c: Pt, d: Pt) {
 
 // The branches of one output leave their shared run at one height, where each
 // stays clear there.
-function splitOnce(scene: Scene, views: WireView[]) {
+function splitOnce(views: WireView[], setLevels: SetLevels) {
   // How many other outlets' wires a path crosses.
   const crossed = (path: Pt[], from: Pt) => path.slice(1).reduce((sum, q, i) => sum + views.filter(u => u.from !== from).reduce((n, u) =>
     n + u.path.slice(1).filter((d, k) => crosses(path[i], q, u.path[k], d)).length, 0), 0);
   for (const branches of Map.groupBy(views.filter(dogleg), v => v.from).values()) {
     if (new Set(branches.map(v => v.path[1].y)).size < 2) continue;
     const clearAt = (v: WireView, y: number) => {
-      const { from, to, a, b } = wireEnds(scene, v.wire)!;
-      const path = [v.path[0], { ...v.path[1], y }, { ...v.path[2], y }, v.path[3]];
-      return y > v.path[0].y && y < v.path[3].y && crossed(path, v.from) <= crossed(v.path, v.from)
-        && clearPath(path, a, b, wireObstacles(scene.nodes, scene.byId, from, a, to, b).obstacles);
+      return y > v.path[0].y && y < v.path[3].y && crossed(atLevel(v, y), v.from) <= crossed(v.path, v.from)
+        && setLevels([[v, y]], true);
     };
     // The height most branches can take; of those, the lowest.
     const [best] = branches.map(v => v.path[1].y).map(y => ({ y, takers: branches.filter(v => v.path[1].y === y || clearAt(v, y)) }))
       .sort((p, q) => q.takers.length - p.takers.length || q.y - p.y);
-    for (const v of best.takers) level(v, best.y);
+    setLevels(best.takers.map(v => [v, best.y]));
   }
 }
 
 // Two wires into one part whose level runs lie close read as one, or cross in a
 // tight bundle. Branches of one outlet share a run; other pairs stand a third of
 // the way from either end.
-function tidyBundles(views: WireView[]) {
+function tidyBundles(views: WireView[], setLevels: SetLevels) {
   const span = ({ path }: WireView) => [Math.min(path[1].x, path[2].x), Math.max(path[1].x, path[2].x)];
   const bent = views.filter(dogleg);
   for (const [i, v] of bent.entries()) for (const u of bent.slice(i + 1)) {
@@ -380,15 +406,14 @@ function tidyBundles(views: WireView[]) {
     const near = Math.abs(v.path[1].y - u.path[1].y) < JOG && Math.min(b, d) > Math.max(a, c);
     const swapped = (v.from.x - u.from.x) * (v.to.x - u.to.x) < 0;
     if (v.from === u.from) {
-      if (near) level(u, v.path[1].y);
+      if (near && v.path[1].y > u.from.y && v.path[1].y < u.to.y) setLevels([[u, v.path[1].y]]);
       continue;
     }
     if (!near && !(swapped && v.wire.from.node === u.wire.from.node)) continue;
     const top = Math.max(v.from.y, u.from.y), third = (Math.min(v.to.y, u.to.y) - top) / 3;
     if (third <= Math.abs(v.path[1].y - u.path[1].y)) continue;
     const [high, low] = v.path[1].y < u.path[1].y ? [v, u] : [u, v];
-    level(high, top + third);
-    level(low, top + 2 * third);
+    setLevels([[high, top + third], [low, top + 2 * third]]);
   }
 }
 

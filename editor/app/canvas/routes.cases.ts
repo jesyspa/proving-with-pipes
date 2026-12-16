@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readChapter } from '../../../campaign/read.mjs';
+import { Shift } from '../../level.ts';
 import type { Pt } from '../board.ts';
+import { Game } from '../state.ts';
+import { hops } from './render.ts';
 import { remember, routeAround, wireWidth } from './routing.ts';
 import { Routes } from './routes.ts';
 import type { RouteRequest } from './routes.ts';
@@ -101,4 +105,41 @@ test("a function's wire and a value wire into one block do not cross beside its 
   const crosses = remember(routes.path('v')!, value.width, value.a).some(a => remember(routes.path('f')!, fn.width, fn.a).some(b =>
     a.axis !== b.axis && a.lo < b.lane && b.lane < a.hi && b.lo < a.lane && a.lane < b.hi));
   assert.ok(!crosses);
+});
+
+test('straightening input bundles leaves room for a third pipe and preserves shared trunks', () => {
+  const chapter = readChapter('fixtures/pictures.json');
+  const game = new Game([new Shift({ ...chapter, layers: false, scenes: [], levels: [{
+    ...chapter.levels[0], start: undefined, values: undefined,
+    statement: '(c : Color) (s t : Shape) : Image', solution: 'Image.stack (Image.paint c s) (Image.paint c t)',
+    allows: { constants: ['Image.paint', 'Image.stack', 'Shape.turn'], lambda: true },
+    startingBlocks: [
+      { id: 'zone', kind: 'lambda', ports: ['x'], x: 0, y: 0, inputs: { result: 'inside' } },
+      { id: 'first', kind: 'const', name: 'Image.paint', in: 'zone', x: 0, y: 0, inputs: { 'arg:0': '@c', 'arg:1': 'zone.0' } },
+      { id: 'turn', kind: 'const', name: 'Shape.turn', in: 'zone', x: 0, y: 0, inputs: { 'arg:0': 'zone.0' } },
+      { id: 'second', kind: 'const', name: 'Image.paint', in: 'zone', x: 0, y: 0, inputs: { 'arg:0': '@c', 'arg:1': 'turn' } },
+      { id: 'inside', kind: 'const', name: 'Image.stack', in: 'zone', x: 0, y: 0, inputs: { 'arg:0': 'first', 'arg:1': 'second' } },
+      { id: 'outside', kind: 'const', name: 'Image.paint', x: 0, y: 0, inputs: { 'arg:0': '@c', 'arg:1': '@t' } },
+      { id: 'result', kind: 'const', name: 'Image.stack', x: 0, y: 0, inputs: { 'arg:1': 'outside' }, delivers: true },
+    ],
+  }] })]);
+  game.open(0, 0, true);
+  const { wires } = game.scene.full ?? game.scene;
+  const over = hops(wires);
+  const width = wireWidth('data');
+  const outlets = new Map(wires.map(w => [w.from, { at: w.from, side: 'bottom' as const }]));
+  const runs = wires.flatMap(w => remember(w.path, width, outlets.get(w.from)!).map((run, i) => ({ ...run, hops: over.get(w.wire.id)![i] })));
+  let shared = false, crossing = false;
+  for (const [i, a] of runs.entries()) for (const b of runs.slice(i + 1)) {
+    if (a.axis === b.axis && Math.min(a.hi, b.hi) > Math.max(a.lo, b.lo)) {
+      if (a.source === b.source) shared ||= a.lane === b.lane;
+      else assert.ok(Math.abs(a.lane - b.lane) > width, 'different pipes leave a visible gap');
+    }
+    if (a.axis === b.axis || a.source === b.source || b.lane < a.lo || b.lane > a.hi || a.lane < b.lo || a.lane > b.hi) continue;
+    const [h, v] = a.axis === 0 ? [a, b] : [b, a];
+    assert.ok(h.hops.includes(v.lane), 'a crossing is hopped, not joined at a bend');
+    crossing = true;
+  }
+  assert.ok(shared, 'branches of one value can share a trunk');
+  assert.ok(crossing, 'the board has a crossing to hop');
 });

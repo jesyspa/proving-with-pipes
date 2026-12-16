@@ -1,6 +1,6 @@
 // An edit reserves every path it can keep before routing a new or blocked wire.
 import type { Pt, Rect } from '../board.ts';
-import { jogged, merging, onRim, remember, routeSteps, straighten } from './routing.ts';
+import { jogged, onRim, remember, routeSteps, straighten, trackConflict } from './routing.ts';
 import type { Obstacle, Routed, Track } from './routing.ts';
 import type { Plug } from './scene.ts';
 
@@ -70,20 +70,13 @@ const inRoom = (t: Track, r: Room) => t.axis === 0
   : t.lane >= r.x && t.lane <= r.x + r.w && t.hi >= r.y && t.lo <= r.y + r.h;
 
 function intersections(path: Track[], tracks: Track[]) {
-  let crossings = 0, contacts = 0, strokeOverlap = 0;
+  let crossings = 0, conflicts = 0;
   for (const p of path) for (const q of tracks) {
     if (p.source === q.source) continue;
-    if (p.axis === q.axis) {
-      if (Math.abs(p.lane - q.lane) < merging(p.width, p.source, q.width, q.source) - epsilon) {
-        strokeOverlap += Math.max(0, Math.min(p.hi, q.hi) - Math.max(p.lo, q.lo));
-      }
-      continue;
-    }
-    if (q.lane < p.lo - epsilon || q.lane > p.hi + epsilon || p.lane < q.lo - epsilon || p.lane > q.hi + epsilon) continue;
-    contacts++;
-    if (q.lane > p.lo + epsilon && q.lane < p.hi - epsilon && p.lane > q.lo + epsilon && p.lane < q.hi - epsilon) crossings++;
+    if (trackConflict(p, q)) conflicts++;
+    else if (p.axis !== q.axis && q.lane > p.lo && q.lane < p.hi && p.lane > q.lo && p.lane < q.hi) crossings++;
   }
-  return { crossings, contacts, strokeOverlap };
+  return { crossings, conflicts };
 }
 
 const nearbyTracks = (tracks: Track[], room?: Room) => room ? tracks.filter(t => inRoom(t, room)) : tracks;
@@ -101,8 +94,8 @@ function* repairCrossings(batch: { req: RouteRequest; routed?: Routed }[], entri
   for (let i = 0; i < batch.length; i++) {
     const { req, routed } = batch[i];
     if (routed) {
-      const { crossings, strokeOverlap } = intersections(tracks.get(req.id)!, batchTracks);
-      if (crossings || strokeOverlap > epsilon) candidates.push({ req, routed, priority: crossings + strokeOverlap });
+      const { crossings, conflicts } = intersections(tracks.get(req.id)!, batchTracks);
+      if (crossings || conflicts) candidates.push({ req, routed, priority: crossings + 10 * conflicts });
     }
     if (i % 8 === 0) yield;
   }
@@ -113,7 +106,7 @@ function* repairCrossings(batch: { req: RouteRequest; routed?: Routed }[], entri
     const others: Track[] = [];
     for (const [other, group] of tracks) if (other !== id) for (const t of group) others.push(t);
     const before = intersections(tracks.get(id)!, others);
-    if (!before.crossings && before.strokeOverlap <= epsilon) continue;
+    if (!before.crossings && !before.conflicts) continue;
     const search = routed.retry(nearbyTracks(others, room));
     for (let i = 0; budget && i < WIRE_REPAIR_CHUNKS; i++) {
       budget--;
@@ -123,9 +116,7 @@ function* repairCrossings(batch: { req: RouteRequest; routed?: Routed }[], entri
           const runs = remember(step.value, width, a);
           const after = intersections(runs, others);
           // A clean crossing is preferable to unrelated strokes sharing a lane.
-          const separates = after.strokeOverlap < before.strokeOverlap - epsilon;
-          const uncrosses = after.crossings < before.crossings && after.contacts < before.contacts && after.strokeOverlap <= before.strokeOverlap + epsilon;
-          if (separates || uncrosses) {
+          if (!after.conflicts && (before.conflicts || after.crossings < before.crossings)) {
             tracks.set(id, runs);
             entries.set(id, { ...entries.get(id)!, path: step.value });
           }
@@ -160,16 +151,16 @@ function* repairJogs(batch: { req: RouteRequest }[], entries: Map<string, Entry>
       if (!ok) break;
       if (other.req === req) continue;
       const mine = tracks.get(other.req.id)!;
-      if (intersections(mine, tracks.get(req.id)!).strokeOverlap <= epsilon) continue;
+      if (!intersections(mine, tracks.get(req.id)!).conflicts) continue;
       const routed = yield* routeSteps(other.req.a, other.req.b, other.req.width, other.req.obstacles, nearbyTracks(others(other.req.id), other.req.room), other.req.room);
       if (!routed) { ok = false; break; }
       let path = routed.path;
       if (jogged(path)) path = straighten(path, other.req.a, other.req.b, other.req.width, other.req.obstacles, other.req.room, nearbyTracks(others(other.req.id), other.req.room));
       if (jogged(path) && !jogged(entries.get(other.req.id)!.path)) { ok = false; break; }
       set(other.req, path);
-      if (intersections(tracks.get(other.req.id)!, others(other.req.id)).strokeOverlap > epsilon) ok = false;
+      if (intersections(tracks.get(other.req.id)!, others(other.req.id)).conflicts) ok = false;
     }
-    if (!ok) {
+    if (!ok || intersections(tracks.get(req.id)!, others(req.id)).conflicts) {
       for (const [id, path] of savedPaths) entries.set(id, { ...entries.get(id)!, path });
       tracks.clear();
       for (const [k, v] of saved) tracks.set(k, v);

@@ -6,11 +6,10 @@ export const wireWidth = (kind: WireInfo['carries']) => kind === 'proof' ? 4 : k
 
 // `spread` is how much wider than its width a wire from here is drawn.
 interface Lead { at: Pt; side: Side; spread?: number }
-// How near two runs lie when their strokes read as one: where they meet, and
-// with a double line among them, wherever they leave no gap.
+// Centerline clearance for a visible gap, including the rims of double pipes.
 export function merging(a: number, from: Lead, b: number, to: Lead) {
   const spread = (from.spread ?? 0) + (to.spread ?? 0);
-  return (a + b) / 2 + (spread && spread / 2 + 1);
+  return (a + b + spread) / 2 + 1;
 }
 interface Room extends Rect { floor?: Rect }
 interface Lane { rims: Rect[]; walls: Rect[]; margins: Rect[]; work?: Rect; sides: Rect[]; along: Track[]; across: Track[]; corridor?: Rect[] }
@@ -66,6 +65,23 @@ export function remember(path: Pt[], width: number, source: Lead): Track[] {
   return path.slice(1).map((p, i) => ({ ...run(path[i], p), width, source }));
 }
 
+export const HOP = 6;
+
+// Different outlets can only meet in the interior of a perpendicular crossing
+// with room for its hop. Round end caps also need clearance.
+export function trackConflict(a: Track, b: Track): boolean {
+  if (a.source === b.source || a.lo === a.hi || b.lo === b.hi) return false;
+  const gap = merging(a.width, a.source, b.width, b.source);
+  if (a.axis === b.axis) return withinGap(a.lane - b.lane, Math.max(0, a.lo - b.hi, b.lo - a.hi), gap);
+  const h = a.axis === 0 ? a : b, v = a.axis === 1 ? a : b;
+  const dx = Math.max(h.lo - v.lane, v.lane - h.hi);
+  const dy = Math.max(v.lo - h.lane, h.lane - v.hi);
+  if (dx < -HOP && dy < -1) return false;
+  return withinGap(Math.max(0, dx), Math.max(0, dy), gap);
+}
+
+const withinGap = (dx: number, dy: number, gap: number) => dx * dx + dy * dy < (gap - epsilon) ** 2;
+
 // A shared trunk occupies one lane regardless of how many destinations use it.
 function mergeTracks(tracks: Track[]): Track[] {
   const groups = new Map<Lead, Map<string, Track[]>>();
@@ -119,6 +135,7 @@ export function* routeSteps(a: Lead, b: Lead, width: number, obstacles: Obstacle
   // If a neighbor blocks that stub, use the socket's usual minimum clearance.
   const clearances = [...(hasBareLead ? preferred : []), ...attempts, ...(room ? unbounded : [])];
   const outletLeads = lateral ? [18 + width, 0] : [0];
+  let crowded: Routed | undefined;
   for (const [[padding, freeLead, bound], outletLead] of
     clearances.flatMap(attempt => outletLeads.map(lead => [attempt, lead] as const))) {
     const boxes: PaddedObstacle[] = obstacles.map(o => ({ ...o, box: o.box.w && o.box.h && !o.rim ? grow(o.box, padding) : o.box, margin: grow(o.box, clearance) }))
@@ -147,7 +164,7 @@ export function* routeSteps(a: Lead, b: Lead, width: number, obstacles: Obstacle
     // A wire with both ends off layer 0 keeps off it, running mid-gutter.
     const work = room?.floor && !within(start, room.floor) && !within(end, room.floor) ? apron(room.floor, room, clearance, [[a, start], [b, end]]) : undefined;
     let found: Pt[] | undefined;
-    if (bound) {
+    if (!crowded && bound) {
       const area = neighborhood(start, end, bound);
       if (area) {
         // A path leaving this neighborhood cannot be cheaper than this bound,
@@ -156,20 +173,35 @@ export function* routeSteps(a: Lead, b: Lead, width: number, obstacles: Obstacle
         found = yield* search(start, end, a, b, width, boxes.filter(o => touches(area, o.margin)), tracks, work, area, minCostOutside);
       }
     }
-    found ??= yield* search(start, end, a, b, width, boxes, tracks, work, bound);
-    if (found) {
-      const finish = (points: Pt[], others: Track[]) => dejog(simplify([a.at, ...points, b.at]), a, b, width, obstacles, others, bound);
+    const finish = (points: Pt[], others: Track[]) => dejog(simplify([a.at, ...points, b.at]), a, b, width, obstacles, others, bound);
+    const clear = (path: Pt[], others: Track[]) => remember(path, width, a).every(p => others.every(q => !trackConflict(p, q)));
+    const result = (path: Pt[]): Routed => ({ path, *retry(tracks) {
+      // Look for a nearby detour without relaxing the original route's clearances.
+      const runs = remember(path, width, a);
+      const corridor = runs.map(t => grow(trackBox(t), REPAIR_MARGIN));
+      const others = mergeTracks(tracks);
+      for (const strict of [false, true]) {
+        const detour = yield* search(start, end, a, b, width, boxes, others, work, bound, Infinity, { runs, corridor }, strict);
+        if (!detour) continue;
+        const next = finish(detour, others);
+        if (clear(next, others)) return next;
+      }
+    } });
+    if (!crowded) {
+      found ??= yield* search(start, end, a, b, width, boxes, tracks, work, bound);
+      if (!found) continue;
       const path = finish(found, tracks);
-      return { path, *retry(tracks) {
-        // Look for a nearby detour without relaxing the original route's clearances.
-        const runs = remember(path, width, a);
-        const corridor = runs.map(t => grow(trackBox(t), REPAIR_MARGIN));
-        const others = mergeTracks(tracks);
-        const detour = yield* search(start, end, a, b, width, boxes, others, work, bound, Infinity, { runs, corridor });
-        return detour && finish(detour, others);
-      } };
+      if (clear(path, tracks)) return result(path);
+      crowded = result(path);
+    }
+    const detour = yield* search(start, end, a, b, width, boxes, tracks, work, bound, Infinity, undefined, true);
+    if (detour) {
+      const path = finish(detour, tracks);
+      if (clear(path, tracks)) return result(path);
     }
   }
+  // Fixed sockets can be too close to separate. Keep the connection visible.
+  return crowded;
 }
 
 const SEARCH_MARGIN = 70;
@@ -227,7 +259,7 @@ export function jogged(path: Pt[]): boolean {
   });
 }
 
-// The path with its jogs slid out, whatever other wires that crowds.
+// The path with its jogs slid out, if there is room.
 export const straighten = (path: Pt[], a: Lead, b: Lead, width: number, boxes: Obstacle[], room?: Rect, tracks: Track[] = []) =>
   dejog(path, a, b, width, boxes, tracks, room);
 
@@ -247,13 +279,12 @@ function dejog(path: Pt[], a: Lead, b: Lead, width: number, boxes: Obstacle[], t
   const clashes = (points: Pt[]) => {
     let n = 0;
     for (const p of remember(points, width, a)) for (const t of tracks) {
-      if (t.source === a) continue;
-      if (t.axis !== p.axis) n += covers(t.lane, t.lane, p.lo, p.hi - p.lo) && covers(p.lane, p.lane, t.lo, t.hi - t.lo) ? 1 : 0;
-      else if (Math.abs(t.lane - p.lane) < Math.max(merging(width, a, t.width, t.source), (width + t.width) / 2 + 1) && overlap(p.lo, p.hi, t.lo, t.hi) > epsilon) n += 2;
+      if (t.source !== a && p.axis !== t.axis && covers(t.lane, t.lane, p.lo, p.hi - p.lo) && covers(p.lane, p.lane, t.lo, t.hi - t.lo)) n++;
     }
     return n;
   };
-  const clear = (points: Pt[]) => clearPath(points, a, b, boxes, room);
+  const clear = (points: Pt[]) => clearPath(points, a, b, boxes, room)
+    && remember(points, width, a).every(p => tracks.every(t => !trackConflict(p, t)));
   // An end keeps its direction and enough of its run to be seen.
   const leads = (points: Pt[]) => [[path[0], path[1], points[0], points[1]], [path.at(-1)!, path.at(-2)!, points.at(-1)!, points.at(-2)!]]
     .every(([p, q, r, s]) => Math.sign(q.x - p.x) === Math.sign(s.x - r.x) && Math.sign(q.y - p.y) === Math.sign(s.y - r.y)
@@ -289,7 +320,7 @@ interface RepairArea { runs: Run[]; corridor: Rect[] }
 
 // Search the orthogonal grid induced by obstacle edges, terminals and track clearances.
 // This keeps the search independent of the dimensions of a board or zone.
-function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: PaddedObstacle[], tracks: Track[], keepClear?: Rect, room?: Rect, limit = Infinity, repair?: RepairArea): Generator<void, Pt[] | undefined> {
+function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: PaddedObstacle[], tracks: Track[], keepClear?: Rect, room?: Rect, limit = Infinity, repair?: RepairArea, strict = false): Generator<void, Pt[] | undefined> {
   const xs = new Set([start.x, end.x]), ys = new Set([start.y, end.y]);
   if (repair) {
     boxes = boxes.filter(o => repair.corridor.some(r => touches(r, o.margin)));
@@ -308,15 +339,20 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
     add(0, r.y); add(0, r.y + r.h);
   }
   for (const t of tracks) {
-    const d = separation(width, t.width);
+    const d = Math.max(separation(width, t.width), strict && t.source !== a ? Math.max(HOP + 1, merging(width, a, t.width, t.source)) : 0);
     add(t.axis, t.lane - d); add(t.axis, t.lane + d);
     if (t.source === a) add(t.axis, t.lane);
     else {
       // A perpendicular lane must be able to go around the end of a track,
       // even in an empty gutter where no obstacle edge supplies that lane.
       const p = t.axis ? start.y : start.x, q = t.axis ? end.y : end.x;
+      const across = t.axis === 0 ? 1 : 0;
+      const inset = (t.axis ? 1 : HOP) + 1;
+      if (strict && t.hi - t.lo >= 2 * inset) {
+        add(across, t.lo + inset);
+        add(across, t.hi - inset);
+      }
       if (overlap(Math.min(p, q) - d, Math.max(p, q) + d, t.lo, t.hi) > epsilon) {
-        const across = t.axis === 0 ? 1 : 0;
         if (Math.abs(t.lo - Math.min(p, q)) < CROSSING_COST / 3) add(across, t.lo - d);
         if (Math.abs(t.hi - Math.max(p, q)) < CROSSING_COST / 3) add(across, t.hi + d);
       }
@@ -344,8 +380,12 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
       sides: margins.filter(box => axis
         ? Math.abs(lane - box.x) <= epsilon || Math.abs(lane - box.x - box.w) <= epsilon
         : Math.abs(lane - box.y) <= epsilon || Math.abs(lane - box.y - box.h) <= epsilon),
-      along: tracks.filter(t => t.axis === axis && Math.abs(t.lane - lane) < separation(width, t.width) - epsilon),
-      across: tracks.filter(t => t.axis !== axis && t.source !== a && lane >= t.lo - epsilon && lane <= t.hi + epsilon),
+      along: tracks.filter(t => t.axis === axis && Math.abs(t.lane - lane) < Math.max(separation(width, t.width), merging(width, a, t.width, t.source)) - epsilon),
+      across: tracks.filter(t => {
+        if (t.axis === axis || t.source === a) return false;
+        const reach = strict ? merging(width, a, t.width, t.source) : epsilon;
+        return lane >= t.lo - reach && lane <= t.hi + reach;
+      }),
       corridor: repair?.corridor.filter(box => axis ? covers(lane, lane, box.x, box.w) : covers(lane, lane, box.y, box.h)),
     };
   })();
@@ -376,12 +416,19 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
       const together = overlap(lo, hi, t.lo, t.hi), d = Math.abs(t.lane - lane);
       if (t.source === a && d < epsilon) shared = Math.max(shared, together);
       else {
-        const crowded = 1 - d / separation(width, t.width);
-        const touching = d < merging(width, a, t.width, t.source) + epsilon;
+        const crowded = Math.max(0, 1 - d / separation(width, t.width));
+        const gap = merging(width, a, t.width, t.source);
+        if (strict && t.source !== a && withinGap(d, Math.max(0, t.lo - hi, lo - t.hi), gap)) return edges[axis][k] = Infinity;
+        const touching = d < gap + epsilon;
         c += (3 * crowded ** 2 + (touching ? 6 * clashScale : 0)) * together;
       }
     }
     for (const t of across) {
+      const outside = Math.max(t.lo - lane, lane - t.hi);
+      if (strict && outside >= -(axis ? HOP : 1)) {
+        if (withinGap(Math.max(0, outside), Math.max(0, lo - t.lane, t.lane - hi), merging(width, a, t.width, t.source))) return edges[axis][k] = Infinity;
+      }
+      if (outside > epsilon) continue;
       if (t.lane > lo + epsilon && t.lane < hi - epsilon) {
         const at = axis ? { x: lane, y: t.lane } : { x: t.lane, y: lane };
         const near = (a.spread || t.source.spread) && [a.at, b.at, t.source.at].some(p => Math.abs(p.x - at.x) + Math.abs(p.y - at.y) < PORT_ZONE);
@@ -398,6 +445,10 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
   const beside = [y, x].map((lines, axis) => lines.map(line => foreign.filter(t => t.axis === axis && Math.abs(t.lane - line) < BEND_GAP)));
   const crowdsBend = (i: number, j: number) => beside[1][i].some(t => y[j] >= t.lo && y[j] <= t.hi)
     || beside[0][j].some(t => x[i] >= t.lo && x[i] <= t.hi);
+  // Grid edges don't know how far a run continues past their endpoints.
+  // At an actual turn, leave room before a crossing for the hop to start.
+  const turnFits = (i: number, j: number) => !laneAt(0, j).across.some(t => y[j] >= t.lo && y[j] <= t.hi && Math.abs(x[i] - t.lane) <= HOP)
+    && !laneAt(1, i).across.some(t => x[i] >= t.lo && x[i] <= t.hi && Math.abs(y[j] - t.lane) <= 1);
   const source = y.indexOf(start.y) * nx + x.indexOf(start.x), target = y.indexOf(end.y) * nx + x.indexOf(end.x);
   // Direction is part of the state so we can charge for bends.
   const dxs = [-1, 1, 0, 0], dys = [0, 0, -1, 1];
@@ -429,6 +480,8 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
       if (u < 0 || u >= nx || v < 0 || v >= ny) continue;
       const dest = v * nx + u;
       if (dest === source || (dest === target && next === (into ^ 1))) continue;
+      if (strict && next !== entered && !turnFits(i, j)) continue;
+      if (strict && dest === target && next !== into && !turnFits(u, v)) continue;
       const hx = Math.abs(end.x - x[u]), hy = Math.abs(end.y - y[v]);
       // Prefer forward progress and leave the inlet's approach lane clear
       // until the final turn, so neighboring wires can pass above it, but
