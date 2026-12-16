@@ -239,7 +239,7 @@
           "delivers": true
         }
       ],
-      "intro": "The Build already has `s` at the top; its side input takes the zone as a function.",
+      "intro": "The Build already has `s` at the top, and its side input takes the zone.",
       "values": [
         { "c": "Color.yellow", "s": "Shape.triangle", "t": "Shape.arrow" },
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
@@ -294,7 +294,7 @@
         },
         { "id": "top", "kind": "const", "name": "Image.stack", "x": 0, "y": 0, "delivers": true }
       ],
-      "intro": "The Build control in Blocks places a block that takes a function on the side. The same blueprint can supply two Builds, each with a different shape.",
+      "intro": "The same blueprint can feed two Builds, each with a different shape.",
       "values": [
         { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.square" },
         { "c": "Color.blue", "s": "Shape.square", "t": "Shape.arrow" }
@@ -340,7 +340,7 @@
           "inputs": { "arg:0": "p1", "arg:1": "p2" }
         }
       ],
-      "intro": "The output wants a `Shape → Image`: a function that takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until the function is used.",
+      "intro": "The output wants a `Shape → Image`, the type of a zone that takes a shape and gives an image. The color can reach the zone now, even though the shape won’t arrive until a Build uses it.",
       "values": [{ "c": "Color.blue" }, { "c": "Color.red" }],
       "toolValues": ["Shape.arrow"]
     },
@@ -501,14 +501,13 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A zone frames one part of a board. The shape enters at the top of the frame, and the stacked image leaves at the bottom.",
+          "text": "A zone frames one part of a board. Pipes bring its inputs in at the top, and its result leaves at the bottom.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["s"]
-          },
-          "bubble": { "text": "Shape for the zone", "ports": ["s"] }
+            "focus": ["zone:x"]
+          }
         },
         {
           "id": "b2",
@@ -530,27 +529,27 @@
       "beats": [
         {
           "id": "b1",
-          "text": "When a shape goes straight into a zone, the zone runs where it stands. A blueprint lets another block supply the shape instead.",
+          "text": "The board has two kinds of things: blocks that do work, and values that travel along pipes. This zone works like a block: it stays in place and works on the shape piped into it.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["x"]
+            "focus": ["zone:x"]
           }
         },
         {
           "id": "b2",
-          "text": "Make blueprint turns the zone into a function: the input at the top stays open, and the plug on the right carries the whole zone on a pipe.",
+          "text": "The Make blueprint action puts the zone itself on a pipe. The plug on its right sends the whole zone along like any other value, and its input stays open.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["x"]
+            "focus": ["zone:x"]
           }
         },
         {
           "id": "b3",
-          "text": "A Build takes the function on the side and a shape at the top. It runs the function and sends out the resulting image.",
+          "text": "A Build turns a value on a pipe back into a block. It takes the zone at its side and a shape at the top, runs the zone on that shape, and sends out the image.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
@@ -558,6 +557,10 @@
             "focus": ["s"]
           },
           "bubble": { "text": "Shape for the Build", "ports": ["s"] }
+        },
+        {
+          "id": "b4",
+          "text": "So the two kinds are one: a part of the board can travel on a pipe, and what arrives on a pipe can do the work of a block."
         }
       ]
     },
