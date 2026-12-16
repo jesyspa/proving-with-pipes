@@ -43,8 +43,7 @@
       "values": [{ "s": "Shape.arrow" }, { "s": "Shape.triangle" }],
       "intro": "The “turn” block is on the board but has no pipes yet.",
       "allows": { "constants": ["Shape.turn"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "solution": "Shape.turn s",
-      "outro": "The arrow points up on the way into “turn” and right on the way out. Each pipe carries the shape at that step."
+      "solution": "Shape.turn s"
     },
     {
       "id": "turn_twice",
@@ -83,8 +82,7 @@
       "intro": "This board has no inputs of its own. Blocks such as “blue” and “arrow” send out a value without taking one in.",
       "allows": { "constants": ["Color.red", "Color.blue", "Color.yellow", "Shape.triangle", "Shape.square", "Shape.arrow", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.paint Color.blue Shape.arrow",
-      "highlights": ["Color.blue"],
-      "outro": "The paint block still takes two inputs; this time both come from blocks instead of the board’s top ports."
+      "highlights": ["Color.blue"]
     },
     {
       "id": "shape_and_turn",
@@ -96,7 +94,7 @@
       "intro": "The top picture is already piped. The lower picture needs the same color, and its “turn” needs the original shape.",
       "allows": { "constants": ["Image.paint", "Shape.turn", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))",
-      "outro": "Neither branch uses up the shape or the color. Both branches start with the same values; only one branch turns the shape."
+      "outro": "Piping a value to a second place doesn’t use it up: every pipe from a port carries the same value."
     },
     {
       "id": "badge_zone",
@@ -108,7 +106,7 @@
       "intro": "Both pictures sit inside the zone, but only one has its color.",
       "allows": { "constants": ["Color.yellow", "Shape.turn", "Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": true },
       "solution": "(fun x => Image.stack (Image.paint Color.yellow x) (Image.paint Color.yellow (Shape.turn x))) s",
-      "outro": "The zone takes a shape and delivers an image, just like a block. Its border keeps the badge’s pipes together."
+      "outro": "The zone takes a shape and delivers an image, just like a block."
     },
     {
       "id": "two_badges",
@@ -153,8 +151,7 @@
       "intro": "The Use function action on the function port places a Build with its side input already piped. The Build in Blocks can be piped by hand.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "solution": "f s",
-      "highlights": ["built"],
-      "outro": "The arrow was the same in both examples. Changing the function changed what the Build did with it."
+      "highlights": ["built"]
     },
     {
       "id": "twice",
@@ -171,8 +168,7 @@
       ],
       "intro": "Both Builds can use the same `Shape → Shape` function. The shape coming in is an upright arrow in both examples.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
-      "solution": "f (f s)",
-      "outro": "The second Build uses the first Build’s result. With the turn function, the arrow goes from up to right to down; with the other function, it becomes a square."
+      "solution": "f (f s)"
     },
     {
       "id": "pick_color",
@@ -214,8 +210,7 @@
       "intro": "This recipe is only one block. The “paint” block’s Make blueprint action turns its two empty inputs into the color and shape inputs of the function.",
       "allows": { "constants": ["Image.paint"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
       "solution": "fun c s => Image.paint c s",
-      "start": { "detached": "Image.paint _ _" },
-      "outro": "A zone helps hold several steps together. A single block can go on a pipe as a function without a zone around it."
+      "start": { "detached": "Image.paint _ _" }
     },
     {
       "id": "plus_five",

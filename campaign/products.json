@@ -34,7 +34,6 @@
       "values": [{ "c": "Color.blue", "s": "Shape.triangle" }, { "c": "Color.yellow", "s": "Shape.square" }],
       "start": "Prod.mk c _",
       "solution": "Prod.mk c s",
-      "outro": "The output pipe carries one pair, not two separate values. Both parts are still inside it.",
       "leanNote": "Lean writes a pair as `(a, b)`, and “pair” is the constant `Prod.mk`."
     },
     {
@@ -47,8 +46,7 @@
       "hideBlocks": true,
       "start": "match x with\n  | Prod.mk c s => Image.paint c _",
       "values": [{ "x": "Prod.mk Color.blue Shape.triangle" }, { "x": "Prod.mk Color.yellow Shape.square" }],
-      "solution": "match x with\n  | Prod.mk c s => Image.paint c s",
-      "outro": "The pair traveled on one pipe but fed two different inputs after it was opened."
+      "solution": "match x with\n  | Prod.mk c s => Image.paint c s"
     },
     {
       "id": "swap",
@@ -76,7 +74,7 @@
       ],
       "toolValues": ["Prod.mk Color.red Shape.arrow"],
       "solution": "fun p => match p with\n  | Prod.mk c s => f c s",
-      "outro": "Both example recipes now accept the same red-and-arrow pair. The new blueprint changes how the parts arrive, not what the recipe does with them."
+      "outro": "The new blueprint changes how the parts arrive, not what the recipe does with them."
     },
     {
       "id": "curry",
@@ -92,7 +90,7 @@
         { "f": "uncurry (fun c s => Image.stack (Image.paint c s) (Image.paint Color.yellow Shape.square))" }
       ],
       "toolValues": ["Color.red", "Shape.arrow"],
-      "outro": "In “Pair input”, the blueprint takes one pair instead of two separate inputs. This blueprint goes the other way. The two boards make the same two example images.",
+      "outro": "This is the reverse of “Pair input”. A recipe can take its two parts together or one at a time and still make the same image.",
       "leanNote": "Turning a function on pairs into one that takes its inputs separately is called currying. The reverse is uncurrying."
     },
     {
@@ -108,7 +106,7 @@
         { "x": "Prod.mk (Prod.mk Color.blue Shape.square) 2" }
       ],
       "solution": "match x with\n  | Prod.mk p n => match p with\n    | Prod.mk c s => s",
-      "outro": "The shape was second inside the first part of the outer pair. Its position tells the board where to find it, but doesn’t say what it’s for."
+      "outro": "A part’s position in a pair tells the board where to find it, but not what it’s for."
     },
     {
       "id": "order_part",
@@ -125,7 +123,6 @@
       ],
       "start": "Image.paint (Order.color o) _",
       "solution": "Image.paint (Order.color o) (Order.shape o)",
-      "outro": "The orders for three and six red arrows give the same preview. A field reader sends out just its field; the order itself still carries all three.",
       "leanNote": "Blocks that read fields are projections, and `o.shape` is short for `Order.shape o`."
     },
     {
@@ -140,8 +137,7 @@
         { "o": "Order.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
       ],
       "start": "Order.mk c _ _",
-      "solution": "Order.mk c (Order.shape o) (Order.count o)",
-      "outro": "Changing one field meant building a new order and carrying over the two fields that stayed the same."
+      "solution": "Order.mk c (Order.shape o) (Order.count o)"
     },
     {
       "id": "merge_orders",
@@ -155,8 +151,7 @@
         { "first": "Order.mk Color.red Shape.arrow 3", "second": "Order.mk Color.blue Shape.square 2" },
         { "first": "Order.mk Color.yellow Shape.triangle 1", "second": "Order.mk Color.red Shape.arrow 6" }
       ],
-      "solution": "Order.mk (Order.color first) (Order.shape second) (Order.count first + Order.count second)",
-      "outro": "The new order carries one design and enough copies for both customers. The field names say which part to read; the input names say which order to read it from."
+      "solution": "Order.mk (Order.color first) (Order.shape second) (Order.count first + Order.count second)"
     }
   ],
   "scenes": [

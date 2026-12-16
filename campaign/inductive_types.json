@@ -48,7 +48,7 @@
         },
         { "c": "Color.blue", "s": "Shape.square", "i": "Image.paint Color.red Shape.arrow" }
       ],
-      "outro": "The first image now shows three shapes. The outer stack still has just two parts: the yellow arrow and the old stack, intact below it."
+      "outro": "The outer stack has just two parts: the new shape on top and the old stack, intact below it."
     },
     {
       "id": "swap_stack",
@@ -66,7 +66,7 @@
         { "i": "Image.paint Color.red Shape.arrow" },
         { "i": "Image.stack (Image.paint Color.blue Shape.triangle) (Image.paint Color.yellow Shape.square)" }
       ],
-      "outro": "The square and triangle move up together and keep their order. A Match opens just the last construction step, not every piece inside it. “Stack” is a recursive constructor: it takes images to make an image. The constructor can nest even though this board never calls itself."
+      "outro": "A Match opens just the last construction step, not every piece inside it. “Stack” is a recursive constructor: it takes images to make an image. The constructor can nest even though this board never calls itself."
     },
     {
       "id": "two_inks",
@@ -81,7 +81,7 @@
         { "upper": "Color.blue", "lower": "Color.red", "s": "Shape.arrow" },
         { "upper": "Color.yellow", "lower": "Color.blue", "s": "Shape.triangle" }
       ],
-      "outro": "The saved design holds blue above red and one arrow to print in both inks. Constructors of one type can take different numbers and kinds of inputs."
+      "outro": "Constructors of one type can take different numbers and kinds of inputs."
     },
     {
       "id": "print_design",
@@ -98,7 +98,7 @@
         { "d": "Design.duo Color.blue Color.red Shape.arrow", "fallback": "Color.yellow" },
         { "d": "Design.duo Color.red Color.yellow Shape.triangle", "fallback": "Color.blue" }
       ],
-      "outro": "The three arrow requests print a yellow arrow, a blue arrow, and a blue arrow above a red one. Each case gets back exactly what its constructor stored; the fallback ink comes from outside the design."
+      "outro": "Each case gets back exactly what its constructor stored."
     },
     {
       "id": "packing_trays",
@@ -119,7 +119,7 @@
         { "i": "Image.stack (Image.paint Color.blue Shape.triangle) (Image.paint Color.yellow Shape.square)" },
         { "i": "Image.paint Color.yellow Shape.arrow" }
       ],
-      "outro": "The first two images have four shapes each but take three and four trays. A Match can open a part from another case and can send out a number instead of another image. Here the board stops after two levels of openings, no matter how deep a bundle goes."
+      "outro": "This board opens only two levels of stacks, however deep a bundle goes."
     }
   ],
   "scenes": [

@@ -71,8 +71,7 @@
       "statement": "(a b c : Nat) : (a + b) + c = a + (b + c)",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 2"],
-      "solution": "match c with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (add_assoc a b k)",
-      "outro": "The last number, `c`, controls the outer sum on the left and the inner sum on the right. In the second case, its “+1” moves all the way to the outside on both sides. That leaves Self with the same problem for a smaller number."
+      "solution": "match c with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (add_assoc a b k)"
     },
     {
       "id": "mul_one",
@@ -93,8 +92,7 @@
       "statement": "(m n : Nat) : m + n = n + m",
       "allows": { "constants": ["Eq.refl", "succ_congr", "zero_add", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "start": "match n with\n  | Nat.zero => _\n  | Nat.succ k => Eq.trans (succ_congr _ _ (add_comm m k)) _",
-      "solution": "match n with\n  | Nat.zero => Eq.symm (zero_add m)\n  | Nat.succ k => Eq.trans (succ_congr _ _ (add_comm m k)) (Eq.symm (succ_add k m))",
-      "outro": "Both cases used earlier proofs in reverse. At zero you needed `m = 0 + m`. In the other case you needed to move a “+1” back into the sum, onto `k`."
+      "solution": "match n with\n  | Nat.zero => Eq.symm (zero_add m)\n  | Nat.succ k => Eq.trans (succ_congr _ _ (add_comm m k)) (Eq.symm (succ_add k m))"
     },
     {
       "id": "add_right_comm",
@@ -105,8 +103,7 @@
       "allows": { "constants": ["Nat.add", "add_assoc", "add_comm", "Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["congrArg 4"],
       "start": "Eq.trans (add_assoc a b c) _",
-      "solution": "Eq.trans (add_assoc a b c) (Eq.trans (congrArg (fun x => a + x) (add_comm b c)) (Eq.symm (add_assoc a c b)))",
-      "outro": "Your earlier proofs did all the work: they changed the grouping, swapped the values inside the parentheses, and restored the original grouping."
+      "solution": "Eq.trans (add_assoc a b c) (Eq.trans (congrArg (fun x => a + x) (add_comm b c)) (Eq.symm (add_assoc a c b)))"
     },
     {
       "id": "double_is_sum",
@@ -116,8 +113,7 @@
       "statement": "(n : Nat) : double n = n + n",
       "allows": { "constants": ["double", "Eq.refl", "succ_congr", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
-      "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Eq.trans (succ_congr _ _ (double_is_sum k)) (Eq.symm (succ_add k k)))",
-      "outro": "On the right, `+` moves one “+1” outside the sum. Your earlier proof moves the other one out too. Now both sides have two “+1”s around the smaller counts that Self proved equal."
+      "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Eq.trans (succ_congr _ _ (double_is_sum k)) (Eq.symm (succ_add k k)))"
     }
   ],
   "scenes": [

@@ -36,7 +36,7 @@
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Eq.refl 1"],
       "solution": "Eq.refl b",
-      "outro": "The first input was true, so the block passed on `b` unchanged. The two sides agree without a case split because the calculation itself ends at `b`."
+      "outro": "The two sides agree without a case split because the calculation itself ends at `b`."
     },
     {
       "id": "both_same",
@@ -56,8 +56,7 @@
       "kind": "theorem",
       "statement": "(a b : Bool) : both_true a b = both_true b a",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "solution": "match a with\n  | Bool.false =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _\n  | Bool.true =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _",
-      "outro": "You checked all four settings of the two switches. The order changed which light the panel checked first, but never changed its answer."
+      "solution": "match a with\n  | Bool.false =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _\n  | Bool.true =>\n    match b with\n    | Bool.false => Eq.refl _\n    | Bool.true => Eq.refl _"
     },
     {
       "id": "use_the_result",
@@ -67,7 +66,7 @@
       "statement": "(a b : Bool) (h : both_true a b = Bool.true) : a = Bool.true",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match a with\n  | Bool.false => h\n  | Bool.true => Eq.refl _",
-      "outro": "When `a` is true, “refl” proves `true = true`. When `a` is false, “both true” returns false without checking `b`. The input proof now says `false = true`. You couldn’t make that proof with “refl”, but it’s exactly the proof the case needs."
+      "outro": "“refl” can’t prove `false = true`, but the Match turns the report into exactly that."
     }
   ],
   "scenes": [

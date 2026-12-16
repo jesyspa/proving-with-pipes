@@ -22,8 +22,7 @@
       "highlights": ["List.nil", "List.cons"],
       "start": "List.cons m _",
       "solution": "List.cons m (List.cons n List.nil)",
-      "values": [{ "m": "3", "n": "5" }, { "m": "5", "n": "3" }],
-      "outro": "The inner “cons” puts `n` in front of `[]`; the outer one puts `m` in front of that list."
+      "values": [{ "m": "3", "n": "5" }, { "m": "5", "n": "3" }]
     },
     {
       "id": "first_or",
@@ -60,8 +59,7 @@
         },
         { "α": "Nat", "xs": "List.nil (A := Nat)" },
         { "α": "Bool", "xs": "List.cons (A := Bool) Bool.false (List.nil (A := Bool))" }
-      ],
-      "outro": "Each “cons” counts for one, even when two values are the same. Self counts the tail and stops at `[]`, which contributes zero."
+      ]
     },
     {
       "id": "append",
@@ -87,8 +85,7 @@
           "xs": "List.cons (A := Nat) 1 (List.cons (A := Nat) 2 (List.nil (A := Nat)))",
           "ys": "List.nil (A := Nat)"
         }
-      ],
-      "outro": "`xs` gets shorter in each Self call. `ys` goes through unchanged, so when `xs` runs out, that call can send `ys` straight out."
+      ]
     },
     {
       "id": "map",
@@ -115,7 +112,7 @@
         }
       ],
       "exampleLabels": ["Wrap each number in some: [3, 0, 2]", "Wrap each number in some: []"],
-      "outro": "`[3, 0, 2]` becomes `[some 3, some 0, some 2]`: the type of the values changes, but their positions don’t. Each Self call gets the same function and a shorter list. Using a function on each value this way is called mapping it over the list."
+      "outro": "The type of the values can change, but their positions don’t. Using a function on each value this way is called mapping it over the list."
     },
     {
       "id": "reverse",
@@ -134,8 +131,7 @@
           "xs": "List.cons (A := Nat) 1 (List.cons (A := Nat) 2 (List.cons (A := Nat) 3 (List.nil (A := Nat))))"
         },
         { "α": "Nat", "xs": "List.nil (A := Nat)" }
-      ],
-      "outro": "Self reverses `[2, 3]` to `[3, 2]`. The “join” puts `[1]` behind that result; putting it behind the untouched tail would only give `[2, 3, 1]`."
+      ]
     },
     {
       "id": "single",
@@ -168,7 +164,6 @@
         },
         { "α": "Nat", "t": "Tree.leaf (α := Nat)" }
       ],
-      "outro": "The mirrored left tree goes on the right, and the mirrored right tree goes on the left. Both Self calls take smaller trees and stop at leaves.",
       "leanNote": "Calling Self only on parts of the input is called structural recursion."
     },
     {
@@ -191,8 +186,7 @@
           "α": "Nat",
           "t": "Tree.node (α := Nat) (Tree.leaf (α := Nat)) 6 (Tree.node (α := Nat) (Tree.leaf (α := Nat)) 7 (Tree.leaf (α := Nat)))"
         }
-      ],
-      "outro": "Each Self call reads one side into a list. The branch’s own value sits between those lists, whether either side is empty or not."
+      ]
     },
     {
       "id": "zip",
@@ -226,7 +220,7 @@
         },
         { "α": "Nat", "β": "Bool", "xs": "List.cons (A := Nat) 9 (List.nil (A := Nat))", "ys": "List.nil (A := Bool)" }
       ],
-      "outro": "After making a pair, Self gets both tails. Either empty list ends the run. The pairs come from matching positions, not every possible combination."
+      "outro": "The pairs come from matching positions, not every possible combination."
     }
   ],
   "scenes": [

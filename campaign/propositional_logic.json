@@ -27,8 +27,7 @@
       "allows": { "constants": ["True.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "highlights": ["True.intro"],
       "start": "test _",
-      "solution": "test True.intro",
-      "outro": "The “trivial” block proves only `True`. It was the test rule that let you prove `Lit`."
+      "solution": "test True.intro"
     },
     {
       "id": "both",
@@ -51,7 +50,6 @@
       "highlights": ["And.left", "And.right"],
       "start": "And.intro _ _",
       "solution": "And.intro (And.left front) (And.right back)",
-      "outro": "The lamp came second in one report and first in the other. Taking the first proof from the arrow report and the second from the gate report left the lamp out.",
       "leanNote": "Lean writes “first” and “second” as `And.left` and `And.right`."
     },
     {
@@ -63,7 +61,7 @@
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["And.intro", "Or.inl", "Or.inr"],
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
-      "outro": "The lamp was on the right of `Red ∨ Lit` and on the left of `Lit ∨ Open`. You didn’t need to know the arrow’s color or whether the gate was open.",
+      "outro": "Proving one side of an `∨` is enough: neither the arrow’s color nor the gate had to be known.",
       "leanNote": "Lean calls “left” and “right” `Or.inl` and `Or.inr`."
     },
     {
@@ -97,7 +95,6 @@
       "statement": "(Red Lit Open : Prop) (sensor : Red → Lit) (gate : Lit → Open) : Red → Open",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "solution": "fun a => gate (sensor a)",
-      "outro": "Inside the blueprint you needed the lamp to connect the two rules. Outside, the new rule goes straight from `Red` to `Open`.",
       "leanNote": "This is transitivity of implication. The same proof works for any three propositions."
     },
     {
@@ -144,7 +141,7 @@
       "statement": "(p : Prop) (hp : p) : ¬¬p",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "solution": "fun hnp => hnp hp",
-      "outro": "This time the rule for reaching `False` came through the wall. That gets you from `p` to `¬¬p`. Going back from `¬¬p` to `p` is a different problem."
+      "outro": "Going back from `¬¬p` to `p` is a different problem."
     },
     {
       "id": "explosion",
@@ -186,7 +183,6 @@
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun hpq => match h with\n  | Or.inl hnp => _\n  | Or.inr hnq => _",
       "solution": "fun hpq => match h with\n  | Or.inl hnp => hnp (And.left hpq)\n  | Or.inr hnq => hnq (And.right hpq)",
-      "outro": "The pair supplies a proof of `p` in the case that rules out `p`, and a proof of `q` in the case that rules out `q`.",
       "leanNote": "This is one of De Morgan’s laws. Of their four directions, only `¬(p ∧ q) → ¬p ∨ ¬q` cannot be proved in general with the rules of this topic."
     },
     {
@@ -220,7 +216,7 @@
       "highlights": ["Iff.mp", "Iff.mpr"],
       "start": "Iff.intro (fun (other : ¬Red) => fun lit => other _) (fun (off : ¬Lit) => _)",
       "solution": "Iff.intro\n  (fun (other : ¬Red) => fun lit => other (Iff.mpr sensor lit))\n  (fun (off : ¬Lit) => fun red => off (Iff.mp sensor red))",
-      "outro": "A red arrow would light the lamp, so a dark lamp rules out a red arrow. A lit lamp would mean a red arrow, so any other color rules out a lit lamp. Each direction of the new rule used the opposite direction of the old one.",
+      "outro": "Each direction of the new rule used the opposite direction of the old one.",
       "leanNote": "For a proof `h` of `p ↔ q`, Lean writes `Iff.mp h` for the implication `p → q` and `Iff.mpr h` for `q → p`."
     }
   ],

@@ -50,8 +50,7 @@
         { "α": "Shape", "n": "1", "v": "Vec.cons 1 Shape.arrow (Vec.cons 0 Shape.square Vec.nil)" },
         { "α": "Shape", "n": "0", "v": "Vec.cons 0 Shape.triangle Vec.nil" }
       ],
-      "exampleLabels": ["Two shapes: arrow, square", "One shape: triangle"],
-      "outro": "Even when `n` is `0`, the row has one part. In the only possible case, Match exposes the first part, the row after it, and that shorter row’s length."
+      "exampleLabels": ["Two shapes: arrow, square", "One shape: triangle"]
     },
     {
       "id": "copies",
@@ -65,7 +64,6 @@
       "solution": "match n with\n  | Nat.zero => Vec.nil\n  | Nat.succ k => Vec.cons k x (copies α x k)",
       "values": [{ "α": "Shape", "x": "Shape.square", "n": "3" }, { "α": "Shape", "x": "Shape.square", "n": "0" }],
       "exampleLabels": ["Three copies of square", "Zero copies of square"],
-      "outro": "The zero case needs `Vec α 0`. In the other case, Self sends a row of length `k`; once a part goes in front, “cons” sends the `k + 1` parts that case needs.",
       "leanNote": "Matching on the index `n` specializes the result type in each case."
     },
     {
@@ -81,7 +79,7 @@
         { "α": "Shape", "n": "0", "v": "Vec.nil" }
       ],
       "exampleLabels": ["Two shapes: square, arrow", "No shapes"],
-      "outro": "A single pipe can carry the length to the printer. Counting one part at a time also works; the next board checks that the two ways always agree."
+      "outro": "The next level proves that counting one part at a time always gives the row’s length."
     },
     {
       "id": "count_is_index",
@@ -92,8 +90,7 @@
       "allows": { "constants": ["Eq.refl", "congrArg", "Nat.succ"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "start": "match v with\n  | Vec.nil => Eq.refl _\n  | Vec.cons k x xs => congrArg _ (count_is_index α k xs)",
       "noInfer": ["congrArg 4"],
-      "solution": "match v with\n  | Vec.nil => Eq.refl _\n  | Vec.cons k x xs => congrArg (fun r => Nat.succ r) (count_is_index α k xs)",
-      "outro": "The empty row counts to `0`, and its type says `0`. Adding one to both sides of the shorter row’s equality keeps the count and the length in agreement."
+      "solution": "match v with\n  | Vec.nil => Eq.refl _\n  | Vec.cons k x xs => congrArg (fun r => Nat.succ r) (count_is_index α k xs)"
     },
     {
       "id": "join",
@@ -110,8 +107,7 @@
         { "α": "Nat", "m": "2", "n": "1", "xs": "Vec.cons 1 4 (Vec.cons 0 7 Vec.nil)", "ys": "Vec.cons 0 2 Vec.nil" },
         { "α": "Nat", "m": "0", "n": "1", "xs": "Vec.nil", "ys": "Vec.cons 0 2 Vec.nil" }
       ],
-      "exampleLabels": ["Numbers: [4, 7] then [2]", "Numbers: [] then [2]"],
-      "outro": "When `xs` is empty, the requested length `n + 0` is just `n`. Otherwise Self joins the shorter `xs` to all of `ys`, making `n + k` parts before the first part goes back on."
+      "exampleLabels": ["Numbers: [4, 7] then [2]", "Numbers: [] then [2]"]
     },
     {
       "id": "pair_up",
@@ -134,7 +130,7 @@
         { "α": "Shape", "β": "Color", "n": "0", "xs": "Vec.nil", "ys": "Vec.nil" }
       ],
       "exampleLabels": ["Two shapes and two colors", "No shapes or colors"],
-      "outro": "If `xs` is empty, `ys` must be empty too. If `xs` has `k + 1` parts, the Match on `ys` has no empty case and the two tails both have length `k`."
+      "outro": "The shared length is why the Match on `ys` needs no empty case when `xs` has a part."
     },
     {
       "id": "unpair",
@@ -153,8 +149,7 @@
           "v": "Vec.cons 1 (Prod.mk Shape.square Color.yellow) (Vec.cons 0 (Prod.mk Shape.triangle Color.blue) Vec.nil)"
         }
       ],
-      "exampleLabels": ["Two shape-color pairs"],
-      "outro": "Both stations receive `k + 1` parts in the nonempty case: each gets its own first value and the corresponding shorter row. Pairing those rows again recovers the original pairs in order."
+      "exampleLabels": ["Two shape-color pairs"]
     },
     {
       "id": "flatten",
@@ -177,8 +172,7 @@
         { "α": "Nat", "m": "3", "n": "0", "v": "Vec.nil" },
         { "α": "Nat", "m": "0", "n": "2", "v": "Vec.cons 1 Vec.nil (Vec.cons 0 Vec.nil Vec.nil)" }
       ],
-      "exampleLabels": ["Two trays of three numbers", "No trays of three numbers", "Two empty number trays"],
-      "outro": "No trays means no parts. With one tray in front of `k` others, the count is `m * k + m`: the parts from Self plus those in the first tray. The same calculation works when the trays themselves are empty."
+      "exampleLabels": ["Two trays of three numbers", "No trays of three numbers", "Two empty number trays"]
     }
   ],
   "scenes": [

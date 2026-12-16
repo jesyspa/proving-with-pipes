@@ -32,7 +32,7 @@
         { "α": "Nat", "β": "Nat", "o": "Option.none", "f": "fun x => x + x" }
       ],
       "exampleLabels": ["Nat → Nat: some 3, double", "Nat → Bool: some 3, is zero?", "Nat → Nat: none, double"],
-      "outro": "The new value goes back inside an option, even if it has a different type, like the `Bool` in the second example. Option and List are functors: both let you map a function over the values inside.",
+      "outro": "Option and List are functors: both let you map a function over the values inside, and the new values can have a different type.",
       "leanNote": "Lean calls this `Option.map`. A functor supports this kind of mapping."
     },
     {
@@ -87,7 +87,7 @@
         { "step": "fun x => match x with | Nat.zero => Option.none | Nat.succ k => Option.some k", "n": "3" }
       ],
       "exampleLabels": ["Step back from 2", "Step back from 3"],
-      "outro": "From 2, the third step gets 0 and fails. From 3, it gets 1 and succeeds with `some 0`. Bind runs the next step only when there’s a value for it."
+      "outro": "Bind runs the next step only when there’s a value for it."
     },
     {
       "id": "pair_maybe",
@@ -105,7 +105,7 @@
         { "a": "Option.some 4", "b": "Option.none" },
         { "a": "Option.none", "b": "Option.some 5" }
       ],
-      "outro": "Map’s blueprint uses one number from the enclosing blueprint and one from its own input. Making their pair can’t fail, so Map puts it in an option. That whole option is the result of Bind’s blueprint."
+      "outro": "Bind fits a step that returns an option. Making the pair can’t fail, so Map is enough for it."
     },
     {
       "id": "all_or_nothing",
@@ -136,8 +136,7 @@
           "xs": "List.cons 3 (List.cons 1 List.nil)"
         }
       ],
-      "exampleLabels": ["Nat list: step back on [3, 0]", "Nat list: step back on []", "Nat list: step back on [3, 1]"],
-      "outro": "`none` means the list couldn’t be made. `some []` means it was made successfully and had no entries."
+      "exampleLabels": ["Nat list: step back on [3, 0]", "Nat list: step back on []", "Nat list: step back on [3, 1]"]
     },
     {
       "id": "for_each",
@@ -158,7 +157,6 @@
         { "α": "Nat", "β": "Nat", "xs": "List.nil", "f": "fun x => List.cons x List.nil" }
       ],
       "exampleLabels": ["Nat list: expand [2, 0, 5]", "Nat list: expand []"],
-      "outro": "An empty list from the step contributes nothing; the other results still come through. The lists join in the order of the original values.",
       "leanNote": "This is list bind, which Lean calls `List.flatMap`. The supplied `join` is Lean’s `List.append`."
     },
     {
@@ -180,8 +178,7 @@
         },
         { "α": "Nat", "β": "Nat", "xs": "List.cons 1 List.nil", "ys": "List.nil" }
       ],
-      "exampleLabels": ["Nat lists: [1, 5] and [2, 3, 4]", "Nat lists: [1] and []"],
-      "outro": "Each pair starts as a one-entry list. The inner Bind collects all the pairs for one first value; the outer Bind joins those groups together."
+      "exampleLabels": ["Nat lists: [1, 5] and [2, 3, 4]", "Nat lists: [1] and []"]
     },
     {
       "id": "tick",
@@ -209,7 +206,7 @@
         { "meter": "State.mk (fun s => Prod.mk (Nat.succ s) (s + s))", "n": "3" }
       ],
       "exampleLabels": ["Start at 4: read double, count up one", "Start at 3: read one more, double the count"],
-      "outro": "From 4, the output is `(8, 10)`: the second run starts from 5. Starting it from 4 again would give `(8, 8)`."
+      "outro": "Starting the second run from 4 again would give `(8, 8)`: the count has to be handed on."
     },
     {
       "id": "pass_count",
@@ -220,7 +217,7 @@
       "allows": { "constants": ["State.mk", "State.run"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "State.mk (fun s => match State.run first s with | Prod.mk x next => State.run (f x) _)",
       "solution": "State.mk (fun s =>\n  match State.run first s with\n  | Prod.mk x next => State.run (f x) next)",
-      "outro": "The step gets the first value. The next run gets the updated count. Those two handoffs make bind for `State`."
+      "outro": "Handing the value to the step and the updated count to the next run is bind for `State`."
     },
     {
       "id": "count_twice",
@@ -232,7 +229,7 @@
       "highlights": ["State.mk"],
       "start": "pass_count _ _ tick (fun before => pass_count _ _ tick (fun after => _))",
       "solution": "pass_count _ _ tick (fun before =>\n  pass_count _ _ tick (fun after =>\n    State.mk (fun n => Prod.mk (Prod.mk before after) n)))",
-      "outro": "From count 4 the readings are 4 and 5, and the final count is 6. Returning the readings takes no extra tick.",
+      "outro": "From count 4 the readings are 4 and 5, and the final count is 6.",
       "leanNote": "Handing back a value without changing the state is `pure` for `State`. Together with bind, it makes `State` a monad."
     },
     {

@@ -30,7 +30,7 @@
       "start": "Prod.mk (α := Nat) n b",
       "solution": "Prod.mk (α := Nat) (β := Bool) n b",
       "values": [{ "n": "3", "b": "Bool.true" }, { "n": "5", "b": "Bool.false" }],
-      "outro": "The pair carries `3` and `true`, not `Nat` and `Bool`. The upper pipes supply the types that the two lower ports accept."
+      "outro": "The upper pipes supply the types that the two lower ports accept."
     },
     {
       "id": "pair_values",
@@ -57,7 +57,7 @@
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match b with\n  | Bool.false => _\n  | Bool.true => _",
       "solution": "match b with\n  | Bool.false => no\n  | Bool.true => yes",
-      "outro": "The Bool chose a value without opening it. The same Match can therefore route colors or shapes, or any two values of the same type. A function that takes a type input so it can work with different types is called polymorphic.",
+      "outro": "The same Match can route colors, shapes, or any two values of the same type. A function that takes a type input so it can work with different types is called polymorphic.",
       "leanNote": "In Lean, `α : Type` says the function takes a type as an input. The two values and the result all have that type."
     },
     {
@@ -77,8 +77,7 @@
         { "useRed": "Bool.true", "useArrow": "Bool.false" },
         { "useRed": "Bool.true", "useArrow": "Bool.true" },
         { "useRed": "Bool.false", "useArrow": "Bool.false" }
-      ],
-      "outro": "A blue arrow is possible: `useRed` can be false while `useArrow` is true. Both selectors use the same switch design, with a different type supplied to each copy."
+      ]
     },
     {
       "id": "whole_pair",
@@ -95,7 +94,7 @@
         { "b": "Bool.true", "first": "Prod.mk Color.red Shape.arrow", "second": "Prod.mk Color.blue Shape.square" },
         { "b": "Bool.false", "first": "Prod.mk Color.red Shape.arrow", "second": "Prod.mk Color.blue Shape.square" }
       ],
-      "outro": "A blue arrow can’t come out if neither design is a blue arrow. The same port that took `Color` now takes `Color × Shape`, and the two parts of each design travel together."
+      "outro": "A pair type works in “switch” like any other type, so each design’s color and shape are chosen together."
     },
     {
       "id": "batch",
@@ -128,7 +127,7 @@
       "start": "let n := switch _ b 3 5; Box.mk _ (Batch.copies n (switch _ b _ _))",
       "solution": "let n := switch Nat b 3 5; Box.mk n (Batch.copies n (switch Shape b Shape.arrow Shape.square))",
       "values": [{ "b": "Bool.true" }, { "b": "Bool.false" }],
-      "outro": "The number pipe feeds both the label and the batch, so they agree whichever order comes in. A box of three and a box of five both have type `Box`. The switches follow the same rule at different heights: shapes on layer 0 take `Shape` on 1, and numbers on layer 1 take `Nat` on 2."
+      "outro": "A box of three and a box of five both have type `Box`. The switches follow the same rule at different heights: shapes on layer 0 take `Shape` on 1, and numbers on layer 1 take `Nat` on 2."
     }
   ],
   "scenes": [

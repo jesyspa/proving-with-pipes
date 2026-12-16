@@ -28,7 +28,7 @@
       "start": "fun n => Or.inl (h _)",
       "noInfer": ["Build 0"],
       "solution": "fun n => Or.inl (h n)",
-      "outro": "The number from the wall moved to {canvasLevel:1} because it sets the type `Q n` of the proof. Whoever uses the function can choose the number. That’s what makes this a proof about every arrow."
+      "outro": "Whoever uses the function chooses the number, so the proof has to work for any of them. That’s what makes it a proof about every arrow."
     },
     {
       "id": "forall_trans",
@@ -37,8 +37,7 @@
       "intro": "Every part passed inspection, and any part that passed can ship. A rule about one part won’t accept a report about another. How can you make sure they agree?",
       "statement": "(α : Type) (P Q : α → Prop) (h : ∀ x, P x → Q x) (hp : ∀ x, P x) : ∀ x, Q x",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
-      "solution": "fun x => h x (hp x)",
-      "outro": "The same `x` went to both Builds, so the proof of `P x` from one fit the rule `P x → Q x` from the other. The blueprint makes the argument work for every part."
+      "solution": "fun x => h x (hp x)"
     },
     {
       "id": "some_number",
@@ -50,7 +49,7 @@
       "solution": "Exists.intro 7 (h 7)",
       "start": "Exists.intro 7 _",
       "noInfer": ["Build 0"],
-      "outro": "The proof had to be about arrow 7 because that’s the number on “witness”. Once the two agree, the output can just say that some arrow is red."
+      "outro": "The output says only that some arrow is red, not which one."
     },
     {
       "id": "witness",
@@ -62,7 +61,6 @@
       "start": "Exists.intro _ _",
       "noInfer": ["Exists.intro 2"],
       "solution": "Exists.intro b (And.intro hb dry)",
-      "outro": "The proof of `Q b` picked out shape `b`. You also have a proof of `P a`, but nothing says that `a` and `b` are the same shape.",
       "leanNote": "In a proof of `∃ x, P x`, the value you supply is called the witness."
     },
     {
@@ -94,8 +92,7 @@
       "intro": "Here `P x` means that part `x` passed inspection, and the rule says every part failed. If someone handed you a proof that some part passed, what would the rule say about that part?",
       "statement": "(α : Type) (P : α → Prop) (h : ∀ x, ¬P x) : ¬∃ x, P x",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
-      "solution": "fun he =>\n  match he with\n  | Exists.intro w hw => h w hw",
-      "outro": "The Match gave you a part that passed, and the rule proved that it didn’t. That’s how the blueprint turned a proof of `∃ x, P x` into `False`."
+      "solution": "fun he =>\n  match he with\n  | Exists.intro w hw => h w hw"
     },
     {
       "id": "forall_not",
@@ -118,7 +115,7 @@
       "noInfer": ["Exists.intro 2"],
       "start": "match he with\n  | Exists.intro w k => _",
       "solution": "match he with\n  | Exists.intro w k => Exists.intro (f w) (h w k)",
-      "outro": "The rule took `w` but proved `Q (f w)`. That’s why “witness” needed the next arrow, `f w`, from a Build on {canvasLevel:1}. You proved there was a red arrow without ever learning its number."
+      "outro": "You proved there was a red arrow without ever learning its number."
     }
   ],
   "scenes": [

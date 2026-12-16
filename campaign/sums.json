@@ -47,8 +47,7 @@
       "values": [
         { "x": "Sum.inr Color.yellow", "d": "Color.red", "t": "Shape.triangle" },
         { "x": "Sum.inl Shape.arrow", "d": "Color.red", "t": "Shape.triangle" }
-      ],
-      "outro": "Both cases give an `Image`, even though one starts with a shape and the other with a color."
+      ]
     },
     {
       "id": "mirror",
@@ -59,8 +58,7 @@
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["match"],
       "solution": "match x with\n  | Sum.inl s => Sum.inr s\n  | Sum.inr c => Sum.inl c",
-      "values": [{ "x": "Sum.inl Shape.arrow" }, { "x": "Sum.inr Color.blue" }],
-      "outro": "A blue request still carries blue. Only the side changes, because the order in the type changes."
+      "values": [{ "x": "Sum.inl Shape.arrow" }, { "x": "Sum.inr Color.blue" }]
     },
     {
       "id": "turn_if",
@@ -70,8 +68,7 @@
       "statement": "(b : Bool) (s : Shape) : Shape",
       "allows": { "constants": ["Shape.turn"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match b with\n  | Bool.false => s\n  | Bool.true => Shape.turn s",
-      "values": [{ "b": "Bool.true", "s": "Shape.arrow" }, { "b": "Bool.false", "s": "Shape.arrow" }],
-      "outro": "The signal supplies no shape. It decides which version of the incoming shape comes out."
+      "values": [{ "b": "Bool.true", "s": "Shape.arrow" }, { "b": "Bool.false", "s": "Shape.arrow" }]
     },
     {
       "id": "both_true",
@@ -88,8 +85,7 @@
         { "a": "Bool.false", "b": "Bool.true" },
         { "a": "Bool.true", "b": "Bool.true" },
         { "a": "Bool.false", "b": "Bool.false" }
-      ],
-      "outro": "One failed check is enough to stop the printer. When the first check passes, the second is already the answer."
+      ]
     },
     {
       "id": "swap_red_blue",
@@ -132,8 +128,7 @@
         { "x": "Sum.inr (Sum.inl Color.yellow)" },
         { "x": "Sum.inr (Sum.inr 3)" },
         { "x": "Sum.inl Shape.triangle" }
-      ],
-      "outro": "A sum inside another sum gives this pipe three possibilities. With shapes and colors grouped on the left, the next station can route either paint request the same way."
+      ]
     },
     {
       "id": "same_side",
@@ -149,7 +144,7 @@
         { "x": "Sum.inr Color.red", "y": "Sum.inr Color.yellow" },
         { "x": "Sum.inl Shape.square", "y": "Sum.inr Color.blue" }
       ],
-      "outro": "This time only the sides mattered. A Match can use what is inside a sum, or just tell which kind of value arrived."
+      "outro": "A Match can use what is inside a sum, or only tell which side arrived."
     }
   ],
   "scenes": [

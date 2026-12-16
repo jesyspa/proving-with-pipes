@@ -15,7 +15,7 @@
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
       "solution": "match Classical.em Red with\n  | Or.inl a => onRed a\n  | Or.inr b => onOther b",
-      "outro": "Both cases ended with a proof of `Pass`. You settled the question of whether the part passed without settling the question of its color.",
+      "outro": "You settled the question of whether the part passed without settling the question of its color.",
       "leanNote": "Lean calls this rule `Classical.em`. It is the law of excluded middle: for any proposition, it or its negation holds."
     },
     {
@@ -28,7 +28,6 @@
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
       "solution": "match Classical.em Red with\n  | Or.inl a => a\n  | Or.inr b => nomatch (h b on)",
-      "outro": "Either the arrow is red or the rule says the lamp is off. In the second case the light gives you a contradiction. A Match on that proof of `False` has no cases left to cover.",
       "leanNote": "This is proof by contrapositive. To prove that `p` implies `q`, it suffices to show that `¬q` implies `¬p`."
     },
     {
@@ -41,7 +40,6 @@
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em _ with\n  | Or.inl hp => _\n  | Or.inr hnp => _",
       "solution": "match Classical.em p with\n  | Or.inl hp => Or.inr (fun hq => h (And.intro hp hq))\n  | Or.inr hnp => Or.inl hnp",
-      "outro": "If `p` fails, you already have one side of the result. If it holds, a proof of `q` would complete the forbidden pair. That gives you a proof of `¬q`.",
       "leanNote": "This is one of De Morgan's laws. The other three hold without `Classical.em`."
     },
     {
@@ -54,7 +52,7 @@
       "noInfer": ["Classical.em 0"],
       "highlights": ["Classical.em"],
       "solution": "match Classical.em p with\n  | Or.inl hp => hpq hp\n  | Or.inr hnp => nomatch (h hnp)",
-      "outro": "The proof of `¬¬p` turns a proof of `¬p` into `False`, so that case is impossible. In the other case, the rule can use the proof of `p`.",
+      "outro": "The two nots can come off after all: “excluded middle” gets from `¬¬p` to `p`, the way back that “Not not” left open.",
       "leanNote": "With `q` taken to be `p`, this is `¬¬p → p`, double negation elimination, which relies on the law of excluded middle."
     },
     {
@@ -81,7 +79,7 @@
       ],
       "noInfer": ["Classical.em 0", "Build 0"],
       "solution": "Classical.em (∀ (n : Nat), ¬Faulty n)",
-      "outro": "The pipe on the right of `Π` carries the whole proposition: every tray is clear. The other possibility says that not every tray is clear. Even one faulty part would be enough for that."
+      "outro": "The other possibility says that not every tray is clear. Even one faulty part would be enough for that."
     },
     {
       "id": "no_counterexample",
@@ -91,8 +89,7 @@
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∃ x, ¬P x)) : ∀ x, P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "Exists.intro"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "noInfer": ["Classical.em 0"],
-      "solution": "fun x =>\n  match Classical.em (P x) with\n  | Or.inl hp => hp\n  | Or.inr hnp => nomatch (h (Exists.intro x hnp))",
-      "outro": "In the case where `P` fails, the “witness” block pairs the value with its proof of failure. That pair is exactly what the rule against counterexamples turns into `False`."
+      "solution": "fun x =>\n  match Classical.em (P x) with\n  | Or.inl hp => hp\n  | Or.inr hnp => nomatch (h (Exists.intro x hnp))"
     },
     {
       "id": "exists_counterexample",
@@ -103,7 +100,7 @@
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "no_counterexample", "Not", "Exists"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "match Classical.em (∃ x, ¬P x) with\n  | Or.inl he => _\n  | Or.inr hne => _",
       "solution": "match Classical.em (∃ x, ¬P x) with\n  | Or.inl he => he\n  | Or.inr hne => nomatch (h (no_counterexample _ _ hne))",
-      "outro": "If there were no counterexample, every part would have passed. That contradicts the input, so at least one part failed. Unlike the step from “None passed” to “Every part failed”, this step used “excluded middle”."
+      "outro": "Unlike the step from “None passed” to “Every part failed”, this step used “excluded middle”."
     }
   ],
   "scenes": [

@@ -95,8 +95,7 @@
       "allows": { "constants": ["Nat.succ", "Nat.add", "Eq.refl", "congrArg", "length", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => congrArg (fun n => Nat.succ n) _",
       "noInfer": ["Self 1"],
-      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons _ t => congrArg (fun n => Nat.succ n) (length_append α t ys)",
-      "outro": "When the first list is empty, both sides run to the length of the second list. Every “cons” adds one on both sides of the equality for the tail."
+      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons _ t => congrArg (fun n => Nat.succ n) (length_append α t ys)"
     },
     {
       "id": "append_nil",
@@ -119,8 +118,7 @@
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "append", "reverse"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg _ (reverse_append_singleton α t x)",
       "noInfer": ["congrArg 4", "append 1"],
-      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg (fun r => append α r (List.cons h List.nil)) (reverse_append_singleton α t x)",
-      "outro": "Last time the function for “congrArg” put `h` at the front. Here it joins `[h]` at the end, just where “reverse” puts the old front value."
+      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg (fun r => append α r (List.cons h List.nil)) (reverse_append_singleton α t x)"
     },
     {
       "id": "reverse_reverse",
@@ -132,7 +130,7 @@
       "noInfer": ["reverse_append_singleton 1", "reverse_append_singleton 2"],
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans _ (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
       "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => Eq.trans (reverse_append_singleton α (reverse α t) h) (congrArg (fun r => List.cons h r) (reverse_reverse α t))",
-      "outro": "“Last comes first” works on any list, even one you’ve already reversed. It brings `h` to the front, leaving Self to prove that reversing the tail twice gives the tail back.",
+      "outro": "“Last comes first” works on any list, even one you’ve already reversed.",
       "highlights": ["reverse_append_singleton"]
     },
     {
@@ -145,7 +143,6 @@
       "noInfer": ["Self 1"],
       "start": "match t with\n  | Tree.leaf => Eq.refl _\n  | Tree.node l x r => Eq.trans (congrArg (fun a => Tree.node a x (mirror α (mirror α r))) _) (congrArg (fun b => Tree.node l x b) _)",
       "solution": "match t with\n  | Tree.leaf => Eq.refl _\n  | Tree.node l x r =>\n    Eq.trans (congrArg (fun a => Tree.node a x (mirror α (mirror α r))) (mirror_mirror α l))\n      (congrArg (fun b => Tree.node l x b) (mirror_mirror α r))",
-      "outro": "Two smaller trees meant two uses of Self. The first step restored the left tree while the right one was still mirrored twice. The second restored the right tree while the left one stayed put.",
       "leanNote": "This is induction on trees, with one induction hypothesis for every subtree."
     },
     {
@@ -157,8 +154,7 @@
       "allows": { "constants": ["List.nil", "List.cons", "Nat.succ", "Nat.add", "Eq.refl", "Eq.trans", "length", "append", "reverse", "length_append", "succ_congr", "add_comm"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "highlights": ["length_append"],
       "noInfer": ["Self 1"],
-      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t =>\n    Eq.trans (length_append α (reverse α t) (List.cons h List.nil))\n      (Eq.trans (add_comm _ _) (succ_congr _ _ (length_reverse α t)))",
-      "outro": "“Swapped sum” puts `1` second, so the sum becomes “+1” applied to the length of the reversed tail. Self proves that the tail kept its length, and “+1” counts the part that moved from first to last."
+      "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t =>\n    Eq.trans (length_append α (reverse α t) (List.cons h List.nil))\n      (Eq.trans (add_comm _ _) (succ_congr _ _ (length_reverse α t)))"
     }
   ],
   "scenes": [

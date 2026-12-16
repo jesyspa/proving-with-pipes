@@ -22,7 +22,7 @@
       "highlights": ["Even.zero", "Even.step"],
       "solution": "Even.step _ (Even.step _ Even.zero)",
       "leanNote": "`Even` is an inductive predicate: its proofs are made from the two rules shown here. The number a proof is about is called its index.",
-      "outro": "Two “n + 2 is even” blocks take `0` to `4`. No number of them gives `Even 3`, because counting up by two from 0 never reaches 3."
+      "outro": "No number of “n + 2 is even” blocks gives `Even 3`, because counting up by two from 0 never reaches 3."
     },
     {
       "id": "even_double",
@@ -33,8 +33,7 @@
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
       "start": "match n with\n  | Nat.zero => Even.zero\n  | Nat.succ k => _",
-      "solution": "match n with\n  | Nat.zero => Even.zero\n  | Nat.succ k => Even.step _ (even_double k)",
-      "outro": "Self proves that `2 * k` is even, and “n + 2 is even” turns that into a proof about the next double."
+      "solution": "match n with\n  | Nat.zero => Even.zero\n  | Nat.succ k => Even.step _ (even_double k)"
     },
     {
       "id": "even_add",
@@ -45,7 +44,6 @@
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 3"],
       "solution": "match hn with\n  | Even.zero => hm\n  | Even.step k h' => Even.step _ (even_add m k hm h')",
-      "outro": "When the second tray was empty, the first proof was enough. Otherwise Self took the smaller proof about the second tray, keeping the first tray and its proof unchanged. One more pair completed the sum.",
       "leanNote": "Running Self on the smaller proof is induction on how `n` was shown even."
     },
     {
@@ -57,8 +55,7 @@
       "allows": { "constants": ["Nat.succ", "Nat.add", "Exists.intro", "Eq.refl", "congrArg"], "match": true, "self": true, "blueprint": true, "build": true, "lambda": true, "numerals": true },
       "noInfer": ["Exists.intro 2"],
       "start": "match h with\n  | Even.zero => Exists.intro 0 (Eq.refl _)\n  | Even.step m h' => match even_half m h' with\n    | Exists.intro k hk => Exists.intro _ (congrArg (fun x => x + 2) _)",
-      "solution": "match h with\n  | Even.zero => Exists.intro 0 (Eq.refl _)\n  | Even.step m h' =>\n    match even_half m h' with\n    | Exists.intro k hk => Exists.intro (Nat.succ k) (congrArg (fun x => x + 2) hk)",
-      "outro": "The proof about `k` said `2 * k = m`. Adding two to both sides gave `2 * k + 2 = m + 2`. The left side is twice the new number of pairs, `+1 k`."
+      "solution": "match h with\n  | Even.zero => Exists.intro 0 (Eq.refl _)\n  | Even.step m h' =>\n    match even_half m h' with\n    | Exists.intro k hk => Exists.intro (Nat.succ k) (congrArg (fun x => x + 2) hk)"
     },
     {
       "id": "even_or_next",
@@ -70,7 +67,7 @@
       "noInfer": ["Self 0"],
       "start": "match n with\n  | Nat.zero => Or.inl Even.zero\n  | Nat.succ k => _",
       "solution": "match n with\n  | Nat.zero => Or.inl Even.zero\n  | Nat.succ k =>\n    match even_or_next k with\n    | Or.inl a => Or.inr (Even.step _ a)\n    | Or.inr b => Or.inl b",
-      "outro": "A proof about `k + 1` moves from right to left unchanged. A proof about `k` moves from left to right with one extra pair. The side that’s even switches at every step."
+      "outro": "The side that’s even switches at every step."
     },
     {
       "id": "even_iff_double",
@@ -81,7 +78,7 @@
       "allows": { "constants": ["Iff.intro", "even_double", "even_half"], "match": true, "self": false, "blueprint": true, "build": false, "lambda": true },
       "highlights": ["even_double", "even_half"],
       "solution": "Iff.intro (fun h => even_half n h)\n  (fun e =>\n    match e with\n    | Exists.intro k hk =>\n      match hk with\n      | Eq.refl _ => even_double k)",
-      "outro": "Inside the Match on `2 * k = n`, the proof that `2 * k` is even fits the output for `n`. The rules for proving `Even` describe exactly the numbers you can make by doubling."
+      "outro": "The rules for proving `Even` describe exactly the numbers you can make by doubling."
     }
   ],
   "scenes": [

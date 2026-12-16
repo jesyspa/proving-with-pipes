@@ -27,7 +27,7 @@
         { "reply": "Sum.inr Shape.square" },
         { "reply": "Sum.inr Shape.arrow" }
       ],
-      "outro": "Both replies travel down the same kind of pipe. In the empty case, `none` is the value on the pipe, not the lack of a pipe or a reply."
+      "outro": "In the empty case, `none` is the value on the pipe, not the lack of a pipe or a reply."
     },
     {
       "id": "with_default",
@@ -42,8 +42,7 @@
         { "d": "7", "o": "Option.some 2" },
         { "d": "7", "o": "Option.none" },
         { "d": "7", "o": "Option.some 0" }
-      ],
-      "outro": "The fallback belongs only to the `none` case. A reading of zero still arrives as `some 0`, so it goes to the display as zero."
+      ]
     },
     {
       "id": "split_sides",
@@ -54,8 +53,7 @@
       "allows": { "constants": ["Option.none", "Option.some", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Sum.inl n => Prod.mk _ _\n  | Sum.inr b => Prod.mk _ _",
       "solution": "match x with\n  | Sum.inl n => Prod.mk (Option.some n) Option.none\n  | Sum.inr b => Prod.mk Option.none (Option.some b)",
-      "values": [{ "x": "Sum.inl 3" }, { "x": "Sum.inr Bool.true" }, { "x": "Sum.inr Bool.false" }],
-      "outro": "The output is always a pair, even though only one of its readings is present."
+      "values": [{ "x": "Sum.inl 3" }, { "x": "Sum.inr Bool.true" }, { "x": "Sum.inr Bool.false" }]
     },
     {
       "id": "MaybePair",
@@ -78,7 +76,7 @@
       "allows": { "constants": ["Option", "Prod"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
       "start": "fun α => Option (_ × α)",
       "solution": "fun α => Option (α × α)",
-      "outro": "One type pipe serves both positions, so they always agree. The Blueprint delivers the whole function through its side port: `Type → Type` means it takes a type and returns a type."
+      "outro": "`Type → Type` means a function that takes a type and returns a type."
     },
     {
       "id": "ReportTypes",
@@ -89,7 +87,7 @@
       "allows": { "constants": ["MaybeTwo", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "Prod (MaybeTwo Nat) _",
       "solution": "let report := MaybeTwo; Prod (report Nat) (report Bool)",
-      "outro": "The two Builds use the same rule, but the result types differ: one can hold two numbers and the other can hold two Bools. Neither Build makes the readings themselves."
+      "outro": "Both Builds work on types: they say what a report can hold without making any readings."
     },
     {
       "id": "TwoDeep",
