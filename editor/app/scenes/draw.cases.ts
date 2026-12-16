@@ -9,6 +9,7 @@ import { buildScene } from '../canvas/scene.ts';
 import { shiftFixtures } from '../game-fixture.ts';
 import { boardGeometry, drawBoard, sceneLayout, stageBoard } from './draw.ts';
 import { placeCallout, resolveSubject } from './subject.ts';
+import { layoutSceneText } from './scene-text.ts';
 
 const shift = new Shift(readChapter('fixtures/scenes.json'));
 const flat = new Shift({ ...shift.chapter, layers: false });
@@ -168,6 +169,39 @@ test('a callout can bend once to avoid a pipe but refuses a boxed-in target', ()
     && Math.min(a.y, b.y) <= pipe.y + pipe.h && Math.max(a.y, b.y) >= pipe.y;
   assert.ok(route.path.slice(1).every((p, i) => !hits(route.path[i], p)));
   assert.equal(placeCallout('No route', target, [{ x: -1, y: -15, w: 62, h: 14 }], frame), undefined);
+});
+
+test('a callout meets a card side away from its corners when corner placements are blocked', () => {
+  const target = { kind: 'node' as const, id: 'target', box: { x: 0, y: 0, w: 40, h: 30 }, sides: ['top' as const] };
+  const frame = { x: -500, y: -500, w: 1000, h: 1000 };
+  const obstacles = [{ x: 77, y: -88, w: 90, h: 45 }, { x: -40, y: -60, w: 90, h: 17 },
+    { x: -91, y: -96, w: 30, h: 53 }];
+  const text = 'alpha beta gamma delta epsilon zeta';
+  const route = placeCallout(text, target, obstacles, frame);
+  assert.ok(route);
+  assert.deepEqual(route.layout, layoutSceneText(text, 23, 10));
+  assert.equal(route.path.length, 3);
+  const [tail, elbow, tip] = route.path;
+  assert.equal(tail.x, route.box.x + route.box.w);
+  assert.ok(tail.y > route.box.y && tail.y < route.box.y + route.box.h);
+  assert.notEqual(tail.y, route.box.y + route.box.h / 2);
+  assert.equal(tail.y, elbow.y);
+  assert.equal(elbow.x, tip.x);
+  assert.equal(tip.y, target.box.y);
+});
+
+test('a callout wraps narrower when full-width placements are blocked', () => {
+  const target = { kind: 'node' as const, id: 'target', box: { x: 0, y: 0, w: 40, h: 30 }, sides: ['top' as const] };
+  const frame = { x: -500, y: -500, w: 1000, h: 1000 };
+  const obstacles = [{ x: 148, y: -132, w: 98, h: 57 }, { x: -84, y: -172, w: 70, h: 81 },
+    { x: -119, y: -48, w: 38, h: 85 }, { x: 79, y: -20, w: 106, h: 89 }];
+  const text = 'alpha beta gamma delta epsilon zeta';
+  const route = placeCallout(text, target, obstacles, frame);
+  assert.ok(route);
+  const full = layoutSceneText(text, 23, 10);
+  assert.ok(route.layout.w < full.w);
+  assert.ok(route.layout.lines.length > full.lines.length);
+  assert.equal(route.path.at(-1)!.y, target.box.y);
 });
 
 test('the standalone picture and scene stage share a kept beat’s subject and frame', () => {
