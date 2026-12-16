@@ -29,7 +29,7 @@
       "intro": "This station sends its chosen color as a paint request. When “left” or “right” feeds the `Shape ⊕ Color` output, its input takes the type on that side of `⊕`.",
       "statement": "(c : Color) : Shape ⊕ Color",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["Sum.inr"],
+      "highlights": ["Sum.inl", "Sum.inr"],
       "solution": "Sum.inr c",
       "values": [{ "c": "Color.yellow" }, { "c": "Color.blue" }],
       "outro": "Putting a color on the right makes a whole `Shape ⊕ Color` value. No shape is sent with it."
@@ -78,6 +78,7 @@
       "intro": "The printer checks whether the shape is ready (`a`) and whether the paint is ready (`b`). The Match already checks `a`. In the first two examples one check passes and one fails, but they fail at different ports.",
       "showNames": ["a", "b"],
       "allows": { "constants": ["Bool.true", "Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "highlights": ["Bool.true", "Bool.false"],
       "start": "match a with\n  | Bool.false => _\n  | Bool.true => _",
       "solution": "match a with\n  | Bool.false => Bool.false\n  | Bool.true => b",
       "values": [

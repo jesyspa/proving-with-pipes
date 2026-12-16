@@ -93,6 +93,7 @@
       "kind": "theorem",
       "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
       "allows": { "constants": ["Nat.succ", "Nat.add", "Eq.refl", "congrArg", "length", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
+      "highlights": ["length"],
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => congrArg (fun n => Nat.succ n) _",
       "noInfer": ["Self 1"],
       "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons _ t => congrArg (fun n => Nat.succ n) (length_append α t ys)"
@@ -116,6 +117,7 @@
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) (x : α) : reverse α (append α xs (List.cons x List.nil)) = List.cons x (reverse α xs)",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "append", "reverse"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
+      "highlights": ["reverse"],
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg _ (reverse_append_singleton α t x)",
       "noInfer": ["congrArg 4", "append 1"],
       "solution": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg (fun r => append α r (List.cons h List.nil)) (reverse_append_singleton α t x)"
@@ -140,6 +142,7 @@
       "intro": "The two blueprints change one side of the branch at a time, just as you changed one image at a time in “Both arguments”. Each “congrArg” needs a proof from Self. Which side does each blueprint leave alone?",
       "statement": "(α : Type) (t : Tree α) : mirror α (mirror α t) = t",
       "allows": { "constants": ["Tree.leaf", "Tree.node", "mirror", "Eq.refl", "congrArg", "Eq.trans"], "match": true, "self": true, "blueprint": true, "build": true, "lambda": true },
+      "highlights": ["mirror"],
       "noInfer": ["Self 1"],
       "start": "match t with\n  | Tree.leaf => Eq.refl _\n  | Tree.node l x r => Eq.trans (congrArg (fun a => Tree.node a x (mirror α (mirror α r))) _) (congrArg (fun b => Tree.node l x b) _)",
       "solution": "match t with\n  | Tree.leaf => Eq.refl _\n  | Tree.node l x r =>\n    Eq.trans (congrArg (fun a => Tree.node a x (mirror α (mirror α r))) (mirror_mirror α l))\n      (congrArg (fun b => Tree.node l x b) (mirror_mirror α r))",

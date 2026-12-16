@@ -240,6 +240,12 @@ export function highlightProblems(chapters) {
     const own = new Set();
     introduced.set(chapter.id, own);
     for (const level of chapter.levels) {
+      // Every first-visible palette block is marked, so the mark cannot single out a solution.
+      if (!level.hideBlocks) for (const control of level.allows.constants) {
+        if (!known.has(control) && !own.has(control) && !(level.highlights ?? []).includes(control)) {
+          found.push({ chapter: chapter.id, job: level.id, field: 'highlights', message: `${control} is newly available` });
+        }
+      }
       for (const control of level.highlights ?? []) {
         const tool = control in tools ? tools[/** @type {keyof typeof tools} */ (control)] : undefined;
         const at = { chapter: chapter.id, job: level.id, field: 'highlights' };

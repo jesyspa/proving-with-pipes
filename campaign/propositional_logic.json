@@ -36,6 +36,7 @@
       "intro": "The sensor and the lamp each sent a report. The output has room for just one pipe, and it needs both proofs.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "highlights": ["And.intro", "And.left", "And.right"],
       "start": "And.intro arrow _",
       "solution": "And.intro arrow lamp",
       "leanNote": "Lean calls the “both” block `And.intro`."
@@ -47,7 +48,6 @@
       "intro": "The two reports overlap: they both tell you the lamp is lit. The inspector wants the other two facts together on one pipe.",
       "statement": "(Red Lit Open : Prop) (front : Red ∧ Lit) (back : Lit ∧ Open) : Red ∧ Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["And.left", "And.right"],
       "start": "And.intro _ _",
       "solution": "And.intro (And.left front) (And.right back)",
       "leanNote": "Lean writes “first” and “second” as `And.left` and `And.right`."
@@ -59,7 +59,7 @@
       "intro": "The only report says the lamp is lit. The two panels list the lamp in different places. Can that one report serve them both?",
       "statement": "(Red Lit Open : Prop) (lamp : Lit) : (Red ∨ Lit) ∧ (Lit ∨ Open)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "highlights": ["And.intro", "Or.inl", "Or.inr"],
+      "highlights": ["Or.inl", "Or.inr"],
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
       "outro": "Proving one side of an `∨` is enough: neither the arrow’s color nor the gate had to be known.",
       "leanNote": "Lean calls “left” and “right” `Or.inl` and `Or.inr`."
@@ -202,6 +202,7 @@
       "intro": "One rule tells you about the lamp from the color of the arrow. The other lets you work out the color from the light. The order of `Red` and `Lit` tells you which rule goes where.",
       "statement": "(Red Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit",
       "allows": { "constants": ["Iff.intro"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "highlights": ["Iff.intro"],
       "start": "Iff.intro _ _",
       "solution": "Iff.intro sensor onlyRed",
       "leanNote": "Lean calls “both ways” `Iff.intro`. Its inputs are implications in opposite directions."

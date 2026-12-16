@@ -53,8 +53,19 @@ test('every campaign level has an intro', () => {
   }
 });
 
+// Mark every first-visible palette block, not just a solution choice.
 test('campaigns highlight newly introduced controls that the job makes available', () => {
   assert.deepEqual(highlightProblems(chapters), []);
+});
+
+test('block introductions follow visible palettes and shift dependencies', () => {
+  const job = (id, constants, highlights = [], hideBlocks = false) => ({ id, allows: { constants }, highlights, hideBlocks });
+  const a = { id: 'a', needs: [], levels: [job('hidden', ['x'], [], true), job('shown', ['x', 'y'], ['x'])] };
+  assert.equal(highlightProblems([a]).length, 1);
+  a.levels[1].highlights.push('y');
+  const b = { id: 'b', needs: ['a'], levels: [job('later', ['x', 'y'])] };
+  const c = { id: 'c', needs: [], levels: [job('parallel', ['x'], ['x'])] };
+  assert.deepEqual(highlightProblems([a, b, c]), []);
 });
 
 test('palettes are complete and offer the relevant proof machines', () => {
