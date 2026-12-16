@@ -21,7 +21,7 @@ test('only a plain zone\'s border tags point through; all other port tags are on
   const corners = (kind: string, statement: string, term: string) => {
     const { machine } = flat.sceneBoard(0, { statement, term });
     const ids = machine.nodes.filter(n => n.kind === kind).map(n => n.id);
-    return [...draw({ statement, term }).markup.matchAll(/<g data-(?:outlet|socket)="([^"|]+)\|[^"]*" class="plug">([\s\S]*?)<\/g>/g)]
+    return [...draw({ statement, term }).markup.matchAll(/<g data-(?:outlet|socket)="([^"|]+)\|[^"]*" class="plug"[^>]*>([\s\S]*?)<\/g>/g)]
       .filter(([, id]) => ids.includes(id))
       .flatMap(([, , body]) => [...body.matchAll(/<path data-plug-hit="" d="([^"]+)"/g)].map(([, d]) => points(d).length))
       .filter(n => n >= 4).sort();
@@ -112,7 +112,7 @@ test('seal closes the λ zone into a block at its output and takes the wires ins
   const { markup, animation } = draw({ statement, term: blueprint, play: 'seal' });
   const [x, y, w, h] = animation.match(/data-sealed="([^"]*)"/)![1].split(' ').map(Number);
   // The λ zone's own wire starts beside the block, level with its middle.
-  const starts = [...markup.matchAll(/data-wire="[^"]*" class="([^"]*)">[\s\S]*?<path d="([^"]*)"/g)]
+  const starts = [...markup.matchAll(/data-wire="[^"]*" class="([^"]*)"[^>]*>[\s\S]*?<path d="([^"]*)"/g)]
     .map(([, classes, d]) => ({ folded: classes.includes('scene-fold'), from: points(d)[0] }));
   assert.equal(starts.filter((s) => s.folded).length, 2);
   assert.ok(starts.some((s) => !s.folded && s.from[0] >= x + w && Math.abs(s.from[1] - y - h / 2) < 1));
