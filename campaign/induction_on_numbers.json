@@ -153,7 +153,7 @@
           "id": "stalled",
           "text": "The first tray is empty. The total should just be the count `n` on the second tray. But `+` needs to see whether its second input is `0` or has a “+1”, so `0 + n` is stuck.",
           "board": { "statement": "(n : Nat) : 0 + n = n", "term": "_", "upper": true },
-          "bubble": { "text": "The equality to prove", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "The equality to prove" }
         },
         {
           "id": "b1",
@@ -170,9 +170,9 @@
           "board": {
             "statement": "(n : Nat) : 0 + n = n",
             "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
-            "focus": ["k", "succ_congr"],
             "upper": true
-          }
+          },
+          "subject": { "at": "succ_congr" }
         },
         {
           "id": "why_self",
@@ -188,12 +188,8 @@
         {
           "id": "b1",
           "text": "“Swapped sum” now works on any pair of tray counts. The block contains the proof, so there’s no need to repeat the Match. What if we want to swap only the last two counts in a sum of three?",
-          "board": {
-            "statement": "(m n : Nat) : m + n = n + m",
-            "term": "add_comm m n",
-            "focus": ["add_comm", "m", "n"],
-            "upper": true
-          }
+          "board": { "statement": "(m n : Nat) : m + n = n + m", "term": "add_comm m n", "upper": true },
+          "subject": { "at": "add_comm" }
         }
       ]
     }

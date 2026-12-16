@@ -242,24 +242,24 @@
         {
           "id": "b4",
           "text": "A “cons” puts one value in front of a list. Here it puts 5 in front of `[]` to make `[5]`.",
-          "bubble": { "text": "The list coming in", "ports": ["rest"] },
           "board": {
             "statement": "(n : Nat) (rest : List Nat) : List Nat",
             "term": "List.cons n rest",
             "values": { "n": "5", "rest": "List.nil" },
             "play": "run"
-          }
+          },
+          "subject": { "at": "rest", "callout": "The list coming in" }
         },
         {
           "id": "b2",
           "text": "The same “cons” can take a list that already has something in it. With 3 and `[5]` at its inputs, it gives `[3, 5]`.",
-          "bubble": { "text": "The list coming in", "ports": ["rest"] },
           "board": {
             "statement": "(n : Nat) (rest : List Nat) : List Nat",
             "term": "List.cons n rest",
             "values": { "n": "3", "rest": "List.cons 5 List.nil" },
             "play": "run"
-          }
+          },
+          "subject": { "at": "rest", "callout": "The list coming in" }
         }
       ]
     },
@@ -283,9 +283,9 @@
           "board": {
             "statement": "(xs : List Nat) : List Nat",
             "term": "match xs with\n  | List.nil => _\n  | List.cons h t => t",
-            "focus": ["h", "t"],
             "values": { "xs": "List.cons 4 (List.cons 7 (List.cons 2 List.nil))" }
-          }
+          },
+          "subject": { "at": "t" }
         }
       ]
     },
@@ -301,18 +301,17 @@
         {
           "id": "b2",
           "text": "A `Tree Nat` holds numbers. A “leaf” has no number, so two leaves and the number 6 make a branch with just one number in it.",
-          "bubble": { "text": "Left and right trees", "ports": ["left", "right"] },
           "board": {
             "statement": "(left : Tree Nat) (n : Nat) (right : Tree Nat) : Tree Nat",
             "term": "Tree.node left n right",
             "values": { "left": "Tree.leaf", "n": "6", "right": "Tree.leaf" },
             "play": "run"
-          }
+          },
+          "subject": { "at": "Tree.node" }
         },
         {
           "id": "b3",
           "text": "The same “branch” can hold different trees on either side. Here 4 is above a left tree with 2 and a right tree with 9.",
-          "bubble": { "text": "Left and right trees", "ports": ["left", "right"] },
           "board": {
             "statement": "(left : Tree Nat) (n : Nat) (right : Tree Nat) : Tree Nat",
             "term": "Tree.node left n right",
@@ -337,12 +336,12 @@
           "board": {
             "statement": "(d : Nat) (t : Tree Nat) : Nat",
             "term": "match t with\n  | Tree.leaf => d\n  | Tree.node l x r => x",
-            "focus": ["l", "x", "r"],
             "values": {
               "d": "0",
               "t": "Tree.node (Tree.node Tree.leaf 2 Tree.leaf) 4 (Tree.node Tree.leaf 9 Tree.leaf)"
             }
-          }
+          },
+          "subject": { "at": "x" }
         },
         {
           "id": "b2",
@@ -350,9 +349,9 @@
           "board": {
             "statement": "(d : Nat) (t : Tree Nat) : Nat",
             "term": "match t with\n  | Tree.leaf => d\n  | Tree.node l x r => x",
-            "focus": ["d"],
             "values": { "d": "0", "t": "Tree.leaf" }
-          }
+          },
+          "subject": { "at": "d" }
         }
       ]
     }

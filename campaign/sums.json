@@ -164,13 +164,13 @@
           "id": "b1",
           "text": "`Shape ⊕ Color` is a sum type: each of its values holds one shape or one color, never both. `Shape` is on the left of `⊕`, so “left” puts the triangle on that side.",
           "board": { "statement": ": Shape ⊕ Color", "term": "Sum.inl Shape.triangle", "play": "run", "values": {} },
-          "bubble": { "text": "Left: the triangle", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Left: the triangle" }
         },
         {
           "id": "b2",
           "text": "On the right of `⊕` is `Color`, so “right” puts yellow on that side. Both requests leave on a pipe of the same type.",
           "board": { "statement": ": Shape ⊕ Color", "term": "Sum.inr Color.yellow", "play": "run", "values": {} },
-          "bubble": { "text": "Right: yellow", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Right: yellow" }
         }
       ]
     },
@@ -189,7 +189,7 @@
             "play": "run",
             "values": { "x": "Sum.inl Shape.arrow" }
           },
-          "bubble": { "text": "Red arrow", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Red arrow" }
         },
         {
           "id": "s2",
@@ -200,7 +200,7 @@
             "play": "run",
             "values": { "x": "Sum.inr Color.blue" }
           },
-          "bubble": { "text": "Blue square", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Blue square" }
         }
       ],
       "beats": [
@@ -210,22 +210,20 @@
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
-            "focus": ["x"],
             "values": { "x": "Sum.inl Shape.arrow" }
           },
-          "bubble": { "text": "The request arrives here", "ports": ["x"] }
+          "subject": { "at": "x", "callout": "The request arrives here" }
         },
         {
           "id": "b4",
-          "text": "An arrow request runs only the left case. There the shape port gives the arrow to “paint”, the station supplies red, and a red arrow comes out.",
+          "text": "An arrow request runs only the left case, and a red arrow comes out: the shape port gives the arrow to “paint”, and the station supplies red.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
-            "focus": ["s", "output"],
             "play": "run",
             "values": { "x": "Sum.inl Shape.arrow" }
           },
-          "bubble": { "text": "Red arrow", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Red arrow" }
         },
         {
           "id": "b5",
@@ -233,11 +231,10 @@
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
-            "focus": ["c", "output"],
             "play": "run",
             "values": { "x": "Sum.inr Color.blue" }
           },
-          "bubble": { "text": "Blue square", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Blue square" }
         }
       ]
     },
@@ -248,27 +245,34 @@
       "beats": [
         {
           "id": "b2",
-          "text": "A `Bool` is a signal with two possible values: `false` or `true`. A Match on a `Bool` has one case for each value, but neither value holds anything for a case to pass on.",
+          "text": "A `Bool` is a signal with two possible values: `false` or `true`. Here it is `false`.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
-            "focus": ["b"],
             "play": "run",
             "values": { "b": "Bool.false", "s": "Shape.arrow" }
           },
-          "bubble": { "text": "The signal is false", "ports": ["b"] }
+          "subject": { "at": "b", "callout": "The signal is false" }
+        },
+        {
+          "id": "no_ports",
+          "text": "A Match on a `Bool` has one case for each value. Neither value holds anything, so the cases have no ports."
         },
         {
           "id": "b3",
-          "text": "Switching the signal to `true` makes the other case run. Both cases can use the same arrow from outside; only the ink changes.",
+          "text": "Switching the signal to `true` makes the other case run, and a red arrow comes out.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
-            "focus": ["s", "output"],
             "play": "run",
             "values": { "b": "Bool.true", "s": "Shape.arrow" }
           },
-          "bubble": { "text": "True: red arrow", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "True: red arrow" }
+        },
+        {
+          "id": "same_arrow",
+          "text": "Both “paint” blocks take the same arrow, on a pipe from outside the Match. Only the ink differs.",
+          "subject": { "at": "s" }
         }
       ]
     },
@@ -280,8 +284,8 @@
         {
           "id": "b1",
           "text": "The cutter can be asked for a shape before one is ready. An output labeled `Shape` takes only shapes, so it has no way to take the reply “none”.",
-          "board": { "statement": ": Shape", "term": "_", "focus": ["output"] },
-          "bubble": { "text": "This port requires a shape", "ports": ["output"] }
+          "board": { "statement": ": Shape", "term": "_" },
+          "subject": { "at": "output", "callout": "This port requires a shape" }
         },
         {
           "id": "unit_value",
@@ -297,7 +301,7 @@
             "play": "run",
             "values": { "u": "Unit.unit" }
           },
-          "bubble": { "text": "Left: no shape", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Left: no shape" }
         },
         {
           "id": "b3",
@@ -308,7 +312,7 @@
             "play": "run",
             "values": { "s": "Shape.arrow" }
           },
-          "bubble": { "text": "Right: an arrow", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Right: an arrow" }
         }
       ]
     }

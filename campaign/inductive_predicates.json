@@ -114,28 +114,33 @@
           "text": "A tray holds two parts, and `n` more are on the way. A Match on `n` would tell us whether there’s at least one part coming. What can we learn by opening the proof of `Even n` instead?",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
-            "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')",
-            "focus": ["h"]
-          }
+            "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
+          },
+          "subject": { "at": "h" }
         },
         {
           "id": "b2",
-          "text": "If the last block was “0 is even”, there are no parts to add. Otherwise the last block added a pair, so `n` is `k + 2`. The smaller proof `h'` tells us that `k` is even too.",
+          "text": "If the last block was “0 is even”, there are no parts to add.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
-            "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')",
-            "focus": ["k", "h'"]
+            "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
           }
         },
         {
+          "id": "step_case",
+          "text": "Otherwise the last block added a pair, so `n` is `k + 2`. The smaller proof `h'` tells us that `k` is even too.",
+          "subject": { "at": "h'" }
+        },
+        {
           "id": "smaller_proof",
-          "text": "Self can work on a smaller proof, just as it worked on a smaller number. Given `k` and `h'`, it proves that `2 + k` is even. The last block puts the pair back.",
+          "text": "Self can work on a smaller proof, just as it worked on a smaller number. Given `k` and `h'`, it proves that `2 + k` is even.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
-            "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')",
-            "focus": ["k", "h'", "Even.step"]
-          }
-        }
+            "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
+          },
+          "subject": { "at": "Self" }
+        },
+        { "id": "put_back", "text": "The last “n + 2 is even” block puts the pair back." }
       ]
     },
     {
@@ -151,11 +156,8 @@
         {
           "id": "steps",
           "text": "Each step after zero adds one pair. There are three steps, so there are three pairs.",
-          "board": {
-            "statement": ": Even 6",
-            "term": "Even.step _ (Even.step _ (Even.step _ Even.zero))",
-            "focus": ["Even.step"]
-          }
+          "board": { "statement": ": Even 6", "term": "Even.step _ (Even.step _ (Even.step _ Even.zero))" },
+          "subject": { "at": "Even.step" }
         },
         {
           "id": "report",

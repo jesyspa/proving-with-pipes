@@ -224,14 +224,14 @@
         {
           "id": "start",
           "text": "A list has one tail, but a branch has two smaller trees. Here the branch holds `7` between them. What happens to the tree on the left when we mirror this branch twice?",
-          "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node l 7 r", "focus": ["l"] },
-          "bubble": { "text": "Starts on the left", "ports": ["l"] }
+          "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node l 7 r" },
+          "subject": { "at": "l", "callout": "Starts on the left" }
         },
         {
           "id": "once",
           "text": "The first “mirror” swaps the two trees and mirrors each of them. The `7` stays in the middle.",
           "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node (mirror Nat r) 7 (mirror Nat l)" },
-          "bubble": { "text": "This tree moves to the right", "ports": ["l"] }
+          "subject": { "at": "l", "callout": "This tree moves to the right" }
         },
         {
           "id": "twice",
@@ -240,7 +240,7 @@
             "statement": "(l r : Tree Nat) : Tree Nat",
             "term": "Tree.node (mirror Nat (mirror Nat l)) 7 (mirror Nat (mirror Nat r))"
           },
-          "bubble": { "text": "This tree is back on the left", "ports": ["l"] }
+          "subject": { "at": "l", "callout": "This tree is back on the left" }
         }
       ]
     }

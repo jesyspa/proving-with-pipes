@@ -430,14 +430,18 @@
         },
         {
           "id": "b2",
-          "text": "Values come in at the top of the board and leave at the bottom. Each port is labeled with a type, here `Shape`, and the pipe between the ports carries a value of that type: an arrow.",
+          "text": "Values come in at the top of the board and leave at the bottom.",
           "board": {
             "statement": "(s : Shape) : Shape",
             "term": "s",
             "values": { "s": "Shape.arrow" },
             "play": "deliver"
-          },
-          "bubble": { "text": "Input and output ports", "ports": ["s", "output"] }
+          }
+        },
+        {
+          "id": "port",
+          "text": "Each port is labeled with a type, here `Shape`. The pipe from this port carries a value of that type: an arrow.",
+          "subject": { "at": "s", "callout": "An input port and its pipe" }
         },
         {
           "id": "b3",
@@ -493,20 +497,21 @@
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
-            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["zone:x"]
-          }
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
+          },
+          "subject": { "at": "zone:x" }
         },
         {
           "id": "b2",
-          "text": "Pipes can run straight into a zone from outside, like the pipes that bring red to the two “paint” blocks in this zone. A value made inside a zone can leave only through the zone’s output port.",
+          "text": "Pipes can run straight into a zone from outside, like the pipe that brings red to the two “paint” blocks in this zone.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
             "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
           },
-          "bubble": { "text": "Red for all three “paint” blocks", "ports": ["c"] }
-        }
+          "subject": { "at": "c", "callout": "Red for all three “paint” blocks" }
+        },
+        { "id": "leave", "text": "A value made inside a zone can leave only through the zone’s output port." }
       ]
     },
     {
@@ -520,9 +525,9 @@
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",
-            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["zone:x"]
-          }
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
+          },
+          "subject": { "at": "zone:x" }
         },
         {
           "id": "values",
@@ -539,9 +544,9 @@
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
-            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["zone:x"]
-          }
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
+          },
+          "subject": { "at": "zone:x" }
         },
         {
           "id": "b3",
@@ -549,10 +554,9 @@
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "let f := fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x)); Image.stack (f s) (Image.paint c t)",
-            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" },
-            "focus": ["s"]
+            "values": { "c": "Color.red", "s": "Shape.arrow", "t": "Shape.triangle" }
           },
-          "bubble": { "text": "Arrow for the Build", "ports": ["s"] }
+          "subject": { "at": "s", "callout": "The arrow for the Build" }
         }
       ]
     },
@@ -563,14 +567,14 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A function can come into a board as well as leave it. This Build uses the supplied function, which paints the triangle yellow.",
+          "text": "A function can come into a board as well as leave it. This pipe brings in a function that paints the triangle yellow, and the Build uses it.",
           "board": {
             "statement": "(g : Shape → Image) (s : Shape) : Image",
             "term": "g s",
             "values": { "g": "fun x => Image.paint Color.yellow x", "s": "Shape.triangle" },
-            "play": "run",
-            "focus": ["g"]
-          }
+            "play": "run"
+          },
+          "subject": { "at": "g" }
         },
         {
           "id": "b2",

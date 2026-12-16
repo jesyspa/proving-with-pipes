@@ -114,8 +114,7 @@
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
-            "term": { "detached": "_" },
-            "focus": ["onRed", "onOther", "output"]
+            "term": { "detached": "_" }
           }
         },
         {
@@ -124,9 +123,9 @@
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
-            "term": { "detached": "Classical.em _" },
-            "focus": ["Red", "Classical.em"]
-          }
+            "term": { "detached": "Classical.em _" }
+          },
+          "subject": { "at": "Classical.em" }
         },
         {
           "id": "b3",
@@ -134,8 +133,7 @@
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
-            "term": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
-            "focus": ["a", "b"]
+            "term": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _"
           }
         }
       ]
@@ -151,22 +149,21 @@
         },
         {
           "id": "b1",
-          "text": "Here `Clear n` means tray `n` is free of faults. A Build makes that proposition for the number at the top of the `Π` zone. The pipe on the right of `Π` carries the proposition about all the trays, `∀ n, Clear n`.",
-          "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n", "focus": ["output"] }
+          "text": "Here `Clear n` means tray `n` is free of faults. The pipe on the right of the `Π` zone carries the proposition about all the trays, `∀ n, Clear n`.",
+          "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
+          "subject": { "at": "output" }
         },
         {
           "id": "inside",
-          "text": "A blueprint proving this would need evidence for every tray. Here we’re only asking the question. A `Π` zone needs a proposition inside, even if we don’t know whether it’s true.",
-          "board": {
-            "statement": "(Clear : Nat → Prop) : Prop",
-            "term": "∀ (n : Nat), Clear n",
-            "focus": ["n", "Clear"]
-          }
+          "text": "Inside the `Π` zone, a Build makes `Clear n` for the number `n` at its top. A blueprint proving it would need evidence for every tray, but the `Π` zone only asks the question.",
+          "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
+          "subject": { "at": "Clear" }
         },
         {
           "id": "fault",
           "text": "Some inspectors record faults instead. If `Faulty 3` says tray 3 has a fault, the “Not” block makes `¬Faulty 3`, the proposition that tray 3 is clear.",
-          "board": { "statement": "(Faulty : Nat → Prop) : Prop", "term": "¬Faulty 3", "focus": ["Not"] }
+          "board": { "statement": "(Faulty : Nat → Prop) : Prop", "term": "¬Faulty 3" },
+          "subject": { "at": "Not" }
         }
       ]
     }

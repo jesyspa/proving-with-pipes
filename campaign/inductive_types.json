@@ -134,17 +134,22 @@
         },
         {
           "id": "paint",
-          "text": "“Paint” makes the yellow arrow from a color and a shape. That result has type `Image`, just like the whole stack coming in on the right.",
+          "text": "“paint” makes the yellow arrow from a color and a shape.",
           "board": {
             "statement": "(c : Color) (s : Shape) (i : Image) : Image",
             "term": "Image.stack (Image.paint c s) _",
-            "focus": ["c", "s", "Image.paint", "i"],
             "values": {
               "c": "Color.yellow",
               "s": "Shape.arrow",
               "i": "Image.stack (Image.paint Color.red Shape.square) (Image.paint Color.blue Shape.triangle)"
             }
-          }
+          },
+          "subject": { "at": "Image.paint" }
+        },
+        {
+          "id": "paint_type",
+          "text": "The stack coming in on the right has type `Image`, the same type as the yellow arrow from “paint”.",
+          "subject": { "at": "i" }
         },
         {
           "id": "stack",
@@ -152,7 +157,6 @@
           "board": {
             "statement": "(c : Color) (s : Shape) (i : Image) : Image",
             "term": "Image.stack (Image.paint c s) _",
-            "focus": ["Image.paint", "Image.stack"],
             "values": {
               "c": "Color.yellow",
               "s": "Shape.arrow",
@@ -169,25 +173,31 @@
       "beats": [
         {
           "id": "paint_case",
-          "text": "An `Image` pipe alone does not say whether it carries a painted shape or a stack, so a Match has one case for each constructor. The red arrow runs the “paint” case, whose ports give red and the arrow.",
+          "text": "An `Image` pipe alone does not say whether it carries a painted shape or a stack, so a Match on it has one case for each constructor.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
-            "values": { "i": "Image.paint Color.red Shape.arrow" },
-            "focus": ["i"]
-          }
+            "values": { "i": "Image.paint Color.red Shape.arrow" }
+          },
+          "subject": { "at": "i" }
         },
+        { "id": "paint_ports", "text": "The red arrow runs the “paint” case, whose ports give red and the arrow." },
         {
           "id": "stack_case",
-          "text": "The three-shape image runs the “stack” case instead. Its top port gives the red arrow, and its bottom port gives the square and triangle still stacked together.",
+          "text": "The three-shape image runs the “stack” case instead. Its top port gives the red arrow.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
             "values": {
               "i": "Image.stack (Image.paint Color.red Shape.arrow) (Image.stack (Image.paint Color.yellow Shape.square) (Image.paint Color.blue Shape.triangle))"
-            },
-            "focus": ["i", "top", "bottom"]
-          }
+            }
+          },
+          "subject": { "at": "top" }
+        },
+        {
+          "id": "stack_bottom",
+          "text": "Its bottom port gives the square and triangle, still stacked together.",
+          "subject": { "at": "bottom" }
         }
       ]
     }

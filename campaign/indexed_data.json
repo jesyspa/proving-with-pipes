@@ -196,7 +196,7 @@
           "id": "b1",
           "text": "A batch has its size in its type. A row has both a part type and a length: “empty” sends a row of type `Vec Shape 0`, which cannot go to a port labeled `Vec Shape 1`.",
           "board": { "statement": ": Vec Shape 0", "term": "Vec.nil", "values": {} },
-          "bubble": { "text": "Only a row of length 0 fits", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Only a row of length 0 fits" }
         },
         {
           "id": "b2",
@@ -205,9 +205,9 @@
             "statement": "(n : Nat) (x : Shape) (xs : Vec Shape n) : Vec Shape (n + 1)",
             "term": "Vec.cons n x xs",
             "upper": true,
-            "focus": ["x", "xs", "output"],
             "values": { "n": "1", "x": "Shape.arrow", "xs": "Vec.cons 0 Shape.square Vec.nil" }
-          }
+          },
+          "subject": { "at": "Vec.cons" }
         },
         {
           "id": "b3",
@@ -216,10 +216,9 @@
             "statement": "(n : Nat) (x : Shape) (xs : Vec Shape n) : Vec Shape (n + 1)",
             "term": "Vec.cons n x xs",
             "upper": true,
-            "focus": ["n", "Vec.cons"],
             "values": { "n": "1", "x": "Shape.arrow", "xs": "Vec.cons 0 Shape.square Vec.nil" }
           },
-          "bubble": { "text": "Length of the row going in", "ports": ["n"] }
+          "subject": { "at": "n", "callout": "Length of the row going in" }
         }
       ]
     },
@@ -233,9 +232,9 @@
           "text": "Both ports in the pair ask for the same number of parts. The first accepts the incoming row immediately: addition counts down its second input, so it can already finish `n + 0`.",
           "board": {
             "statement": "(n : Nat) (row : Vec Shape n) : Vec Shape (n + 0) × Vec Shape (0 + n)",
-            "term": "Prod.mk row _",
-            "focus": ["row", "Prod.mk"]
-          }
+            "term": "Prod.mk row _"
+          },
+          "subject": { "at": "row" }
         },
         {
           "id": "left_zero",

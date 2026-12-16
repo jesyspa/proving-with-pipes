@@ -188,7 +188,7 @@
             "play": "run",
             "values": {}
           },
-          "bubble": { "text": "The pair arrives here", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "The pair arrives here" }
         }
       ]
     },
@@ -207,7 +207,7 @@
             "play": "deliver",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
-          "bubble": { "text": "Only the shape comes out", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Only the shape comes out" }
         }
       ],
       "beats": [
@@ -219,19 +219,18 @@
             "term": "match x with\n  | Prod.mk c s => s",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
-          "bubble": { "text": "The pair arrives here", "ports": ["x"] }
+          "subject": { "at": "x", "callout": "The pair arrives here" }
         },
         {
           "id": "b2",
-          "text": "There’s just one way to make a pair, so Match has one case with both parts. What the case sends out becomes the Match’s result: here it’s the arrow, with the color left unused.",
+          "text": "What the case sends out becomes the Match’s result: here it’s the arrow, with the color left unused.",
           "board": {
             "statement": "(x : Color × Shape) : Shape",
             "term": "match x with\n  | Prod.mk c s => s",
-            "focus": ["s", "output"],
             "play": "deliver",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
-          "bubble": { "text": "Only the shape comes out", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Only the shape comes out" }
         }
       ]
     },
@@ -242,26 +241,34 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The left pipe carries a request for three red arrows as a pair inside a pair. The color is the first part of the first part, two Matches in.",
+          "text": "The left pipe carries a request for three red arrows as a pair inside a pair: a color and a shape, paired with a count.",
           "board": {
             "statement": "(p : (Color × Shape) × Nat) (o : Order) : Color × Color",
             "term": "Prod.mk (match p with | Prod.mk art n => match art with | Prod.mk c s => c) (Order.color o)",
-            "focus": ["p", "art", "c"],
             "values": { "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3", "o": "Order.mk Color.red Shape.arrow 3" }
           },
-          "bubble": { "text": "A pair inside a pair", "ports": ["p"] }
+          "subject": { "at": "p", "callout": "A pair inside a pair" }
+        },
+        {
+          "id": "two_in",
+          "text": "Two Matches open it. The color is the first part of the first part.",
+          "subject": { "at": "c" }
         },
         {
           "id": "b2",
-          "text": "The right pipe carries an `Order`, a structure with three named fields: color, shape and count. The “color” block reads the color field directly; both routes give red.",
+          "text": "The right pipe carries an `Order`, a structure with three named fields: color, shape and count.",
           "board": {
             "statement": "(p : (Color × Shape) × Nat) (o : Order) : Color × Color",
             "term": "Prod.mk (match p with | Prod.mk art n => match art with | Prod.mk c s => c) (Order.color o)",
-            "focus": ["o", "Order.color"],
             "play": "deliver",
             "values": { "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3", "o": "Order.mk Color.red Shape.arrow 3" }
           },
-          "bubble": { "text": "The same request, with field names", "ports": ["o"] }
+          "subject": { "at": "o", "callout": "The same request, with field names" }
+        },
+        {
+          "id": "field",
+          "text": "The “color” block reads the color field directly, and gives the same red as the two Matches.",
+          "subject": { "at": "Order.color" }
         }
       ]
     }

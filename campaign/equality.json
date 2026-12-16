@@ -122,18 +122,20 @@
         {
           "id": "b1",
           "text": "If two counters each report three parts, their counts are equal: `3 = 3`. In general a value of type `a = b` is evidence that `a` and `b` are the same value.",
-          "board": { "statement": "(h : 3 = 3) : 3 = 3", "term": "h", "focus": ["h"] },
-          "bubble": { "text": "A proof that the counts agree", "ports": ["h"] }
+          "board": { "statement": "(h : 3 = 3) : 3 = 3", "term": "h" },
+          "subject": { "at": "h", "callout": "A proof that the counts agree" }
         },
         {
           "id": "b3",
           "text": "What if we have the two readings but no proof? Above the output, the two number blocks feed a block marked `Eq`. That block makes the proposition `3 = 3`.",
-          "board": { "statement": ": 3 = 3", "term": { "detached": "_" }, "focus": ["output"], "upper": true }
+          "board": { "statement": ": 3 = 3", "term": { "detached": "_" }, "upper": true },
+          "subject": { "at": "Eq" }
         },
         {
           "id": "b2",
           "text": "The “refl” block proves that a value equals itself. That’s why it takes just one number, even though `Eq` above it needs two.",
-          "board": { "statement": ": 3 = 3", "term": "Eq.refl _", "focus": ["Eq.refl"], "upper": true }
+          "board": { "statement": ": 3 = 3", "term": "Eq.refl _", "upper": true },
+          "subject": { "at": "Eq.refl" }
         }
       ]
     },
@@ -147,19 +149,18 @@
           "text": "The counters now read `a` and `b`. We have proof that the counts agree, and that `a` parts will fit on a tray. The proof of `Fits a` still won’t go straight to the output for `Fits b`.",
           "board": {
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
-            "term": { "detached": "_" },
-            "focus": ["ha", "output"]
+            "term": { "detached": "_" }
           },
-          "bubble": { "text": "Proof about a; output about b", "ports": ["ha", "output"] }
+          "subject": { "at": "ha", "callout": "Proof about a" }
         },
         {
           "id": "b2",
           "text": "A Match on `a = b` has just one case, “refl”. Since “refl” uses the same value on both sides, inside that case the board can write `a` wherever it used to say `b`.",
           "board": {
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
-            "term": "match h with | Eq.refl _ => _",
-            "focus": ["h", "output"]
-          }
+            "term": "match h with | Eq.refl _ => _"
+          },
+          "subject": { "at": "h" }
         }
       ]
     }

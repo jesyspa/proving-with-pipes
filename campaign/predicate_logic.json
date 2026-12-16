@@ -124,12 +124,12 @@
           "id": "b1",
           "text": "The arrows on a belt are numbered `0`, `1`, `2`, and so on. Here `Q 2` means “arrow 2 is red”, and `Q 3` would mean “arrow 3 is red”.",
           "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : Q 2", "term": "h" },
-          "bubble": { "text": "A proof that arrow 2 is red", "ports": ["h"] }
+          "subject": { "at": "h", "callout": "A proof that arrow 2 is red" }
         },
         {
           "id": "predicate",
           "text": "`Prop` is the type of propositions. So `Q : Nat → Prop` means that `Q` takes a number and gives a proposition about it.",
-          "bubble": { "text": "From a number to a proposition", "ports": ["Q"] }
+          "subject": { "at": "Q", "callout": "From a number to a proposition" }
         },
         {
           "id": "proof_type",
@@ -139,7 +139,7 @@
           "id": "b2",
           "text": "What if the output asks for a proof that every arrow is red? `∀ n, Q n` reads “for every number n, Q n”.",
           "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : ∀ n, Q n", "term": "fun n => _" },
-          "bubble": { "text": "Every arrow is red", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Every arrow is red" }
         },
         {
           "id": "pi",
@@ -152,13 +152,13 @@
         {
           "id": "one_is_not_all",
           "text": "The proof of `Q 2` won’t fill that gap. What if the blueprint gets `5`?",
-          "bubble": { "text": "Only about arrow 2", "ports": ["h"] }
+          "subject": { "at": "h", "callout": "Only about arrow 2" }
         },
         {
           "id": "b4",
           "text": "The other direction works. Given a proof that every arrow is red, a Build can use it at `2` to prove that arrow 2 is red.",
           "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : Q 2", "term": "h 2" },
-          "bubble": { "text": "A proof for every number", "ports": ["h"] }
+          "subject": { "at": "h", "callout": "A proof for every number" }
         },
         {
           "id": "two_twos",
@@ -191,7 +191,7 @@
             "term": "fun n => Or.inl (h _)",
             "upper": true
           },
-          "bubble": { "text": "B n means arrow n is blue", "ports": ["output"] }
+          "subject": { "at": "Or.inl" }
         },
         {
           "id": "b3",
@@ -207,28 +207,23 @@
       "beats": [
         {
           "id": "b4",
-          "text": "What if the report is about a part rather than a number? Here `x` is the part itself, and `P x` says it passed inspection.",
-          "board": {
-            "upper": true,
-            "statement": "(α : Type) (P : α → Prop) (x : α) (h : P x) : P x",
-            "term": "h",
-            "focus": ["x", "h"]
-          }
+          "text": "What if the report is about a part rather than a number? Here `x` is the part itself, and the type of a part is called `α`.",
+          "board": { "upper": true, "statement": "(α : Type) (P : α → Prop) (x : α) (h : P x) : P x", "term": "h" },
+          "subject": { "at": "x" }
         },
         {
           "id": "any_type",
-          "text": "The type of a part is called `α`. The pipe from `x` carries a part, while the purple pipe labeled `P x` carries a proof about it. The same board works for any type `α`.",
-          "bubble": { "text": "A value and a proof about it", "ports": ["x", "h"] }
+          "text": "The purple pipe labeled `P x` carries a proof that the part passed inspection. The same board works for any type `α`.",
+          "subject": { "at": "h", "callout": "A proof about the part" }
         },
         {
           "id": "rule",
           "text": "The shipping department needs a different report: `Q x` says part `x` can ship. A rule for every part turns the inspection report for that part into permission to ship it.",
           "board": {
             "statement": "(α : Type) (P Q : α → Prop) (h : ∀ x, P x → Q x) (hp : ∀ x, P x) : ∀ x, Q x",
-            "term": "_",
-            "focus": ["h", "output"]
+            "term": "_"
           },
-          "bubble": { "text": "For each part, a rule about that part", "ports": ["h"] }
+          "subject": { "at": "h", "callout": "For each part, a rule about that part" }
         }
       ]
     },
@@ -241,7 +236,7 @@
           "id": "b1",
           "text": "One red arrow doesn’t prove that every arrow is red. It does prove that at least one arrow is red: `∃ n, Q n` reads “there is a number n with Q n”.",
           "board": { "statement": "(Q : Nat → Prop) (h : Q 2) : ∃ n, Q n", "term": "Exists.intro 2 h", "upper": true },
-          "bubble": { "text": "One red arrow is enough", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "One red arrow is enough" }
         },
         {
           "id": "b2",
@@ -250,7 +245,7 @@
         {
           "id": "proof",
           "text": "The “witness” block proves it by pairing the number `2` with a proof of `Q 2`. A proof about a different arrow wouldn’t fit.",
-          "bubble": { "text": "A proof about the chosen number", "ports": ["h"] }
+          "subject": { "at": "h", "callout": "A proof about the chosen number" }
         },
         {
           "id": "any_value",
@@ -270,7 +265,7 @@
             "statement": "(P : Nat → Prop) (h : ∃ n, P n) : P 2",
             "term": "match h with | Exists.intro w k => _"
           },
-          "bubble": { "text": "Was it arrow 2?", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Was it arrow 2?" }
         },
         {
           "id": "unknown",
@@ -278,17 +273,22 @@
         },
         {
           "id": "paint",
-          "text": "Can we tell whether the factory used red paint? This rule says that for any arrow, if it’s red, the factory used red paint.",
+          "text": "Can we tell whether the factory used red paint? Here `Q` says that it did.",
           "board": {
             "statement": "(P : Nat → Prop) (Q : Prop) (h : ∃ n, P n) (f : ∀ n, P n → Q) : Q",
             "term": "match h with | Exists.intro w k => _"
           },
-          "bubble": { "text": "Q means the factory used red paint", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "Did the factory use red paint?" }
+        },
+        {
+          "id": "paint_rule",
+          "text": "This rule says that for any arrow, if it’s red, the factory used red paint.",
+          "subject": { "at": "f" }
         },
         {
           "id": "any_arrow",
           "text": "The rule works even when we don’t know which arrow was red. It needs a number and a proof about that number, just what the Match gives us.",
-          "bubble": { "text": "The same result for every arrow", "ports": ["f"] }
+          "subject": { "at": "f", "callout": "The same result for every arrow" }
         }
       ]
     }

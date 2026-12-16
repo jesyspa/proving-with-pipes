@@ -113,9 +113,9 @@
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
-            "focus": ["Option.none"],
             "values": {}
-          }
+          },
+          "subject": { "at": "Option.none" }
         },
         {
           "id": "b3",
@@ -123,9 +123,9 @@
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
-            "focus": ["Option.some", "Shape.square"],
             "values": {}
-          }
+          },
+          "subject": { "at": "Option.some" }
         }
       ]
     },
@@ -140,9 +140,9 @@
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
             "term": "match o with | Option.none => _ | Option.some reading => reading",
-            "focus": ["o", "reading"],
             "values": { "d": "7", "o": "Option.some 2" }
-          }
+          },
+          "subject": { "at": "reading" }
         },
         {
           "id": "absent",
@@ -150,9 +150,9 @@
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
             "term": "match o with | Option.none => _ | Option.some reading => reading",
-            "focus": ["o", "output"],
             "values": { "d": "7", "o": "Option.none" }
-          }
+          },
+          "subject": { "at": "output" }
         }
       ]
     },
@@ -163,39 +163,52 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Both inputs show a count of `3` and an inspection result of `true`. On the left one `some` holds the entire pair; on the right each reading has its own `some`.",
+          "text": "Both inputs carry a count of `3` and an inspection result of `true`. On the left, one `some` holds the entire pair.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",
-            "focus": ["report", "readings"],
             "values": {
               "report": "Option.some (Prod.mk 3 Bool.true)",
               "readings": "Prod.mk (Option.some 3) (Option.some Bool.true)"
             }
           },
-          "bubble": { "text": "Two ways to carry a report", "ports": ["report", "readings"] }
+          "subject": { "at": "report", "callout": "One some for the whole report" }
+        },
+        {
+          "id": "each_some",
+          "text": "On the right, each reading has its own `some`.",
+          "subject": { "at": "readings", "callout": "A some for each reading" }
         },
         {
           "id": "partial",
-          "text": "When the inspection is missing, the right input can still carry `(some 3, none)`. The left input has no place for `3` by itself, so the whole report is `none`.",
+          "text": "When the inspection is missing, the right input can still carry `(some 3, none)`.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",
-            "focus": ["report", "readings"],
             "values": { "report": "Option.none", "readings": "Prod.mk (Option.some 3) Option.none" }
           },
-          "bubble": { "text": "Two ways to carry a report", "ports": ["report", "readings"] }
+          "subject": { "at": "readings" }
+        },
+        {
+          "id": "partial_left",
+          "text": "The left input has no place for `3` by itself, so the whole report is `none`.",
+          "subject": { "at": "report" }
         },
         {
           "id": "b2",
-          "text": "On the next board the result is a type, not a reading or a report. Here the block `Option` takes `Nat`, the type, rather than a number like `3`, and gives back the type `Option Nat`.",
-          "board": { "statement": ": Type", "term": "Option Nat", "focus": ["Nat", "Option", "output"] },
-          "bubble": { "text": "This port takes a type", "ports": ["output"] }
+          "text": "On the next board the result is a type, not a reading or a report.",
+          "board": { "statement": ": Type", "term": "Option Nat" },
+          "subject": { "at": "output", "callout": "This port takes a type" }
+        },
+        {
+          "id": "option_block",
+          "text": "Here the block `Option` takes `Nat`, the type, rather than a number like `3`, and gives back the type `Option Nat`.",
+          "subject": { "at": "Option" }
         },
         {
           "id": "b3",
           "text": "Here a pipe at a port labeled `Type` carries a type on the {canvasLevel:0} itself. There’s no Layers control in this topic: these types are what the board makes, not annotations to pipe on a higher layer.",
-          "bubble": { "text": "This port takes a type", "ports": ["output"] }
+          "subject": { "at": "output" }
         }
       ]
     }

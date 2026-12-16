@@ -358,7 +358,7 @@
         {
           "id": "b2",
           "text": "The `run` block takes the starting count. In the result `(4, 5)`, 4 is the reading and 5 is the count that belongs to the next step.",
-          "bubble": { "text": "(reading, next count)", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "(reading, next count)" }
         }
       ]
     },
@@ -384,7 +384,7 @@
         {
           "id": "b2",
           "text": "If the next run got the original count, 3, it would give `(9, 6)` instead. The reading picks the next step; the count tells it where to start.",
-          "bubble": { "text": "(reading, final count)", "ports": ["output"] }
+          "subject": { "at": "output", "callout": "(reading, final count)" }
         }
       ]
     },

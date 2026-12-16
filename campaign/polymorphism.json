@@ -156,8 +156,7 @@
             "upper": true,
             "statement": "(n : Nat) (b : Bool) : Nat × Bool",
             "term": "Prod.mk (α := Nat) n b",
-            "values": { "n": "3", "b": "Bool.true" },
-            "focus": ["n", "b"]
+            "values": { "n": "3", "b": "Bool.true" }
           }
         },
         {
@@ -217,9 +216,9 @@
           "board": {
             "upper": true,
             "statement": "(α : Type) (b : Bool) (yes no : α) : α",
-            "term": "match b with\n  | Bool.false => _\n  | Bool.true => _",
-            "focus": ["α", "yes", "no", "output"]
-          }
+            "term": "match b with\n  | Bool.false => _\n  | Bool.true => _"
+          },
+          "subject": { "at": "α" }
         }
       ]
     },
@@ -245,14 +244,19 @@
         },
         {
           "id": "count",
-          "text": "The stock has the right shape and the wrong count: `Batch 5` won’t fit a `Batch 3` port. The `3` on layer 1 is what makes “copies” deliver the right type.",
+          "text": "The stock has the right shape and the wrong count: `Batch 5` won’t fit a `Batch 3` port.",
           "board": {
             "upper": true,
             "statement": "(s : Shape) (stock : Batch 5) : Batch 3",
             "term": "Batch.copies 3 s",
-            "focus": ["stock", "Batch.copies", "output"],
             "values": { "s": "Shape.square", "stock": "Batch.copies 5 Shape.square" }
-          }
+          },
+          "subject": { "at": "stock" }
+        },
+        {
+          "id": "copies",
+          "text": "The `3` on layer 1 is what makes “copies” deliver the right type.",
+          "subject": { "at": "Batch.copies" }
         }
       ]
     },
@@ -268,20 +272,24 @@
             "upper": true,
             "statement": "(stock : Batch 5) : Box",
             "term": "Box.mk 3 _",
-            "focus": ["3", "stock"],
             "values": { "stock": "Batch.copies 5 Shape.square" }
           }
         },
         {
           "id": "branch",
-          "text": "A label of `3` makes the empty port expect `Batch 3`. The output is labeled just `Box`: the number has to agree inside, but it isn’t part of the box’s type.",
+          "text": "A label of `3` makes the empty port expect `Batch 3`.",
           "board": {
             "upper": true,
             "statement": "(stock : Batch 5) : Box",
             "term": "Box.mk 3 _",
-            "focus": ["Box.mk", "output"],
             "values": { "stock": "Batch.copies 5 Shape.square" }
-          }
+          },
+          "subject": { "at": "Box.mk" }
+        },
+        {
+          "id": "box_type",
+          "text": "The output is labeled just `Box`: the number has to agree inside, but it isn’t part of the box’s type.",
+          "subject": { "at": "output" }
         }
       ]
     }

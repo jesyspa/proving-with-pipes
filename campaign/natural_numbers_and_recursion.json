@@ -128,29 +128,19 @@
         {
           "id": "b0",
           "text": "The “0” block needs no input: it makes the `Nat` for an empty tray.",
-          "board": { "statement": ": Nat", "term": "Nat.zero", "values": {}, "focus": ["Nat.zero"] }
+          "board": { "statement": ": Nat", "term": "Nat.zero", "values": {} },
+          "subject": { "at": "Nat.zero" }
         },
         {
           "id": "b1",
           "text": "Just as “stack” takes an existing image to make a bigger one, “+1” takes an existing count to make the next one. Here it takes 0 and gives 1.",
-          "board": {
-            "statement": "(n : Nat) : Nat",
-            "term": "Nat.succ n",
-            "play": "run",
-            "values": { "n": "0" },
-            "focus": ["Nat.succ", "output"]
-          }
+          "board": { "statement": "(n : Nat) : Nat", "term": "Nat.succ n", "play": "run", "values": { "n": "0" } },
+          "subject": { "at": "Nat.succ" }
         },
         {
           "id": "b2",
           "text": "The same block works on 1 and gives 2. The ports are still labeled `Nat`; only the values on the pipes have changed.",
-          "board": {
-            "statement": "(n : Nat) : Nat",
-            "term": "Nat.succ n",
-            "play": "run",
-            "values": { "n": "1" },
-            "focus": ["n", "output"]
-          }
+          "board": { "statement": "(n : Nat) : Nat", "term": "Nat.succ n", "play": "run", "values": { "n": "1" } }
         }
       ]
     },
@@ -165,8 +155,7 @@
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
-            "values": { "n": "0" },
-            "focus": ["n"]
+            "values": { "n": "0" }
           }
         },
         {
@@ -175,9 +164,9 @@
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
-            "values": { "n": "1" },
-            "focus": ["n", "k"]
-          }
+            "values": { "n": "1" }
+          },
+          "subject": { "at": "k" }
         },
         {
           "id": "b3",
@@ -185,9 +174,9 @@
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
-            "values": { "n": "3" },
-            "focus": ["n", "k"]
-          }
+            "values": { "n": "3" }
+          },
+          "subject": { "at": "k" }
         }
       ]
     },
@@ -202,9 +191,9 @@
           "board": {
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "Shape.turn s",
-            "values": { "n": "3", "s": "Shape.arrow" },
-            "focus": ["n", "Shape.turn", "output"]
-          }
+            "values": { "n": "3", "s": "Shape.arrow" }
+          },
+          "subject": { "at": "Shape.turn" }
         },
         {
           "id": "b2",
@@ -212,9 +201,9 @@
           "board": {
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
-            "values": { "n": "3", "s": "Shape.arrow" },
-            "focus": ["n", "k"]
-          }
+            "values": { "n": "3", "s": "Shape.arrow" }
+          },
+          "subject": { "at": "k" }
         },
         {
           "id": "b4",
@@ -222,9 +211,9 @@
           "board": {
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
-            "values": { "n": "0", "s": "Shape.arrow" },
-            "focus": ["output"]
-          }
+            "values": { "n": "0", "s": "Shape.arrow" }
+          },
+          "subject": { "at": "output", "callout": "The original arrow" }
         },
         {
           "id": "b6",
@@ -233,9 +222,9 @@
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
             "values": { "n": "1", "s": "Shape.arrow" },
-            "focus": ["k", "Shape.turn", "output"],
             "play": "run"
-          }
+          },
+          "subject": { "at": "Self" }
         },
         {
           "id": "b7",
@@ -244,9 +233,9 @@
             "statement": "(n : Nat) (s : Shape) : Shape",
             "term": "match n with\n  | Nat.zero => s\n  | Nat.succ k => Shape.turn (Self k s)",
             "values": { "n": "3", "s": "Shape.arrow" },
-            "focus": ["Shape.turn", "output"],
             "play": "run"
-          }
+          },
+          "subject": { "at": "Shape.turn" }
         }
       ]
     }

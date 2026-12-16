@@ -80,7 +80,8 @@
         {
           "id": "b2",
           "text": "The output compares the counts, not the way the counters got them. One side still shows an addition, while the other is already a number.",
-          "board": { "statement": ": 2 + 3 = 5", "term": { "detached": "_" }, "focus": ["output"], "upper": true }
+          "board": { "statement": ": 2 + 3 = 5", "term": { "detached": "_" }, "upper": true },
+          "subject": { "at": "output" }
         },
         {
           "id": "b3",
@@ -118,12 +119,8 @@
         {
           "id": "stuck",
           "text": "What if both lights are on the same switch? Now the first signal is unknown too. The block can’t tell whether to return false or pass on the second signal, so “refl” alone can’t settle this.",
-          "board": {
-            "statement": "(b : Bool) : both_true b b = b",
-            "term": "_",
-            "focus": ["b", "output"],
-            "upper": true
-          }
+          "board": { "statement": "(b : Bool) : both_true b b = b", "term": "_", "upper": true },
+          "subject": { "at": "b" }
         },
         {
           "id": "split",
