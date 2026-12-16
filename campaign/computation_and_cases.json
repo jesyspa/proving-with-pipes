@@ -75,18 +75,19 @@
       "beats": [
         {
           "id": "b1",
-          "text": "One counter combines a pile of two parts with a pile of three. Another already reads five."
+          "text": "Can “refl” prove an equality when one side is a calculation and the other is a number?"
         },
         {
           "id": "b2",
-          "text": "The output compares the counts, not the way the counters got them. One side still shows an addition, while the other is already a number.",
+          "text": "The output asks for a proof of `2 + 3 = 5`. The two sides look different: one is an addition and the other is a number.",
           "board": { "statement": ": 2 + 3 = 5", "term": { "detached": "_" }, "upper": true },
           "subject": { "at": "output" }
         },
         {
           "id": "b3",
-          "text": "Once the addition runs, both sides are `5`. That’s enough for “refl”: the board compares the results, even when it shows the calculations.",
-          "board": { "statement": ": 2 + 3 = 5", "term": "Eq.refl _", "upper": true }
+          "text": "The board can run `2 + 3` to get `5`, so the proof that `5` equals itself fits.",
+          "board": { "statement": ": 2 + 3 = 5", "term": "Eq.refl _", "upper": true },
+          "subject": { "at": "Eq.refl" }
         }
       ]
     },
@@ -97,7 +98,7 @@
       "beats": [
         {
           "id": "off",
-          "text": "Two lights send signals to a panel. The “both true” block checks the first signal. When it’s false, the block already knows the answer, even with no news from the second light.",
+          "text": "A calculation can run even with an unknown input. When the first input to “both true” is `false`, the result is `false` no matter what the second input is.",
           "board": {
             "statement": "(b : Bool) : both_true Bool.false b = Bool.false",
             "term": "Eq.refl Bool.false",
@@ -106,7 +107,7 @@
         },
         {
           "id": "on",
-          "text": "When the first signal is true, the block passes the second signal on unchanged. Does that still give us an equality if we don’t know what the second signal is?",
+          "text": "When the first input is `true`, “both true” gives back its second input `b`. Can “refl” prove that equality without knowing what `b` is?",
           "board": { "statement": "(b : Bool) : both_true Bool.true b = b", "term": "_", "upper": true }
         }
       ]
@@ -118,13 +119,13 @@
       "beats": [
         {
           "id": "stuck",
-          "text": "What if both lights are on the same switch? Now the first signal is unknown too. The block can’t tell whether to return false or pass on the second signal, so “refl” alone can’t settle this.",
+          "text": "Here the same unknown value `b` goes to both inputs of “both true”. Since the block checks its first input, it can’t run until it knows whether `b` is `false` or `true`.",
           "board": { "statement": "(b : Bool) : both_true b b = b", "term": "_", "upper": true },
           "subject": { "at": "b" }
         },
         {
           "id": "split",
-          "text": "A Match on the switch changes every `b` in the equality at once. In the left case both inputs are false, so “both true” can run. What changes in the right case?",
+          "text": "A Match on `b` gives “both true” the known first input it needs. In the `false` case, both inputs become `false`, so the block can run and “refl” fits.",
           "board": {
             "statement": "(b : Bool) : both_true b b = b",
             "term": "match b with | Bool.false => Eq.refl _ | Bool.true => _",

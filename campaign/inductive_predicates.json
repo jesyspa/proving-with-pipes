@@ -94,13 +94,20 @@
         },
         {
           "id": "b1",
-          "text": "A value of type `Even 0` is a proof that `0` is even. The “0 is even” block makes one from nothing.",
-          "board": { "statement": ": Even 0", "term": "Even.zero" }
+          "text": "A proof of `Even 4` can start with zero pairs. The “0 is even” block gives a proof of `Even 0` without any inputs.",
+          "board": { "statement": ": Even 0", "term": "Even.zero" },
+          "subject": { "at": "Even.zero" }
         },
         {
           "id": "b2",
-          "text": "The “n + 2 is even” block takes a proof that a count is even and makes one for the count two higher. The board can work out the number `n` from the label `Even n` on the proof’s port.",
-          "board": { "statement": "(n : Nat) (h : Even n) : Even (n + 2)", "term": "Even.step _ h" }
+          "text": "The “n + 2 is even” block adds one pair: it takes a proof of `Even n` and gives a proof of `Even (n + 2)`.",
+          "board": { "statement": "(n : Nat) (h : Even n) : Even (n + 2)", "term": "Even.step _ h" },
+          "subject": { "at": "Even.step" }
+        },
+        {
+          "id": "infer_number",
+          "text": "The block already knows the number `n` from the type `Even n` on the proof’s port.",
+          "subject": { "at": "h" }
         }
       ]
     },
@@ -111,7 +118,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A tray holds two parts, and `n` more are on the way. A Match on `n` would tell us whether there’s at least one part coming. What can we learn by opening the proof of `Even n` instead?",
+          "text": "To prove that `2 + n` is even, the board already has a proof of `Even n`. A Match on that proof tells us which of the two blocks made it.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
             "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
@@ -120,7 +127,7 @@
         },
         {
           "id": "b2",
-          "text": "If the last block was “0 is even”, there are no parts to add.",
+          "text": "In the “0 is even” case, `n` is `0`, so the sum runs to `2`.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
             "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
@@ -140,7 +147,10 @@
           },
           "subject": { "at": "Self" }
         },
-        { "id": "put_back", "text": "The last “n + 2 is even” block puts the pair back." }
+        {
+          "id": "put_back",
+          "text": "The last “n + 2 is even” block adds the pair back to the proof from Self, giving a proof that `2 + n` is even."
+        }
       ]
     },
     {
@@ -150,7 +160,7 @@
       "beats": [
         {
           "id": "six",
-          "text": "The tray holds six parts. How many pairs is that? We can read the answer from this proof of `Even 6` without dividing.",
+          "text": "How many pairs make `6`? A proof of `Even 6` shows how `6` was built one pair at a time.",
           "board": { "statement": ": Even 6", "term": "Even.step _ (Even.step _ (Even.step _ Even.zero))" }
         },
         {
@@ -161,8 +171,14 @@
         },
         {
           "id": "report",
-          "text": "The “witness” block records the number of pairs, `3`, and a proof that `2 * 3 = 6`. The proof from “refl” fits because `2 * 3` runs to `6`. What would change if one more pair arrived?",
-          "board": { "statement": ": ∃ k, 2 * k = 6", "term": "Exists.intro 3 (Eq.refl 6)", "upper": true }
+          "text": "The output asks for a proof that some number of pairs makes `6`. The “witness” block needs both the number `3` and a proof that `2 * 3 = 6`.",
+          "board": { "statement": ": ∃ k, 2 * k = 6", "term": "Exists.intro 3 (Eq.refl 6)", "upper": true },
+          "subject": { "at": "Exists.intro" }
+        },
+        {
+          "id": "pairs_equality",
+          "text": "The proof from “refl” fits the “witness” block because `2 * 3` runs to `6`.",
+          "subject": { "at": "Eq.refl" }
         }
       ]
     }

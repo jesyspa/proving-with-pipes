@@ -185,7 +185,7 @@
       "beats": [
         {
           "id": "b0",
-          "text": "The inspector needs the first shape. In the empty case, a list has nothing to send, and `List Shape` allows that case.",
+          "text": "The output needs the first shape from a `List Shape`. But that type allows the empty case, which has no shape to send.",
           "board": {
             "statement": "(xs : List Shape) : Shape",
             "term": "match xs with | List.nil => _ | List.cons h t => h",
@@ -194,13 +194,13 @@
         },
         {
           "id": "b1",
-          "text": "A batch has its size in its type. A row has both a part type and a length: “empty” sends a row of type `Vec Shape 0`, which cannot go to a port labeled `Vec Shape 1`.",
+          "text": "A row puts its length in its type, so a port can rule out the empty case. The “empty” block gives `Vec Shape 0`, which won’t fit a `Vec Shape 1` port.",
           "board": { "statement": ": Vec Shape 0", "term": "Vec.nil", "values": {} },
           "subject": { "at": "output", "callout": "Only a row of length 0 fits" }
         },
         {
           "id": "b2",
-          "text": "On the bottom layer, “cons” puts an arrow in front of a row holding a square. Both parts are shapes; they don’t have to be the same shape.",
+          "text": "The “cons” block makes a row one shape longer. Here it puts an arrow in front of a row holding a square, giving a row of two shapes.",
           "board": {
             "statement": "(n : Nat) (x : Shape) (xs : Vec Shape n) : Vec Shape (n + 1)",
             "term": "Vec.cons n x xs",
@@ -211,7 +211,7 @@
         },
         {
           "id": "b3",
-          "text": "The number above those parts is `1`, the length of the row going in. It travels on {canvasLevel:1} because it helps say which type fits: `Vec Shape 1` in, `Vec Shape 2` out.",
+          "text": "The `1` on {canvasLevel:1} is the length of the row going in. That number helps set the port types: `Vec Shape 1` in, `Vec Shape 2` out.",
           "board": {
             "statement": "(n : Nat) (x : Shape) (xs : Vec Shape n) : Vec Shape (n + 1)",
             "term": "Vec.cons n x xs",
@@ -229,7 +229,7 @@
       "beats": [
         {
           "id": "right_zero",
-          "text": "Both ports in the pair ask for the same number of parts. The first accepts the incoming row immediately: addition counts down its second input, so it can already finish `n + 0`.",
+          "text": "The first input of the pair accepts the row of length `n`: `+` checks its second input, so `n + 0` runs to `n`.",
           "board": {
             "statement": "(n : Nat) (row : Vec Shape n) : Vec Shape (n + 0) × Vec Shape (0 + n)",
             "term": "Prod.mk row _"
@@ -238,7 +238,11 @@
         },
         {
           "id": "left_zero",
-          "text": "On this board `n` is not known, so the addition block cannot finish `0 + n` just by counting down. When Match opens the first shipment, it tells the board about that shipment’s length, not the other one."
+          "text": "The second input of the pair needs a row of length `0 + n`. This time `+` can’t run: the unknown length `n` is on its second input."
+        },
+        {
+          "id": "match_length",
+          "text": "A Match on a row reveals whether its length is zero or one more than its tail’s length. For `+` to use that information, the length of the row being matched must be its second input."
         }
       ]
     }

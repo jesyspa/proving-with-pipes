@@ -110,7 +110,7 @@
       "beats": [
         {
           "id": "b4",
-          "text": "The inspector can’t see the arrow on the underside of a part. One rule clears the part if the arrow is red, the other if it isn’t. We don’t know which rule applies.",
+          "text": "One input function can prove `Pass` from `Red`, and the other can prove it from `¬Red`. Neither can run without the proof it takes.",
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
@@ -119,7 +119,7 @@
         },
         {
           "id": "b2",
-          "text": "The arrow is red or it isn’t. There’s no third possibility. The “excluded middle” block takes a proposition and gives us a proof that either it or its negation holds.",
+          "text": "Even without knowing the arrow’s color, the “excluded middle” block gives a proof of `Red ∨ ¬Red` when its input is `Red`.",
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
@@ -129,7 +129,7 @@
         },
         {
           "id": "b3",
-          "text": "The Match opens that “or”. The question marks will change when we choose a proposition. For `Red`, we’d get a proof of `Red` on the left and a proof of `¬Red` on the right.",
+          "text": "With `Red` as the proposition, Match gives a proof of `Red` in one case and `¬Red` in the other. Each proof lets one of the functions give `Pass`.",
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
@@ -145,23 +145,23 @@
       "beats": [
         {
           "id": "need_proposition",
-          "text": "Is every tray free of faulty parts? Checking trays 0, 1 and 2 can’t show that all the trays are clear. To split on the whole question, “excluded middle” needs one proposition about all the trays."
+          "text": "The “excluded middle” block takes one proposition at a time. To ask whether `Clear n` holds for every number `n`, the board needs one proposition about all the numbers at once."
         },
         {
           "id": "b1",
-          "text": "Here `Clear n` is a proposition about the number `n`. The pipe on the right of the `Π` zone carries the proposition about all numbers, `∀ n, Clear n`.",
+          "text": "The pipe on the right of the `Π` zone carries `∀ n, Clear n`: “For every number `n`, `Clear n` holds.”",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
           "subject": { "at": "output" }
         },
         {
           "id": "inside",
-          "text": "Inside the `Π` zone, a Build makes `Clear n` for the number `n` at its top. A blueprint proving it would need a proof for every number, but the `Π` zone only asks the question.",
+          "text": "To make that proposition, the `Π` zone needs a proposition about its number `n`, not a proof. A Build inside the zone makes `Clear n`.",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
           "subject": { "at": "Clear" }
         },
         {
           "id": "fault",
-          "text": "Some inspectors record faults instead. If `Faulty 3` says tray 3 has a fault, the “Not” block makes `¬Faulty 3`, the proposition that tray 3 is clear.",
+          "text": "If the input is `Faulty` instead of `Clear`, the “Not” block makes `¬Faulty 3` from `Faulty 3`. For any `n`, `¬Faulty n` can take the place of `Clear n` inside the `Π` zone.",
           "board": { "statement": "(Faulty : Nat → Prop) : Prop", "term": "¬Faulty 3" },
           "subject": { "at": "Not" }
         }

@@ -164,7 +164,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The lists `[1, 2]` and `[3]` give three values when joined. We can count them separately too. The second list has one value, the first has two, and `1 + 2` gives three again.",
+          "text": "Joining `[1, 2]` and `[3]` gives a list of length `3`. Adding the two lengths, `1 + 2`, gives the same number.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : Nat",
             "term": "length α (append α xs ys)",
@@ -174,7 +174,7 @@
         },
         {
           "id": "b2",
-          "text": "Does that work for any two lists? The output compares the length after joining with the sum of the lengths. Without seeing the front of the first list, “join” can’t take even one step.",
+          "text": "The output asks for a proof that the two ways of counting agree for any lists. But “join” can’t run until it knows whether the first list is empty or has a front value.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
             "term": { "detached": "_" },
@@ -183,12 +183,17 @@
         },
         {
           "id": "b3",
-          "text": "A Match on the first list gives us the two cases “join” needs. On the right, we can set aside the first value `h` and count it later. The blueprinted “+1” will put it back in both counts.",
+          "text": "A Match on the first list gives “join” the empty case and the case with a front value.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
             "term": "match xs with | List.nil => _ | List.cons h t => congrArg (fun n => Nat.succ n) _",
             "upper": true
           }
+        },
+        {
+          "id": "count_front",
+          "text": "In the case with a front value, both counts are one more than they would be without it. With the “+1” blueprint, “congrArg” adds that one back to both sides of the equality.",
+          "subject": { "at": "Nat.succ" }
         }
       ]
     },
@@ -212,7 +217,7 @@
         },
         {
           "id": "b3",
-          "text": "What would help here is a rule for reversing any list that ends in `[7]`. If the rule works for any last value, we’ll be able to use it for the first value of any list."
+          "text": "Instead of running the second “reverse”, the board could use a proof that reversing a list with one added value at the end brings that value to the front."
         }
       ]
     },
@@ -223,7 +228,7 @@
       "beats": [
         {
           "id": "start",
-          "text": "A list has one tail, but a branch has two smaller trees. Here the branch holds `7` between them. What happens to the tree on the left when we mirror this branch twice?",
+          "text": "A list has one tail, but a branch has two smaller trees. What happens to the tree on the left when “mirror” runs twice?",
           "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node l 7 r" },
           "subject": { "at": "l", "callout": "Starts on the left" }
         },
@@ -235,12 +240,11 @@
         },
         {
           "id": "twice",
-          "text": "A second swap puts each tree back on its original side. But the tree on the left has been mirrored twice, and so has the one on the right. How many smaller proofs will it take to put this branch back together?",
+          "text": "A second swap puts each tree back on its original side, but each has been mirrored twice. Proving that the whole branch is unchanged now takes a proof about each smaller tree.",
           "board": {
             "statement": "(l r : Tree Nat) : Tree Nat",
             "term": "Tree.node (mirror Nat (mirror Nat l)) 7 (mirror Nat (mirror Nat r))"
-          },
-          "subject": { "at": "l", "callout": "This tree is back on the left" }
+          }
         }
       ]
     }
