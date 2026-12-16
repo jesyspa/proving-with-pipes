@@ -349,13 +349,14 @@ export function held(ctx: Ctx, id: NodeId, b: Rect = ctx.p.boxes[id]): Rect {
 export const hasLayers = (floor: Rect | undefined) => !!floor && floor.y > K.TITLE + 0.5;
 const banded = (ctx: Ctx, zone: NodeId) => hasLayers(ctx.p.floors[zone]);
 export const terraced = (part: PartInfo) => part.shape === 'zone' && part.kind !== 'arm';
-// Whether a part's port tags sit centred on its drawn borders. The board's own
-// ports and a Match arm's stand inside their walls.
-export const bordered = (part: PartInfo) => terraced(part) && part.kind !== 'machine';
 // Whether a part's border tags carry a value through: a plain λ zone has the
 // same value on a pipe on both sides. A blueprint's or Π's input is only a
 // parameter inside, and what leaves it comes from its side port.
 export const passesThrough = (part: PartInfo) => part.kind === 'lambda' && !part.blueprint;
+// Whether a part's port tags sit centred on its drawn borders: only where a
+// pipe of the same value runs on both sides. Every other zone's tags, the
+// board's, a blueprint's, a Π's and a Match arm's, stand inside their walls.
+export const bordered = (part: PartInfo) => terraced(part) && passesThrough(part);
 const bandTop = (part: PartInfo) => part.kind === 'machine' ? 0 : K.TITLE;
 const body = (ctx: Ctx, zone: NodeId): Rect => {
   const b = ctx.p.boxes[zone], y = bandTop(ctx.parts.byId.get(zone)!);

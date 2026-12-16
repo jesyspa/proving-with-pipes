@@ -170,9 +170,10 @@ test('a Π zone has a bare output on the right', () => {
   checkSidePorts(scene, game.result.core, pi);
 });
 
-// A zone's port tags are its border's openings: a tag standing inside the wall
-// reads as floating, and a dot on a stub beyond it as a stray one.
-test('a zone centres its port tags on its border, one for both sides of a port', () => {
+// A plain zone's port tags are its border's openings, where the same value has
+// a pipe on both sides: a tag standing inside the wall reads as floating, and a
+// dot on a stub beyond it as a stray one.
+test('a plain zone centres its port tags on its border, one for both sides of a port', () => {
   const shift = new Shift({ id: 'zone_ports', title: 'Zone ports', intro: '', levels: [{
     id: 'increment', title: 'Increment', kind: 'def', statement: '(n : Nat) : Nat',
     solution: '(fun x => Nat.succ x) n', allows: { constants: ['Nat.succ'], lambda: true },
@@ -190,6 +191,23 @@ test('a zone centres its port tags on its border, one for both sides of a port',
     assert.ok(Math.abs(inside.pill!.y + inside.pill!.h / 2 - wall) < 1e-6);
     assert.deepEqual([inside.at.y, outside.at.y].sort((a, b) => a - b), [inside.pill!.y, inside.pill!.y + inside.pill!.h]);
   }
+});
+
+// A blueprint's input is a parameter inside it, and its result leaves as part of
+// the function from its side port: no pipe meets either tag from outside, so
+// both stand inside the frame against its edge, like the board's own ports.
+test('a blueprint keeps its port tags inside its frame', () => {
+  const shift = new Shift({ id: 'blueprint_ports', title: 'Blueprint ports', intro: '', levels: [{
+    id: 'twice', title: 'Twice', kind: 'def', statement: '(n : Nat) : Nat',
+    solution: 'let f := fun x => Nat.add x x; f n', allows: { constants: ['Nat.add'], blueprint: true, lambda: true, build: true },
+  }] });
+  const game = deferredGame([shift]);
+  game.open(0, 0, true);
+  game.load(game.referenceBoard(game.machine));
+  const zone = game.scene.full!.nodes.find(v => v.kind === 'lambda' && v.blueprint)!;
+  const tags = zone.plugs.filter(q => q.tag && q.pill && (q.outlet?.kind === 'port' || q.key === 'result'));
+  assert.equal(tags.length, 2);
+  for (const q of tags) assert.ok(q.pill!.y >= zone.y - 1e-6 && q.pill!.y + q.pill!.h <= zone.y + zone.h + 1e-6, `a ${q.key} tag crosses the frame`);
 });
 
 // A port tag past the end of its frame sticks out, and the frame's edge then
