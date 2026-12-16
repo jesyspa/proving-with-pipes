@@ -21,7 +21,7 @@ const vecs = {
   one_item: 'Make a row with just the given value.',
   first_item: 'Pick the first value in the row.',
   copies: 'Make a row with the given number of copies of the value.',
-  count: 'Count the values in the row.',
+  count: 'Give the row’s length as a `Nat`.',
   join: 'Join xs and ys with xs first, giving back ys unchanged whenever xs is empty, even if the values in ys are not yet known.',
   pair_up: 'Pair the values of xs and ys, position by position.',
   unpair: 'Split the row into two rows: one of first values and one of second values.',
@@ -271,7 +271,7 @@ const readings = {
     even_iff_double: 'n is even if and only if it is twice some number',
   },
   IndexedData: {
-    count_is_index: 'the count equals the length n',
+    count_is_index: 'the result of `count` equals the length in the row’s type',
   },
 };
 
