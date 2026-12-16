@@ -22,7 +22,7 @@
     {
       "id": "pair_types",
       "title": "Two layers",
-      "intro": "The result is a pair of the number and the `Bool`, both already piped into `pair`. The board usually works out the types from the value pipes, but here the type port for the second value, `β` (beta), still needs a pipe.",
+      "intro": "The pair needs the number first and the `Bool` second. The board usually gets the types from the value pipes, but here `β` (beta), the type of the second value, is still open.",
       "kind": "def",
       "statement": "(n : Nat) (b : Bool) : Nat × Bool",
       "layerIntro": "upper",
@@ -36,7 +36,7 @@
     {
       "id": "pair_values",
       "title": "The values below",
-      "intro": "This pair needs the color first and the shape second. Its type pipes are already in place; the empty value ports are on the bottom layer.",
+      "intro": "This pair needs the color first and the shape second. This time the types are already piped and the values are not.",
       "kind": "def",
       "statement": "(s : Shape) (c : Color) : Color × Shape",
       "layerIntro": "lower",
@@ -50,7 +50,7 @@
     {
       "id": "switch",
       "title": "Switch",
-      "intro": "The `Bool` decides which value, `yes` or `no`, reaches the result. Both values and the result share the type that comes in at `α`.",
+      "intro": "The result needs `yes` for `true` and `no` for `false`. The type input `α` sets the type of both values, so the task is the same for colors and shapes.",
       "kind": "def",
       "statement": "(α : Type) (b : Bool) (yes no : α) : α",
       "showNames": ["yes", "no"],
@@ -68,7 +68,7 @@
     {
       "id": "independent",
       "title": "Two switches",
-      "intro": "The pair needs a color and a shape chosen by separate `Bool` inputs. The `switch` on the board already chooses red or blue using `useRed`; `useArrow` has no pipe yet.",
+      "intro": "The pair needs red when `useRed` is `true` and blue otherwise, and an arrow when `useArrow` is `true` and a square otherwise. The first `switch` already sends the color to `pair`.",
       "kind": "def",
       "statement": "(useRed useArrow : Bool) : Color × Shape",
       "showNames": ["useRed", "useArrow"],
@@ -92,7 +92,7 @@
     {
       "id": "whole_pair",
       "title": "One switch",
-      "intro": "The `Bool` now picks a whole pair, not one part at a time. Both pairs already have the same type, `Color × Shape`.",
+      "intro": "This time the result needs the whole `first` pair for `true` and the whole `second` pair for `false`. Both inputs have the type `Color × Shape`.",
       "kind": "def",
       "statement": "(first second : Color × Shape) (b : Bool) : Color × Shape",
       "showNames": ["first", "second"],
@@ -113,7 +113,7 @@
     {
       "id": "batch",
       "title": "Copies of a shape",
-      "intro": "The result needs as many copies of the shape as the number input specifies. The `Batch 5` input only fits when that number is `5`.",
+      "intro": "The result needs `n` copies of the shape. Its label is `Batch n` because the count can vary, unlike the `Batch 5` at the other input.",
       "kind": "def",
       "statement": "(n : Nat) (s : Shape) (stock : Batch 5) : Batch n",
       "hideBlocks": true,
@@ -132,7 +132,7 @@
     {
       "id": "batch_switch",
       "title": "Two sizes",
-      "intro": "The `Bool` determines whether the `Box` holds three arrows or five squares. Both `switch` blocks already take that same `Bool`.",
+      "intro": "The result needs a `Box` with three arrows for `true` and five squares for `false`. Both `switch` blocks already take the same `Bool` input.",
       "kind": "def",
       "statement": "(b : Bool) : Box",
       "allows": { "constants": ["Box.mk", "Batch.copies", "switch", "Nat", "Shape", "Shape.arrow", "Shape.square"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
@@ -151,7 +151,7 @@
       "beats": [
         {
           "id": "why",
-          "text": "The same `pair` block can pair a color with a shape or a number with a shape. What changes when the input types change?"
+          "text": "The `pair` block can work with different types. Where does it get the types for a number and a shape?"
         },
         {
           "id": "below",
@@ -166,11 +166,12 @@
         },
         {
           "id": "above",
-          "text": "On {canvasLevel:1}, a port labeled `Type` takes a type itself, such as `Nat`, rather than a value like `3`."
+          "text": "On {canvasLevel:1}, the `Type` ports of `pair` take `Nat` and `Shape`, not `3` and the triangle.",
+          "subject": { "at": "Prod.mk" }
         },
         {
           "id": "pair_type",
-          "text": "The `Prod` block combines `Nat` and `Shape` into the type `Nat × Shape` for the board’s result port.",
+          "text": "The board's result port needs one type for the whole pair: the `Prod` block makes `Nat × Shape` from `Nat` and `Shape`.",
           "subject": { "at": "Prod" }
         }
       ]
@@ -182,7 +183,7 @@
       "beats": [
         {
           "id": "colors",
-          "text": "The `Bool` input carries `true`, so the `Match` sends red to the result.",
+          "text": "This `Bool` input selects the `true` case, the one that sends red to the result.",
           "board": {
             "statement": "(b : Bool) (x y : Color) : Color",
             "term": "match b with\n  | Bool.false => x\n  | Bool.true => y",
@@ -197,7 +198,7 @@
         },
         {
           "id": "alpha",
-          "text": "To let the same board choose colors or shapes, `α` (alpha) is a type input. It sets the type of both values and the result.",
+          "text": "The type input `α` (alpha) lets the same board choose colors or shapes by setting the type of both values and the result.",
           "board": {
             "upper": true,
             "statement": "(α : Type) (b : Bool) (yes no : α) : α",
@@ -235,7 +236,8 @@
         },
         {
           "id": "number_above",
-          "text": "The number `3` travels on {canvasLevel:1} here because it helps set the type `Batch 3` below."
+          "text": "The `Batch` block on {canvasLevel:1} also takes the number `3`: it makes the type `Batch 3` for the result port below.",
+          "subject": { "at": "Batch" }
         }
       ]
     },
@@ -246,24 +248,24 @@
       "beats": [
         {
           "id": "label",
-          "text": "A `Box` holds a count together with that many copies of a shape.",
+          "text": "The `box` block packages the count and that many copies of a shape into a single `Box`.",
           "board": {
             "upper": true,
             "statement": "(s : Shape) (other : Batch 5) : Box",
             "term": "let n := 3; Box.mk n (Batch.copies n s)",
             "values": { "s": "Shape.triangle", "other": "Batch.copies 5 Shape.triangle" }
           },
-          "subject": { "at": "output" }
+          "subject": { "at": "Box.mk" }
         },
         {
           "id": "wrong_count",
-          "text": "The `Batch 5` input cannot feed `box`: with `3` as the count, the block expects `Batch 3`.",
+          "text": "The `Batch 5` input doesn't fit: with `3` as the count, the `box` block needs `Batch 3`.",
           "subject": { "at": "other" }
         },
         { "id": "branch", "text": "One pipe branches from `3` to feed both `box` and `copies`, so the counts agree." },
         {
           "id": "box_type",
-          "text": "The result port is labeled just `Box`: the count is inside the value, not part of its type.",
+          "text": "The result port is labeled `Box` without a number, so its label stays the same even if the count changes.",
           "subject": { "at": "output" }
         }
       ]
