@@ -166,6 +166,7 @@ export function renameJob(chapter: Chapter, from: string, to: string): Refusal |
     job.noInfer?.forEach((entry, k) => { if (entry.startsWith(`${from} `)) job.noInfer![k] = `${to}${entry.slice(from.length)}`; });
     for (const block of job.startingBlocks ?? []) if (block.kind === 'const' && block.name === from) block.name = to;
   }
+  for (const beat of after.flatMap(allBeats)) if (beat.subject?.at === from) beat.subject.at = to;
   for (const zone of Object.values(chapter.zones ?? {})) {
     const entries = zone as Record<string, string>;
     for (const [family, name] of Object.entries(entries)) if (name === from) entries[family] = to;

@@ -111,6 +111,14 @@ test('author saves only openable, unsolved wired starts', async (t) => {
   }
 });
 
+test('renaming a job renames the subject of a later beat that names it', async () => {
+  const chapter = JSON.parse(await readFile(new URL('fixtures/scenes.json', source), 'utf8'));
+  const closing = chapter.scenes.find((s) => s.before === 'end');
+  closing.beats[0].subject = { at: 'first_delivery' };
+  assert.equal(renameJob(chapter, 'first_delivery', 'delivery'), null);
+  assert.deepEqual(closing.beats[0].subject, { at: 'delivery' });
+});
+
 test('the tree orders jobs with their scenes and moves them', async () => {
   const chapter = JSON.parse(await readFile(new URL('fixtures/scenes.json', source), 'utf8'));
   const ids = () => rows(chapter).map((row) => row.id ?? row.kind);
