@@ -4,8 +4,19 @@ import { shiftFixtures } from '../game-fixture.ts';
 import { makeBoard } from '../board.ts';
 import { assignLayers } from '../layers.ts';
 import { readParts } from './parts.ts';
+import { tagOutline } from './geometry.ts';
 
 const [shift] = shiftFixtures('fixtures/boards.json');
+
+test('pass-through tags point right on either boundary; one-way tags stay slanted', () => {
+  const pill = { x: 0, y: 0, w: 100, h: 20 };
+  for (const side of ['top', 'bottom'] as const) {
+    const outline = tagOutline(pill, side, 1, false, true);
+    assert.deepEqual(outline.map(p => p.x), [4, 90, 100, 90, 4]);
+    assert.deepEqual(outline.map(p => p.y), [0, 0, 10, 20, 20]);
+    assert.equal(tagOutline(pill, side, 1, false).length, 4);
+  }
+});
 
 // The plugs of the board's block for `name`: its inputs, then its output.
 function block(statement: string, term: string | { detached: string }, name: string, flat = false) {

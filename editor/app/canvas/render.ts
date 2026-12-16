@@ -374,7 +374,7 @@ function drawPill(q: Plug, o: DrawOpts, kind: string, typed: boolean, inner: boo
     return rect(q.pill, 'data-plug-hit="" fill="transparent"') +
       `<path d="M${n(wall.x)} ${n(wall.y)}L${n(q.at.x)} ${n(q.at.y)}" stroke="${stroke}" stroke-width="3"/>`;
   }
-  const outline = `<path data-plug-hit="" d="M${tagOutline(q.pill, side, 1, boxed).map(p => `${n(p.x)} ${n(p.y)}`).join('L')}Z" fill="${P.pillFill}" stroke="${stroke}" stroke-width="1.8"/>`;
+  const outline = `<path data-plug-hit="" d="M${tagOutline(q.pill, side, 1, boxed, !!q.tag).map(p => `${n(p.x)} ${n(p.y)}`).join('L')}Z" fill="${P.pillFill}" stroke="${stroke}" stroke-width="1.8"/>`;
   // A stem, or a type socket reserved for the open zoom's inset, draws no box.
   const compartment = !q.tag?.typeSocket && !typed ? ''
     : rect(box, `data-plug-hit="" fill="transparent" stroke="${stroke}" stroke-width="1.8"`);

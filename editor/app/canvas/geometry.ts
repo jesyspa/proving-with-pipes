@@ -140,8 +140,9 @@ export function tagAnchor(pill: Rect, side: TagSide, boxed = false): Pt {
 const lean = (boxed: boolean) => (K.SLANT - endW(boxed)) / 2;
 // The outline of a tag beyond its end, clockwise from its top left. An
 // input's long side is its bottom, an output's its top.
-export function tagOutline(pill: Rect, side: TagSide, unit = 1, boxed = true): Pt[] {
+export function tagOutline(pill: Rect, side: TagSide, unit = 1, boxed = true, passthrough = false): Pt[] {
   const { x, y, w, h } = pill, b = x + endW(boxed) * unit, r = x + w, S = K.SLANT * unit;
+  if (passthrough) return [{ x: b, y }, { x: r - S, y }, { x: r, y: y + h / 2 }, { x: r - S, y: y + h }, { x: b, y: y + h }];
   return side === 'top' ? [{ x: b, y }, { x: r - S, y }, { x: r, y: y + h }, { x: b, y: y + h }]
     : [{ x: b, y }, { x: r, y }, { x: r - S, y: y + h }, { x: b, y: y + h }];
 }

@@ -77,6 +77,7 @@ Follow these when changing how the board looks or responds to the player.
 - Keep the typed socket at the bottom inside the zone. It receives the result of the body. On a block blueprint, keep the zoomed-in diagram of the block’s types off the outside plug for the same reason.
 - Mirror the right plug on the left of a Build for its function input, also without a type label. Function-typed level inputs keep their typed tags.
 - Ordinary blocks take inputs on top and give their output below. A pipe enters its block through a port and runs around other blocks and pipes.
+- Give every zone boundary port tag, top and bottom, a square left end and a pointed right end to distinguish its pass-through input and output from one-way ports' slanted tags.
 - On a fresh level or restart, leave room for the whole reference solution on each layer, including inside supplied zones and Match arms. Use the usual gaps between rows and columns as spare space around work still to place, so the player need not move supplied blocks or resize their containers. Keep saved boards in the player's layout.
 - A clean, regular arrangement is worth a few extra pipe crossings.
 - A blueprint that feeds Builds stands to their left, in a column of its own; several each stand before their own Builds, pair after pair. A fresh board puts the first Build level with its blueprint's output, and each input over the leftmost Build socket it feeds, so that those pipes run straight.
