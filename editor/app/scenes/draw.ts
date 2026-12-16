@@ -11,6 +11,7 @@ import { context, settle } from '../canvas/geometry.ts';
 import { readParts } from '../canvas/parts.ts';
 import { renderScene, valueRoom } from '../canvas/render.ts';
 import { buildScene } from '../canvas/scene.ts';
+import type { Part } from '../canvas/scene.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import type { Palette } from '../canvas/theme.ts';
 import { assignLayers } from '../layers.ts';
@@ -155,7 +156,7 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
       const { contact } = target, hit = target.box!;
       // A blueprint's sheet is a background for the things drawn inside it.
       const backgrounds = new Set(nodes.flatMap(({ sheet }) => sheet && contains(sheet, hit) ? [sheet] : []));
-      const obstacles = [...taken.filter(box => !backgrounds.has(box)), ...tags]
+      const obstacles = [...taken.filter(box => !backgrounds.has(box)), ...tags, ...outlines(nodes, backgrounds).flatMap(edge => outside(edge, hit))]
         .flatMap(box => box.x === hit.x && box.y === hit.y && box.w === hit.w && box.h === hit.h ? [] : clipped(box, frame));
       const contactRuns: Rect[] = [];
       for (const { source, level, lane, box } of runs) {
@@ -163,7 +164,9 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
           && lane === (level ? contact.at.y : contact.at.x) && contains(box, hit);
         (touches ? contactRuns : obstacles).push(...clipped(box, frame));
       }
-      placed = placeCallout(subject.callout, target, obstacles, frame, contactRuns);
+      // The arrow reaches into the board across its outer edge; the card stays off it.
+      const edge = edges(root).flatMap(e => clipped(e, frame));
+      placed = placeCallout(subject.callout, target, obstacles, frame, contactRuns, edge);
       if (placed) break;
     }
     if (!placed) throw new Error(`subject.callout ${subject.at}: no clear placement`);
@@ -172,6 +175,28 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   }
   const paddedFrame = calloutBox ? enclose([frame, padded(calloutBox)]) : frame;
   return { floor, callout, calloutBox, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(paddedFrame, small ? { w: 0, h: 0 } : LEAST)), markup };
+}
+
+// The drawn edges of the zones and their layers inside the board, and of the
+// sheets the target sits on: a callout and its arrow cross none of them.
+function outlines(nodes: readonly Part[], backgrounds: ReadonlySet<Rect>): Rect[] {
+  return nodes.flatMap((v, i) => [
+    ...(v.shape !== 'block' ? [...i ? [v] : [], ...v.floor ? [v.floor] : [], ...v.islands, ...v.steps ?? []] : []),
+    ...(v.sheet && backgrounds.has(v.sheet) ? [v.sheet] : []),
+  ].flatMap(r => edges(r)));
+}
+
+const edges = ({ x, y, w, h }: Rect, half = 1.5): Rect[] => [
+  { x: x - half, y: y - half, w: w + 2 * half, h: 2 * half }, { x: x - half, y: y + h - half, w: w + 2 * half, h: 2 * half },
+  { x: x - half, y: y - half, w: 2 * half, h: h + 2 * half }, { x: x + w - half, y: y - half, w: 2 * half, h: h + 2 * half }];
+
+// What is left of an edge where the target is drawn over it.
+function outside(edge: Rect, hit: Rect): Rect[] {
+  if (!clipped(edge, hit).length) return [edge];
+  const level = edge.w > edge.h;
+  const [at, size] = level ? ['x', 'w'] as const : ['y', 'h'] as const;
+  const before = hit[at] - edge[at], after = edge[at] + edge[size] - (hit[at] + hit[size]);
+  return [...before > 0 ? [{ ...edge, [size]: before }] : [], ...after > 0 ? [{ ...edge, [at]: hit[at] + hit[size], [size]: after }] : []];
 }
 
 function clipped(a: Rect, b: Rect): Rect[] {

@@ -16,7 +16,7 @@ import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import type { Rect } from './app/board.ts';
 import { MAX_SCALE } from './app/camera.ts';
-import { arrange, context, findSpot, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, textW } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, passesThrough, tagOutline, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
 import { renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
 import { addPortControl, buildControls, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
@@ -29,7 +29,7 @@ import { paletteItems } from './app/interact/palette.ts';
 import { placementOutcome, placementWash } from './app/interact/placement.ts';
 import type { View } from './app/view.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
-import { boardGeometry, stageBoard } from './app/scenes/draw.ts';
+import { boardGeometry, drawBoard, stageBoard } from './app/scenes/draw.ts';
 import { portKey, rootOf, samePort } from './graph.ts';
 import { exampleInputs, wireValues } from './values.ts';
 import { addBlock, addWire, freshName } from './edit.ts';
@@ -560,3 +560,77 @@ nightlyTest('every campaign job starts unsolved and has a winning reference boar
   }
 });
 
+
+// A callout card stands next to its subject, and its arrow reaches the subject
+// straight or with one bend, ending on the subject's own edge. Neither the card
+// nor the arrow crosses a block, a tag, a pipe or a drawn outline of the board,
+// its zones and their layers. The arrow may enter the board across its outer
+// edge.
+nightlyTest('every campaign callout stands clear beside its subject with a short arrow', () => {
+  type Pt = { x: number; y: number };
+  type Line = { a: Pt; b: Pt };
+  const edges = ({ x, y, w, h }: Rect): Line[] => [
+    { a: { x, y }, b: { x: x + w, y } }, { a: { x, y: y + h }, b: { x: x + w, y: y + h } },
+    { a: { x, y }, b: { x, y: y + h } }, { a: { x: x + w, y }, b: { x: x + w, y: y + h } }];
+  const span = (l: Line) => ({ x: Math.min(l.a.x, l.b.x), y: Math.min(l.a.y, l.b.y), w: Math.abs(l.a.x - l.b.x), h: Math.abs(l.a.y - l.b.y) });
+  // Strict overlap: touching edges do not count. A line is a box with no width or height.
+  // The drawn arrow is rounded to a tenth.
+  const E = .1, same = (u: number, v: number) => Math.abs(u - v) <= E;
+  const between = (v: number, lo: number, size: number) => v > lo + E && v < lo + size - E;
+  const meet = (lo1: number, n1: number, lo2: number, n2: number) => !n1 ? between(lo1, lo2, n2) || (!n2 && same(lo1, lo2))
+    : !n2 ? between(lo2, lo1, n1) : Math.max(lo1, lo2) + E < Math.min(lo1 + n1, lo2 + n2);
+  const overlaps = (p: Rect, q: Rect) => (p.w || q.w ? meet(p.x, p.w, q.x, q.w) : same(p.x, q.x)) && (p.h || q.h ? meet(p.y, p.h, q.y, q.h) : same(p.y, q.y));
+  const onEdge = (box: Rect, p: Pt) => edges(box).some(l => { const r = span(l);
+    return Math.abs(r.w ? p.y - r.y : p.x - r.x) < .2 && (r.w ? p.x >= r.x - .2 && p.x <= r.x + r.w + .2 : p.y >= r.y - .2 && p.y <= r.y + r.h + .2); });
+  let checked = 0;
+  for (const file of readManifest().chapters) {
+    const chapter = readChapter(file), shift = new Shift(chapter);
+    for (const scene of chapter.scenes ?? []) for (const beats of [scene.beats, scene.short ?? []]) for (const [b, beat] of beats.entries()) {
+      if (!beat.subject?.callout) continue;
+      const at = `${chapter.id}/${scene.id}/${beat.id}`, i = shift.anchor(scene.before), board = stageBoard(beats, b)!;
+      const { scene: drawn, root, floor, frame } = boardGeometry(shift, i, board);
+      const { callout, calloutBox: card } = drawBoard(shift, i, board, PALETTES.light, beat);
+      const path = callout.match(/<path d="M([^"]*)"/)![1].split('L').map(p => { const [x, y] = p.split(' ').map(Number); return { x, y }; });
+      const tip = path.at(-1)!, legs = path.slice(1).map((p, k) => ({ a: path[k], b: p }));
+      assert.ok(card && path.length <= 3, `${at}: one bend at most`);
+      assert.ok(legs.every(({ a, b }) => a.x === b.x || a.y === b.y), `${at}: square legs`);
+      assert.ok(legs.reduce((s, { a, b }) => s + Math.abs(a.x - b.x) + Math.abs(a.y - b.y), 0) <= 160, `${at}: a short arrow`);
+      const parts = drawn.nodes.filter(v => board.upper || v === root || v.y + v.h > floor.y);
+      const pills = parts.flatMap(v => v.plugs.flatMap(q => q.pill ? [{ q, box: q.pill }] : []));
+      const blocks = parts.filter(v => v.shape === 'block');
+      const pipes = drawn.wires.filter(w => w.path.every(p => p.x >= frame.x && p.x <= frame.x + frame.w && p.y >= frame.y && p.y <= frame.y + frame.h))
+        .flatMap(w => w.path.slice(1).map((p, k) => ({ a: w.path[k], b: p })));
+      const outlines = parts.filter(v => v.shape !== 'block').flatMap(v => [...v === root ? [] : [v], ...v.floor ? [v.floor] : [], ...v.islands, ...v.steps ?? []])
+        .flatMap(edges);
+      // A tag's own outline is slanted at one end and leaves out its type socket.
+      const outline = (part: Part, q: Part['plugs'][number]): Pt[] => q.side === 'top' || q.side === 'bottom'
+        ? tagOutline(q.pill!, q.side, q.unit ?? 1, !!q.boxed, passesThrough(part) && !!q.tag)
+        : edges(q.pill!).map(l => l.a);
+      const onPolygon = (poly: Pt[], p: Pt) => poly.some((a, k) => {
+        const b = poly[(k + 1) % poly.length], len = Math.hypot(b.x - a.x, b.y - a.y);
+        return Math.abs(Math.hypot(p.x - a.x, p.y - a.y) + Math.hypot(p.x - b.x, p.y - b.y) - len) < .2;
+      });
+      const inPolygon = (poly: Pt[], p: Pt) => !onPolygon(poly, p) && poly.reduce((odd, a, k) => {
+        const b = poly[(k + 1) % poly.length];
+        return (a.y > p.y) !== (b.y > p.y) && p.x < a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y) ? !odd : odd;
+      }, false);
+      const hits = parts.flatMap(v => v.plugs.flatMap(q => q.pill ? [{ box: q.pill, poly: outline(v, q) }] : [])).filter(({ poly }) => onPolygon(poly, tip));
+      const target = hits.map(({ box }) => box);
+      for (const { poly } of hits) for (const { a, b } of legs) for (let t = 0; t < 1; t += .05)
+        assert.ok(!inPolygon(poly, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }), `${at}: arrow stops at its tag's edge`);
+      // Only what lies inside the frame is drawn.
+      const cut = (r: Rect): Rect[] => {
+        const x = Math.max(r.x, frame.x), y = Math.max(r.y, frame.y);
+        const w = Math.min(r.x + r.w, frame.x + frame.w) - x, h = Math.min(r.y + r.h, frame.y + frame.h) - y;
+        return w >= 0 && h >= 0 && w + h > 0 ? [{ x, y, w, h }] : [];
+      };
+      const lines = [...outlines, ...pipes].map(span).flatMap(cut), boxes = [...blocks, ...pills.map(p => p.box)];
+      for (const thing of [...lines, ...boxes]) assert.ok(!overlaps(card, thing), `${at}: card clear of the board`);
+      for (const leg of legs.map(span)) for (const thing of [...lines, ...boxes.filter(box => !target.includes(box))]) assert.ok(!overlaps(leg, thing), `${at}: arrow clear of the board`);
+      // The tip lands on its tag's own edge, on a block, or on the pipe.
+      assert.ok(target.length || blocks.some(v => onEdge(v, tip)) || pipes.some(l => onEdge(span(l), tip)), `${at}: tip on its subject`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 0);
+});

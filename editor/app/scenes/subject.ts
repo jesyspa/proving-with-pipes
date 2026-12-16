@@ -26,7 +26,7 @@ export function resolveSubject({ at, callout }: Subject, machine: Machine, scene
     const part = shown.get(node);
     const plug = part?.plugs.find(q => q.key === key && (kind === 'outlet' ? q.outlet : q.socket));
     const box = plug?.pill;
-    const outline = box && plug && (plug.side === 'top' || plug.side === 'bottom') && !plug.tag?.typeSocket
+    const outline = box && plug && (plug.side === 'top' || plug.side === 'bottom')
       ? tagOutline(box, plug.side, plug.unit ?? 1, !!plug.boxed, passesThrough(part!) && !!plug.tag) : undefined;
     candidates.push({ kind, id: `${node}|${key}`, box, outline });
   };
@@ -110,11 +110,12 @@ const bounds = (a: Pt, b: Pt): Rect => ({ x: Math.min(a.x, b.x), y: Math.min(a.y
 
 // Search outward from each usable edge. Every segment is orthogonal, so its
 // bounding rectangle (with clearance) also tests the entire segment.
-export function placeCallout(text: string, target: Target, obstacles: Rect[], frame: Rect, contactRuns: Rect[] = []) {
+export function placeCallout(text: string, target: Target, obstacles: Rect[], frame: Rect, contactRuns: Rect[] = [], boardEdge: Rect[] = []) {
   const hit = target.box!;
   const layout = layoutSceneText(text, 23, 10), { w, h } = layout;
   const blocked = obstacles.filter(box => box !== hit);
-  const clear = [hit, ...blocked, ...contactRuns];
+  // Only the arrow's last leg may cross `boardEdge`.
+  const clear = [hit, ...blocked, ...contactRuns, ...boardEdge];
   let best: { box: Rect; path: Pt[]; head: Pt[]; score: number } | undefined;
   for (const side of target.sides ?? sides) {
     const horizontal = side === 'top' || side === 'bottom';

@@ -6,7 +6,7 @@ import { Shift } from '../../level.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import { shiftFixtures } from '../game-fixture.ts';
 import { boardGeometry, drawBoard, sceneLayout, stageBoard } from './draw.ts';
-import { placeCallout } from './subject.ts';
+import { placeCallout, resolveSubject } from './subject.ts';
 
 const shift = new Shift(readChapter('fixtures/scenes.json'));
 const flat = new Shift({ ...shift.chapter, layers: false });
@@ -90,26 +90,26 @@ test('a subject lights only the port and its own outgoing pipes, or the named bl
   assert.throws(() => subject('n', '(fun n => Nat.succ n) n'), /subject\.at/);
 });
 
-test('a zone entry callout points at the wall crossing and lights only the branches that enter', () => {
+test('a zone entry subject targets the wall crossing and lights only the branches that enter', () => {
   const [pictures] = shiftFixtures('fixtures/pictures.json');
   const board = { ...capturedColor, values: { c: 'Color.red', s: 'Shape.arrow', t: 'Shape.triangle' } };
-  const { scene } = boardGeometry(pictures, 0, board);
+  const { machine, scene, frame } = boardGeometry(pictures, 0, board);
   const zone = scene.nodes.find(p => p.kind === 'lambda')!;
-  const drawEntry = (at: string) => drawBoard(pictures, 0, board, PALETTES.light, { subject: { at, callout: 'This color' } });
-  const { markup, callout } = drawEntry('c@zone:x');
-  const paths = [...callout.matchAll(/<path d="([^"]*)"/g)].map(([, d]) => points(d));
-  const [x, y] = paths[1][0];
-  const rounded = (value: number) => +value.toFixed(1);
-  assert.equal(x, rounded(zone.x));
-  assert.deepEqual(paths[0].at(-1), [x, y]);
+  const drawEntry = (at: string, callout?: string) => drawBoard(pictures, 0, board, PALETTES.light, { subject: { at, callout } });
+  const { targets } = resolveSubject({ at: 'c@zone:x' }, machine, scene, frame, name => name)!;
+  const { x, y } = targets[0].contact!.at;
+  assert.equal(x, zone.x);
+  const { markup } = drawEntry('c@zone:x');
   const inked = [...markup.matchAll(/data-wire="([^"]*)" class="[^"]*scene-halo/g)].map(([, id]) => id);
   assert.deepEqual(haloKinds(markup), ['wire', 'wire']);
   const lit = scene.wires.filter(w => inked.includes(w.wire.id));
   assert.ok(lit.every(w => scene.byId.get(w.wire.to.node)?.holder === zone.id));
   assert.ok(lit.some(({ path }) => path.slice(1).some((b, i) => {
     const a = path[i];
-    return a.y === b.y && rounded(a.y) === y && (a.x < zone.x) !== (b.x < zone.x);
+    return a.y === b.y && a.y === y && (a.x < zone.x) !== (b.x < zone.x);
   })));
+  // Pressed against the board's edge, the crossing has no room for a card off the zone's wall.
+  assert.throws(() => drawEntry('c@zone:x', 'This color'), /no clear placement/);
   for (const at of ['missing@zone:x', 'c@zone:missing', 't@zone:x']) assert.throws(() => drawEntry(at), /subject\.at/);
   assert.throws(() => drawBoard(flat, 0, { statement, term: '(fun x => (fun x => Nat.succ n) x) n' }, PALETTES.light,
     { subject: { at: 'n@zone:x' } }), /subject\.at/);
