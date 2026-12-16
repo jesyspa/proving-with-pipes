@@ -1,7 +1,7 @@
 {
   "id": "InductiveTypes",
   "title": "Inductive types",
-  "intro": "An image can be a painted shape or a stack of images. A `Match` opens a case for each: one gives a color and a shape, and the other gives two images.",
+  "intro": "Two blocks make `Image` values: `paint` makes a painted shape, and `stack` puts one image above another.",
   "needs": ["Products", "Sums"],
   "layers": false,
   "types": [
@@ -36,7 +36,7 @@
       "id": "add_on_top",
       "title": "One more shape",
       "kind": "def",
-      "intro": "The yellow arrow and the stack beneath it each fit one `Image` port on `stack`, even though the lower image contains two painted shapes.",
+      "intro": "In the first example, `paint` already makes the yellow arrow. The result needs the painted shape above the whole image from the `Image` input.",
       "statement": "(c : Color) (s : Shape) (i : Image) : Image",
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "Image.stack (Image.paint c s) _",
@@ -53,9 +53,9 @@
     {
       "id": "swap_stack",
       "highlights": ["Image.stack"],
-      "title": "Top and bottom",
+      "title": "Swapped stack",
       "kind": "def",
-      "intro": "The paint case already puts a single painted shape back together. The stack case has two whole images to work with, even when one of them is itself a stack.",
+      "intro": "The `paint` case already leaves a painted shape unchanged. In the `stack` case, the result needs the whole image from `bottom` above the whole image from `top`.",
       "statement": "(i : Image) : Image",
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
@@ -67,16 +67,16 @@
         { "i": "Image.paint Color.red Shape.arrow" },
         { "i": "Image.stack (Image.paint Color.blue Shape.triangle) (Image.paint Color.yellow Shape.square)" }
       ],
-      "outro": "`stack` is a recursive constructor: it takes values of the same type it returns, here `Image`."
+      "outro": "A constructor can take values of the type it makes: `stack` takes two `Image` values and makes another `Image`."
     },
     {
       "id": "two_inks",
       "title": "Two colors",
       "kind": "def",
-      "intro": "A `Design` holds a shape and may hold colors, but it isn’t an `Image`. `plain` takes just a shape, `solid` takes a shape and one color, and `duo` takes a shape and two colors. The names `upper` and `lower` distinguish the two `Color` ports on `duo`.",
+      "intro": "A `Design` holds a shape with zero, one, or two colors. This output needs a `Design` with both colors; the names `upper` and `lower` tell the two `Color` inputs apart.",
       "statement": "(upper lower : Color) (s : Shape) : Design",
       "showNames": ["upper", "lower"],
-      "allows": { "constants": ["Design.plain", "Design.solid", "Design.duo"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Design.duo"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Design.duo"],
       "solution": "Design.duo upper lower s",
       "values": [
@@ -88,7 +88,7 @@
       "id": "print_design",
       "title": "Design to image",
       "kind": "def",
-      "intro": "The first three examples have the same arrow, but a `Match` on the `Design` input opens cases with different ports. The plain case has no color port, so it can use the separate `fallback` input.",
+      "intro": "The first three `Design` examples hold the same arrow but different numbers of colors. The `Image` result needs the shape painted in those colors in order, or in `fallback` when the `Design` has none.",
       "statement": "(d : Design) (fallback : Color) : Image",
       "showNames": ["fallback"],
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -102,10 +102,9 @@
     },
     {
       "id": "packing_trays",
-      "highlights": ["number"],
-      "title": "Count stack parts",
+      "title": "Stack part count",
       "kind": "def",
-      "intro": "The supplied `Match` opens the outer stack into two `Image` ports. Each port can give a painted shape or a stack, so a `Match` on either image can tell whether it contributes one part or two.",
+      "intro": "An `Image` can have a stack inside a stack. The `Nat` result counts what is left after splitting the outer stack and its immediate stacks, even if some of the images left are still stacks.",
       "statement": "(i : Image) : Nat",
       "allows": { "constants": ["Nat.add"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "start": "match i with\n  | Image.paint c s => 1\n  | Image.stack top bottom => Nat.add _ _",
@@ -130,7 +129,7 @@
       "beats": [
         {
           "id": "definition",
-          "text": "The board needs to put a yellow arrow on top of a red square and a blue triangle without taking the existing stack apart."
+          "text": "The result needs a yellow arrow above the red square and blue triangle, without splitting the stack that holds them."
         },
         {
           "id": "paint",
@@ -148,26 +147,16 @@
         },
         {
           "id": "paint_type",
-          "text": "The stack coming in on the right has type `Image`, the same type as the yellow arrow from `paint`.",
-          "subject": { "at": "i" }
+          "text": "The stack at the board’s `Image` input and the yellow arrow from `paint` have the same type."
         },
         {
           "id": "combine",
-          "text": "The whole stack fits the open `Image` port on `stack`. That second input goes below the yellow arrow in the result.",
-          "board": {
-            "statement": "(c : Color) (s : Shape) (i : Image) : Image",
-            "term": "Image.stack (Image.paint c s) _",
-            "values": {
-              "c": "Color.yellow",
-              "s": "Shape.arrow",
-              "i": "Image.stack (Image.paint Color.red Shape.square) (Image.paint Color.blue Shape.triangle)"
-            }
-          },
+          "text": "Both inputs on `stack` take a whole `Image`, whether it shows one shape or several.",
           "subject": { "at": "Image.stack" }
         },
         {
           "id": "stack",
-          "text": "`paint` and `stack` are the two constructors for `Image`. A type defined by its constructors is an inductive type."
+          "text": "`Image` is an inductive type: every `Image` value is made by one of its two constructors, `paint` or `stack`."
         }
       ]
     },
@@ -178,7 +167,7 @@
       "beats": [
         {
           "id": "paint_case",
-          "text": "To swap the two parts of a stack but leave a single painted shape unchanged, the board needs to tell them apart. A `Match` gives each `Image` constructor its own case.",
+          "text": "The `Image` input has the same label for a single painted shape and a stack, but only the stack has a top and bottom to swap.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
@@ -186,10 +175,17 @@
           },
           "subject": { "at": "i" }
         },
-        { "id": "paint_ports", "text": "The red arrow runs the `paint` case, whose ports give red and the arrow." },
+        {
+          "id": "cases",
+          "text": "A `Match` separates the two ways of making an `Image`: each constructor gets its own case."
+        },
+        {
+          "id": "paint_ports",
+          "text": "The red arrow takes the `paint` case, where the ports give the color and shape that went into `paint`."
+        },
         {
           "id": "stack_case",
-          "text": "The three-shape image runs the `stack` case instead. Its top port gives the red arrow.",
+          "text": "For a stack, the `top` port in the `stack` case gives the red arrow.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
@@ -201,9 +197,38 @@
         },
         {
           "id": "stack_bottom",
-          "text": "Its bottom port gives the square and triangle, still stacked together.",
+          "text": "The `bottom` port gives the yellow square and blue triangle as one `Image`, still stacked together.",
           "subject": { "at": "bottom" }
         }
+      ]
+    },
+    {
+      "id": "design_cases",
+      "before": "print_design",
+      "title": "Three cases",
+      "beats": [
+        {
+          "id": "input",
+          "text": "The `Design` input can carry an arrow without a color to paint it.",
+          "board": {
+            "statement": "(d : Design) : Image",
+            "term": "match d with\n  | Design.plain shape => _\n  | Design.solid color shape => _\n  | Design.duo upper lower shape => _",
+            "values": { "d": "Design.plain Shape.arrow" }
+          },
+          "subject": { "at": "d" }
+        },
+        { "id": "plain", "text": "The `plain` case has a `Shape` port but no `Color` port." },
+        {
+          "id": "solid",
+          "text": "When the arrow has one color, the `color` port in the `solid` case gives that color.",
+          "board": {
+            "statement": "(d : Design) : Image",
+            "term": "match d with\n  | Design.plain shape => _\n  | Design.solid color shape => _\n  | Design.duo upper lower shape => _",
+            "values": { "d": "Design.solid Color.blue Shape.arrow" }
+          },
+          "subject": { "at": "color" }
+        },
+        { "id": "duo", "text": "The `duo` case gives two `Color` ports instead of one: `upper` and `lower`." }
       ]
     }
   ]
