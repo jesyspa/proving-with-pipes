@@ -118,7 +118,7 @@ test('a callout can bend once to avoid a pipe but refuses a boxed-in target', ()
 test('the standalone picture and scene stage share a kept beat’s subject and frame', () => {
   const file = 'fixtures/scenes.json';
   const board = { statement, term: apply, focus: ['Nat.succ'] };
-  const subject = { at: 'n', callout: 'Input < the edge' };
+  const subject = { at: 'n', callout: '`n` — {control:Open < menu}' };
   const scene = { id: 'picture', title: 'Picture', before: 'end', beats: [
     { id: 'first', text: 'Board.', board }, { id: 'kept', text: 'Same board.', subject }, { id: 'quiet', text: 'Same board.' },
   ] };
@@ -133,6 +133,9 @@ test('the standalone picture and scene stage share a kept beat’s subject and f
   const drawing = drawBoard(shift, i, kept.board, PALETTES.light, { subject });
   const svg = anchorSvg({ campaign: 'main', file, scene: scene.id, beat: 'kept' }, chapter)!;
   assert.ok(svg.includes(drawing.bubble));
+  assert.match(drawing.bubble, /<tspan font-family="[^"]*JetBrains Mono/);
+  assert.match(drawing.bubble, /<rect class="control-outline"/);
+  assert.doesNotMatch(drawing.bubble, /\{control:/);
   assert.equal(svg.match(/viewBox="([^"]*)"/)![1], kept.viewBox);
   assert.deepEqual(haloKinds(svg), ['outlet', 'wire']);
   const plain = drawBoard(shift, i, quiet.board, PALETTES.light);

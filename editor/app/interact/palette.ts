@@ -2,6 +2,7 @@
 // digit shortcuts.
 import { lambdaTitle } from '../../graph.ts';
 import { zoneLabels } from '../../../campaign/container-implementations.mjs';
+import { codeRef } from '../../../campaign/text.mjs';
 import { blockLabel, blockSymbol } from '../../../core/notation.ts';
 import { show } from '../../../core/show.ts';
 import { app, constant, variable } from '../../../core/terms.ts';
@@ -230,7 +231,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
   function renderList() {
     const button = (i: Item) => {
       const key = slotOf(i.key);
-      return `<button data-palette="${esc(i.key)}" data-block="${drawnAs(i)}" data-tip="${esc(i.label)}"${key ? ` data-tip-key="${esc(key)}"` : ''}`
+      return `<button data-palette="${esc(i.key)}" data-block="${drawnAs(i)}" data-tip="${esc(codeRef(i.label))}"${key ? ` data-tip-key="${esc(key)}"` : ''}`
         + `${key ? ` aria-keyshortcuts="${key}"` : ''}><span>${shown(i)}</span></button>`
         + (i.job ? `<small class="from-job">from “${inline(i.job)}”</small>` : '')
         + (i.key === 'number' ? `<label class="num"><span>Value</span><input id="number" type="number" min="0" value="${esc(el.querySelector<HTMLInputElement>('#number')?.value ?? '0')}" aria-label="Number value"></label>` : '');
@@ -249,7 +250,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
     bar.innerHTML = '<span class="hotbar-label">Hotkeys</span>' + slots.map((key, i) => {
       const item = key ? items.get(key) : undefined;
       return item
-        ? `<button type="button" data-slot="${i}"${/\S{9}/.test(shown(item)) ? ' class="long"' : ''} data-item="${esc(item.key)}" aria-keyshortcuts="${SLOT_KEYS[i]}" data-tip="${esc(item.label)}" data-tip-key="${SLOT_KEYS[i]}"><kbd>${SLOT_KEYS[i]}</kbd><span>${shown(item)}</span></button>`
+        ? `<button type="button" data-slot="${i}"${/\S{9}/.test(shown(item)) ? ' class="long"' : ''} data-item="${esc(item.key)}" aria-keyshortcuts="${SLOT_KEYS[i]}" data-tip="${esc(codeRef(item.label))}" data-tip-key="${SLOT_KEYS[i]}"><kbd>${SLOT_KEYS[i]}</kbd><span>${shown(item)}</span></button>`
         : `<span data-slot="${i}" class="empty"><kbd>${SLOT_KEYS[i]}</kbd></span>`;
     }).join('');
     // A job with no blocks to place has no bar.

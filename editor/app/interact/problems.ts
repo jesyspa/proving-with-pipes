@@ -2,7 +2,7 @@
 import { portKey, rootOf, samePort } from '../../graph.ts';
 import { gameProblems, STATUS_TEXT } from '../problem-list.ts';
 import type { Entry, ProblemList, Target } from '../problem-list.ts';
-import { esc } from '../canvas/render.ts';
+import { codeRef, esc } from '../../../campaign/text.mjs';
 import type { Ctx } from '../view.ts';
 import { CLOSED_START } from '../camera.ts';
 import { workCamera } from '../canvas/framing.ts';
@@ -13,22 +13,19 @@ import { positionTip, tipCard } from '../tip-card.ts';
 
 const STATUS_CLASS = { unfinished: 'open', invalid: 'bad', layers: 'bad', unproved: 'open', solved: 'solved' } as const;
 
-// A number stays on the line of what it is given to, as in `Q 3`.
-const joined = (s: string) => s.replace(/ (\d+)\b/g, '\u00a0$1');
-
 function entryHTML(e: Entry, i: number, flat: boolean) {
   const button = (attrs: string, html: string) => `<button type="button" class="goto" ${attrs}>${html}</button>`;
-  if (e.kind === 'error') return `<li>${e.target ? button(`data-entry="${i}"`, inline(joined(e.text))) : inline(joined(e.text))}</li>`;
+  if (e.kind === 'error') return `<li>${e.target ? button(`data-entry="${i}"`, inline(e.text)) : inline(e.text)}</li>`;
   // A layer shared by all the sources is said once.
   const layers = new Set(e.sources.map((s) => s.layer));
   const placed = e.required && !flat;
   const links = e.sources.map((s, j) => {
-    const link = button(`data-source="${i}:${j}"`, `<code>${esc(s.name)}</code>`);
+    const link = button(`data-source="${i}:${j}"`, inline(codeRef(s.name)));
     return placed && layers.size > 1 ? `${link} on layer ${s.layer}` : link;
   });
   const where = placed ? layers.size === 1 ? ` on layer ${e.sources[0].layer}` : '' : flat ? '' : ' on the layer above';
   const from = links.length ? `, from ${links.join(' or ')}${where}` : '';
-  const alternative = e.blueprint ? ' or use Make blueprint' : '';
+  const alternative = e.blueprint ? inline(' or use {control:Make blueprint}') : '';
   // The comma stays on the link's last line.
   return `<li class="gap">${button(`data-entry="${i}"`, `${inline(e.text)}${from && ','}`)}${from.slice(1)}${alternative}</li>`;
 }
@@ -215,7 +212,7 @@ export function setupProblems(ctx: Ctx, box: HTMLDetailsElement, faults: HTMLEle
         if (e.kind !== 'error' || !e.beside) return [];
         const { element, body } = tipCard('alert');
         element.hidden = true;
-        body.innerHTML = inline(joined(e.text));
+        body.innerHTML = inline(e.text);
         return [element];
       }));
     },

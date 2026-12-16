@@ -1,3 +1,5 @@
+import { codeRef } from '../../../campaign/text.mjs';
+import { inline } from './dialog.ts';
 import { isLocked, nodeDeleteRefusal, portDeleteRefusal } from '../../edit.ts';
 import { isAbstracted, isZone, portKey } from '../../graph.ts';
 import type { End, Outlet } from '../../graph.ts';
@@ -7,7 +9,7 @@ import type { Ctx, Selection } from '../view.ts';
 // Names what the action does to the node: only a λ is a zone once it is no blueprint.
 export const blueprintLabel = (n: { kind: string; blueprint?: unknown }) =>
   !n.blueprint ? 'Make blueprint' : n.kind === 'lambda' ? 'Turn back into a zone' : 'Turn back into a block';
-const blueprintTitle = (blue: boolean) => blue ? 'Runs it where it stands, so it is no longer a blueprint' : 'Turns it into a blueprint for Build';
+const blueprintTitle = (blue: boolean) => blue ? 'Runs it where it stands, so it is no longer a blueprint' : 'Turns it into a blueprint for `Build`';
 
 export interface Action { id: 'edit' | 'apply' | 'less' | 'more' | 'add' | 'blueprint' | 'raise' | 'lower' | 'delete'; label: string; key: string; press: string; title?: string; keyOnly?: true }
 import { sortWords } from '../../elaborate.ts';
@@ -31,6 +33,8 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
   const cancelWire = () => { view.wiring = null; view.preview = null; };
   const findNode = (id: string) => game.machine.nodes.find((n) => n.id === id);
   const disarm = () => { cancelWire(); view.placing = null; svg.classList.remove('placing'); };
+
+  host.querySelector('#build-note')!.innerHTML = inline('{control:Use function} places a `Build` block already piped to this function.');
 
   function renameInput(from: End<Outlet>) {
     const n = findNode(from.node);
@@ -236,7 +240,7 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
         : sel.kind === 'node' ? v?.outlets.find(o => o.outlet?.kind === 'out')?.type ?? v?.result?.type : undefined);
       typeLine.hidden = !type;
       const prop = v?.node.kind === 'sort' && v.node.level === 0;
-      typeLine.textContent = !type ? '' : prop ? 'Prop is the type of propositions' : sortWords(type) ? `This is ${sortWords(type)}` : `Type: ${type}`;
+      typeLine.innerHTML = inline(!type ? '' : prop ? '`Prop` is the type of propositions' : sortWords(type) ? `This is ${sortWords(type)}` : `Type: ${codeRef(type)}`);
       if (!carrier && !type && [editInput, build, blueprint, del, less, more, raise, lower].every(b => b.hidden)) return hide();
 
       const row = from && v?.plugs.find(r => r.outlet && r.key === portKey(from.port));
@@ -244,8 +248,9 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
         const { from, to } = carrier.wire, source = game.scene.byId.get(from.node)!, sink = game.scene.byId.get(to.node)!;
         const start = from.port.kind === 'port' ? source.plugs.find(r => r.outlet && r.key === portKey(from.port))?.label ?? source.title : source.title;
         const end = sink.plugs.find(r => r.socket && r.key === portKey(to.port))?.label || portKey(to.port);
-        title.textContent = `${start} → ${sink.kind === 'machine' ? 'Output' : sink.title} · ${end}`;
-      } else title.textContent = row?.label ?? (v?.kind === 'machine' ? 'Your board' : v?.blueprint && v.kind !== 'lambda' ? `${v.title} blueprint` : v?.title ?? 'Selection');
+        title.innerHTML = inline(`${codeRef(start)} → ${sink.kind === 'machine' ? 'Output' : codeRef(sink.title)} · ${codeRef(end)}`);
+      } else title.innerHTML = inline(row?.label ? codeRef(row.label) : v?.kind === 'machine' ? 'Your board'
+        : v ? `${codeRef(v.title)}${v.blueprint && v.kind !== 'lambda' ? ' blueprint' : ''}` : 'Selection');
       host.hidden = false;
       if (focused?.hidden || focused?.disabled) svg.focus({ preventScroll: true });
     },

@@ -9,6 +9,7 @@ import { controlFeatures, controlIntroductions } from './control-features.mjs';
 /** @typedef {import('./control-features.mjs').ControlIntroductions} ControlIntroductions */
 import { parseNoInferEntry } from './no-infer.mjs';
 import { parseStatement } from './solution.mjs';
+import { plainText } from './text.mjs';
 
 /** @typedef {import('./container-implementations.mjs').ContainerKind} ContainerKind */
 /** @typedef {import('./container-implementations.mjs').ZoneConfigurations} ZoneConfigurations */
@@ -375,13 +376,17 @@ function parseSceneBoard(value, at) {
 }
 
 const bubbleLength = 48;
+const shortLine = (/** @type {string} */ source) => {
+  const visible = plainText(source);
+  return !!visible.trim() && [...visible].length <= bubbleLength && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(source);
+};
 
 /** @param {unknown} value @param {string} at @returns {Bubble} */
 function parseBubble(value, at) {
   const { text: caption, ports, ...rest } = object(value, at);
   for (const k of Object.keys(rest)) invalid(`${at}.${k}`, 'unknown bubble field');
   const words = text(caption, `${at}.text`);
-  if (!words.trim() || words.length > bubbleLength || words.includes('`')) invalid(`${at}.text`, `expected 1 to ${bubbleLength} characters of plain text`);
+  if (!shortLine(words)) invalid(`${at}.text`, `expected one line of 1 to ${bubbleLength} visible characters`);
   const names = list(ports, `${at}.ports`, text);
   if (!names.length) invalid(`${at}.ports`, 'expected at least one port');
   if (new Set(names).size < names.length) invalid(`${at}.ports`, 'a port appears twice');
@@ -396,8 +401,7 @@ function parseSubject(value, path) {
   if (!name.trim() || name.trim() !== name) invalid(`${path}.at`, 'expected a board name');
   if (callout === undefined) return { at: name };
   const line = text(callout, `${path}.callout`);
-  if (!line.trim() || [...line].length > bubbleLength || /[`\p{Cc}\p{Zl}\p{Zp}]/u.test(line))
-    invalid(`${path}.callout`, `expected 1 to ${bubbleLength} characters of plain text`);
+  if (!shortLine(line)) invalid(`${path}.callout`, `expected one line of 1 to ${bubbleLength} visible characters`);
   return { at: name, callout: line };
 }
 

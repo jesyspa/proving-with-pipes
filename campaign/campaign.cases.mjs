@@ -135,7 +135,7 @@ test('a broken scene fails at the field that broke it', () => {
   fails((s) => { s[1].beats[0].bubble = bubble([]); }, /beats\[0\]\.bubble\.ports/);
   fails((s) => { s[0].beats[0].bubble = bubble(['output']); }, /beats\[0\]\.bubble/);
   fails((s) => { s[0].beats[0].subject = { at: 'output' }; }, /beats\[0\]\.subject\.at/);
-  for (const callout of ['', 'a'.repeat(49), '`code`', 'two\nlines']) {
+  for (const callout of ['', `{control:${'a'.repeat(49)}}`, 'two\nlines']) {
     fails((s) => { s[1].beats[0].subject = { at: 'output', callout }; }, /beats\[0\]\.subject\.callout/);
   }
 });

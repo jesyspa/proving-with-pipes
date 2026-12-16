@@ -1,5 +1,6 @@
 // The game: the job being played, its board, and everything computed from
 // it. No DOM here; the interaction code calls these and redraws.
+import { codeRef } from '../../campaign/text.mjs';
 import { zoneLabels } from '../../campaign/container-implementations.mjs';
 import { openShifts } from '../../campaign/needs.mjs';
 import { outlineOf } from '../../campaign/schema.mjs';
@@ -779,7 +780,7 @@ export class Game {
       const broken = this.checkMachine(trial).machines.at(-1)!.analysis.errors.find(e => !isGapError(e) && !now.has(place(e)));
       const type = this.analysis.outlets.get(id)?.find(o => o.outlet.kind === 'out')?.type;
       known.set(id, broken && (type
-        ? `This zone’s type is fixed as ${this.analysis.metas.show(type)}: another input would not fit`
+        ? `This zone’s type is fixed as ${codeRef(this.analysis.metas.show(type))}: another input would not fit`
         : 'Another input would not type-check'));
     }
     return known.get(id);

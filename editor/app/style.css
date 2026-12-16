@@ -160,7 +160,7 @@ body:has(#feedback-open) .side { bottom: 60px; }
 .box > :not(summary) { margin: 0 12px 10px; }
 :is(.side, .left) h2 { font-size: var(--fs-m); margin: 6px 0; }
 :is(.side, .left) p { margin: 6px 0; }
-.side code { background: var(--btn); padding: 0 3px; border-radius: 2px; }
+.side code:not(.lean-code) { background: var(--btn); padding: 0 3px; border-radius: 2px; }
 #lean-box > section:not([hidden]) + section { margin-top: 12px; }
 #selection-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-size: var(--fs-s); }
 /* Compact, so the card leaves the palette above it in sight. */
@@ -187,10 +187,9 @@ html[data-solved="true"] #job-title::before { content: '✓ '; color: var(--good
 #job-target details { margin-top: 4px; }
 #job-target summary { cursor: pointer; color: var(--quiet); font-size: var(--fs-s); }
 #job-target ul { margin: 4px 0 0; padding-inline-start: 1.4em; }
-#job-target code { white-space: pre-wrap; overflow-wrap: normal; }
+#job-target code:not(.whole) { white-space: pre-wrap; overflow-wrap: normal; }
 #job .prose > * { margin: 0; }
 #job .prose > * + * { margin-top: 9px; }
-#job p code { font-size: .9em; }
 .layer-range { width: var(--rail-w); padding: 5px 2px 14px; user-select: none; }
 .left > #selection-box[hidden] + .layer-range { margin-top: auto; }
 /* Outside the panels whose edges frame the board. */
@@ -332,10 +331,13 @@ svg#board.placing.sizing { cursor: crosshair; }
 #board .socket-selected > rect:first-of-type { stroke: var(--accent); stroke-width: 3px; vector-effect: non-scaling-stroke; rx: 9px; }
 #faults .tip-alert { max-width: min(18rem, 45vw); }
 :is(#refusal, #placement-refusal) { z-index: 3; }
-.prose code { font-family: var(--mono); }
-/* A monospace space is wide enough to read as a gap in a sentence. */
-.prose p code { word-spacing: -.25em; }
-.prose code.whole { white-space: nowrap; }
+.lean-code { font: inherit; font-family: var(--mono); }
+.lean-code.whole, span.control-ref { white-space: nowrap; }
+span.control-ref {
+  font: inherit; font-family: Inter, system-ui, sans-serif;
+  padding-inline: .3em; border: 1px solid var(--line); border-radius: .3em;
+}
+svg .control-ref { font-family: Inter, system-ui, sans-serif; }
 .prose .lean-example { background: var(--bg); border: 1px solid var(--line); padding: 6px 8px; overflow: auto; margin: 6px 0; font-size: var(--fs-m); }
 .prose .lean-example code { background: none; padding: 0; }
 .lean-keyword, .lean-operator { color: var(--accent); }
@@ -349,7 +351,6 @@ svg#board.placing.sizing { cursor: crosshair; }
 .errors, #check [role="status"] { font-size: var(--fs-m); }
 #check [role="status"] + .errors { margin-top: 4px; }
 .errors { padding-left: 18px; margin: 0; color: var(--bad); }
-.errors code { font: .95em var(--mono); padding: 0; background: none; }
 .errors li.gap { color: var(--quiet); }
 /* The dot of a socket still to wire, as the board draws it. */
 .errors li.gap::marker { color: var(--open); font-size: 1.4em; }
@@ -434,6 +435,9 @@ button.job-hint-control { outline: var(--accent-ring); outline-offset: -2px; bor
 .job-hint-overlay path { stroke-dasharray: 6 4; }
 .job-hint-overlay .job-hint-source { stroke: var(--good); }
 .job-hint-overlay text { fill: var(--accent); stroke: var(--panel); stroke-width: 5; paint-order: stroke; font-weight: 600; }
+.job-hint-overlay text .lean-code { font-family: var(--mono); }
+.job-hint-overlay rect.control-outline { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+.job-hint-overlay text.control-ref { fill: var(--ink); stroke: none; }
 button.new-block { position: relative; }
 button.new-block::after { content: 'new'; position: absolute; top: -7px; right: -7px; padding: 0 3px; border-radius: 4px; background: var(--accent); color: var(--panel); font: 700 12px/14px var(--sans, sans-serif); pointer-events: none; }
 :is(#board, .scene-board) .flow { animation: flow 1.6s linear infinite; }
@@ -595,7 +599,6 @@ body:has(dialog:modal) #level-intro { display: none; }
 #level-intro h2 { margin: 0; font-size: var(--fs-xl); }
 #level-intro p { margin: 8px 0 0; font-size: var(--fs-l); }
 #level-intro p b { font-weight: inherit; }
-#level-intro code { font-family: var(--mono); background: var(--btn); padding: 0 3px; border-radius: 2px; }
 
 /* Pictures of shapes, colors and painted parts: the outline follows the text color. */
 :root { --paint-metal: #a9b0ad; --paint-red: #d64a3a; --paint-blue: #2a4f9e; --paint-yellow: #f2d33a; }

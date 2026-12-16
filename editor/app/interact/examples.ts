@@ -2,6 +2,7 @@
 // gets wrong, else one picked from those the job gives. The board marks what
 // comes out of it right or wrong.
 import { behaviorCopy as copy } from '../../../campaign/behavior.mjs';
+import { runHTML } from '../../../campaign/text.mjs';
 import type { Term } from '../../../core/terms.ts';
 import { rootOf } from '../../graph.ts';
 import { exampleInputs, exampleLabel, inputsLabel, pickedExampleLabel, readableRows, toolInputs, wireValues } from '../../values.ts';
@@ -12,11 +13,11 @@ import { toScreen } from '../camera.ts';
 import type { Camera } from '../camera.ts';
 import { clearArea, PICKER_GAP } from './toolbar.ts';
 import { inlinePictures, PAGE_INK, parsePicture, pictureWords, sameDrawing } from '../canvas/picture.ts';
-import { plain, runs } from './dialog.ts';
+import { runs } from './dialog.ts';
 
 // An authored label marks code, which holds pictures like the rest.
 export const labelHTML = (label: string) => runs(label)
-  .map((run, i) => i % 2 ? `<code>${inlinePictures(run)}</code>` : inlinePictures(run)).join('');
+  .map((run) => runHTML(run, run.kind === 'control' ? esc : inlinePictures)).join('');
 
 // `clear` is the part of the board no panel covers.
 export function setupExamples({ game, draw, svg }: Ctx, host: HTMLElement, clear = () => clearArea(svg)) {
@@ -38,7 +39,7 @@ export function setupExamples({ game, draw, svg }: Ctx, host: HTMLElement, clear
     for (const button of host.querySelectorAll<HTMLElement>('[data-example]'))
       button.setAttribute('aria-pressed', String(Number(button.dataset.example) === (chosen < 0 ? standing : chosen)));
   };
-  const button = (k: number, label: string) => `<button type="button" data-example="${k}" data-tip="${esc(plain(label))}">${labelHTML(label)}</button>`;
+  const button = (k: number, label: string) => `<button type="button" data-example="${k}" data-tip="${esc(label)}">${labelHTML(label)}</button>`;
   const labelOf = (k: number, authored: boolean) => {
     const { statement, values = [] } = game.shift.level(game.i);
     return authored ? pickedExampleLabel(game.shift, game.i, statement, values[k], k, game.result.core)

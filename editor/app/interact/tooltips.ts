@@ -2,6 +2,7 @@ import { CLOSED_START } from '../camera.ts';
 import { overlap, placeTip, tipCard, viewport } from '../tip-card.ts';
 import type { Ctx } from '../view.ts';
 import { plugBounds, plugSelector } from './wire.ts';
+import { inline } from './dialog.ts';
 
 const TARGET = '[data-tip], [aria-description]';
 const HOVER_MS = 220;
@@ -71,7 +72,8 @@ export function setupTooltips({ svg, view }: Ctx) {
     if (content !== next) {
       content = next;
       body.classList.toggle('tip-formula', code);
-      body.textContent = text;
+      if (code) body.textContent = text;
+      else body.innerHTML = inline(text);
       if (key) {
         const kbd = document.createElement('kbd');
         kbd.textContent = key;

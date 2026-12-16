@@ -9,6 +9,7 @@
 // not feed inference: it is checked against the inferred value once
 // inference is stuck, and a disagreement is an error on that wire. Only
 // when inference leaves the metavariable open does the wire supply it.
+import { codeRef, plainText } from '../campaign/text.mjs';
 import { inferable } from '../campaign/no-infer.mjs';
 import type { NoInferRule } from '../campaign/no-infer.mjs';
 import type { Core, Definition } from '../core/checker.ts';
@@ -40,7 +41,13 @@ export type At =
   | { kind: 'node'; node: NodeId }
   | { kind: 'machine' };
 
-export interface ElabError { at: At; message: string; gap?: true; code?: 'wire-scope' | 'layer' | 'sort-wanted' }
+export interface ElabError {
+  at: At;
+  message: string;
+  playerText?: string;
+  gap?: true;
+  code?: 'wire-scope' | 'layer' | 'sort-wanted';
+}
 export const isGapError = (error: ElabError) => error.gap === true;
 
 // The empty sockets to ask for now: those inference cannot fill, then one whose
@@ -122,9 +129,9 @@ export interface Elaboration extends BoardAnalysis {
 
 // Why a Match cannot split a scrutinee whose type's head is `head`.
 function noArms(head: Term, scrutinee: string, type: string) {
-  if (head.tag === 'sort') return `“${scrutinee}” is ${head.level === 0 ? 'a proposition, not a proof' : 'a type, not a value of that type'}`;
-  if (head.tag === 'pi') return `“${type}” is a function’s type, with no constructors to split on`;
-  return `“${type}” is not a known inductive type, so Match cannot determine its constructors`;
+  if (head.tag === 'sort') return `“${codeRef(scrutinee)}” is ${head.level === 0 ? 'a proposition, not a proof' : 'a type, not a value of that type'}`;
+  if (head.tag === 'pi') return `“${codeRef(type)}” is a function’s type, with no constructors to split on`;
+  return `“${codeRef(type)}” is not a known inductive type, so \`Match\` cannot determine its constructors`;
 }
 
 class Fault extends Error {
@@ -195,7 +202,10 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
   const signatures: BoardAnalysis['signatures'] = new Map();
   const constraints: Constraint[] = [];
   const fmt = M.show;
-  const fail = (at: At, message: string, code?: ElabError['code']) => errors.push(code ? { at, message, code } : { at, message });
+  const fail = (at: At, text: string, code?: ElabError['code']) => {
+    const message = plainText(text);
+    errors.push({ at, message, ...(text !== message ? { playerText: text } : {}), ...(code ? { code } : {}) });
+  };
 
   const wiresTo = new Map<string, Wire>();
   for (const w of machine.wires) {
@@ -263,8 +273,8 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
     if (!c.at) return;
     const [expected, actual] = c.check ? [fmt(c.check.meta), fmt(c.b)] : M.showDifference(c.b, c.a);
     // Where a type itself is wanted, a wire of anything else says what it holds.
-    const carried = sortWords(actual) ?? (sortWords(expected) ? `something of type ${actual}` : actual);
-    fail(c.at, `This input takes ${sortWords(expected) ?? expected}, but the pipe carries ${carried}`, sortWords(expected) ? 'sort-wanted' : undefined);
+    const carried = sortWords(actual) ?? (sortWords(expected) ? `something of type ${codeRef(actual)}` : codeRef(actual));
+    fail(c.at, `This input takes ${sortWords(expected) ?? codeRef(expected)}, but the pipe carries ${carried}`, sortWords(expected) ? 'sort-wanted' : undefined);
   }
 
   function attempt(c: Constraint): boolean {
@@ -331,7 +341,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
 
   function report(e: unknown, at: At) {
     if (e instanceof Fault) fail(e.at, e.message, e.code);
-    else fail(at, e instanceof Error ? e.message : String(e));
+    else errors.push({ at, message: e instanceof Error ? e.message : String(e) });
   }
 
   // ---------- sockets ----------
@@ -441,7 +451,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
       const t = M.whnf(v.type);
       const [h] = spine(t);
       if (M.isUnsolved(h)) return 'stuck';
-      if (t.tag !== 'sort') throw new Fault(at, `This input takes a type, but the pipe carries ${fmt(v.term)} : ${fmt(v.type)}`, 'sort-wanted');
+      if (t.tag !== 'sort') throw new Fault(at, `This input takes a type, but the pipe carries ${codeRef(`${fmt(v.term)} : ${fmt(v.type)}`)}`, 'sort-wanted');
       return 'done';
     });
   }
@@ -539,7 +549,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
       }
       const later = new Set(z.ports.slice(z.ports.indexOf(d)).map((x) => portVar(z.id, x.id, x.name)));
       if (anyTerm(M.instantiate(type), (x) => x.tag === 'var' && later.has(x))) {
-        throw new Fault({ kind: 'node', node: z.id }, `The type of ${d.name} uses ${d.name} or an input after it`);
+        throw new Fault({ kind: 'node', node: z.id }, `The type of ${codeRef(d.name)} uses ${codeRef(d.name)} or an input after it`);
       }
       M.prune(later, type);
       portTypes.set(key, type);
@@ -565,7 +575,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
   // Postponed values: a Build or Match gives a metavariable at once and
   // defines it when its task runs.
   function define(m: Var, value: Term, at: At) {
-    if (M.define(m, value) !== OK) throw new Fault(at, `Cannot define the value: ${fmt(value)}`);
+    if (M.define(m, value) !== OK) throw new Fault(at, `Cannot define the value: ${codeRef(fmt(value))}`);
   }
 
   function postponed(n: Node): { out: Var; type: Var; ctx: Var[] } {
@@ -673,7 +683,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
           if (closed) break;
           return 'stuck';
         }
-        if (!args.length) throw new Fault(at, `Build takes a function, but the pipe carries ${fmt(fn.type)}`);
+        if (!args.length) throw new Fault(at, `\`Build\` takes a function, but the pipe carries ${codeRef(fmt(fn.type))}`);
         break;
       }
       if (args.length) applications.set(n.id, { count: args.length, more: M.whnf(type).tag === 'pi' });
@@ -708,7 +718,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
     let shape: Term | undefined;
     if (m.family !== undefined) {
       const family = core.declaration(m.family);
-      if (family.kind !== 'inductive') throw new Fault({ kind: 'node', node: m.id }, 'Match needs an inductive input family');
+      if (family.kind !== 'inductive') throw new Fault({ kind: 'node', node: m.id }, '`Match` needs an inductive input family');
       const ctx = nodeCtx(m, input);
       shape = app(constant(family.name), ...Array.from({ length: family.arity }, () => M.fresh(ctx, 'Match input argument')));
     }
@@ -728,7 +738,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
       try { family = head.tag === 'const' ? core.declaration(head.name) : undefined; } catch { /* not a constant */ }
       if (family?.kind !== 'inductive' || actual.length !== family.arity) {
         const w = wiresTo.get(endKey({ node: m.id, port: { kind: 'scrutinee' } }));
-        throw new Fault(w ? { kind: 'wire', wire: w.id } : at, `Match has no cases: ${noArms(head, fmt(scrutinee.term), fmt(t))}.`);
+        throw new Fault(w ? { kind: 'wire', wire: w.id } : at, `\`Match\` has no cases: ${noArms(head, fmt(scrutinee.term), fmt(t))}.`);
       }
       const P = family.parameters;
       const params = actual.slice(0, P);
@@ -801,7 +811,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
         impossibleArms.set(m.id, impossible);
         active = arms.filter((a) => !impossible.has(a.ctor));
         for (const ctor of family.constructors.keys()) {
-          if (!impossible.has(ctor) && !active.some((a) => a.ctor === ctor)) throw new Fault(at, `Missing case for ${ctor}`);
+          if (!impossible.has(ctor) && !active.some((a) => a.ctor === ctor)) throw new Fault(at, `Missing case for ${codeRef(ctor)}`);
         }
         complete = true;
         finish();
@@ -809,14 +819,14 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
       });
       for (const a of arms) {
         const ctor = family.constructors.get(a.ctor);
-        if (!ctor) { fail({ kind: 'node', node: a.id }, `${a.ctor} is not a constructor of ${family.name}`); continue; }
+        if (!ctor) { fail({ kind: 'node', node: a.id }, `${codeRef(a.ctor)} is not a constructor of ${codeRef(family.name)}`); continue; }
         task({ kind: 'node', node: a.id }, 'Waiting for the type of the value Match splits', () => {
           if (!active) return 'stuck';
           if (!active.includes(a)) return 'done';
           // A wired motive that does not fit would make the arms' types ill-formed.
           if (motiveChecked && !motiveChecked.done) return 'stuck';
           let type = withParameters(ctor.type);
-          if (a.ports.length !== ctor.fields) throw new Fault({ kind: 'node', node: a.id }, `${a.ctor} needs ${ctor.fields} inputs`);
+          if (a.ports.length !== ctor.fields) throw new Fault({ kind: 'node', node: a.id }, `${codeRef(a.ctor)} needs ${ctor.fields} inputs`);
           const fields = a.ports.map((d) => {
             const b = M.whnf(type) as Term & { tag: 'pi' };
             const v = portVar(a.id, d.id, d.name);
@@ -882,9 +892,9 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
       const applied = M.whnf(app(motive, ...ivars, x));
       if (M.hasMeta(applied)) return 'stuck';
       let t: Term;
-      try { t = M.whnf(core.infer(applied, M.scope(applied))); } catch { throw new Fault(at, `The result type does not fit Match’s value`); }
-      if (t.tag !== 'sort') throw new Fault(at, `Match’s result type must be a type`);
-      if (propOnly && t.level !== 0) throw new Fault(at, `A Match on a proof of ${propOnly} can only make a proof, not a value`);
+      try { t = M.whnf(core.infer(applied, M.scope(applied))); } catch { throw new Fault(at, 'The result type does not fit `Match`’s value'); }
+      if (t.tag !== 'sort') throw new Fault(at, '`Match`’s result type must be a type');
+      if (propOnly && t.level !== 0) throw new Fault(at, `A \`Match\` on a proof of ${codeRef(propOnly)} can only make a proof, not a value`);
       return 'done';
     });
     // Arms are filled before the output is wired as often as after.

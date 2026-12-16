@@ -2,6 +2,8 @@ import { needsClosure } from '../../../campaign/needs.mjs';
 import type { ControlFeature } from '../../../campaign/control-features.mjs';
 import type { ChapterOutline } from '../../../campaign/schema.mjs';
 import type { Step } from './walkthrough.ts';
+import { inline, plain } from './dialog.ts';
+import { esc } from '../../../campaign/text.mjs';
 
 type Row = [feature: ControlFeature, action: string, mouse: string, key: string];
 
@@ -16,27 +18,27 @@ export const controlGroups: [heading: string, rows: Row[]][] = [
     ['blocks', 'Set hotkey slot', 'Drag a block onto the bar', ''],
     ['blocks', 'Clear hotkey slot', 'Drag it off the bar', ''],
     ['parts', 'Move block', 'Drag', ''],
-    ['parts', 'Delete', 'Hover or select, then Delete', 'Del'],
+    ['parts', 'Delete', 'Hover or select, then {control:Delete}', 'Del'],
   ]],
   ['Zones and functions', [
     ['size-part', 'Size a part', 'Drag on the board to place; drag an edge later', 'Arrows on corner'],
     ['rename-input', 'Edit input', 'Double-click its output', 'F2'],
-    ['add-input', 'Add input', '+ on the zone', 'I'],
-    ['build', 'Use function', 'Hover or select an output, then Use function', 'A'],
-    ['step-count', 'Change number or Build', 'Hover or select, then − or +', '[, ]'],
-    ['blueprint', 'Make blueprint', 'Hover or select, then Make blueprint; Turn back undoes it', 'B'],
+    ['add-input', 'Add input', '{control:+} on the zone', 'I'],
+    ['build', '{control:Use function}', 'Hover or select an output, then {control:Use function}', 'A'],
+    ['step-count', 'Change number or `Build`', 'Hover or select, then {control:−} or {control:+}', '[, ]'],
+    ['blueprint', '{control:Make blueprint}', 'Hover or select, then {control:Make blueprint}; {control:Turn back into a block} or {control:Turn back into a zone} reverses it', 'B'],
   ]],
   ['View', [
     ['view', 'Pan', 'Drag empty space', ''],
     ['view', 'Zoom', 'Wheel', '+, −'],
     ['view', 'Fit the board', '', 'F'],
     ['layers', 'Show layers', 'Drag the left arrow for the lowest layer, the right for the highest', '↑ or ↓ on a handle'],
-    ['layers', 'Move a block between layers', 'Hover or select, then Raise or Lower', 'PgUp, PgDn'],
-    ['view', 'Light or dark', 'Menu', 'T'],
+    ['layers', 'Move a block between layers', 'Hover or select, then {control:Raise} or {control:Lower}', 'PgUp, PgDn'],
+    ['view', 'Light or dark', '{control:Menu}', 'T'],
   ]],
   ['Undo and hints', [
-    ['undo', 'Undo, redo', 'Undo, Redo', 'Ctrl+Z, Ctrl+Y'],
-    ['hint', 'Hint', 'Show hint', ''],
+    ['undo', 'Undo, redo', '{control:Undo}, {control:Redo}', 'Ctrl+Z, Ctrl+Y'],
+    ['hint', 'Hint', '{control:Show hint}', ''],
   ]],
 ];
 
@@ -71,14 +73,14 @@ const rowSteps: Record<string, Step> = {
 
 export function controlsTable(groups: ReturnType<typeof helpControls>, available: (id: Step) => boolean = () => false) {
   const link = (id: Step | undefined, label: string) => id && available(id)
-    ? ` <button type="button" class="help-step" data-show-step="${id}" aria-label="Show me: ${label}">Show me</button>` : '';
+    ? ` <button type="button" class="help-step" data-show-step="${id}" aria-label="Show me: ${esc(plain(label))}">Show me</button>` : '';
   return `<div class="controls-scroll" role="region" aria-label="Control list" tabindex="0"><table class="controls"><thead><tr><th scope="col">Action</th><th scope="col">Mouse</th><th scope="col">Key</th></tr></thead>${
     groups.map(({ heading, rows }) => {
       const groupStep = groupSteps[heading]?.find(available);
       return `<tbody${!groupStep && rows.every(({ status }) => status === 'unmet') ? ' data-unmet' : ''}>
       <tr class="controls-group"><th scope="rowgroup" colspan="3">${heading}${link(groupStep, heading)}</th></tr>${
-        rows.map(({ row: [, action, mouse, key], status }) => `<tr${status === 'unmet' ? ' data-unmet' : ''}><th scope="row">${action}${
-          status === 'new' ? ' <span class="control-new">New</span>' : ''}${rowSteps[action] === groupStep ? '' : link(rowSteps[action], action)}</th><td>${mouse}</td><td>${key}</td></tr>`).join('')
+        rows.map(({ row: [, action, mouse, key], status }) => `<tr${status === 'unmet' ? ' data-unmet' : ''}><th scope="row">${inline(action)}${
+          status === 'new' ? ' <span class="control-new">New</span>' : ''}${rowSteps[plain(action)] === groupStep ? '' : link(rowSteps[plain(action)], action)}</th><td>${inline(mouse)}</td><td>${esc(key)}</td></tr>`).join('')
       }</tbody>`;
     }).join('')}</table></div>`;
 }

@@ -8,6 +8,7 @@ import type { Machine, Socket } from '../graph.ts';
 import { rootOf, samePort } from '../graph.ts';
 import { portLayerKey } from './layers.ts';
 import { gameProblems, problemList } from './problem-list.ts';
+import { plainText } from '../../campaign/text.mjs';
 import { deferredGame, shiftFixtures } from './game-fixture.ts';
 import type { Game } from './state.ts';
 
@@ -21,6 +22,11 @@ test('a block on a function socket is the only mistake reported, and an input a 
   const result = shift.check(i, machine), { analysis } = result.machines.at(-1)!;
   const { entries } = problemList({ core: result.core, machine, analysis, problems: analysis.errors,
     layers: assignLayers(machine, analysis), wireLayers: new Map(), solved: false, blueprintAllowed: true });
-  assert.equal(entries.filter((e) => e.kind === 'error').length, 1);
+  const errors = entries.filter((e) => e.kind === 'error');
+  assert.equal(errors.length, 1);
+  assert.notEqual(errors[0].text, plainText(errors[0].text));
+  const mismatch = analysis.errors.find((e) => e.playerText);
+  assert.ok(mismatch);
+  assert.equal(plainText(mismatch.playerText!), mismatch.message);
   assert.ok(entries.every((e) => e.kind !== 'gap' || !e.sources.length));
 });

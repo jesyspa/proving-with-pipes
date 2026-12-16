@@ -35,7 +35,7 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     if (placed) {
       const drawing = drawBoard(shift, shift.anchor(scene.before), placed.board, palette(), { subject, bubble });
       floor = drawing.floor;
-      const note = subject ? subject.callout : bubble && plain(bubble.text);
+      const note = plain((subject ? subject.callout : bubble?.text) ?? '');
       const accessible = note ? `role="img" aria-label="${esc(note)}"` : 'aria-hidden="true"';
       stage.insertAdjacentHTML('beforeend', `<svg class="scene-board" ${accessible} viewBox="${placed.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup}${drawing.animation}${drawing.bubble}</svg>`);
     }

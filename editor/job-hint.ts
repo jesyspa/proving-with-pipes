@@ -1,4 +1,5 @@
 // Find a step along the reference proof without replacing the player's work.
+import { codeRef } from '../campaign/text.mjs';
 import { blockLabel, numeral } from '../core/notation.ts';
 import type { Implementation } from '../campaign/container-implementations.mjs';
 import { addBlock, addPort, addWire, fresh, freshName, moveNode, renamePort, stepNumber, toggleCap } from './edit.ts';
@@ -253,7 +254,7 @@ export function nextJobHint(board: Machine, ref: Machine, analysis: Pick<BoardAn
 export function strayText(board: Machine, { wire, node }: Stray): string {
   if (wire) return 'Hints follow one solution, and it does not use this pipe. They go on once it is removed.';
   const n = board.nodes.find(n => n.id === node);
-  return n ? `Hints follow one solution, and it has no “${partLabel(n)}” here. They go on once it is removed.` : 'Hints follow one solution, and this board is piped differently.';
+  return n ? `Hints follow one solution, and it has no ${codeRef(partLabel(n))} here. They go on once it is removed.` : 'Hints follow one solution, and this board is piped differently.';
 }
 
 export const partLabel = (n: Node): string => n.kind === 'const' ? blockLabel(n.name) : n.kind === 'sort' ? (n.level === 0 ? 'Prop' : 'Type')

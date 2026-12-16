@@ -26,7 +26,7 @@ export function stepCard(step: { pager: string; title: string; text: string; nex
   const { element, body } = tipCard('step');
   body.innerHTML = '<div class="tip-pager"></div><h2></h2><p></p><div class="tip-actions"></div>';
   body.querySelector('.tip-pager')!.textContent = step.pager;
-  body.querySelector('h2')!.textContent = step.title;
+  body.querySelector('h2')!.innerHTML = inline(step.title);
   body.querySelector('p')!.innerHTML = inline(step.text);
   const actions = body.querySelector('.tip-actions')!;
   const button = (text: string, style: string, click: () => void) => {

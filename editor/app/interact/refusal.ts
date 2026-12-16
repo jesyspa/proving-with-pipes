@@ -17,6 +17,7 @@ export function setupRefusal(game: Game, svg: SVGSVGElement) {
   note.hidden = preview.element.hidden = true;
   document.body.append(note, preview.element);
   let pointer: { x: number; y: number } | undefined, byKey = false, timer = 0;
+  let previewMessage: string | undefined;
   const hide = () => { note.hidden = true; clearTimeout(timer); };
   const follow = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
   addEventListener('pointerup', follow, true);
@@ -32,7 +33,7 @@ export function setupRefusal(game: Game, svg: SVGSVGElement) {
     moved(message?: string, at?: ScreenBox) {
       preview.element.hidden = !message || !at || !note.hidden;
       if (preview.element.hidden) return;
-      if (preview.body.textContent !== message) preview.body.textContent = message!;
+      if (previewMessage !== message) preview.body.innerHTML = inline(previewMessage = message!);
       placeTip(preview.element, at!, { sides: ['above', 'below', 'right', 'left'] });
     },
     // Takes the game's message, so that a repeated refusal shows again.

@@ -1,8 +1,6 @@
 // @ts-check
-// Campaign prose to HTML: paragraphs, `inline Lean` and highlighted ```lean
-// blocks. Each editor names the levels of its board in its own
-// words, which replace the authored {canvasLevel}, {canvasLevels} and
-// {canvasLevel:n}.
+// Player prose: paragraphs, `board names`, {control:button labels}, and
+// highlighted ```lean blocks. Board layers use the editor's own words.
 
 /** @typedef {{ level: string, levels: string, name: (level: number) => string }} BoardWords */
 
@@ -27,9 +25,34 @@ export function leanHTML(source) {
 // expression stays on one line.
 const SHORT = 24;
 
-/** @param {string} text */
-const inline = (text) => text.split(/`([^`\n]+)`/g).map((part, i) => i % 2
-  ? `<code class="lean-code${part.length <= SHORT ? ' whole' : ''}">${esc(part)}</code>` : esc(part).replace(/\n/g, ' ')).join('');
+/** Quote an exact name supplied by the board, not by authored prose. @param {string} name */
+export const codeRef = (name) => name ? '`' + name.replace(/[\\`]/g, '\\$&').replace(/\r?\n/g, ' ') + '`' : '';
+
+/** @typedef {{ kind: 'text' | 'code' | 'control', text: string }} Run */
+
+/** @param {string} text @returns {Run[]} */
+function parseInline(text) {
+  /** @type {Run[]} */
+  const runs = [];
+  let end = 0;
+  for (const match of text.matchAll(/`((?:\\[\\`]|[^`\\\n]|\\(?![\\`]))+)`|\{control:([^{}\n]+)\}/g)) {
+    const at = match.index ?? 0;
+    if (at > end) runs.push({ kind: 'text', text: text.slice(end, at) });
+    const [, code, control] = match;
+    runs.push(code === undefined ? { kind: 'control', text: control } : { kind: 'code', text: code.replace(/\\([\\`])/g, '$1') });
+    end = at + match[0].length;
+  }
+  if (end < text.length) runs.push({ kind: 'text', text: text.slice(end) });
+  return runs;
+}
+
+/** @param {Run} run @param {(text: string) => string} [content] */
+export function runHTML({ kind, text }, content = esc) {
+  const html = content(text.replace(/\n/g, ' '));
+  if (kind === 'code') return `<code class="lean-code${text.length <= SHORT ? ' whole' : ''}">${html}</code>`;
+  if (kind === 'control') return `<span class="control-ref">${html}</span>`;
+  return html;
+}
 
 /** @param {string} source @param {BoardWords} words */
 const worded = (source, words) => source.replace(/\{canvasLevel(?::(\d+)|(s))?\}/g, (_, number, plural) =>
@@ -39,18 +62,17 @@ const worded = (source, words) => source.replace(/\{canvasLevel(?::(\d+)|(s))?\}
 // inline markup as a paragraph. Attributes and drawings take it bare or as runs.
 
 /** @param {string} source @param {BoardWords} words */
-export const inlineHTML = (source, words) => inline(worded(source, words));
-
-/** Plain and code runs by turns. @param {string} source @param {BoardWords} words */
-export const inlineRuns = (source, words) => worded(source, words).split(/`([^`\n]+)`/g);
+export const inlineHTML = (source, words) => inlineRuns(source, words).map((run) => runHTML(run)).join('');
 
 /** @param {string} source @param {BoardWords} words */
-export const plainText = (source, words) => inlineRuns(source, words).join('');
+export const inlineRuns = (source, words) => parseInline(source).map((run) => run.kind === 'text' ? { ...run, text: worded(run.text, words) } : run);
+
+/** @param {string} source @param {BoardWords} [words] */
+export const plainText = (source, words) => (words ? inlineRuns(source, words) : parseInline(source)).map((run) => run.text).join('');
 
 /** @param {string} source @param {BoardWords} words */
 export function campaignHTML(source, words) {
-  const text = worded(source, words);
-  return text.split(/^```lean[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm).map((part, i) => i % 2
+  return source.split(/^```lean[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm).map((part, i) => i % 2
     ? `<pre class="lean-example"><code class="lean-code">${leanHTML(part)}</code></pre>`
-    : part.trim().split(/\n[ \t]*\n+/).filter(Boolean).map((p) => `<p>${inline(p)}</p>`).join('')).join('');
+    : part.trim().split(/\n[ \t]*\n+/).filter(Boolean).map((p) => `<p>${inlineHTML(p, words)}</p>`).join('')).join('');
 }

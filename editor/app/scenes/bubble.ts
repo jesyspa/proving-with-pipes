@@ -2,9 +2,8 @@
 // names. Pointers enter tags from above or below, keeping clear of blocks.
 // No DOM here.
 import type { Beat, Bubble } from '../../../campaign/schema.mjs';
-import { textW } from '../canvas/geometry.ts';
-import { esc, MONO, SANS } from '../canvas/render.ts';
-import { runs } from '../interact/dialog.ts';
+import { esc } from '../canvas/render.ts';
+import { drawSceneText, layoutSceneText } from './scene-text.ts';
 import { routeAround } from '../canvas/routing.ts';
 import type { Obstacle } from '../canvas/routing.ts';
 import type { Rect } from '../board.ts';
@@ -12,28 +11,11 @@ import type { Palette } from '../canvas/theme.ts';
 
 // How far above and below the board's frame a pointer may run.
 export const BUBBLE_LANE = 12;
-const EDGE = 8, GAP = 20, SIZE = 15, LINE = 19, PAD = 12, COLUMNS = 14;
+const EDGE = 8, GAP = 20;
 
 const n = (v: number) => +v.toFixed(1);
 
-interface Run { text: string; code: boolean }
-const bare = (line: readonly Run[]) => line.map((run) => run.text).join('');
-
-function layout(text: string) {
-  // A word keeps its runs, so that code may hold spaces or abut punctuation.
-  const words: Run[][] = [[]];
-  runs(text.trim()).forEach((run, i) => run.split(/\s+/).forEach((part, k) => {
-    if (k) words.push([]);
-    if (part) words.at(-1)!.push({ text: part, code: i % 2 === 1 });
-  }));
-  const lines: Run[][] = [];
-  for (const word of words.filter((w) => w.length)) {
-    const last = lines.at(-1);
-    if (last && bare(last).length + 1 + bare(word).length <= COLUMNS) last.push({ text: ' ', code: false }, ...word);
-    else lines.push([...word]);
-  }
-  return { lines, w: Math.max(...lines.map((line) => textW(bare(line), SIZE))) + 2 * PAD, h: lines.length * LINE + 2 * PAD };
-}
+const layout = (text: string) => layoutSceneText(text, 14, 12);
 
 // The width to keep free beside every board of a scene.
 export const bubbleRoom = (beats: readonly Pick<Beat, 'bubble'>[]) =>
@@ -68,9 +50,9 @@ function bubblePointers({ targets, frame, obstacles = [] }: Callout, box: Rect, 
 }
 
 export function drawBubble(bubble: Bubble, targets: Callout['targets'], frame: Rect, P: Palette, obstacles?: Obstacle[]) {
-  const { lines, w, h } = layout(bubble.text);
+  const text = layout(bubble.text), { w, h } = text;
   const x = frame.x + frame.w + GAP, y = frame.y + (frame.h - h) / 2, middle = x + w / 2;
   const pointers = bubblePointers({ frame, targets, obstacles }, { x, y, w, h }, P.text);
-  const words = lines.map((line, i) => `<text x="${n(middle)}" y="${n(y + PAD + (i + .5) * LINE)}" text-anchor="middle" dominant-baseline="central" fill="${P.text}" font-family="${SANS}" font-size="${SIZE}" font-weight="700">${line.map((run) => run.code ? `<tspan font-family="${MONO}">${esc(run.text)}</tspan>` : esc(run.text)).join('')}</text>`).join('');
+  const words = drawSceneText(text, middle, y, P);
   return `<g class="scene-bubble">${pointers}<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="12" fill="${P.pillFill}" stroke="${P.text}" stroke-width="1.5"/>${words}</g>`;
 }

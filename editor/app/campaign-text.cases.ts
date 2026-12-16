@@ -32,11 +32,12 @@ test('the goal line, the level panel and the title over the board mark code', ()
   const target = fake(), job = fake(), progress = fake(), intro = fake();
   renderBehavior(target, { goal: 'Take `a`.', claim: '', reading: 'all `b`', examples: [] });
   marked(target.innerHTML, 2);
-  const game = { job: { intro: 'Use `a`.' }, outline: [{ title: '`T`', levels: [{}] }], c: 0, i: 0, isSolved: () => false } as unknown as Game;
+  const game = { job: { intro: 'Use `a` with {control:Go}.' }, outline: [{ title: '`T`', levels: [{}] }], c: 0, i: 0, isSolved: () => false } as unknown as Game;
   renderJob(game, job);
   renderProgress(game, progress, true);
   renderIntro(intro, '`Title`', target);
   for (const el of [job, progress, intro.querySelector('h2')]) marked(el.innerHTML);
+  assert.match(job.innerHTML, /<span class="control-ref">/);
   assert.equal(intro.querySelector('p').innerHTML, target.innerHTML);
 });
 
@@ -68,4 +69,7 @@ test('a speech bubble sets code apart without its marks', () => {
   const svg = drawBubble({ text: 'Here is `f n`.', ports: [] }, [], { x: 0, y: 0, w: 100, h: 100 }, PALETTES.light);
   assert.ok(!svg.includes('`'), svg);
   assert.equal(svg.split('<tspan').length - 1, 2, svg);
+  const control = drawBubble({ text: '{control:Go now}', ports: [] }, [], { x: 0, y: 0, w: 100, h: 100 }, PALETTES.light);
+  assert.match(control, /<rect class="control-outline"/);
+  assert.doesNotMatch(control, /\{control:/);
 });

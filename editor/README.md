@@ -66,6 +66,7 @@ Follow these when changing how the board looks or responds to the player.
 - Keep the screen spacious and calm: decoration stays muted, what the player works on stands out, and each control sits beside what it affects. The example picker stands above the board's inputs.
 - A button is drawn at the size of the others. To make one easier to hit, enlarge only its unseen press area.
 - Menu and button labels carry no parenthetical recommendation. The highlighted button signals the default.
+- In player prose, put exact block, type and port names in backticks and exact button labels in `{control:Make blueprint}`. Names use Mono; button references use Inter in a quiet outline without acting like buttons. Both keep the sentence’s size, weight and baseline so they read as part of it.
 - Everything on screen follows one style: text and pictures are smooth, readable and consistent in size, and inactive parts are drawn in that style too.
 - Highlight glows surround pipes, ports and blocks evenly in scenes and levels, in both light and dark themes; overlapping highlights must not intensify one side.
 - Use color sparingly: red marks errors, and build and blueprint each pair a color with a second cue.

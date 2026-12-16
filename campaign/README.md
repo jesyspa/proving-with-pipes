@@ -145,7 +145,7 @@ An optional shift field `track` is `"programs"` (the default) or `"proofs"`. The
 | `outro` | Optional, up to four sentences shown after the job is solved. The last job's outro closes the shift. |
 | `leanNote` | Optional. How Lean or a logic book names what the job does, shown only in the Lean panel, before and after solving, so it must not contain the solution. |
 
-Use blank lines (`\n\n` in JSON) between paragraphs and backticks for types, formulas and block labels. Backticks work in every campaign text, including titles, goals and speech bubbles; a new place that shows one renders it with `inline` or `prose`. Write `{canvasLevel}`, `{canvasLevels}` or `{canvasLevel:1}` for the board's layer names (bottom layer, layer 1, …), reserving “job” for a campaign puzzle.
+Use blank lines (`\n\n` in JSON) between paragraphs and backticks for types, formulas and block labels. Write exact button labels as `{control:Make blueprint}`. Both kinds of reference work in titles, goals, captions, callouts and speech bubbles. Write `{canvasLevel}`, `{canvasLevels}` or `{canvasLevel:1}` for the board's layer names (bottom layer, layer 1, …), reserving “job” for a campaign puzzle.
 
 `allows` has these fields:
 
@@ -184,9 +184,9 @@ A beat's `subject` applies only to that beat, including when it keeps a board. W
 | `subject` field | meaning |
 | --- | --- |
 | `at` | `output`, a named board input, a case or zone binder, a constant's name (use the job id for an earlier job), or `zone:x` for the whole zone that binds `x`. The name must identify one visible thing. Without a callout, a constant name can highlight all copies of that block. Inputs and binders highlight their own ports and outgoing pipes, not the parts they feed. |
-| `callout` | Optional. Up to 48 characters of plain text on one line, with an arrow to the subject. The tests reject a callout with no clear place near its target. |
+| `callout` | Optional. Up to 48 visible characters on one line, with an arrow to the subject. The tests reject a callout with no clear place near its target. |
 
-A beat's `bubble`, such as `{ "text": "Input and output ports", "ports": ["c", "s", "output"] }`, is a speech bubble beside the board with a pointer to each port: `text` is up to 48 characters of plain text, and `ports` names inputs of the statement and `output`. It points at the beat's board, or the one the beat keeps. A pointed input must be on a layer the board shows (see `upper`).
+A beat's `bubble`, such as `{ "text": "Input and output ports", "ports": ["c", "s", "output"] }`, is a speech bubble beside the board with a pointer to each port: `text` is up to 48 visible characters on one line, and `ports` names inputs of the statement and `output`. It points at the beat's board, or the one the beat keeps. A pointed input must be on a layer the board shows (see `upper`).
 
 A `board` has:
 

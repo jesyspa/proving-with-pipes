@@ -10,11 +10,11 @@ const steps = {
   selected: ['Selected block', 'Click a block to see its details and actions. Drag it to move it.', '#selection-box', '#hover-actions'],
   blocks: ['Blocks', 'Choose a block, then click where it should go. You can also drag it straight onto the board.', '#palette:has([data-palette])'],
   hotkeys: ['Hotkeys', 'Use a number key to pick a block from the bar. Drag blocks onto the bar to change its slots.', '#hotbar'],
-  blueprint: ['Make blueprint', 'Put this whole part on a pipe, so it can travel to another part of the board. A Build there takes it from the pipe and uses it as a block again.', '#blueprint[data-make]'],
-  apply: ['Use function', 'Place a Build that is already piped to this function. Then pipe values into the Build’s other inputs.', '#build'],
-  count: ['Build inputs', 'Use + to add another input, or × to remove the last unused one. With inputs left over, the Build sends out a function.', '[data-stepbuild]'],
+  blueprint: ['{control:Make blueprint}', 'Put this whole part on a pipe, so it can travel to another part of the board. A `Build` there takes it from the pipe and uses it as a block again.', '#blueprint[data-make]'],
+  apply: ['{control:Use function}', 'Place a `Build` that is already piped to this function. Then pipe values into the `Build`’s other inputs.', '#build'],
+  count: ['`Build` inputs', 'Use {control:+} to add another input, or {control:×} to remove the last unused one. With inputs left over, the `Build` sends out a function.', '[data-stepbuild]'],
   layers: ['Layers', 'Move the handles to set which layers you can see. The lower handle sets the bottom of the range, and the upper sets the top.', '#layer-range'],
-  raise: ['Raise and Lower', 'Move the selected block up or down a layer without moving it sideways.', '#raise, #lower'],
+  raise: ['{control:Raise} and {control:Lower}', 'Move the selected block up or down a layer without moving it sideways.', '#raise, #lower'],
 } as const;
 
 export type Step = keyof typeof steps;

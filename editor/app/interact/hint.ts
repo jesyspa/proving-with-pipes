@@ -9,6 +9,7 @@ import type { Aim } from '../state.ts';
 import type { Ctx } from '../view.ts';
 import { paletteItems } from './palette.ts';
 import { clearArea } from './toolbar.ts';
+import { runs } from './dialog.ts';
 
 export type HintAction = 'highlight' | 'apply' | 'output';
 const NS = 'http://www.w3.org/2000/svg';
@@ -92,7 +93,12 @@ export function setupHint(ctx: Ctx, button: HTMLButtonElement, enabled: () => bo
       if (named.length) {
         const low = Math.max(...named.map(b => b.bottom)) - board.top, high = Math.min(...named.map(b => b.top)) - board.top;
         const text = shape('text', { 'text-anchor': 'middle', y: low + 40 < board.height ? low + 24 : high - 12 });
-        text.textContent = strayText(game.machine, step.stray);
+        for (const run of runs(strayText(game.machine, step.stray))) {
+          const span = document.createElementNS(NS, 'tspan');
+          if (run.kind === 'code') span.classList.add('lean-code');
+          span.textContent = run.text;
+          text.append(span);
+        }
         const mid = (named[0]!.left + named[0]!.right) / 2 - board.left;
         svg.append(overlay);
         const half = text.getComputedTextLength() / 2 + 8;
@@ -122,7 +128,14 @@ export function setupHint(ctx: Ctx, button: HTMLButtonElement, enabled: () => bo
       }
     } else if (step.kind === 'blueprint') {
       paletteMark = document.querySelector('#blueprint:not([hidden])');
-      if (a && !paletteMark) shape('text', { x: Math.max(12, a.left - board.left + 12), y: Math.max(26, a.top - board.top + 26) }).textContent = 'Make blueprint';
+      if (a && !paletteMark) {
+        const x = Math.max(12, a.left - board.left + 12), y = Math.max(26, a.top - board.top + 26);
+        const text = shape('text', { x, y, class: 'control-ref' });
+        text.textContent = 'Make blueprint';
+        svg.append(overlay);
+        const b = text.getBBox();
+        text.before(shape('rect', { x: b.x - 5, y: b.y - 1, width: b.width + 10, height: b.height + 2, rx: 4, class: 'control-outline' }));
+      }
     }
     paletteMark?.classList.add('job-hint-control');
     svg.append(overlay);

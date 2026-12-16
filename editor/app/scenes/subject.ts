@@ -2,8 +2,9 @@ import type { Subject } from '../../../campaign/schema.mjs';
 import { portKey } from '../../graph.ts';
 import type { Machine } from '../../graph.ts';
 import type { Pt, Rect } from '../board.ts';
-import { passesThrough, tagOutline, textW } from '../canvas/geometry.ts';
-import { esc, SANS } from '../canvas/render.ts';
+import { passesThrough, tagOutline } from '../canvas/geometry.ts';
+import { esc } from '../canvas/render.ts';
+import { drawSceneText, layoutSceneText } from './scene-text.ts';
 import type { Scene, Side } from '../canvas/scene.ts';
 import type { Palette } from '../canvas/theme.ts';
 
@@ -47,7 +48,7 @@ export function resolveSubject({ at, callout }: Subject, machine: Machine, scene
   return { target: targets[0], picked: (kind: string, id: string) => lit.has(`${kind}:${id}`) };
 }
 
-const SIZE = 15, LINE = 19, PAD = 10, CLEAR = 3, HEAD = 7, HALF = 4;
+const CLEAR = 3, HEAD = 7, HALF = 4;
 const sides: readonly Side[] = ['top', 'bottom', 'left', 'right'];
 const n = (v: number) => +v.toFixed(1);
 const d = (points: Pt[]) => 'M' + points.map(p => `${n(p.x)} ${n(p.y)}`).join('L');
@@ -59,13 +60,7 @@ const bounds = (a: Pt, b: Pt): Rect => ({ x: Math.min(a.x, b.x), y: Math.min(a.y
 // bounding rectangle (with clearance) also tests the entire segment.
 export function placeCallout(text: string, target: Target, obstacles: Rect[], frame: Rect) {
   const hit = target.box!;
-  const lines: string[] = [];
-  for (const word of text.trim().split(/\s+/)) {
-    const last = lines.at(-1);
-    if (last && [...last, ' ', ...word].length <= 23) lines[lines.length - 1] += ` ${word}`;
-    else lines.push(word);
-  }
-  const w = Math.max(...lines.map(line => textW(line, SIZE))) + 2 * PAD, h = lines.length * LINE + 2 * PAD;
+  const layout = layoutSceneText(text, 23, 10), { w, h } = layout;
   const blocked = obstacles.filter(box => box !== hit);
   const clear = [hit, ...blocked];
   let best: { box: Rect; path: Pt[]; head: Pt[]; score: number } | undefined;
@@ -109,12 +104,12 @@ export function placeCallout(text: string, target: Target, obstacles: Rect[], fr
       }
     }
   }
-  return best && { ...best, lines };
+  return best && { ...best, layout };
 }
 
-export function drawCallout(at: string, { box, path, head, lines }: NonNullable<ReturnType<typeof placeCallout>>, P: Palette) {
+export function drawCallout(at: string, { box, path, head, layout }: NonNullable<ReturnType<typeof placeCallout>>, P: Palette) {
   const { x, y, w, h } = box;
-  const label = lines.map((line, i) => `<text x="${n(x + w / 2)}" y="${n(y + PAD + (i + .5) * LINE)}" text-anchor="middle" dominant-baseline="central" fill="${P.text}" font-family="${SANS}" font-size="${SIZE}" font-weight="700">${esc(line)}</text>`).join('');
+  const label = drawSceneText(layout, x + w / 2, y, P);
   return `<g class="scene-callout" data-points="${esc(at)}"><path d="${d(path)}" fill="none" stroke="${P.accent}" stroke-width="1.5"/><path d="${d(head)}Z" fill="${P.accent}"/>` +
     `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="8" fill="${P.pillFill}" stroke="${P.accent}" stroke-width="1.5"/>${label}</g>`;
 }

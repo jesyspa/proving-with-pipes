@@ -101,7 +101,18 @@ export async function walkthrough(page, origin) {
   assert.equal(await page.locator('[data-show-step="blueprint"]').count(), 0);
   await page.keyboard.press('Escape');
   await clickHeader(await node('lambda'));
-  await advance('blueprint');
+  await shown('blueprint');
+  const card = dialog.locator('[data-step="blueprint"]');
+  for (const [selector, family] of [['.control-ref', 'Inter'], ['code.lean-code', 'JetBrains Mono']]) {
+    assert.ok(await card.locator(selector).evaluate((el, family) => {
+      const own = getComputedStyle(el), parent = getComputedStyle(el.parentElement);
+      return own.fontFamily.includes(family) && own.fontSize === parent.fontSize
+        && own.fontWeight === parent.fontWeight && own.verticalAlign === 'baseline'
+        && !el.matches('button, a, [role="button"], [tabindex]');
+    }, family));
+  }
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('button#blueprint').isVisible());
 
   await open('InductiveTypes', 'add_on_top');
   await advance('layers');
