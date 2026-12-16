@@ -1353,11 +1353,33 @@ function region(ctx: Ctx, zone: NodeId, r: number, skip: NodeId): { area: Rect; 
   return { area, blocked };
 }
 
+export function landingRegion(ctx: Ctx, zone: NodeId, r: number) {
+  const layer = layerRect(ctx, zone, r);
+  if (!layer) return;
+  const y = Math.max(layer.y, regionTop(ctx, zone, r));
+  const area = { ...layer, y, h: layer.y + layer.h - y };
+  const covers = r > 0 ? [ctx.p.floors[zone], ...(ctx.p.islands[zone] ?? []).slice(r - 1)] : [];
+  return { area, covers };
+}
+
+export function landingPart(ctx: Ctx, id: NodeId) {
+  const trial = { ...ctx, p: structuredClone(ctx.p) };
+  const old = trial.p.boxes[id];
+  const size = old ?? arrangePart(trial, id);
+  trial.p.boxes[id] = { x: 0, y: 0, w: size.w, h: size.h };
+  return trial;
+}
+
+export function setLandingBox(ctx: Ctx, id: NodeId, box: Rect) {
+  const b = ctx.p.boxes[id];
+  if (b.w !== box.w || b.h !== box.h) resizePart(ctx, id, box);
+  Object.assign(b, { x: box.x, y: box.y });
+}
+
 // Where the parts of layer r stand: the region inside the margins kept for
 // tags and wires.
 function standingRoom(ctx: Ctx, zone: NodeId, r: number, { area }: { area: Rect } = region(ctx, zone, r, zone)): Rect {
-  const bottom = r === 1 ? ctx.p.floors[zone].y - 12 : area.y + area.h;
-  return { x: area.x + SIDE, y: area.y, w: Math.max(0, area.w - 2 * SIDE), h: Math.max(0, bottom - area.y) };
+  return { x: area.x + SIDE, y: area.y, w: Math.max(0, area.w - 2 * SIDE), h: Math.max(0, area.h) };
 }
 const SIDE = 22; // the same margin at either side
 
@@ -1399,7 +1421,7 @@ function spotsFor(ctx: Ctx, zone: NodeId, r: number, { w, h }: Size, id: NodeId,
   const room = standingRoom(ctx, zone, r, { area });
   const lo = { x: room.x - e.x, y: room.y - e.y };
   // Not `room.w` and `room.h`, which stop at zero: a region can be too small.
-  const hi = { x: area.x + area.w - SIDE - e.x - e.w, y: (r === 1 ? ctx.p.floors[zone].y - 12 : area.y + area.h) - e.y - e.h };
+  const hi = { x: area.x + area.w - SIDE - e.x - e.w, y: area.y + area.h - e.y - e.h };
   return { lo, hi, obstaclesFor };
 }
 
@@ -1433,15 +1455,7 @@ export function holdAreas(ctx: Ctx, zone: NodeId, r: number, id: NodeId, shape: 
     }));
   };
   const gap = nearestFit(obstaclesFor(SPACE), lo, hi, lo) ? SPACE : 2;
-  const areas = free(obstaclesFor(gap), hi).map(c => grown(c, dx, dy));
-  // Over a zone's output, a part may stand lower than the zone now reaches.
-  if (r === 0 && ctx.parts.byId.get(zone)?.shape === 'zone') {
-    for (const c of free(obstaclesFor(2), { x: hi.x, y: Math.max(lo.y, hi.y) + dy })) {
-      const left = c.x <= lo.x ? dx : 0, right = c.x + c.w >= hi.x ? dx : 0;
-      areas.push({ x: c.x - left, y: c.y - dy, w: c.w + left + right, h: c.h + dy });
-    }
-  }
-  return { size, areas };
+  return { size, areas: free(obstaclesFor(gap), hi).map(c => grown(c, dx, dy)) };
 }
 
 // Keep a placement in the space already available before growing the zone.
@@ -1459,14 +1473,6 @@ export function findSpot(ctx: Ctx, zone: NodeId, r: number, { w, h }: Size, skip
   }
   // Use smaller clearance in a tight workspace before growing it.
   const spot = nearestFit(obstacles, lo, hi, aim) ?? nearestFit(obstaclesFor(2), lo, hi, aim);
-  // Let go just over a zone's output with no room left there, a part stands
-  // there all the same and the zone grows down.
-  const close = (p: Pt) => Math.abs(p.x - aim.x) <= w / 2 + K.PILL && Math.abs(p.y - aim.y) <= h / 2 + K.PORTS + K.PILL;
-  if (near && r === 0 && ctx.parts.byId.get(zone)?.shape === 'zone' && !(spot && close(spot))) {
-    const x = Math.max(lo.x, Math.min(aim.x, hi.x));
-    const under = nearestFit(obstaclesFor(2), { x, y: Math.max(lo.y, aim.y) }, { x, y: aim.y + h + K.PORTS }, aim);
-    if (under && close(under)) return under;
-  }
   if (spot) return spot;
   // Widen upper layers first: growing them vertically displaces the floor below.
   if (r >= 1) return nearestFit(obstacles, lo, { x: right(), y: Math.max(lo.y, hi.y) }, aim)!;
@@ -1481,54 +1487,6 @@ export function findSpot(ctx: Ctx, zone: NodeId, r: number, { w, h }: Size, skip
   }
   const bottom = Math.max(lo.y, hi.y, ...obstacles.map(b => b.y + b.h));
   return nearestFit(obstacles, lo, { x: Math.max(lo.x, hi.x), y: bottom }, aim)!;
-}
-
-// Moves a part on layer 1 to the top of column `x`, moving the floor down for it.
-function standOverFloor(ctx: Ctx, zone: NodeId, id: NodeId, x: number) {
-  const b = ctx.p.boxes[id], clear = ctx.p.boxes[zone].h;
-  // The floor and what stands on it are about to move, and do not bound the column.
-  shiftFloor(ctx, zone, clear);
-  const { lo, hi, obstaclesFor } = spotsFor(ctx, zone, 1, b, id);
-  const at = Math.max(lo.x, Math.min(x, hi.x));
-  const spot = nearestFit(obstaclesFor(2), { x: at, y: lo.y }, { x: at, y: Math.max(lo.y, hi.y) }, { x: at, y: lo.y });
-  shiftFloor(ctx, zone, -clear);
-  if (!spot) return;
-  Object.assign(b, spot);
-  lowerFloor(ctx, zone, id);
-}
-
-function shiftFloor(ctx: Ctx, zone: NodeId, dy: number) {
-  ctx.p.floors[zone].y += dy;
-  ctx.p.boxes[zone].h += dy;
-  for (const k of ctx.children.get(zone) ?? []) if (ctx.p.boxes[k] && layerOfPart(ctx, k) === 0) ctx.p.boxes[k].y += dy;
-}
-
-// Moves a zone's floor down from under a part on layer 1.
-function lowerFloor(ctx: Ctx, zone: NodeId, id: NodeId) {
-  const e = extent(ctx, id), down = e.y + e.h + 12 - ctx.p.floors[zone].y;
-  if (down > 0) shiftFloor(ctx, zone, down);
-}
-
-// Moves a part wired up to layer 1 of the board below the statement's blocks
-// there, so that it does not read as one of them. The floor moves down for it.
-function standUnderStatement(ctx: Ctx, root: NodeId, id: NodeId) {
-  const said = (ctx.children.get(root) ?? [])
-    .filter(k => ctx.p.boxes[k] && ctx.parts.byId.get(k)!.locked && layerOfPart(ctx, k) === 1)
-    .map(k => extent(ctx, k));
-  const b = ctx.p.boxes[id], floor = ctx.p.floors[root];
-  const top = Math.max(0, ...said.map(e => e.y + e.h)) + SPACE;
-  if (!said.length || extent(ctx, id).y >= top) return;
-  const y = top + b.y - extent(ctx, id).y;
-  // The floor, about to move down, does not bound this row.
-  const from = floor.y;
-  floor.y += b.h + top;
-  const { lo, hi, obstaclesFor } = spotsFor(ctx, root, 1, b, id), obstacles = obstaclesFor(2);
-  const right = Math.max(lo.x, hi.x, ...obstacles.map(o => o.x + o.w));
-  const spot = nearestFit(obstacles, { x: lo.x, y }, { x: right, y }, { x: b.x, y });
-  floor.y = from;
-  if (!spot) return;
-  Object.assign(b, spot);
-  lowerFloor(ctx, root, id);
 }
 
 // Widens the board `dx` to the left, leaving what stands on it where it is.
@@ -1797,24 +1755,6 @@ function separate(ctx: Ctx, zone: NodeId) {
   });
 }
 
-// A part let go over a block, too big for the space above it, stands there all
-// the same and pushes the block down: its wire into the block then runs down.
-function makeRoomOver(ctx: Ctx, zone: NodeId, id: NodeId, at: Pt) {
-  if (ctx.parts.byId.get(zone)?.shape !== 'zone') return;
-  const b = ctx.p.boxes[id], aim = center({ ...b, ...at });
-  const [under] = (ctx.children.get(zone) ?? []).filter(k => {
-    const o = k !== id && ctx.p.boxes[k] && layerOfPart(ctx, k) === 0 ? held(ctx, k) : undefined;
-    return !!o && aim.x >= o.x && aim.x <= o.x + o.w && aim.y < o.y;
-  }).sort((a, c) => ctx.p.boxes[a].y - ctx.p.boxes[c].y);
-  if (under === undefined) return;
-  const top = extent(ctx, under).y, e = extent(ctx, id);
-  if (e.y + e.h <= top) return; // it fits above
-  const { lo, hi } = spotsFor(ctx, zone, 0, b, id);
-  Object.assign(b, { x: Math.max(lo.x, Math.min(at.x, hi.x)), y: Math.max(lo.y, Math.min(at.y, b.y)) });
-  const placed = extent(ctx, id);
-  ctx.p.boxes[under].y += Math.max(0, placed.y + placed.h + SPACE - top);
-}
-
 export const center = (b: Rect): Pt => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
 // Brings the presentation up to date with the board: new parts get a free
@@ -1939,17 +1879,12 @@ export function settle(ctx: Ctx, root: NodeId, placed?: Placed, opening?: true |
       }
       const spot = findSpot(ctx, up, r, { w, h }, id, at, above);
       p.boxes[id] = { ...spot, w, h };
-      if (at && above === undefined && r === 0) makeRoomOver(ctx, up, id, at);
-      // Rather than end up far along a wide layer 1, a part stands where it was
-      // aimed.
-      if (at && r === 1 && parts.byId.get(up)!.shape === 'zone' && Math.abs(spot.x - at.x) > w) standOverFloor(ctx, up, id, at.x);
       // Only a spot off the board's left edge lies this far out.
       const out = r === 0 && up === root ? ctx.p.floors[root].x + SIDE - extent(ctx, id).x : 0;
       if (out > 0.5) widenLeft(ctx, root, out);
     } else if (parts.byId.get(up)?.shape === 'zone' && layerAt(ctx, up, center(held(ctx, id))) !== r) {
       // It goes to the nearest room on its new layer, keeping its column.
       Object.assign(b, findSpot(ctx, up, r, b, id, { x: b.x, y: b.y }));
-      if (r === 1 && up === root) standUnderStatement(ctx, root, id);
     }
     ensure(id);
     clampIn(ctx, id);

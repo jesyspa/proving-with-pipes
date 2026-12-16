@@ -12,6 +12,7 @@ import './editor/app/camera.cases.ts';
 import './editor/app/campaign-text.cases.ts';
 import './editor/app/campaign-map.cases.ts';
 import './editor/app/canvas/labels.cases.ts';
+import './editor/app/canvas/landing.cases.ts';
 import './editor/app/interact/examples.cases.ts';
 import './editor/app/canvas/routes.cases.ts';
 import './editor/app/canvas/routing.cases.ts';

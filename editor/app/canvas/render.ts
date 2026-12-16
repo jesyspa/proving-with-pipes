@@ -723,36 +723,54 @@ function lookOf(value: string, P: Palette): ValueLook {
 }
 
 // A wire's value sits on a clear straight stretch, or is left off.
-export function valueTag(w: WireView, scene: Scene, value: string, P: Palette, room: ReturnType<typeof valueRoom>) {
-  if (w.info.error || w.info.carries !== 'data' || wireShade(scene, w)) return '';
+function wireValueSpot(w: WireView, scene: Scene, value: string, P: Palette, room: ReturnType<typeof valueRoom>) {
+  if (w.info.error || w.info.carries !== 'data' || wireShade(scene, w)) return;
   // Wires from one outlet that share a run are one value there, tagged once.
   const source = sourceOf(w);
-  if (room.marks.some(m => m.source === source && onPath(w.path, m.at))) return '';
+  if (room.marks.some(m => m.source === source && onPath(w.path, m.at))) return;
   const look = lookOf(value, P);
   const floor = room.floor;
   const onFloor = floor && w.path.every(p => inside({ ...p, w: 0, h: 0 }, floor));
   const spot = wireSpot(w.path, look, room, source, onFloor ? floor : undefined);
-  if (!spot) return '';
+  if (!spot) return;
   room.tags.push(spot.box);
   room.marks.push({ source, at: spot.at });
-  return valueBox(w.wire.id, spot.box, look, wireColor(P, w), P);
+  return { box: spot.box, look };
+}
+
+export function valueTag(w: WireView, scene: Scene, value: string, P: Palette, room: ReturnType<typeof valueRoom>) {
+  const spot = wireValueSpot(w, scene, value, P, room);
+  return spot ? valueBox(w.wire.id, spot.box, spot.look, wireColor(P, w), P) : '';
 }
 
 // What an input holds while no wire leaves it, on a tag under its plug, or else
 // beside its name. Never on a wire, which would read as leaving this input.
-export function portValueTags(scene: Scene, values: ReadonlyMap<string, string>, P: Palette, room: ReturnType<typeof valueRoom>) {
-  return scene.nodes.flatMap(v => v.plugs.map(q => {
+function portValueSpots(scene: Scene, values: ReadonlyMap<string, string>, P: Palette, room: ReturnType<typeof valueRoom>) {
+  return scene.nodes.flatMap(v => v.plugs.flatMap(q => {
     const key = `${v.id}|${q.key}`, value = q.outlet && values.get(key);
-    if (value === undefined || shadeOf(scene.range, q.layer)) return '';
+    if (value === undefined || shadeOf(scene.range, q.layer)) return [];
     const look = lookOf(value, P), { w: width, h } = look;
     const places = around({ x: q.at.x, y: q.at.y + 8 + h / 2 }, look);
     if (q.pill) for (const x of [q.pill.x + q.pill.w + 6, q.pill.x - 6 - width])
       places.push({ box: { x, y: q.pill.y + (q.pill.h - h) / 2, w: width, h }, at: q.at });
     const spot = clearSpot(places, room);
-    if (!spot) return '';
+    if (!spot) return [];
     room.tags.push(spot.box);
-    return valueBox(key, spot.box, look, P.edge, P);
-  })).join('');
+    return [{ key, node: v.id, box: spot.box, look }];
+  }));
+}
+
+export function portValueTags(scene: Scene, values: ReadonlyMap<string, string>, P: Palette, room: ReturnType<typeof valueRoom>) {
+  return portValueSpots(scene, values, P, room).map(({ key, box, look }) => valueBox(key, box, look, P.edge, P)).join('');
+}
+
+export function landingValueBoxes(scene: Scene, values: ReadonlyMap<string, string>, P: Palette) {
+  const full = scene.full ?? scene, room = valueRoom(full);
+  return [...portValueSpots(scene, values, P, room).map(({ node, box }) => ({ node, box })), ...full.wires.flatMap(w => {
+    const value = values.get(w.wire.id);
+    const spot = value === undefined ? undefined : wireValueSpot(w, scene, value, P, room);
+    return spot ? [{ wire: w.wire.id, box: spot.box }] : [];
+  })];
 }
 
 function valueBox(key: string, box: Rect, look: ValueLook, stroke: string, P: Palette) {

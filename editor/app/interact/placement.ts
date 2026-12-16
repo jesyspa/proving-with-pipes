@@ -87,9 +87,7 @@ export function placementAim(game: Game, view: View, pointer: Pt) {
 // A part lands near the pointer. It settles clear of margins, tags and
 // neighbors by up to half its width sideways and a tag row past half its
 // height. Where it would have to go further although its layer has room for it,
-// it is refused. A layer that must grow for it takes it wherever it is let go,
-// but layer 1 stands its parts over the floor and takes none let go beside or
-// under.
+// it is refused. A layer that must grow for it takes it wherever it is let go.
 export const NO_ROOM = 'No room here';
 // A Match's own surface, between and around its arms, takes nothing: what is let
 // go there would land beside the whole Match.
@@ -102,7 +100,6 @@ export function movedAside(game: Game, box: Rect, held: Rect, zone: NodeId, poin
   if (Math.abs(box.x - held.x) <= box.w / 2 + K.PILL * holder.unit
     && Math.abs(box.y - held.y) <= box.h / 2 + (K.PORTS + K.PILL) * holder.unit) return false;
   const at = local(holder, pointer), r = layerAt(game.scene.ctx, zone, at);
-  if (r === 1 && at.y > game.scene.ctx.p.floors[zone].y) return true;
   return hasRoom(game.scene.ctx, zone, r, part, shape);
 }
 
@@ -200,12 +197,10 @@ export function placementAreas(game: Game, view: View): Area[] {
     };
     const area = (box: Rect, relative: number): Area => {
       const layer = v.layer + relative;
-      // Layer 1 takes nothing let go beside or under the floor.
-      const within = v.banded && v.floor && relative === 1 ? { ...box, h: v.floor.y - box.y } : box;
       const shown = scene.byId.has(v.id) && shows(scene.range, layer);
       const fits = shown && (moving !== undefined ? game.dropFits(moving, v.id, relative)
         : game.placementFits(placing!, v.id, { layer: targetLayer(game, feeding ?? undefined, layer), feeds: feeding ?? undefined }));
-      return { box, ...plainWash(fits ? landing(relative, layer).flatMap(r => overlap(r, within)) : []), shown, fits };
+      return { box, ...plainWash(fits ? landing(relative, layer).flatMap(r => overlap(r, box)) : []), shown, fits };
     };
     const areas = [area(v, v.banded ? 1 : 0)];
     if (v.banded) {

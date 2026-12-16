@@ -2,7 +2,8 @@
 // board's parts and the presentation's boxes. Nothing here moves anything.
 import { portKey } from '../../graph.ts';
 import type { NodeId, Wire } from '../../graph.ts';
-import type { Pt, Rect } from '../board.ts';
+import type { Pt, Rect, Size } from '../board.ts';
+import type { LandingShape } from './landing.ts';
 import { K, armChip, badgeRect, bordered, factor, fnPlug, functionAnchor, functionPort, inside, isBoxed, layerAt, numberControls, outletPill, sheetOf, portType, resultPill, resultTyped, portText, tagText, tagAnchor, tagBox, topTagLayout, zonePortTags, blockersOf, cramped, hasLayers, stepWidths } from './geometry.ts';
 import type { Ctx } from './geometry.ts';
 import type { PartInfo, PlugInfo, WireInfo } from './parts.ts';
@@ -87,7 +88,7 @@ export const local = (part: Part, at: Pt): Pt => ({ x: (at.x - part.x) / part.un
 // The steps of a block's or Match's outline, the lowest first: one for each
 // layer above its own up to its highest input's, each reaching from the left
 // wall past the tags that stand on it or higher.
-export function stepsOf(v: Part): { box: Rect; layer: number }[] {
+export function stepsOf(v: Pick<Part, keyof Rect | 'shape' | 'plugs' | 'layer'>): { box: Rect; layer: number }[] {
   if (v.shape === 'zone') return [];
   const tags = v.plugs.filter(q => q.side === 'top' && q.pill && !q.badge);
   const top = Math.max(v.layer, ...tags.map(q => q.layer));
@@ -176,6 +177,26 @@ function zonePlugs(ctx: Ctx, part: PartInfo, w: number, h: number): Plug[] {
     plugs.push(down ? { ...out, at: { x: out.at.x, y: out.at.y + down }, pill: { ...out.pill!, y: out.pill!.y + down } } : out);
   }
   return plugs;
+}
+
+export function landingShape(ctx: Ctx, id: NodeId, unit: number): LandingShape {
+  const part = ctx.parts.byId.get(id)!, { w, h } = ctx.p.boxes[id];
+  const world = (r: Rect) => ({ x: r.x * unit, y: r.y * unit, w: r.w * unit, h: r.h * unit });
+  return {
+    size: { w: w * unit, h: h * unit }, sizable: part.shape !== 'block' && !part.armless,
+    footprint: (size: Size) => {
+      const W = size.w / unit, H = size.h / unit, floor = ctx.p.floors[id];
+      const sized = floor && (W !== w || H !== h)
+        ? { ...ctx, p: { ...ctx.p, floors: { ...ctx.p.floors, [id]: { ...floor, w: floor.w + W - w, h: floor.h + H - h } } } }
+        : ctx;
+      const plugs = part.shape === 'zone' ? zonePlugs(sized, part, W, H) : blockPlugs(sized, part, W, H);
+      const sheet = sheetOf(part, W, H);
+      const steps = stepsOf({ ...size, x: 0, y: 0, shape: part.shape, layer: part.layer,
+        plugs: plugs.map(q => q.pill ? { ...q, pill: world(q.pill) } : q) });
+      return [{ x: 0, y: 0, w: size.w, h: size.h }, ...(sheet ? [world(sheet)] : []), ...steps.map(s => s.box),
+        ...plugs.flatMap(q => q.pill ? [world(q.pill)] : [])];
+    },
+  };
 }
 
 // A plug on the outside of a border tag: it shares the tag, which the inside
@@ -557,6 +578,31 @@ export const frameOf = (v: Rect, s: Rect): Rect[] => [
 const edges = ({ x, y, w, h }: Rect): Rect[] => [
   { x, y, w, h: 0 }, { x, y: y + h, w, h: 0 }, { x, y, w: 0, h }, { x: x + w, y, w: 0, h },
 ];
+
+// For a move the old body, its contents and their incident pipes are lifted.
+export type LandingValue = { box: Rect; node?: NodeId; wire?: string };
+export function landingObstacles(scene: Scene, zone: NodeId, moving: NodeId | undefined, values: readonly LandingValue[]): Rect[] {
+  const ancestors = new Set<NodeId>();
+  for (let v = scene.byId.get(zone); v; v = v.holder === undefined ? undefined : scene.byId.get(v.holder)) ancestors.add(v.id);
+  const lifted = new Set<NodeId>();
+  for (const v of scene.nodes) if (v.id === moving || (v.holder !== undefined && lifted.has(v.holder))) lifted.add(v.id);
+  const pipes = new Set<string>();
+  const wires = scene.wires.flatMap(w => {
+    const { wire, info, path } = w;
+    if (lifted.has(wire.from.node) || lifted.has(wire.to.node)) { pipes.add(wire.id); return []; }
+    const ends = wireEnds(scene, wire);
+    const radius = ends ? (wireWidth(info.carries) * wireUnit(ends.a, ends.b) + (ends.a.spread ?? 0)) / 2 : wireWidth(info.carries) / 2;
+    return path.slice(1).map((b, i) => {
+      const a = path[i];
+      return { x: Math.min(a.x, b.x) - radius, y: Math.min(a.y, b.y) - radius,
+        w: Math.abs(a.x - b.x) + 2 * radius, h: Math.abs(a.y - b.y) + 2 * radius };
+    });
+  });
+  return [...scene.nodes.flatMap(v => lifted.has(v.id) ? [] : [
+    ...(ancestors.has(v.id) ? [] : [v, ...(v.sheet ? [v.sheet] : []), ...stepsOf(v).map(s => s.box)]),
+    ...v.plugs.flatMap(q => q.pill ? [q.pill] : []), ...(v.chip ? [v.chip] : []),
+  ]), ...wires, ...values.filter(v => (v.node === undefined || !lifted.has(v.node)) && (v.wire === undefined || !pipes.has(v.wire))).map(v => v.box)];
+}
 
 export function plugOf(part: Part | undefined, kind: 'socket' | 'outlet', key: string): Plug | undefined {
   return part?.plugs.find(q => q.key === key && (kind === 'socket' ? !!q.socket : !!q.outlet));

@@ -11,7 +11,6 @@ import { SaveStore } from './persistence.ts';
 import { BETWEEN_ARMS, NO_ROOM, placementAreas, placementOutcome, plainWash } from './interact/placement.ts';
 import { GRID } from './canvas/geometry.ts';
 import type { Placement } from './state.ts';
-import type { Template } from '../edit.ts';
 import type { View } from './view.ts';
 import { paletteItems } from './interact/palette.ts';
 import { deferredGame, layered, shiftFixtures } from './game-fixture.ts';
@@ -144,34 +143,6 @@ test('a Match let go just under a block lands below it, close by', () => {
   const { aim } = placementOutcome(game, view, { x: above.x + above.w / 2, y: above.y + above.h + 14 });
   assert.equal(aim.refusal, undefined);
   assert.ok(aim.box!.y > above.y + above.h);
-});
-
-test('a block let go just over a full output stands there and the build grows down', () => {
-  const game = open('image_zone');
-  const output = () => game.scene.nodes[0].plugs.find((q) => q.socket?.kind === 'result')!.at;
-  const zone = game.scene.nodes.find((v) => v.holder === root(game) && v.shape === 'zone')!;
-  const before = output().y;
-  const view = { placing: { kind: 'const', name: 'Shape.turn' }, feeding: null, zoneDraft: null, camera: { x: 0, y: 0, scale: 1 } } as unknown as View;
-  const pointer = { x: zone.x + zone.w / 2, y: (zone.y + zone.h + before) / 2 };
-  const { aim, at, options, blocked } = placementOutcome(game, view, pointer);
-  assert.deepEqual([aim.refusal, blocked], [undefined, false]);
-  assert.equal(game.place(view.placing as Template, root(game), at, options), undefined);
-  assert.ok(output().y > before);
-});
-
-test('a function zone too big for the space over a block pushes the block down', () => {
-  const game = open('de_morgan');
-  const arm = game.scene.nodes.find((v) => v.kind === 'arm')!.id;
-  const middle = () => game.scene.byId.get(arm)!.x + game.scene.byId.get(arm)!.w / 2;
-  const top = game.scene.byId.get(arm)!.y;
-  assert.equal(game.place({ kind: 'const', name: 'Or.inr' }, arm, { x: middle(), y: top + 120 }, { centerd: true }), undefined);
-  const fed = game.machine.nodes.at(-1)!.id;
-  const view = { placing: { kind: 'lambda', blueprint: true }, feeding: null, zoneDraft: null, camera: { x: 0, y: 0, scale: 1 } } as unknown as View;
-  const { aim, at, options, blocked } = placementOutcome(game, view, { x: middle(), y: top + 60 });
-  assert.deepEqual([aim.refusal, blocked], [undefined, false]);
-  assert.equal(game.place(view.placing as Template, arm, at, options), undefined);
-  const zone = game.scene.byId.get(game.machine.nodes.find((n) => n.kind === 'lambda' && !n.locked)!.id)!;
-  assert.ok(zone.y + zone.h < game.scene.byId.get(fed)!.y);
 });
 
 function placing(tool: Placement) {
