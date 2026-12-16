@@ -87,7 +87,7 @@ function title(n: Node): string {
     case 'sort': return sortName(n.level);
     case 'arrow': return '→';
     case 'self': return 'Self';
-    case 'build': return 'Build';
+    case 'build': return 'Apply';
     case 'match': return 'Match';
     case 'lambda': return lambdaTitle(n.blueprint);
     case 'pi': return 'Π';

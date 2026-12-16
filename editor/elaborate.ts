@@ -683,7 +683,7 @@ function elaborate(core: Core, machine: Machine, noInfer: readonly NoInferRule[]
           if (closed) break;
           return 'stuck';
         }
-        if (!args.length) throw new Fault(at, `\`Build\` takes a function, but the pipe carries ${codeRef(fmt(fn.type))}`);
+        if (!args.length) throw new Fault(at, `\`Apply\` takes a function, but the pipe carries ${codeRef(fmt(fn.type))}`);
         break;
       }
       if (args.length) applications.set(n.id, { count: args.length, more: M.whnf(type).tag === 'pi' });

@@ -145,7 +145,7 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
 
   // Before the first job, a word on what the player is doing.
   function intro() {
-    dialog.show('Build pipelines that compute', welcomeHTML(PALETTES[view.scheme]),
+    dialog.show('Make pipelines that compute', welcomeHTML(PALETTES[view.scheme]),
       [['Start', enter], ['Back', welcome]], { primary: true, escape: welcome, screen: true, split: true, note: 'This game is in early development. I\'d love to hear your feedback!' });
   }
 

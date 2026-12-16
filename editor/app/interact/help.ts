@@ -25,7 +25,7 @@ export const controlGroups: [heading: string, rows: Row[]][] = [
     ['rename-input', 'Edit input', 'Double-click its output', 'F2'],
     ['add-input', 'Add input', '{control:+} on the zone', 'I'],
     ['build', '{control:Use function}', 'Hover or select an output, then {control:Use function}', 'A'],
-    ['step-count', 'Change number or `Build`', 'Hover or select, then {control:−} or {control:+}', '[, ]'],
+    ['step-count', 'Change number or `Apply` inputs', 'Hover or select, then {control:−} or {control:+}', '[, ]'],
     ['blueprint', '{control:Make blueprint}', 'Hover or select, then {control:Make blueprint}; {control:Turn back into a block} or {control:Turn back into a zone} reverses it', 'B'],
   ]],
   ['View', [
@@ -67,7 +67,7 @@ const groupSteps: Record<string, readonly Step[]> = {
 };
 const rowSteps: Record<string, Step> = {
   'Set hotkey slot': 'hotkeys', 'Move block': 'selected',
-  'Use function': 'apply', 'Change number or Build': 'count', 'Make blueprint': 'blueprint',
+  'Use function': 'apply', 'Change number or Apply inputs': 'count', 'Make blueprint': 'blueprint',
   'Show layers': 'layers', 'Move a block between layers': 'raise',
 };
 

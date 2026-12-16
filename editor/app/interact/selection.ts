@@ -9,7 +9,7 @@ import type { Ctx, Selection } from '../view.ts';
 // Names what the action does to the node: only a λ is a zone once it is no blueprint.
 export const blueprintLabel = (n: { kind: string; blueprint?: unknown }) =>
   !n.blueprint ? 'Make blueprint' : n.kind === 'lambda' ? 'Turn back into a zone' : 'Turn back into a block';
-const blueprintTitle = (blue: boolean) => blue ? 'Runs it where it stands, so it is no longer a blueprint' : 'Turns it into a blueprint for `Build`';
+const blueprintTitle = (blue: boolean) => blue ? 'Runs it where it stands, so it is no longer a blueprint' : 'Turns it into a blueprint for `Apply`';
 
 export interface Action { id: 'edit' | 'apply' | 'less' | 'more' | 'add' | 'blueprint' | 'raise' | 'lower' | 'delete'; label: string; key: string; press: string; title?: string; keyOnly?: true }
 import { sortWords } from '../../elaborate.ts';
@@ -34,7 +34,7 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
   const findNode = (id: string) => game.machine.nodes.find((n) => n.id === id);
   const disarm = () => { cancelWire(); view.placing = null; svg.classList.remove('placing'); };
 
-  host.querySelector('#build-note')!.innerHTML = inline('{control:Use function} places a `Build` block already piped to this function.');
+  host.querySelector('#build-note')!.innerHTML = inline('{control:Use function} places an `Apply` block already piped to this function.');
 
   function renameInput(from: End<Outlet>) {
     const n = findNode(from.node);
@@ -122,7 +122,7 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
     if (document.activeElement === del) svg.focus({ preventScroll: true });
     ctx.refresh(); return true;
   }
-  // The −/+ of a number or a Build, and which of the two can act.
+  // The −/+ of a number or an Apply block, and which of the two can act.
   function steps() {
     const n = selectedNode();
     if (!n || isLocked(n)) return;

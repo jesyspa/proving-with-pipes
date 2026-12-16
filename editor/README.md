@@ -43,7 +43,7 @@ Drag between an output and an input, or click the two ends in turn; a pipe into 
 | Keys | Action |
 | --- | --- |
 | `P` | Focus the palette |
-| `1`–`9`, `0` | Choose the block in that slot of the bottom bar. Unset, `1` is Build, `2` λ, `3` Match, `4` Self, `5` Number, `6` Π, `7` Map, `8` Bind |
+| `1`–`9`, `0` | Choose the block in that slot of the bottom bar. Unset, `1` is Apply, `2` λ, `3` Match, `4` Self, `5` Number, `6` Π, `7` Map, `8` Bind |
 | Tab, Enter or Space | Focus a block, port or grip, then select, pipe or grow it; focus on a port shows the full formula |
 | Arrow keys on a resize grip | Grow or shrink the part on one axis |
 | Left or Right on a Match divider | Resize the two neighboring arms |
@@ -69,7 +69,7 @@ Follow these when changing how the board looks or responds to the player.
 - In player prose, put exact block, type and port names in backticks and exact button labels in `{control:Make blueprint}`. Names use Mono; button references use Inter in a quiet outline without acting like buttons. Both keep the sentence’s size, weight and baseline so they read as part of it.
 - Everything on screen follows one style: text and pictures are smooth, readable and consistent in size, and inactive parts are drawn in that style too.
 - Highlight glows surround pipes, ports and blocks evenly in scenes and levels, in both light and dark themes; overlapping highlights must not intensify one side.
-- Use color sparingly: red marks errors, and build and blueprint each pair a color with a second cue.
+- Use color sparingly: red marks errors, and Apply and blueprint each pair a color with a second cue.
 - The screen shows where the player is: the topic, the level, and how far through the topic.
 - Improve the current style step by step, and get a mechanic working before polishing its look.
 
@@ -77,16 +77,16 @@ Follow these when changing how the board looks or responds to the player.
 
 - Never put the output of a block blueprint, a λ blueprint or a Π zone on the bottom or give it a type label. Draw one bare, sloped plug on the right edge of the sheet or Π zone. It delivers the whole function or function type.
 - Keep the typed socket at the bottom inside the zone. It receives the result of the body. On a block blueprint, keep the zoomed-in diagram of the block’s types off the outside plug for the same reason.
-- Mirror the right plug on the left of a Build for its function input, also without a type label. Function-typed level inputs keep their typed tags.
+- Mirror the right plug on the left of an Apply block for its function input, also without a type label. Function-typed level inputs keep their typed tags.
 - Ordinary blocks take inputs on top and give their output below. A pipe enters its block through a port and runs around other blocks and pipes.
 - Give a port tag a pointed right end only where the same value has a pipe on both sides of a zone border, so that it reads as passing through: the input and result tags of a plain λ zone. Every other tag is one-way and slanted, including those of a block blueprint, a λ blueprint, a Π zone, a Match arm and the board. A blueprint's input is a parameter inside, and outside it sends out a function from its side port, so nothing passes through its border. A Π is the same with a type, and an arm's ports have no pipe beyond its wall.
 - Centre a plain λ zone’s port tags on its border, top and bottom, and give an input’s or result’s outside and inside connections the one tag between them. Stand every other port tag inside its frame against the edge, as the board’s own do: a blueprint’s, a Π’s and a Match arm’s ports have no pipe of their value beyond the wall. Draw a connection dot only where a pipe meets a port, never at the end of a stub beyond a tag.
 - Make every frame, the board’s, a zone’s and a blueprint’s, at least as wide as each of its rows of port tags plus a margin, in scenes and levels. A tag past an edge sticks out, and the edge then reads as a pipe.
 - On a fresh level or restart, leave room for the whole reference solution on each layer, including inside supplied zones and Match arms. Use the usual gaps between rows and columns as spare space around work still to place, so the player need not move supplied blocks or resize their containers. Keep saved boards in the player's layout.
 - Make each pipe easy to trace at a glance in levels and scenes: use few bends, avoid crossings when another practical route exists, and leave a visible gap between pipes from different outlets. Hop at right-angle crossings so they don’t read as junctions. Only branches of one outlet can share a trunk. Fix visual overlaps in the editor’s routing or layout rather than reporting a player error on a correctly connected pipe.
-- A blueprint that feeds Builds stands to their left, in a column of its own; several each stand before their own Builds, pair after pair. A fresh board puts the first Build level with its blueprint's output, and each input over the leftmost Build socket it feeds, so that those pipes run straight.
+- A blueprint that feeds Apply blocks stands to their left, in a column of its own; several each stand before their own Apply blocks, pair after pair. A fresh board puts the first Apply block level with its blueprint's output, and each input over the leftmost Apply socket it feeds, so that those pipes run straight.
 - Draw ports as industrial openings in a wall seen from a clear angle. Keep the two rims of a function pipe the same width along the run, including where branches share a trunk.
-- Show a Build’s set number of argument ports before its function is piped, at least one, so the player can pipe arguments first.
+- Show an Apply block’s set number of argument ports before its function is piped, at least one, so the player can pipe arguments first.
 - The player sees several layers at once, within a range they choose. Layers above the range fade, layers below darken, and the board stays in place when the range changes.
 - Zooming out removes detail smoothly: at a middle zoom an ordinary block shows its input and output types, and further out only its output.
 - Fit scenes and opening level views at no more than one CSS pixel per board unit, so extra screen space does not make blocks bulky beside the panel text. Zoom out further when the board needs more room; let the player zoom in manually. When a scene ends on the same size floor as the level, leave room for the incoming controls in the scene and keep the floor in place at the cut. Fit a different floor as if the level opened directly.
@@ -112,7 +112,7 @@ Follow these when changing how the board looks or responds to the player.
 - Use editor-owned walkthrough steps only when players cannot tell how to use a control from its label and appearance. Leave self-explanatory controls alone so the walkthrough does not interrupt obvious actions. Level text sets the task. Wait for the opening scene and level card, spotlight the actual control, and group simultaneous introductions. Selection actions wait for a click, not a hover. Remember dismissed or skipped steps with the player's progress, even when they visit levels out of order. Skip ends only the current run. Help can replay the tour and point to controls on screen. New palette blocks have a static badge.
 - A level's opening card has the screen to itself: board notes and menus wait until it is gone.
 - A click on a block, zone or pipe opens its actions at once. Only hovering waits for the pointer to rest.
-- Put Build’s input count controls at its argument ports: × on the last when it can be removed, and + after the row when there is a count to adjust. Keep × off an input with a pipe.
+- Put an Apply block’s input count controls at its argument ports: × on the last when it can be removed, and + after the row when there is a count to adjust. Keep × off an input with a pipe.
 - An action's name says what it does to the thing in hand: a blueprint made from a block turns back into a block, one made from a zone into a zone.
 
 ### Code
@@ -121,11 +121,11 @@ Follow these when changing how the board looks or responds to the player.
 
 ## Elaboration
 
-Every unknown is a metavariable of one store, and every equation a constraint that waits until it can be decided. Work that needs a type first is a task that waits the same way: a Build waits for its function's type, a Match for its scrutinee's family, an arm of an indexed family for the scrutinee's indices (its refinement, `core/terms.ts::refinement`). A Build's or Match's value is a metavariable the task defines when it runs.
+Every unknown is a metavariable of one store, and every equation a constraint that waits until it can be decided. Work that needs a type first is a task that waits the same way: an Apply block waits for its function's type, a Match for its scrutinee's family, an arm of an indexed family for the scrutinee's indices (its refinement, `core/terms.ts::refinement`). An Apply or Match block's value is a metavariable the task defines when it runs.
 
 A metavariable's context lists the local variables its solution may mention. `Metas.lam` and `Metas.pi` keep the invariant that no binder encloses a metavariable whose context holds the binder's variable (Lean's elimMVarDeps), so substitution needs no delayed holes. A parameter's type sees only the parameters before it (`Metas.prune`).
 
-For inference on incomplete boards, an inferable port (a constant's, Self's or Build's argument unless the level's `noInfer` lists it, a Match index, an unpiped parameter type or motive) stands for a metavariable. The workspace carries each level's `noInfer` rules by board name, so a board or a saved board never holds them. A pipe into it does not feed inference: once inference is stuck, piped values are checked against their metavariables one at a time, upstream first, and a disagreement is an error on that pipe. A metavariable inference leaves open takes the piped value. The definition uses the piped values.
+For inference on incomplete boards, an inferable port (a constant's, Self's or Apply's argument unless the level's `noInfer` lists it, a Match index, an unpiped parameter type or motive) stands for a metavariable. The workspace carries each level's `noInfer` rules by board name, so a board or a saved board never holds them. A pipe into it does not feed inference: once inference is stuck, piped values are checked against their metavariables one at a time, upstream first, and a disagreement is an error on that pipe. A metavariable inference leaves open takes the piped value. The definition uses the piped values.
 
 The solver loop (`elaborate.ts::solve`): inference constraints and tasks to a fixpoint; then one pipe check; then a constant approximation of a stuck `?n a… =?= t`; repeat until nothing moves. It runs first on the constraints of the values the definition uses, then on all of them, so a conflict between a used block and an unused one is blamed on the unused one.
 

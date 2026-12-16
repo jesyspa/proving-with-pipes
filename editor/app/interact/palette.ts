@@ -73,7 +73,7 @@ export function paletteItems(game: Pick<Game, 'shift' | 'i' | 'job'>): Section[]
   }
   if (allows.self) structure.push({ key: 'self', label: 'Self', template: { kind: 'self' } });
   const functions: Item[] = [];
-  if (allows.build) functions.push({ key: 'build', label: 'Build', template: { kind: 'build' } });
+  if (allows.build) functions.push({ key: 'build', label: 'Apply', template: { kind: 'build' } });
   if (allows.lambda && needsZone(game)) functions.push({ key: 'lambda', label: lambdaTitle(allows.blueprint), template: { kind: 'lambda', blueprint: allows.blueprint } });
   if (allows.pi) functions.push({ key: 'pi', label: 'Zone for a function type', template: { kind: 'pi' } });
   // One zone per container family the job offers, named by its family when there are several.

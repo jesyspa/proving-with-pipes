@@ -81,7 +81,7 @@ function blockName(n: Node, s: Socket, zones?: ReadonlyMap<string, string>): str
       return codeRef(zone || blockLabel(n.name));
     }
     case 'lambda': return `the ${lambdaWord(n.blueprint)}`;
-    default: return codeRef({ self: 'Self', build: 'Build', match: 'Match', pi: 'Π', sort: n.kind === 'sort' && n.level === 0 ? 'Prop' : 'Type', arrow: '→' }[n.kind]);
+    default: return codeRef({ self: 'Self', build: 'Apply', match: 'Match', pi: 'Π', sort: n.kind === 'sort' && n.level === 0 ? 'Prop' : 'Type', arrow: '→' }[n.kind]);
   }
 }
 // A name ending in s takes only the apostrophe: `both sides’ input`.
@@ -215,11 +215,11 @@ function wants({ metas }: BoardAnalysis, expected: Term, label: string): string 
   return sortWords(label) ?? (data?.tag === 'sort' && data.level === 1 ? `a value of type ${codeRef(label)}` : codeRef(label));
 }
 
-// The socket a problem names: `Build's input 1`, `the output`. With `typed`, the
+// The socket a problem names: `Apply's input 1`, `the output`. With `typed`, the
 // type follows and tells an unnamed input apart, as on the board, which numbers no inputs.
 function destination(input: Naming, n: Node, s: Socket, typed = false): string {
   if (n.kind === 'machine' && s.kind === 'result') return 'the output';
-  // A Build's only input needs no number.
+  // An Apply block's only input needs no number.
   const only = n.kind === 'build' && s.kind === 'arg' && input.analysis.sockets.get(n.id)?.filter((o) => o.socket.kind === 'arg').length === 1;
   const name = only ? 'input' : socketName(input.core, input.machine, input.containers ?? new Map(), n, s, input.inputs);
   const named = () => `${blockName(n, s, input.zoneNames)}${n.kind === 'arm' ? whichMatch(input, n) : ''}`;
