@@ -4,7 +4,7 @@ import { rootOf, samePort } from '../graph.ts';
 import { inside } from './canvas/geometry.ts';
 import { aimed } from './canvas/render.ts';
 import { PALETTES } from './canvas/theme.ts';
-import { controlSelector, controlUses, firstBlocksLevel, pendingHighlights } from './interact/first-use.ts';
+import { controlSelector, controlUses, firstPanelLevel, pendingHighlights } from './interact/first-use.ts';
 import { BETWEEN_ARMS, NO_ROOM, placementAreas, placementOutcome, plainWash } from './interact/placement.ts';
 import { GRID } from './canvas/geometry.ts';
 import type { Placement } from './state.ts';
@@ -30,19 +30,20 @@ const pending = (game: Game) => {
 };
 const root = (game: Game) => game.machine.nodes.find((n) => n.kind === 'machine')!.id;
 
-test('the panel introduction is unique across topics', () => {
-  const game = deferredGame(shiftFixtures('functions.json', 'products.json'));
-  assert.equal(firstBlocksLevel(game.outline, 0, 0), false);
-  assert.equal(firstBlocksLevel(game.outline, 0, 2), true);
-  assert.equal(firstBlocksLevel(game.outline, 0, 3), false);
-  assert.equal(firstBlocksLevel(game.outline, 1, 2), false);
+test('a panel is introduced once across topics, and never on the opening level', () => {
+  const game = deferredGame(shiftFixtures('functions.json', 'products.json', 'sums.json', 'polymorphism.json'));
+  const introductions = (panel: 'blocks' | 'layers' | 'undo') => game.outline.flatMap((topic, c) =>
+    topic.levels.flatMap((_, i) => firstPanelLevel(game.outline, c, i, panel) ? [`${c}:${i}`] : []));
+  assert.deepEqual(introductions('blocks'), ['0:2']);
+  assert.deepEqual(introductions('layers'), ['3:0']);
+  assert.deepEqual(introductions('undo'), []);
 });
 
 test('each highlight names its page control', () => {
-  assert.match(controlSelector('built'), /\[data-palette="build"\]/);
+  assert.match(controlSelector('built'), /\[data-palette="build"\].*#build,.*\[data-action="apply"\]/);
   assert.match(controlSelector('True.intro'), /\[data-palette="const:True\.intro"\]/);
   assert.match(controlSelector('input'), /\[data-addport\]/);
-  assert.equal(controlSelector('blueprint'), '#blueprint');
+  assert.match(controlSelector('blueprint'), /^#blueprint,.*\[data-action="blueprint"\]/);
 });
 
 test('a job block takes its statement\'s inputs and hands on a function its job returns', () => {

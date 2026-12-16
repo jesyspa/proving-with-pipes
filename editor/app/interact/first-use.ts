@@ -4,11 +4,13 @@ import { numeral } from '../../../core/notation.ts';
 import type { Machine } from '../../graph.ts';
 import type { Ctx } from '../view.ts';
 import type { ChapterOutline } from '../../../campaign/schema.mjs';
+import type { ControlFeature } from '../../../campaign/control-features.mjs';
 
-// The first campaign level offering the panel, not each topic's introduction.
-export function firstBlocksLevel(outline: readonly ChapterOutline[], c: number, i: number) {
-  const first = outline.findIndex(topic => topic.controls?.blocks !== undefined);
-  return c === first && outline[c]?.controls?.blocks === i;
+// Whether this is the first campaign level offering a panel, not merely a
+// topic's first. The opening level never counts: everything there is new.
+export function firstPanelLevel(outline: readonly ChapterOutline[], c: number, i: number, panel: ControlFeature) {
+  const first = outline.findIndex(topic => topic.controls?.[panel] !== undefined);
+  return c === first && outline[c]?.controls?.[panel] === i && (c > 0 || i > 0);
 }
 
 // How often the board uses each control, by its name in `highlights`.
@@ -36,8 +38,11 @@ export function pendingHighlights(highlights: readonly string[] | undefined, use
 
 // The page controls that stand for a highlighted name.
 export function controlSelector(name: string) {
-  const palette = name === 'built' ? 'build' : name === 'number' ? 'number' : ['match', 'self', 'lambda', 'pi'].includes(name) ? name : null;
-  return name === 'blueprint' ? '#blueprint' : name === 'input' ? '#board [data-addport]'
+  const palette = name === 'number' ? 'number' : ['match', 'self', 'lambda', 'pi'].includes(name) ? name : null;
+  // An action on a block or output stands in the Selected box and the hover bar.
+  const actions = (box: string, action: string) => `#${box}, #hover-actions [data-action="${action}"]`;
+  return name === 'blueprint' ? actions('blueprint', 'blueprint')
+    : name === 'built' ? `#palette [data-palette="build"], ${actions('build', 'apply')}` : name === 'input' ? '#board [data-addport]'
     : name === 'map' || name === 'bind' ? `#palette [data-palette="${name}"], #palette [data-palette^="${name}:"]`
     : `#palette [data-palette="${palette ?? `const:${name}`}"]`;
 }
@@ -60,13 +65,15 @@ export function setupFirstUse(ctx: Ctx) {
       pending = game.solved ? [] : pendingHighlights(game.job.highlights, uses, before);
     },
     draw() {
-      const lit = new Set(pending.flatMap((c) => [...document.querySelectorAll(controlSelector(c))].filter(el => !el.closest('[hidden]'))));
+      const lit = new Set(pending.flatMap((c) => [...document.querySelectorAll(controlSelector(c))].filter(el => !el.closest('[hidden]:not(#hover-actions)'))));
       for (const el of document.querySelectorAll('.first-use')) if (!lit.has(el)) el.classList.remove('first-use');
       // The block being placed is already chosen.
       for (const el of lit) el.classList.toggle('first-use', !el.classList.contains('active'));
+      // The hotkey bar arrives with the Blocks panel, so the two pulse together.
       const palette = document.querySelector('#palette');
-      palette?.classList.toggle('first-blocks', firstBlocksLevel(game.outline, game.c, game.i)
-        && [...lit].some(el => palette.contains(el) && !el.classList.contains('active')));
+      const introduced = firstPanelLevel(game.outline, game.c, game.i, 'blocks')
+        && [...lit].some(el => palette?.contains(el) && !el.classList.contains('active'));
+      for (const panel of [palette, document.querySelector('#hotbar')]) panel?.classList.toggle('first-panel', introduced);
     },
   };
 }

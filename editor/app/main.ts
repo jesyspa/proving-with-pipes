@@ -258,7 +258,7 @@ function main() {
   const palette = setupPalette(ctx, $('palette'), $('hotbar'));
   const selection = setupSelection(ctx, $('selection-box'), playtest.count);
   const layerRange = setupLayerRange(ctx, $('layer-range'));
-  const hover = setupHoverActions(ctx, $('hover-actions'), selection);
+  const hover = setupHoverActions(ctx, $('hover-actions'), selection, () => firstUse.draw());
   const keyboard = setupKeyboard(ctx, { ...toolbar, theme, selectionKey: (k) => hover.key(k) || selection.key(k) });
   const saveWarning = $('save-warning');
   game.onSaveFailed(() => { saveWarning.hidden = false; });

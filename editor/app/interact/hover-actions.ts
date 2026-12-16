@@ -30,7 +30,7 @@ const CLICK = 6;
 export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
   actionsFor(sel: Selection): Action[];
   run(sel: Selection, action: Action['id']): void;
-}) {
+}, filled: () => void = () => {}) {
   const { svg, view } = ctx;
   let subject: { sel: Selection; el: Element; list: Action[] } | null = null;
   let leaving = 0, resting = 0, opening = 0;
@@ -66,6 +66,7 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
     if (!list.length) { hide(); return false; }
     subject = { sel, el, list };
     bar.innerHTML = list.filter((a) => !a.keyOnly).map((a) => `<button type="button" data-action="${a.id}" aria-keyshortcuts="${a.press}"${a.title ? ` title="${esc(a.title)}"` : ''}><span>${esc(a.label)}</span><kbd>${esc(a.key)}</kbd></button>`).join('');
+    filled();
     return true;
   }
   function show(sel: Selection, el: Element, pointer: { x: number; y: number }) {

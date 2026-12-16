@@ -6,6 +6,7 @@ import { portKey } from '../../graph.ts';
 import { pendingPlug } from './wire.ts';
 import type { Ctx } from '../view.ts';
 import { clampBound, keyTarget } from './layer-bounds.ts';
+import { firstPanelLevel } from './first-use.ts';
 
 export function setupLayerRange(ctx: Ctx, rail: HTMLElement) {
   const { game, view } = ctx;
@@ -40,6 +41,8 @@ export function setupLayerRange(ctx: Ctx, rail: HTMLElement) {
       thumb.setAttribute('aria-valuemax', String(max(bound)));
       thumb.setAttribute('aria-valuenow', String(range[bound]));
     }
+    rail.classList.toggle('first-panel', firstPanelLevel(game.outline, game.c, game.i, 'layers')
+      && !!rail.querySelector('.layer-prompt'));
     track.style.setProperty('--range-top', position(range.upper));
     track.style.setProperty('--range-bottom', position(range.lower));
     rail.querySelector('.layer-readout')!.textContent = range.lower === range.upper ? String(range.lower) : `${range.lower}–${range.upper}`;
