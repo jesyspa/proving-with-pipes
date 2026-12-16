@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { drawBubble } from './scenes/bubble.ts';
-import { PALETTES } from './canvas/theme.ts';
 import { renderBehavior } from './interact/behavior.ts';
 import { setupMap } from './interact/campaign-map.ts';
 import { setupDialog } from './interact/dialog.ts';
@@ -63,13 +61,4 @@ test('the campaign map marks code in topic, level and scene titles', (t) => {
   marked(board, 2);
   // The topic's heading, the topic it needs, its scene and its level.
   marked(side, 4);
-});
-
-test('a speech bubble sets code apart without its marks', () => {
-  const svg = drawBubble({ text: 'Here is `f n`.', ports: [] }, [], { x: 0, y: 0, w: 100, h: 100 }, PALETTES.light);
-  assert.ok(!svg.includes('`'), svg);
-  assert.equal(svg.split('<tspan').length - 1, 2, svg);
-  const control = drawBubble({ text: '{control:Go now}', ports: [] }, [], { x: 0, y: 0, w: 100, h: 100 }, PALETTES.light);
-  assert.match(control, /<rect class="control-outline"/);
-  assert.doesNotMatch(control, /\{control:/);
 });

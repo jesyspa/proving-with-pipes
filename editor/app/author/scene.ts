@@ -1,21 +1,19 @@
 // The scene screen: the selected beat in the player's 16:9 frame, the beats as
-// a filmstrip, and the beat's fields. Clicking something on the preview's board
-// toggles it in `focus`.
+// a filmstrip, and the beat's fields.
 import { parseChapter } from '../../../campaign/schema.mjs';
 import type { Beat, Chapter, Scene, SceneBoard } from '../../../campaign/schema.mjs';
 import { Shift } from '../../level.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import { plain, prose } from '../interact/dialog.ts';
-import { bubbleRoom } from '../scenes/bubble.ts';
 import { drawBoard, sceneLayout, stageBoard } from '../scenes/draw.ts';
 import type { BoardDrawing } from '../scenes/draw.ts';
 import { edit, field, input, toggle, words } from './fields.ts';
 import { el, scheme, marked } from './dom.ts';
-import { setKey, toggled } from './model.ts';
+import { setKey } from './model.ts';
 
 const sceneOrder = ['id', 'before', 'title', 'card', 'introduces', 'beats', 'short'];
-const beatOrder = ['id', 'text', 'board', 'subject', 'bubble'];
-const boardOrder = ['statement', 'term', 'focus', 'play', 'spelledOut', 'values', 'upper'];
+const beatOrder = ['id', 'text', 'board', 'subject'];
+const boardOrder = ['statement', 'term', 'play', 'spelledOut', 'values', 'upper'];
 
 // Random, so that a deleted beat's id does not come back under its comments.
 const newBeatId = () => `b${Math.random().toString(36).slice(2, 7)}`;
@@ -46,15 +44,15 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
   function drawings(): (BoardDrawing | Error | null)[] {
     let shift: Shift;
     try { shift = new Shift(parseChapter(chapter, chapter.id)); } catch (error) { return beats().map(() => error as Error); }
-    const anchor = shift.anchor(scene.before), room = bubbleRoom(beats().filter(b => !b.subject));
+    const anchor = shift.anchor(scene.before);
     let layout: ReturnType<typeof sceneLayout> | undefined;
     // A beat that fails to draw shows its own error below.
     try { layout = sceneLayout(shift, anchor, beats(), scene.card); } catch { /* as above */ }
-    return beats().map(({ subject, bubble }, i) => {
+    return beats().map(({ subject }, i) => {
       const placed = layout?.beats[i], board = placed?.board ?? stageBoard(beats(), i, scene.card);
       if (!board) return null;
       try {
-        const drawing = drawBoard(shift, anchor, board, PALETTES[scheme()], { subject, bubble, room });
+        const drawing = drawBoard(shift, anchor, board, PALETTES[scheme()], { subject });
         return placed ? { ...drawing, viewBox: placed.viewBox } : drawing;
       } catch (error) { return error as Error; }
     });
@@ -62,7 +60,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
 
   // Each drawing clips by id, so each copy on the page needs its own.
   const svg = (drawing: BoardDrawing, id: string) =>
-    `<svg class="scene-board" viewBox="${drawing.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup.replaceAll('scene-frame', id).replaceAll('scene-subject-halo', `${id}-halo`)}${drawing.bubble}</svg>`;
+    `<svg class="scene-board" viewBox="${drawing.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup.replaceAll('scene-frame', id).replaceAll('scene-subject-halo', `${id}-halo`)}${drawing.callout}</svg>`;
 
   function paint() {
     const drawn = drawings();
@@ -71,19 +69,6 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
     if (shown instanceof Error) stage.append(el('p', { className: 'bad' }, shown.message));
     else if (shown) {
       stage.innerHTML = svg(shown, 'preview-clip');
-      if (beat().board && !beat().subject) stage.onclick = (event) => {
-        for (let at = event.target as Element | null; at && at !== stage; at = at.parentElement) {
-          for (const kind of ['outlet', 'socket', 'node', 'wire']) {
-            const name = shown.names.get(`${kind}:${at.getAttribute(`data-${kind}`)}`);
-            if (name === undefined) continue;
-            const board = beat().board!;
-            setKey(board, 'focus', toggled(board.focus, name), boardOrder);
-            edit();
-            fill();
-            return;
-          }
-        }
-      };
     } else if (scene.card && current === 0) stage.append(el('h2', {}, marked(chapter.title)));
     const caption = el('div', { className: 'caption' });
     caption.innerHTML = prose(beat().text);
@@ -120,14 +105,10 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
     let isDetached = detached;
     let term = typeof board.term === 'string' ? board.term : board.term.detached;
     const setTerm = () => { board.term = isDetached ? { detached: term } : term; };
-    const focus = input('focus', (board.focus ?? []).join(', '), (v) => {
-      setKey(board, 'focus', words(v).length ? words(v) : undefined, boardOrder);
-    }, { mono: true, key: 'board.focus' });
     return [
       input('statement', board.statement, (v) => { board.statement = v; }, { long: true, mono: true, key: 'board.statement' }),
       input('term', term, (v) => { term = v; setTerm(); }, { long: true, mono: true, key: 'board.term' }),
       field('', toggle('detached', 'checkbox', detached, (v) => { isDetached = v; setTerm(); })),
-      focus,
       field('spelledOut', el('span', { className: 'checks' },
         toggle('spelled out', 'checkbox', !!board.spelledOut, () => setKey(board, 'spelledOut', board.spelledOut ? undefined : true, boardOrder), 'spelledOut')), 'board.spelledOut'),
       field('upper', el('span', { className: 'checks' },
@@ -138,7 +119,7 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
   }
 
   function fill() {
-    const b = beat(), { bubble, subject } = b;
+    const b = beat(), { subject } = b;
     const hasStage = !!stageBoard(beats(), current);
     form.replaceChildren(
       field('beat', el('span', {}, `${current + 1} of ${beats().length} `, el('button', {
@@ -158,14 +139,6 @@ export function sceneEditor(chapter: Chapter, scene: Scene, pickBeat: (beat: str
       ...(subject ? [
         input('subject name', subject.at, (v) => { subject.at = v; }, { mono: true, key: 'subject.at' }),
         input('callout', subject.callout ?? '', (v) => { setKey(subject, 'callout', v || undefined, ['at', 'callout']); }, { key: 'subject.callout' }),
-      ] : []),
-      ...(bubble || hasStage ? [field('bubble', toggle('has a bubble', 'checkbox', !!bubble, (v) => {
-        setKey(b, 'bubble', v ? { text: 'Output', ports: ['output'] } : undefined, beatOrder);
-        fill();
-      }), 'bubble')] : []),
-      ...(bubble ? [
-        input('bubble text', bubble.text, (v) => { bubble.text = v; }, { key: 'bubble.text' }),
-        input('bubble ports', bubble.ports.join(', '), (v) => { bubble.ports = words(v); }, { mono: true, key: 'bubble.ports' }),
       ] : []));
   }
 

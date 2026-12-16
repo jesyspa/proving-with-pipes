@@ -129,11 +129,8 @@ test('a broken scene fails at the field that broke it', () => {
   fails((s) => { delete s[1].title; }, /scenes\[1\] \(workshop\)\.title/);
   fails((s) => { s[0].beats[2].board.term = 'p'; }, /scenes\[0\] \(opening\)\.beats\[2\]\.board\.term: This input takes/);
   fails((s) => { s[0].beats[1].board.term = { detached: 'nope' }; }, /beats\[1\]\.board: Unknown name nope/);
-  fails((s) => { s[1].beats[0].board.focus = ['h', 'hz']; }, /beats\[0\]\.board\.focus\[1\]: the board has no hz/);
-  const bubble = (ports) => ({ text: 'Ports', ports });
-  fails((s) => { s[1].beats[0].bubble = bubble(['h', 'hz']); }, /beats\[0\]\.bubble\.ports\[1\]/);
-  fails((s) => { s[1].beats[0].bubble = bubble([]); }, /beats\[0\]\.bubble\.ports/);
-  fails((s) => { s[0].beats[0].bubble = bubble(['output']); }, /beats\[0\]\.bubble/);
+  fails((s) => { s[1].beats[0].board.focus = ['h']; }, /beats\[0\]\.board\.focus: unknown board field/);
+  fails((s) => { s[1].beats[0].bubble = { text: 'Ports', ports: ['h'] }; }, /beats\[0\]\.bubble: unknown beat field/);
   fails((s) => { s[0].beats[0].subject = { at: 'output' }; }, /beats\[0\]\.subject\.at/);
   for (const callout of ['', `{control:${'a'.repeat(49)}}`, 'two\nlines']) {
     fails((s) => { s[1].beats[0].subject = { at: 'output', callout }; }, /beats\[0\]\.subject\.callout/);
@@ -220,13 +217,13 @@ test('level text states what the game does instead of ordering moves', () => {
   assert.equal(said('Make blueprint.'), 1);
 });
 
-test('the command check reaches scene captions and bubbles in both versions', () => {
+test('the command check reaches scene captions in both versions', () => {
   const chapter = load('fixtures/scenes.json');
   const scene = chapter.scenes[0];
   scene.beats[0].text = 'Connect the ports.';
-  scene.short = [{ id: 'short', text: 'Draw a zone.', bubble: { text: 'Fill this port.', ports: ['output'] } }];
+  scene.short = [{ id: 'short', text: 'Draw a zone.' }];
   assert.deepEqual(orderProblems({ ...chapter, scenes: [scene] }).map(({ beat, field }) => [beat, field]), [
-    [0, 'text'], [scene.beats.length, 'text'], [scene.beats.length, 'bubble'],
+    [0, 'text'], [scene.beats.length, 'text'],
   ]);
 });
 

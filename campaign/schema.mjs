@@ -49,13 +49,11 @@ const animations = /** @type {const} */ (['deliver', 'run', 'seal']);
 /**
  * @typedef {{
  *   statement: string, term: string | { detached: string },
- *   focus?: string[], play?: (typeof animations)[number], spelledOut?: boolean, values?: Record<string, string>, upper?: boolean,
+ *   play?: (typeof animations)[number], spelledOut?: boolean, values?: Record<string, string>, upper?: boolean,
  * }} SceneBoard
  * A beat's id is unique in its scene and stays when beats move: comments name it.
- * A bubble points at ports of the board on the stage: inputs by name, and `output`.
- * @typedef {{ text: string, ports: string[] }} Bubble
  * @typedef {{ at: string, callout?: string }} Subject
- * @typedef {{ id: string, text: string, board?: SceneBoard, subject?: Subject, bubble?: Bubble }} Beat
+ * @typedef {{ id: string, text: string, board?: SceneBoard, subject?: Subject }} Beat
  * A full-screen sequence shown before the job `before`, or after the last job
  * when `before` is `end`. Scenes in any shift with the same `introduces` key
  * introduce one thing: the first of them the player plays shows `beats`, and
@@ -361,13 +359,12 @@ function parseLibraryEntry(value, at) {
 
 /** @param {unknown} value @param {string} at @returns {SceneBoard} */
 function parseSceneBoard(value, at) {
-  const { statement, term, focus, play, spelledOut, values, upper, ...rest } = object(value, at);
+  const { statement, term, play, spelledOut, values, upper, ...rest } = object(value, at);
   for (const k of Object.keys(rest)) invalid(`${at}.${k}`, 'unknown board field');
   const animation = animations.find((name) => name === play);
   if (play !== undefined && !animation) invalid(`${at}.play`, `expected ${animations.join(', ')}`);
   return {
     statement: text(statement, `${at}.statement`), term: parseStart(term, `${at}.term`),
-    ...(focus === undefined ? {} : { focus: list(focus, `${at}.focus`, text) }),
     ...(animation === undefined ? {} : { play: animation }),
     ...(spelledOut === undefined ? {} : { spelledOut: bool(spelledOut, `${at}.spelledOut`) }),
     ...(values === undefined ? {} : { values: parseExample(values, `${at}.values`) }),
@@ -375,23 +372,12 @@ function parseSceneBoard(value, at) {
   };
 }
 
-const bubbleLength = 48;
+const calloutLength = 48;
 const shortLine = (/** @type {string} */ source) => {
   const visible = plainText(source);
-  return !!visible.trim() && [...visible].length <= bubbleLength && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(source);
+  return !!visible.trim() && [...visible].length <= calloutLength && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(source);
 };
 
-/** @param {unknown} value @param {string} at @returns {Bubble} */
-function parseBubble(value, at) {
-  const { text: caption, ports, ...rest } = object(value, at);
-  for (const k of Object.keys(rest)) invalid(`${at}.${k}`, 'unknown bubble field');
-  const words = text(caption, `${at}.text`);
-  if (!shortLine(words)) invalid(`${at}.text`, `expected one line of 1 to ${bubbleLength} visible characters`);
-  const names = list(ports, `${at}.ports`, text);
-  if (!names.length) invalid(`${at}.ports`, 'expected at least one port');
-  if (new Set(names).size < names.length) invalid(`${at}.ports`, 'a port appears twice');
-  return { text: words, ports: names };
-}
 
 /** @param {unknown} value @param {string} path @returns {Subject} */
 function parseSubject(value, path) {
@@ -401,30 +387,22 @@ function parseSubject(value, path) {
   if (!name.trim() || name.trim() !== name) invalid(`${path}.at`, 'expected a board name');
   if (callout === undefined) return { at: name };
   const line = text(callout, `${path}.callout`);
-  if (!shortLine(line)) invalid(`${path}.callout`, `expected one line of 1 to ${bubbleLength} visible characters`);
+  if (!shortLine(line)) invalid(`${path}.callout`, `expected one line of 1 to ${calloutLength} visible characters`);
   return { at: name, callout: line };
 }
 
 /** @param {Beat[]} beats @param {string} at */
 function checkPointers(beats, at) {
-  /** @type {SceneBoard | undefined} */
-  let board;
+  let board = false;
   beats.forEach((beat, i) => {
-    const { subject, bubble } = beat;
-    board = beat.board ?? board;
-    if (!board && subject) invalid(`${at}[${i}].subject.at`, 'there is no board to point at');
-    if (!bubble) return;
-    if (!board) invalid(`${at}[${i}].bubble`, 'there is no board to point at');
-    const inputs = parseStatement(board.statement).parameters;
-    bubble.ports.forEach((name, n) => {
-      if (name !== 'output' && !inputs.includes(name)) invalid(`${at}[${i}].bubble.ports[${n}]`, `the board has no input ${name}`);
-    });
+    board ||= !!beat.board;
+    if (!board && beat.subject) invalid(`${at}[${i}].subject.at`, 'there is no board to point at');
   });
 }
 
 /** @param {unknown} value @param {string} at @returns {Beat} */
 function parseBeat(value, at) {
-  const { id, text: caption, board, subject, bubble, ...rest } = object(value, at);
+  const { id, text: caption, board, subject, ...rest } = object(value, at);
   for (const k of Object.keys(rest)) invalid(`${at}.${k}`, 'unknown beat field');
   const prose = text(caption, `${at}.text`);
   if (prose.includes('```')) invalid(`${at}.text`, 'a caption has no code blocks');
@@ -432,7 +410,6 @@ function parseBeat(value, at) {
     id: text(id, `${at}.id`), text: prose,
     ...(board === undefined ? {} : { board: parseSceneBoard(board, `${at}.board`) }),
     ...(subject === undefined ? {} : { subject: parseSubject(subject, `${at}.subject`) }),
-    ...(bubble === undefined ? {} : { bubble: parseBubble(bubble, `${at}.bubble`) }),
   };
 }
 

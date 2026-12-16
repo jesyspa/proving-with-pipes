@@ -89,9 +89,8 @@ export function orderProblems(chapter) {
     // A goal directs the player; a formula’s reading still states a proposition.
     if (job.kind === 'theorem') check({ job: job.id, field: 'goal reading' }, proofReading(chapter.id, job.id));
   }
-  for (const scene of chapter.scenes ?? []) allBeats(scene).forEach(({ text, bubble }, beat) => {
+  for (const scene of chapter.scenes ?? []) allBeats(scene).forEach(({ text }, beat) => {
     check({ scene: scene.id, beat, field: 'text' }, text);
-    check({ scene: scene.id, beat, field: 'bubble' }, bubble?.text);
   });
   return found;
 }
@@ -163,7 +162,6 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
     named({ scene: scene.id, field: 'title' }, scene.title);
     [...scene.beats, ...scene.short ?? []].forEach((beat, i) => {
       plain({ scene: scene.id, beat: i, field: 'text' }, beat.text, beat.id);
-      if (beat.bubble) plain({ scene: scene.id, beat: i, field: 'bubble' }, beat.bubble.text);
     });
   }
   return names ? [...found, ...orderProblems(chapter)] : found;

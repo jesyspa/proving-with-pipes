@@ -11,7 +11,6 @@ import { ChapterJobs } from '../campaign/jobs.mjs';
 import { boardPrerequisites } from '../campaign/prerequisites.mjs';
 import type { Level, SceneBoard, Starter } from '../campaign/schema.mjs';
 import type { Definition } from '../core/checker.ts';
-import { anyTerm } from '../core/terms.ts';
 import type { Term } from '../core/terms.ts';
 import { addBlock, addWire } from './edit.ts';
 import type { Template } from './edit.ts';
@@ -79,8 +78,8 @@ export class Shift extends ChapterJobs {
     return { terms, machine: own, result };
   }
 
-  // Every scene board elaborates without a type error, names what it spotlights
-  // or opens, and does not give away the job it precedes.
+  // Every scene board elaborates without a type error and does not give away the
+  // job it precedes.
   private validateScenes() {
     for (const [k, scene] of (this.chapter.scenes ?? []).entries()) {
       const i = this.anchor(scene.before);
@@ -93,10 +92,6 @@ export class Shift extends ChapterJobs {
         catch (cause) { throw new Error(`${at}: ${cause instanceof Error ? cause.message : cause}`, { cause }); }
         const error = shown.result.machines.at(-1)!.analysis.errors.find((e) => !e.gap);
         if (error) throw new Error(`${at}.${field}: ${error.message}`);
-        const names = boardNames(shown.terms);
-        for (const [n, name] of (board.focus ?? []).entries()) {
-          if (!names.has(name)) throw new Error(`${at}.focus[${n}]: the board has no ${name}`);
-        }
         const { machine } = shown, root = rootOf(machine)!;
         if (board.play === 'seal' && !machine.nodes.some((node) => node.kind === 'lambda' && node.zone === root.id))
           throw new Error(`${at}.play: no λ zone on the floor to seal`);
@@ -286,19 +281,5 @@ export function startMachine(shift: Shift, i: number, layers: Record<NodeId, num
     if (input) addWire(m, { node: root.id, port: { kind: 'port', port: input.id } }, { node: id, port: { kind: 'type', port: port.id } });
   }
   return m;
-}
-
-// What a scene's focus may name: the output, the inputs, the binders
-// and constants of the term, and `zone:x` for the zone that binds `x`.
-function boardNames({ docks, body }: LevelTerms) {
-  const names = new Set(['output', ...docks.map((d) => d.name)]);
-  anyTerm(body, (t: Term) => {
-    if (t.tag === 'const') names.add(t.name);
-    if ((t.tag === 'lam' && !t.shared) || t.tag === 'pi') names.add(t.v.hint);
-    if (t.tag === 'lam' && !t.shared) names.add(`zone:${t.v.hint}`);
-    if (t.tag === 'match') for (const arm of t.arms) for (const v of arm.fields) names.add(v.hint);
-    return false;
-  });
-  return names;
 }
 

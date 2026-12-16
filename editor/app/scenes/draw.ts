@@ -1,8 +1,7 @@
 // A scene board as static SVG, drawn by the game's renderer. No DOM here.
 import { zoneLabels } from '../../../campaign/container-implementations.mjs';
-import type { Beat, Bubble, SceneBoard, Subject } from '../../../campaign/schema.mjs';
-import { portKey, rootOf } from '../../graph.ts';
-import type { Machine } from '../../graph.ts';
+import type { Beat, SceneBoard, Subject } from '../../../campaign/schema.mjs';
+import { rootOf } from '../../graph.ts';
 import type { Shift } from '../../level.ts';
 import { blankPresentation } from '../board.ts';
 import type { Rect } from '../board.ts';
@@ -11,24 +10,21 @@ import type { SceneLanding } from '../canvas/framing.ts';
 import { context, settle } from '../canvas/geometry.ts';
 import { readParts } from '../canvas/parts.ts';
 import { renderScene, valueRoom } from '../canvas/render.ts';
-import { buildScene, stepsOf } from '../canvas/scene.ts';
-import type { Part } from '../canvas/scene.ts';
+import { buildScene } from '../canvas/scene.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import type { Palette } from '../canvas/theme.ts';
 import { assignLayers } from '../layers.ts';
 import { exampleInputs, wireValues } from '../../values.ts';
 import { overlay, valueRuns } from './animate.ts';
-import { BUBBLE_LANE, bubbleRoom, drawBubble } from './bubble.ts';
 import { drawCallout, placeCallout, resolveSubject } from './subject.ts';
 
 // A small board keeps the scale of one this size instead of filling the screen.
 const LEAST = { w: 480, h: 270 };
 const MARGIN = 12;
 
-// `names` says what `focus` calls a drawn element, keyed `kind:id` as its data attribute.
 // `animation` goes over `markup` to play the beat; without the editor's styles
 // the board stands still as `markup` draws it.
-export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; bubble: string; calloutBox?: Rect; names: Map<string, string> }
+export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; callout: string; calloutBox?: Rect }
 
 // The board on the stage at beat i: its own, or else the last one before it,
 // standing still. None before the scene's first board.
@@ -36,19 +32,18 @@ export function stageBoard(beats: readonly { board?: SceneBoard }[], i: number, 
   if (beats[i].board) return beats[i].board;
   const board = beats.slice(0, i).findLast((b) => b.board)?.board;
   if (board) {
-    const { play: _, focus: __, ...still } = board;
+    const { play: _, ...still } = board;
     return still;
   }
   // A title card stands over the board the scene opens on, whole and still.
   const first = card && i === 0 ? beats.find((b) => b.board)?.board : undefined;
   if (!first) return;
-  const { play: _, focus: __, ...whole } = first;
+  const { play: _, ...whole } = first;
   return whole;
 }
 
 // The shared frame is in coordinates relative to the floor's upper-left corner.
 export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], card = false, landing?: SceneLanding) {
-  const room = bubbleRoom(beats.filter(b => !b.subject));
   const measured = new Map<string, { floor: Rect; frame: Rect }>();
   const boards = beats.map(({ id, subject }, b) => {
     const board = stageBoard(beats, b, card);
@@ -69,10 +64,10 @@ export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], car
   });
   const relative = (frame: Rect, floor: Rect) => ({ ...frame, x: frame.x - floor.x, y: frame.y - floor.y });
   const extents = boards.flatMap(b => b ? [
-    relative(viewFrame(b.frame, room, { w: 0, h: 0 }), b.floor),
+    relative(b.frame, b.floor),
     ...(b.calloutBox ? [relative(padded(b.calloutBox), b.floor)] : []),
   ] : []);
-  const stage = extents.length ? viewFrame(enclose(extents), 0, LEAST) : undefined;
+  const stage = extents.length ? viewFrame(enclose(extents), LEAST) : undefined;
   const last = boards.at(-1);
   const match = landing && last && sameFloor(last.floor, landing.floor) ? landing : undefined;
   // Fit the incoming job before the cut: it can show more than the scene did.
@@ -88,8 +83,8 @@ function enclose(rects: Rect[]): Rect {
   return { x, y, w: Math.max(...rects.map(r => r.x + r.w)) - x, h: Math.max(...rects.map(r => r.y + r.h)) - y };
 }
 
-function viewFrame({ x, y, w, h }: Rect, room: number, least: { w: number; h: number }): Rect {
-  const width = Math.max(least.w, w + 2 * room), height = Math.max(least.h, h + (room ? 2 * BUBBLE_LANE : 0));
+function viewFrame({ x, y, w, h }: Rect, least: { w: number; h: number }): Rect {
+  const width = Math.max(least.w, w), height = Math.max(least.h, h);
   return { x: x + (w - width) / 2, y: y + (h - height) / 2, w: width, h: height };
 }
 
@@ -119,7 +114,7 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   return { machine, result, report, scene, root, floor, frame };
 }
 
-export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { subject, bubble, room = 0, small }: { subject?: Subject; bubble?: Bubble; room?: number; small?: { w: number; h: number } } = {}): BoardDrawing {
+export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { subject, small }: { subject?: Subject; small?: { w: number; h: number } } = {}): BoardDrawing {
   const { machine, result, report, scene, root, floor, frame } = boardGeometry(shift, i, board, { small });
   const { x, y, w, h } = frame;
   // A wire that would run out of the frame is left out whole.
@@ -141,7 +136,6 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   const blockName = (name: string) => shift.blockName(i, name);
   const picked = subject && resolveSubject(subject, machine, visible, frame, blockName);
   if (picked) markup = classed(markup, 'scene-halo', picked.picked, kind => kind === 'wire' ? '' : ' filter="url(#scene-subject-halo)"');
-  else if (board.focus) markup = classed(markup, 'scene-halo', spotlight(machine, board.focus, blockName));
   const idle = new Set<string>();
   const values = board.values && wireValues(machine, report, result.core, exampleInputs(shift, i, board.statement, board.values), [], idle);
   const played = board.play ? overlay(board.play, scene, P, idle) : undefined;
@@ -152,7 +146,7 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   // A run brings the values with it; a still board has them all along.
   if (!played) markup += tags;
   markup = `${picked ? subjectHalo(P) : ''}<clipPath id="scene-frame"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#scene-frame)">${markup}</g>`;
-  let said = '', calloutBox: Rect | undefined;
+  let callout = '', calloutBox: Rect | undefined;
   if (subject?.callout && picked) {
     const { taken, runs } = valueRoom(visible, undefined, true), hit = picked.target.box!;
     // A blueprint's sheet is a background for the things drawn inside it.
@@ -162,19 +156,10 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
     const placed = placeCallout(subject.callout, picked.target, obstacles, frame);
     if (!placed) throw new Error(`subject.callout ${subject.at}: no clear placement`);
     calloutBox = placed.box;
-    said = drawCallout(subject.at, placed, P);
-  } else if (!subject && bubble) {
-    // The root is a frame, not a solid block: its upper layers hold the tags.
-    const obstacles = board.upper ? nodes.flatMap(part => [
-      ...(part === root ? [] : [{ box: part.sheet ?? part }, ...stepsOf(part)]),
-      ...part.plugs.flatMap(plug => plug.pill ? [{ box: plug.pill }] : []),
-    ]) : undefined;
-    said = drawBubble(bubble, portTags(machine, root, bubble.ports), frame, P, obstacles);
+    callout = drawCallout(subject.at, placed, P);
   }
-  const reserved = Math.max(room, subject ? 0 : bubbleRoom([{ bubble }]));
   const paddedFrame = calloutBox ? enclose([frame, padded(calloutBox)]) : frame;
-  return { floor, bubble: said, calloutBox, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(paddedFrame, reserved, small ? { w: 0, h: 0 } : LEAST)), markup,
-    names: elementNames(machine, shift.chapter.levels.slice(0, i).map((job) => job.id), blockName) };
+  return { floor, callout, calloutBox, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(paddedFrame, small ? { w: 0, h: 0 } : LEAST)), markup };
 }
 
 function clipped(a: Rect, b: Rect): Rect[] {
@@ -189,74 +174,6 @@ const contains = (a: Rect, b: Rect) => b.x >= a.x && b.y >= a.y && b.x + b.w <= 
 const subjectHalo = (P: Palette) => `<style>.scene-halo > .wire-halo{stroke:${P.accent};opacity:.35}</style><filter id="scene-subject-halo" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">` +
   `<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feFlood flood-color="${P.accent}"/><feComposite in2="blur" operator="in"/>` +
   '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-
-// Where the board writes the named inputs and `output`.
-function portTags(machine: Machine, view: Part, names: readonly string[]) {
-  const root = rootOf(machine)!;
-  return names.map((name) => {
-    const port = 'ports' in root ? root.ports.find((p) => p.name === name) : undefined;
-    const plug = name === 'output' ? view.plugs.find((q) => q.tag?.result)
-      : port && view.plugs.find((q) => q.outlet && portKey(q.outlet) === portKey({ kind: 'port', port: port.id }));
-    if (!plug?.pill) throw new Error(`the board shows no port ${name} to point at`);
-    return { name, tag: plug.pill, below: name === 'output' };
-  });
-}
-
-function elementNames(machine: Machine, jobs: string[], blockName: (name: string) => string) {
-  const root = rootOf(machine)!;
-  const names = new Map([[`socket:${root.id}|${portKey({ kind: 'result' })}`, 'output']]);
-  for (const n of machine.nodes) {
-    // A block of an earlier job is called by the job's id.
-    if (n.kind === 'const') names.set(`node:${n.id}`, jobs.find((job) => blockName(job) === n.name) ?? n.name);
-    if (!('ports' in n)) continue;
-    for (const port of n.ports) {
-      const key = portKey({ kind: 'port', port: port.id });
-      names.set(`outlet:${n.id}|${key}`, port.name);
-      for (const w of machine.wires) if (w.from.node === n.id && portKey(w.from.port) === key) names.set(`wire:${w.id}`, port.name);
-    }
-  }
-  return names;
-}
-
-// What takes the halo, keyed as the renderer's data attributes: `output`, or an
-// input or binder with its wires and what they reach, or a constant's blocks.
-function spotlight(machine: Machine, names: readonly string[], blockName: (name: string) => string) {
-  const root = rootOf(machine)!;
-  const lit = new Set<string>();
-  const whole = new Set<string>();
-  for (const name of names) {
-    if (name === 'output') {
-      const key = portKey({ kind: 'result' });
-      lit.add(`socket:${root.id}|${key}`);
-      for (const w of machine.wires) if (w.to.node === root.id && portKey(w.to.port) === key) lit.add(`wire:${w.id}`);
-      continue;
-    }
-    // `zone:x` lights the whole zone whose input is `x`, and nothing it feeds.
-    const zone = name.startsWith('zone:') ? name.slice('zone:'.length) : undefined;
-    for (const n of machine.nodes) {
-      if (zone !== undefined) {
-        if (n.kind === 'lambda' && n.ports.some(p => p.name === zone)) whole.add(n.id);
-        continue;
-      }
-      if (n.kind === 'const' && (n.name === name || n.name === blockName(name))) whole.add(n.id);
-      if (!('ports' in n)) continue;
-      for (const port of n.ports) {
-        if (port.name !== name) continue;
-        const key = portKey({ kind: 'port', port: port.id });
-        lit.add(`outlet:${n.id}|${key}`);
-        for (const w of machine.wires) {
-          if (w.from.node !== n.id || portKey(w.from.port) !== key) continue;
-          lit.add(`wire:${w.id}`);
-          lit.add(`socket:${w.to.node}|${portKey(w.to.port)}`);
-          if (w.to.node !== root.id) whole.add(w.to.node);
-        }
-      }
-    }
-  }
-  // A whole Match takes no halo: the port that feeds it marks it.
-  const matches = new Set(machine.nodes.flatMap((n) => n.kind === 'match' ? [n.id] : []));
-  return (kind: string, id: string) => kind === 'node' ? whole.has(id) && !matches.has(id) : lit.has(`${kind}:${id}`);
-}
 
 // Adds a class to the picked elements the renderer drew, so nothing moves.
 const classed = (markup: string, name: string, picked: (kind: string, id: string) => boolean, attribute = (_kind: string) => '') => markup.replace(

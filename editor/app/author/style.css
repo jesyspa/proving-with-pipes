@@ -52,7 +52,7 @@ main[hidden] { display: none; }
 select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
 .scene-bar { margin-bottom: 8px; }
 .scene-frame { aspect-ratio: 16 / 9; width: 100%; max-width: 760px; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--bg); border: 1px solid var(--line); }
-.scene-frame .stage { position: relative; overflow: hidden; min-height: 0; display: grid; place-items: center; text-align: center; padding: 8px; cursor: crosshair; }
+.scene-frame .stage { position: relative; overflow: hidden; min-height: 0; display: grid; place-items: center; text-align: center; padding: 8px; }
 .scene-frame .caption { background: var(--panel); text-align: center; padding: 6px 16px; }
 .scene-frame .caption p { margin: 0; }
 .scene-frame.boardless { grid-template-rows: minmax(0, 1fr); }
@@ -68,10 +68,8 @@ select { font: inherit; color: inherit; background: var(--panel); border: 1px so
 .scene-board .context { opacity: .82; }
 .scene-board .layer-below { opacity: .32; }
 .scene-board .flow { display: none; }
-/* Paint the pipe halo behind the pipe; nested spotlights share one glow. */
+/* Paint the pipe halo behind the pipe. */
 .scene-board .wire.scene-halo > .wire-halo { stroke: var(--accent, #1f6feb); opacity: .35; }
-.scene-board .scene-halo:not(.wire, [filter]) { filter: drop-shadow(0 0 4px var(--accent, #1f6feb)); }
-.scene-board .scene-halo .scene-halo { filter: none; }
 #form.board { display: flex; flex-direction: column; padding: 6px; }
 #form.board iframe { flex: 1; border: 1px solid var(--line); }
 #form.board > p { margin: 0 0 6px; }

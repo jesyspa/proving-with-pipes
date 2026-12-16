@@ -40,15 +40,15 @@ function jobSvg(shift: Shift, i: number, colors: Scheme) {
   return svgOf(game.scene, game.result.core, colors);
 }
 
-function beatSvg(shift: Shift, i: number, board: SceneBoard, { subject, bubble }: Beat, colors: Scheme, viewBox?: string) {
+function beatSvg(shift: Shift, i: number, board: SceneBoard, { subject }: Beat, colors: Scheme, viewBox?: string) {
   const palette = PALETTES[colors];
-  const { focus: _, values: __, play: ___, ...still } = board;
-  const drawing = drawBoard(shift, i, subject ? board : still, palette, { subject, bubble });
-  return standaloneSvg(viewBox ?? drawing.viewBox, palette, () => drawing.markup + drawing.bubble);
+  const { values: _, play: __, ...still } = board;
+  const drawing = drawBoard(shift, i, subject ? board : still, palette, { subject });
+  return standaloneSvg(viewBox ?? drawing.viewBox, palette, () => drawing.markup + drawing.callout);
 }
 
-// The anchored board, or null when the anchor names none. A bubble can point
-// at an inherited board; a scene anchored without a beat shows its first board.
+// The anchored board, or null when the anchor names none. A subject can name
+// part of an inherited board; a scene anchored without a beat shows its first board.
 export function anchorSvg({ file, job, scene, beat }: Anchor, chapter: unknown, colors: Scheme = 'light'): string | null {
   const shift = new Shift(parseChapter(chapter, file));
   if (job !== undefined) {
@@ -61,7 +61,7 @@ export function anchorSvg({ file, job, scene, beat }: Anchor, chapter: unknown, 
     const i = beats.findIndex((b) => beat === undefined ? !!b.board : b.id === beat);
     if (i === -1) continue;
     const frame = beats[i];
-    const board = frame.subject || frame.bubble ? stageBoard(beats, i) : frame.board;
+    const board = frame.subject ? stageBoard(beats, i) : frame.board;
     if (!board) return null;
     const index = shift.anchor(found.before);
     const layout = sceneLayout(shift, index, beats, found.card);

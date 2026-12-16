@@ -22,7 +22,7 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
 
   function show() {
     const { shift, scene, beat, last, tall, layout } = playing!;
-    const { text, subject, bubble } = scene.beats[beat];
+    const { text, subject } = scene.beats[beat];
     const placed = layout.beats[beat];
     // With nothing for the stage, the text takes it.
     dialog.classList.toggle('boardless', !placed && !(scene.card && beat === 0));
@@ -33,11 +33,11 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     stage.innerHTML = scene.card ? `<div class="scene-card"${beat === 0 ? '' : ' aria-hidden="true"'}><p>Topic</p><h2>${inline(shift.chapter.title)}</h2></div>` : '';
     floor = undefined;
     if (placed) {
-      const drawing = drawBoard(shift, shift.anchor(scene.before), placed.board, palette(), { subject, bubble });
+      const drawing = drawBoard(shift, shift.anchor(scene.before), placed.board, palette(), { subject });
       floor = drawing.floor;
-      const note = plain((subject ? subject.callout : bubble?.text) ?? '');
+      const note = plain(subject?.callout ?? '');
       const accessible = note ? `role="img" aria-label="${esc(note)}"` : 'aria-hidden="true"';
-      stage.insertAdjacentHTML('beforeend', `<svg class="scene-board" ${accessible} viewBox="${placed.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup}${drawing.animation}${drawing.bubble}</svg>`);
+      stage.insertAdjacentHTML('beforeend', `<svg class="scene-board" ${accessible} viewBox="${placed.viewBox}" xmlns="http://www.w3.org/2000/svg">${drawing.markup}${drawing.animation}${drawing.callout}</svg>`);
     }
     // Every caption of the scene takes the same place, the current one shown,
     // so the caption area is the height of the longest and the board keeps its scale.
