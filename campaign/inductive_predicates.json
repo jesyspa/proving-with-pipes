@@ -1,7 +1,7 @@
 {
   "id": "InductivePredicates",
   "title": "Inductive predicates",
-  "intro": "`Even n` is the proposition that the number `n` is even. A proof of `Even n` shows how `n` can be reached from zero by adding two at a time.",
+  "intro": "`Even n` is the proposition that `n` can be grouped into pairs. `0 is even` starts a proof with no pairs. `n + 2 is even` extends a proof by one pair.",
   "needs": ["PredicateLogic", "InductionOnNumbers"],
   "track": "proofs",
   "types": [
@@ -16,7 +16,7 @@
     {
       "id": "even_four",
       "title": "Four is even",
-      "intro": "The starting proof is `Even (0 + 2)`: one pair. The result port needs a proof of `Even 4`: two pairs.",
+      "intro": "The board already has a proof that two makes one pair. The result port `Even 4` needs a proof that four makes two pairs.",
       "kind": "theorem",
       "statement": ": Even 4",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -29,7 +29,7 @@
       "id": "even_double",
       "title": "Even doubles",
       "kind": "theorem",
-      "intro": "The `0` case already proves that twice zero is even. The open `+1` case asks for a proof that twice the number after `k` is even.",
+      "intro": "The proof that twice `n` is even has two cases. The `0` case is complete; the `+1` case still needs a proof that twice the sum `k + 1` is even.",
       "statement": "(n : Nat) : Even (2 * n)",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
@@ -40,7 +40,7 @@
       "id": "even_add",
       "title": "Even sum",
       "kind": "theorem",
-      "intro": "The two input proofs say that `m` and `n` are each even. The result port needs one proof about their sum, `m + n`.",
+      "intro": "This time the board starts with two proofs, `Even m` and `Even n`, rather than just a number. The result port asks for a proof about their sum, `Even (m + n)`.",
       "statement": "(m n : Nat) (hm : Even m) (hn : Even n) : Even (m + n)",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 3"],
@@ -51,29 +51,29 @@
       "id": "even_half",
       "title": "Half",
       "kind": "theorem",
-      "intro": "In the `n + 2 is even` case, `k` counts the pairs in `m`, as the proof of `2 * k = m` shows. The open `witness` block needs the count for `m + 2` and a proof that doubling that count gives `m + 2`.",
+      "intro": "The task is to prove that `n` is twice some number. In the case for `m + 2`, the `k` port gives the pair count for `m`, and `witness` still needs the pair count for `m + 2`.",
       "statement": "(n : Nat) (h : Even n) : ∃ k, 2 * k = n",
       "allows": { "constants": ["Nat.succ", "Nat.add", "Exists.intro", "Eq.refl", "congrArg"], "match": true, "self": true, "blueprint": true, "build": true, "lambda": true, "numerals": true },
       "noInfer": ["Exists.intro 2"],
-      "start": "match h with\n  | Even.zero => Exists.intro 0 (Eq.refl _)\n  | Even.step m h' => match even_half m h' with\n    | Exists.intro k hk => Exists.intro _ (congrArg (fun x => x + 2) _)",
+      "start": "match h with\n  | Even.zero => Exists.intro 0 (Eq.refl _)\n  | Even.step m h' => match even_half m h' with\n    | Exists.intro k hk => Exists.intro _ (congrArg (fun x => x + 2) hk)",
       "solution": "match h with\n  | Even.zero => Exists.intro 0 (Eq.refl _)\n  | Even.step m h' =>\n    match even_half m h' with\n    | Exists.intro k hk => Exists.intro (Nat.succ k) (congrArg (fun x => x + 2) hk)"
     },
     {
       "id": "even_or_next",
       "title": "Even or next",
       "kind": "theorem",
-      "intro": "The `0` case already proves that one of zero and one is even. The open `+1` case needs a proof about the next two numbers after `k`: at least one of them is even.",
+      "intro": "The task is to prove that at least one of `n` and `n + 1` is even. In the `+1` case, `Self` gives a proof about `k` and `k + 1`, but the result needs a proof about `k + 1` and the number after it.",
       "statement": "(n : Nat) : Even n ∨ Even (n + 1)",
       "allows": { "constants": ["Even.zero", "Even.step", "Or.inl", "Or.inr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
-      "start": "match n with\n  | Nat.zero => Or.inl Even.zero\n  | Nat.succ k => _",
+      "start": "match n with\n  | Nat.zero => Or.inl Even.zero\n  | Nat.succ k => match even_or_next k with\n    | Or.inl a => _\n    | Or.inr b => _",
       "solution": "match n with\n  | Nat.zero => Or.inl Even.zero\n  | Nat.succ k =>\n    match even_or_next k with\n    | Or.inl a => Or.inr (Even.step _ a)\n    | Or.inr b => Or.inl b"
     },
     {
       "id": "even_iff_double",
       "title": "Even means double",
       "kind": "theorem",
-      "intro": "One blueprint for `both ways` is complete: it proves that an even number is twice some number. The other blueprint starts with a proof that `n` is twice some number and needs a proof of `Even n`.",
+      "intro": "This board needs a proof that `n` is even exactly when it is twice some number. The empty blueprint for `both ways` needs the direction that starts with `n` being twice some number and ends with `Even n`.",
       "statement": "(n : Nat) : Even n ↔ ∃ k, 2 * k = n",
       "allows": { "constants": ["Iff.intro", "even_double", "even_half"], "match": true, "self": false, "blueprint": true, "build": false, "lambda": true },
       "highlights": ["even_double"],
@@ -89,27 +89,28 @@
       "beats": [
         {
           "id": "b0",
-          "text": "The result port `Even 2` needs a proof that two can be grouped into pairs. The number `2` has type `Nat`, so it does not fit that port.",
+          "text": "The result port `Even 2` needs a proof that two can be grouped into pairs. The number `2` itself has type `Nat`, not `Even 2`.",
           "board": { "statement": ": Even 2", "term": { "detached": "2" } }
         },
         {
           "id": "b1",
-          "text": "The proof starts with `0 is even`: its output proves `Even 0`, since zero needs no pairs.",
-          "board": { "statement": ": Even 2", "term": "Even.step _ Even.zero" },
+          "text": "A proof starts with `0 is even`, which gives a proof of `Even 0` because zero needs no pairs.",
+          "board": { "statement": ": Even 2", "term": { "detached": "Even.step _ Even.zero" } },
           "subject": { "at": "Even.zero" }
         },
         {
           "id": "b2",
-          "text": "The `n + 2 is even` block extends the proof by one pair: `Even 0` goes in, and `Even (0 + 2)` comes out.",
+          "text": "To get from zero to one pair, `n + 2 is even` takes the proof of `Even 0` and gives a proof of `Even (0 + 2)`.",
           "subject": { "at": "Even.step" }
         },
         {
           "id": "infer_number",
-          "text": "The `Nat` port on `n + 2 is even` needs no pipe here: the input proof already says the number is zero."
+          "text": "The proof input of `n + 2 is even` already tells the board which number it is about. That is why the `Nat` port needs no pipe here."
         },
         {
           "id": "fits_two",
           "text": "The proof of `Even (0 + 2)` fits the result port labeled `Even 2`, because `0 + 2` is `2`.",
+          "board": { "statement": ": Even 2", "term": "Even.step _ Even.zero" },
           "subject": { "at": "output" }
         }
       ]
@@ -121,29 +122,28 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The result needs a proof about `2 + n`, but the input label `Even n` does not say how the proof was made.",
-          "board": {
-            "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
-            "term": "match h with | Even.zero => _ | Even.step k h' => _"
-          },
-          "subject": { "at": "h" }
+          "text": "The board can get a proof through a port labeled `Even n`. That label says `n` is even, but it does not say which block made the proof."
         },
         {
           "id": "match_proof",
-          "text": "A `Match` on the proof has one case for each block that makes a proof of `Even n`."
+          "text": "A `Match` on `Even n` gives one case for each block that could have made the proof.",
+          "board": {
+            "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
+            "term": "match h with | Even.zero => _ | Even.step k h' => _"
+          }
         },
         {
           "id": "b2",
-          "text": "In the `0 is even` case, `n` is zero, so the result port in that case asks for `Even (2 + 0)`."
+          "text": "The `0 is even` case already knows that `n` is zero, so its result port needs `Even (2 + 0)`."
         },
         {
           "id": "step_case",
-          "text": "In the `n + 2 is even` case, the `h'` port gives the proof of `Even k` from before the last pair was added.",
+          "text": "In the `n + 2 is even` case, the `h'` port gives back the proof of `Even k` that went into `n + 2 is even`.",
           "subject": { "at": "h'" }
         },
         {
           "id": "step_result",
-          "text": "After that last pair, `n` is `k + 2`, so this case's result port asks for `Even (2 + (k + 2))`."
+          "text": "With the last pair, `n` is `k + 2`, so the result port in this case needs `Even (2 + (k + 2))`."
         }
       ]
     },
@@ -154,13 +154,13 @@
       "beats": [
         {
           "id": "six",
-          "text": "How many pairs make `6`? The proof of `Even 6` starts at `0 is even`, where there are no pairs yet.",
+          "text": "A proof of `Even 6` can also tell us how many pairs make six. At `0 is even`, the count is zero.",
           "board": { "statement": ": Even 6", "term": "Even.step _ (Even.step _ (Even.step _ Even.zero))" },
           "subject": { "at": "Even.zero" }
         },
         {
           "id": "steps",
-          "text": "Each `n + 2 is even` block adds one pair. The three blocks after `0 is even` show that `6` is three pairs."
+          "text": "Each `n + 2 is even` block adds one pair to that count. There are three of those blocks, so the count for six is three."
         }
       ]
     }
