@@ -27,7 +27,7 @@
       "id": "wrap",
       "title": "Color on the right",
       "kind": "def",
-      "intro": "The input gives a color, but the output needs a `Shape ⊕ Color` value with that color on the right.",
+      "intro": "The ports have different types: the input gives a `Color`, and the output needs that same color on the right of a `Shape ⊕ Color` value.",
       "statement": "(c : Color) : Shape ⊕ Color",
       "allows": { "constants": ["Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Sum.inr"],
@@ -39,7 +39,7 @@
       "title": "Shape or color",
       "kind": "def",
       "statement": "(x : Shape ⊕ Color) (d : Color) (t : Shape) : Image",
-      "intro": "The shape case already gives an image. The color case needs an image too: it has a color from the sum and a shape from the separate input.",
+      "intro": "The left case already paints the shape from the sum. The right case still needs to give an `Image` of the separate input shape in the color from the sum.",
       "allows": { "constants": ["Image.paint"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "hideBlocks": true,
       "start": "match x with\n  | Sum.inl s => Image.paint d s\n  | Sum.inr c => Image.paint _ t",
@@ -53,7 +53,7 @@
       "id": "mirror",
       "title": "Swapped sides",
       "kind": "def",
-      "intro": "The `Match` separates the shape from the color as before. This time the output takes those same values on opposite sides: `Color ⊕ Shape`.",
+      "intro": "The `Match` already gives the shape in the left case and the color in the right case. The output needs those same values on opposite sides, as `Color ⊕ Shape`.",
       "statement": "(x : Shape ⊕ Color) : Color ⊕ Shape",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Sum.inl"],
@@ -65,7 +65,7 @@
       "id": "turn_if",
       "title": "A turn if true",
       "kind": "def",
-      "intro": "The input gives the same arrow for `true` and `false`. Only `true` calls for a turn.",
+      "intro": "The board has a `Shape` input and a separate `Bool` input. The output needs a quarter turn of that shape for `true` and the original shape for `false`.",
       "statement": "(b : Bool) (s : Shape) : Shape",
       "allows": { "constants": ["Shape.turn"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match b with\n  | Bool.false => s\n  | Bool.true => Shape.turn s",
@@ -93,7 +93,7 @@
       "highlights": ["Color.red"],
       "title": "Red and blue",
       "kind": "def",
-      "intro": "This `Match` has one case for each `Color` value. The red case already gives blue, and the yellow case gives yellow. Only the blue case is unfinished.",
+      "intro": "This `Match` has one case for each `Color` value. Red already gives blue and yellow stays yellow; blue still needs to give red.",
       "statement": "(c : Color) : Color",
       "allows": { "constants": ["Color.red", "Color.blue", "Color.yellow"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match c with\n  | Color.red => Color.blue\n  | Color.blue => _\n  | Color.yellow => Color.yellow",
@@ -105,7 +105,7 @@
       "title": "No shape",
       "kind": "def",
       "statement": "(b : Bool) (s : Shape) : Unit ⊕ Shape",
-      "intro": "The `true` case already sends the shape on the right of `Unit ⊕ Shape`. The unfinished `false` case needs to send no shape, on the left.",
+      "intro": "The `true` case already gives the shape on the right of `Unit ⊕ Shape`. For `false`, the output needs a value on the left to mean “no shape.”",
       "allows": { "constants": ["Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Unit.unit"],
       "start": "match b with\n  | Bool.false => Sum.inl _\n  | Bool.true => Sum.inr s",
@@ -121,7 +121,7 @@
       "title": "Regroup",
       "kind": "def",
       "statement": "(x : Shape ⊕ (Color ⊕ Nat)) : (Shape ⊕ Color) ⊕ Nat",
-      "intro": "At the input, the color is grouped with the number. At the output, it is grouped with the shape instead. The shape case is complete; the other case still holds a `Color ⊕ Nat` value.",
+      "intro": "The left case already gives the shape in the output grouping. The right case gets a `Color ⊕ Nat`; the output needs to keep the color or number it holds, but group the color with `Shape` instead.",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Sum.inl s => Sum.inl (Sum.inl s)\n  | Sum.inr y => _",
       "solution": "match x with\n  | Sum.inl s => Sum.inl (Sum.inl s)\n  | Sum.inr y =>\n    match y with\n    | Sum.inl c => Sum.inl (Sum.inr c)\n    | Sum.inr n => Sum.inr n",
@@ -137,7 +137,7 @@
       "title": "Same side?",
       "kind": "def",
       "statement": "(x y : Shape ⊕ Color) : Bool",
-      "intro": "The two inputs need only agree on their side, not on the values they hold. For example, red and yellow are both on the right of `Shape ⊕ Color`.",
+      "intro": "The board takes two `Shape ⊕ Color` values. It needs to give `true` when the sides agree and `false` when they differ; red and yellow, for example, are both on the right.",
       "allows": { "constants": ["Bool.true", "Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Sum.inl s => _\n  | Sum.inr c => _",
       "solution": "match x with\n  | Sum.inl s =>\n    match y with\n    | Sum.inl t => Bool.true\n    | Sum.inr d => Bool.false\n  | Sum.inr c =>\n    match y with\n    | Sum.inl t => Bool.false\n    | Sum.inr d => Bool.true",
@@ -158,7 +158,7 @@
       "beats": [
         {
           "id": "b0",
-          "text": "A `Color` port can carry yellow, but it can’t carry an arrow. What type of port can carry either?"
+          "text": "The input gives yellow at a `Color` port. What type could an output have if it needs to give either a color or a shape?"
         },
         {
           "id": "b1",
@@ -185,7 +185,7 @@
       "short": [
         {
           "id": "s1",
-          "text": "The `Shape` port in the left case of the `Match` gives `paint` the arrow from the sum.",
+          "text": "The `Shape` port in the left case of the `Match` gives `paint` the arrow it needs from the sum.",
           "board": {
             "statement": "(x : Shape ⊕ Color) (d : Color) (t : Shape) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint d s\n  | Sum.inr c => Image.paint _ t",
@@ -207,16 +207,21 @@
       "beats": [
         {
           "id": "b3",
-          "text": "Neither input of `paint` takes `Shape ⊕ Color`. Each takes just the shape or just the color.",
+          "text": "The `Shape ⊕ Color` input cannot fill the open port on `paint`: that port needs a `Shape`, not a whole sum.",
           "board": {
             "statement": "(x : Shape ⊕ Color) (d : Color) (t : Shape) : Image",
-            "term": "match x with\n  | Sum.inl s => Image.paint d s\n  | Sum.inr c => Image.paint _ t",
+            "term": "Image.paint d _",
             "values": { "x": "Sum.inl Shape.arrow", "d": "Color.blue", "t": "Shape.square" }
           }
         },
         {
           "id": "cases",
-          "text": "A `Match` gives access to what the sum holds. It opens two cases, one for a value on the left and one for a value on the right."
+          "text": "A `Match` opens the sum in two cases, so `paint` can get the value on the left or the value on the right.",
+          "board": {
+            "statement": "(x : Shape ⊕ Color) (d : Color) (t : Shape) : Image",
+            "term": "match x with\n  | Sum.inl s => Image.paint d s\n  | Sum.inr c => Image.paint _ t",
+            "values": { "x": "Sum.inl Shape.arrow", "d": "Color.blue", "t": "Shape.square" }
+          }
         },
         {
           "id": "b4",
@@ -242,7 +247,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "The output can give blue or red. The input only has to say which one, so it takes a `Bool`: either `false` or `true`.",
+          "text": "Sometimes the input only needs to pick a case, here the one that gives blue or the one that gives red. The `Bool` input carries either `false` or `true`.",
           "board": {
             "statement": "(b : Bool) : Color",
             "term": "match b with\n  | Bool.false => Color.blue\n  | Bool.true => Color.red",
@@ -252,11 +257,11 @@
         },
         {
           "id": "no_ports",
-          "text": "Unlike a sum, a `Bool` holds no value inside. Its `Match` cases have no ports for a part to come out."
+          "text": "A `Bool` picks a case without carrying another value inside. There is no port at the top of either case."
         },
         {
           "id": "b3",
-          "text": "With `true` at the input, the output gives red instead of blue.",
+          "text": "The `false` case gave blue. Now that the input is `true`, the output gives red.",
           "board": {
             "statement": "(b : Bool) : Color",
             "term": "match b with\n  | Bool.false => Color.blue\n  | Bool.true => Color.red",
@@ -273,17 +278,17 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A sum can put a shape on one side and a color on the other. What can one side hold if it needs to mean ‘no shape’, rather than carry a different kind of value like a color?"
+          "text": "If the right side of a sum is for a shape, what could the left side carry to mean “no shape”?"
         },
         {
           "id": "unit_value",
-          "text": "‘No shape’ needs just one value. The `unit` block gives the only value of type `Unit`, which carries no information of its own.",
+          "text": "The `unit` block gives the only value of type `Unit`. There is nothing else to choose, so it is enough to mean “no shape.”",
           "board": { "statement": ": Unit ⊕ Shape", "term": "Sum.inl Unit.unit", "values": {} },
           "subject": { "at": "Unit.unit" }
         },
         {
           "id": "b2",
-          "text": "On this `Unit ⊕ Shape` output, `Unit` on the left means ‘no shape’. The right side is for a shape.",
+          "text": "The `Unit ⊕ Shape` output gives `unit` on the left to mean “no shape”; a shape would go on the right.",
           "subject": { "at": "output" }
         }
       ]
@@ -305,8 +310,13 @@
         },
         {
           "id": "right_case",
-          "text": "The right case has a `Color ⊕ Nat` port, not separate ports for the color and the number. That port gives another sum.",
+          "text": "The right case has one `Color ⊕ Nat` port: it gives a sum, not a color and a number on separate ports.",
           "subject": { "at": "y" }
+        },
+        {
+          "id": "output",
+          "text": "The output puts the parentheses around `Shape ⊕ Color` instead. Now the left side holds a sum and the right side holds a number.",
+          "subject": { "at": "output" }
         }
       ]
     }
