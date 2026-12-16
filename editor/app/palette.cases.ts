@@ -46,6 +46,16 @@ test('each highlight names its page control', () => {
   assert.match(controlSelector('blueprint'), /^#blueprint,.*\[data-action="blueprint"\]/);
 });
 
+test('making a supplied zone a blueprint clears its highlight', () => {
+  const shifts = shiftFixtures('functions.json');
+  const game = deferredGame(shifts);
+  game.open(0, shifts[0].index.get('zone_pipe')!, true);
+  const zone = game.machine.nodes.find(n => n.kind === 'lambda')!;
+  assert.ok(pending(game).includes('blueprint'));
+  assert.equal(game.blueprint(zone.id), undefined);
+  assert.ok(!pending(game).includes('blueprint'));
+});
+
 test('a job block takes its statement\'s inputs and hands on a function its job returns', () => {
   const chapter = readChapter('fixtures/boards.json');
   const shift = new Shift({ ...chapter, levels: [...chapter.levels, {
