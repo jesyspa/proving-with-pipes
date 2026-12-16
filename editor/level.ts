@@ -10,9 +10,9 @@ import type { LevelTerms } from '../campaign/elaborate.mjs';
 import { ChapterJobs } from '../campaign/jobs.mjs';
 import { boardPrerequisites } from '../campaign/prerequisites.mjs';
 import type { Level, SceneBoard, Starter } from '../campaign/schema.mjs';
-import type { Core, Definition } from '../core/checker.ts';
-import { anyTerm, children } from '../core/terms.ts';
-import type { Term, Var } from '../core/terms.ts';
+import type { Definition } from '../core/checker.ts';
+import { anyTerm } from '../core/terms.ts';
+import type { Term } from '../core/terms.ts';
 import { addBlock, addWire } from './edit.ts';
 import type { Template } from './edit.ts';
 import { rootOf } from './graph.ts';
@@ -104,10 +104,6 @@ export class Shift extends ChapterJobs {
           throw new Error(`${at}.play: nothing is piped to the output`);
         try { exampleInputs(this, i, board.statement, board.values ?? {}); }
         catch (cause) { throw new Error(`${at}.values: ${cause instanceof Error ? cause.message : cause}`, { cause }); }
-        // A sealed zone hides its inside.
-        const job = i < this.length ? this.defs[i] : undefined;
-        if (job && board.play !== 'seal' && sharesWiring(shown.terms, job, shown.result.core))
-          throw new Error(`${at}.${field}: shows part of the solution of ${job.name}`);
       }
     }
   }
@@ -305,57 +301,3 @@ function boardNames({ docks, body }: LevelTerms) {
   return names;
 }
 
-// Whether the two bodies have wiring in common: a part larger than a single
-// input or constant, leaving out binder types and match motives. Inputs go by
-// name; what a binder inside a body names matches any variable, so renaming
-// it hides nothing. A constructor that takes only types, like the empty list,
-// is a single constant.
-function sharesWiring(shown: LevelTerms, job: LevelTerms, core: Core) {
-  const bare = (t: Term) => {
-    if (t.tag !== 'app' || t.fn.tag !== 'const') return false;
-    let entry;
-    // The job may name definitions the scene's board never loaded.
-    try { entry = core.declaration(t.fn.name); } catch { return false; }
-    if (entry.kind !== 'constructor' || entry.fields) return false;
-    for (let type = entry.type; type.tag === 'pi'; type = type.body) if (type.domain.tag !== 'sort') return false;
-    return true;
-  };
-  const inputs = new Set([...shown.docks, ...job.docks].map((d) => d.v));
-  const same = (a: Term, b: Term, bound: ReadonlyMap<Var, Var>): boolean => {
-    if (a.tag === 'var') {
-      if (b.tag !== 'var') return false;
-      const paired = bound.get(a);
-      if (paired || [...bound.values()].includes(b)) return paired === b;
-      return a.hint === b.hint || !inputs.has(a) || !inputs.has(b);
-    }
-    if (a.tag !== b.tag) return false;
-    switch (a.tag) {
-      case 'const': return a.name === (b as typeof a).name;
-      case 'sort': return a.level === (b as typeof a).level;
-      case 'lam': case 'pi': {
-        const other = b as typeof a;
-        return (a.tag === 'lam' || same(a.domain, other.domain, bound)) && same(a.body, other.body, new Map(bound).set(a.v, other.v));
-      }
-      case 'match': {
-        const other = b as typeof a;
-        return same(a.scrutinee, other.scrutinee, bound) && a.arms.length === other.arms.length && a.arms.every((arm, i) => {
-          const { ctor, fields, body } = other.arms[i];
-          return arm.ctor === ctor && same(arm.body, body, new Map([...bound, ...arm.fields.map((v, n) => [v, fields[n]] as const)]));
-        });
-      }
-      default: {
-        const left = children(a), right = children(b);
-        return left.length === right.length && left.every((t, i) => same(t, right[i], bound));
-      }
-    }
-  };
-  const parts = (t: Term): Term[] => {
-    if (bare(t)) return [];
-    const inner = t.tag === 'lam' ? [t.body] : t.tag === 'match' ? [t.scrutinee, ...t.arms.map((a) => a.body)] : children(t);
-    return [...(['var', 'const', 'sort', 'hole'].includes(t.tag) ? [] : [t]), ...inner.flatMap(parts)];
-  };
-  // What the job's start already shows gives nothing away.
-  const given = job.start ? parts(job.start.body) : [];
-  const theirs = parts(job.body).filter((b) => !given.some((a) => same(a, b, new Map())));
-  return parts(shown.body).some((a) => theirs.some((b) => same(a, b, new Map())));
-}

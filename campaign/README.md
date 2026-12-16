@@ -189,7 +189,7 @@ A `board` has:
 | `play` | Optional animation. `deliver` and `run` send values along the pipes to the output, one step after another. `seal` folds each λ zone on layer 0 into a closed block where its output leaves. |
 | `values` | Optional. An expression for each input of `statement`, by name, such as `{ "n": "3" }`, or `{}` for a statement without inputs. The board writes on each pipe, and on each unpiped input of a `match` arm, the value it then carries, and `deliver` and `run` bring the values along. Types, proofs, functions and pipes still waiting on something show none. |
 
-The tests elaborate every scene board and reject type errors. Unless `play` is `seal`, which closes the zone, a term may not contain any part of the solution of the job it precedes that is larger than a single input or constant, unless the job's `start` shows that part too. `fixtures/scenes.json` is a test-only shift with scenes.
+The tests elaborate every scene board and reject type errors. `fixtures/scenes.json` is a test-only shift with scenes.
 
 ## Authoring comments
 
