@@ -100,7 +100,8 @@
         { "id": "sums", "before": "wrap", "title": "A shape or a color" },
         { "id": "open_sum", "before": "fill_part", "title": "Opening a sum" },
         { "id": "choices", "before": "turn_if", "title": "A `Bool` with two cases" },
-        { "id": "unit", "before": "nothing", "title": "A value for no shape" }
+        { "id": "unit", "before": "nothing", "title": "A value for no shape" },
+        { "id": "nested_sums", "before": "regroup", "title": "A sum inside a sum" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 1 }
     },
