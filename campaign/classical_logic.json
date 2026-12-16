@@ -149,13 +149,13 @@
         },
         {
           "id": "b1",
-          "text": "Here `Clear n` means tray `n` is free of faults. The pipe on the right of the `Π` zone carries the proposition about all the trays, `∀ n, Clear n`.",
+          "text": "Here `Clear n` is a proposition about the number `n`. The pipe on the right of the `Π` zone carries the proposition about all numbers, `∀ n, Clear n`.",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
           "subject": { "at": "output" }
         },
         {
           "id": "inside",
-          "text": "Inside the `Π` zone, a Build makes `Clear n` for the number `n` at its top. A blueprint proving it would need evidence for every tray, but the `Π` zone only asks the question.",
+          "text": "Inside the `Π` zone, a Build makes `Clear n` for the number `n` at its top. A blueprint proving it would need a proof for every number, but the `Π` zone only asks the question.",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
           "subject": { "at": "Clear" }
         },

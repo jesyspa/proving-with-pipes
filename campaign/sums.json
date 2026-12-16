@@ -212,11 +212,11 @@
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
             "values": { "x": "Sum.inl Shape.arrow" }
           },
-          "subject": { "at": "x", "callout": "The request arrives here" }
+          "subject": { "at": "x", "callout": "The sum arrives here" }
         },
         {
           "id": "b4",
-          "text": "An arrow request runs only the left case, and a red arrow comes out: the shape port gives the arrow to “paint”, and the station supplies red.",
+          "text": "With an arrow on the left, only the left case runs, and a red arrow comes out: the shape port gives the arrow to “paint”, and the “red” block gives the color.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -245,14 +245,14 @@
       "beats": [
         {
           "id": "b2",
-          "text": "A `Bool` is a signal with two possible values: `false` or `true`. Here it is `false`.",
+          "text": "A `Bool` is a value that is either `false` or `true`. Here it is `false`.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
             "play": "run",
             "values": { "b": "Bool.false", "s": "Shape.arrow" }
           },
-          "subject": { "at": "b", "callout": "The signal is false" }
+          "subject": { "at": "b", "callout": "The Bool is false" }
         },
         {
           "id": "no_ports",
@@ -260,7 +260,7 @@
         },
         {
           "id": "b3",
-          "text": "Switching the signal to `true` makes the other case run, and a red arrow comes out.",
+          "text": "Switching the `Bool` to `true` makes the other case run, and a red arrow comes out.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
@@ -271,7 +271,7 @@
         },
         {
           "id": "same_arrow",
-          "text": "Both “paint” blocks take the same arrow, on a pipe from outside the Match. Only the ink differs.",
+          "text": "Both “paint” blocks take the same arrow, on a pipe from outside the Match. Only the color differs.",
           "subject": { "at": "s" }
         }
       ]

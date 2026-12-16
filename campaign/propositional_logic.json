@@ -368,7 +368,10 @@
             "term": "match signal with | Or.inl a => _ | Or.inr b => _"
           }
         },
-        { "id": "both_cases", "text": "To be sure the gate is open, we have to prove `Open` in both cases." }
+        {
+          "id": "both_cases",
+          "text": "The output asks for a proof of `Open`, so we have to prove `Open` in both cases."
+        }
       ]
     },
     {
@@ -378,7 +381,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The lamp is on, and a red arrow would open the gate.",
+          "text": "We have a proof of `Lit`, and a rule that turns a proof of `Red` into a proof of `Open`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
             "term": "fun arrow => And.intro _ (gate _)"
@@ -386,7 +389,7 @@
         },
         {
           "id": "guarantee",
-          "text": "The inspector wants a guarantee: if the arrow is red, the lamp is on and the gate is open. Do we have to wait for a red arrow?",
+          "text": "The output asks for a proof that if `Red` holds, then `Lit` and `Open` both hold. Do we have to wait for a proof of `Red`?",
           "subject": { "at": "output" }
         },
         {
@@ -480,7 +483,7 @@
         },
         {
           "id": "impossible",
-          "text": "The lamp test used `True`, which always holds. The output asks for `False`, which can never hold: no block like “trivial” makes a proof of it by itself.",
+          "text": "Earlier we used `True`, which always holds. The output asks for `False`, which can never hold: no block like “trivial” makes a proof of it by itself.",
           "subject": { "at": "output" }
         },
         {

@@ -207,14 +207,14 @@
       "beats": [
         {
           "id": "b4",
-          "text": "What if the report is about a part rather than a number? Here `x` is the part itself, and the type of a part is called `α`.",
+          "text": "What if the proof is about a value rather than a number? Here `x` is the value itself, and its type is called `α`.",
           "board": { "upper": true, "statement": "(α : Type) (P : α → Prop) (x : α) (h : P x) : P x", "term": "h" },
           "subject": { "at": "x" }
         },
         {
           "id": "any_type",
-          "text": "The purple pipe labeled `P x` carries a proof that the part passed inspection. The same board works for any type `α`.",
-          "subject": { "at": "h", "callout": "A proof about the part" }
+          "text": "The purple pipe labeled `P x` carries a proof that `P` holds for `x`. The same board works for any type `α`.",
+          "subject": { "at": "h", "callout": "A proof about x" }
         },
         {
           "id": "rule",
@@ -273,16 +273,16 @@
         },
         {
           "id": "paint",
-          "text": "Can we tell whether the factory used red paint? Here `Q` says that it did.",
+          "text": "Can we prove `Q`? Here `Q` is a proposition that mentions no number.",
           "board": {
             "statement": "(P : Nat → Prop) (Q : Prop) (h : ∃ n, P n) (f : ∀ n, P n → Q) : Q",
             "term": "match h with | Exists.intro w k => _"
           },
-          "subject": { "at": "output", "callout": "Did the factory use red paint?" }
+          "subject": { "at": "output", "callout": "Can we prove Q?" }
         },
         {
           "id": "paint_rule",
-          "text": "This rule says that for any arrow, if it’s red, the factory used red paint.",
+          "text": "This rule says that for any number `n`, a proof of `P n` gives a proof of `Q`.",
           "subject": { "at": "f" }
         },
         {

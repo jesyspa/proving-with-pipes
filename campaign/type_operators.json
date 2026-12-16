@@ -163,7 +163,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Both inputs carry a count of `3` and an inspection result of `true`. On the left, one `some` holds the entire pair.",
+          "text": "Both inputs carry the count `3` and the `Bool` `true`. On the left, one `some` holds the entire pair.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",
@@ -172,16 +172,16 @@
               "readings": "Prod.mk (Option.some 3) (Option.some Bool.true)"
             }
           },
-          "subject": { "at": "report", "callout": "One some for the whole report" }
+          "subject": { "at": "report", "callout": "One some for the whole pair" }
         },
         {
           "id": "each_some",
           "text": "On the right, each reading has its own `some`.",
-          "subject": { "at": "readings", "callout": "A some for each reading" }
+          "subject": { "at": "readings", "callout": "A some for each part" }
         },
         {
           "id": "partial",
-          "text": "When the inspection is missing, the right input can still carry `(some 3, none)`.",
+          "text": "When the `Bool` is missing, the right input can still carry `(some 3, none)`.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",
@@ -191,12 +191,12 @@
         },
         {
           "id": "partial_left",
-          "text": "The left input has no place for `3` by itself, so the whole report is `none`.",
+          "text": "The left input has no place for `3` by itself, so the whole value is `none`.",
           "subject": { "at": "report" }
         },
         {
           "id": "b2",
-          "text": "On the next board the result is a type, not a reading or a report.",
+          "text": "On the next board the result is a type, not a value.",
           "board": { "statement": ": Type", "term": "Option Nat" },
           "subject": { "at": "output", "callout": "This port takes a type" }
         },
