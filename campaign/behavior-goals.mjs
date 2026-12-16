@@ -1,5 +1,5 @@
 // @ts-check
-// The result each board must deliver, independent of how it is built.
+// The player's task on each board, independent of how it is built.
 const numbers = {
   two: 'Send out 2.',
   plusTwo: 'Add two to the number.',
@@ -22,7 +22,7 @@ const vecs = {
   first_item: 'Pick the first value in the row.',
   copies: 'Make a row with the given number of copies of the value.',
   count: 'Count the values in the row.',
-  join: 'Join xs and ys, with the values of xs first. If xs is empty, the result is ys even before its values are known.',
+  join: 'Join xs and ys with xs first, giving back ys unchanged whenever xs is empty, even if the values in ys are not yet known.',
   pair_up: 'Pair the values of xs and ys, position by position.',
   unpair: 'Split the row into two rows: one of first values and one of second values.',
   flatten: 'Join the rows of v into one long row, in order.',
@@ -73,35 +73,35 @@ const goals = {
   Records: records,
   Sums: {
     wrap: 'Send the incoming color on the right.',
-    fill_part: 'For a shape request, the result is that shape in the station’s color. For a color request, it is the station’s shape in that color.',
+    fill_part: 'Paint the requested shape in the station’s color, or paint the station’s shape in the requested color.',
     mirror: 'Send the shape on the right or the color on the left, without changing its value.',
-    turn_if: 'Give the shape a quarter turn when the Bool is true. Otherwise, leave it unchanged.',
+    turn_if: 'Turn the shape a quarter turn when the Bool is true, and leave it unchanged otherwise.',
     ...only(choices, 'both_true'),
     swap_red_blue: 'Swap red and blue, and leave yellow unchanged.',
-    nothing: 'When the Bool is true, the result carries the incoming shape on the right. When false, it carries unit on the left.',
+    nothing: 'Send the shape on the right when the Bool is true, or send unit on the left when it is false.',
     regroup: 'Send a shape or color request on the left, or a count on the right, without changing the value.',
     same_side: 'Give true if both requests are for shapes or both are for colors, and false otherwise.',
   },
   InductiveTypes: {
     add_on_top: 'Put the shape in the given color above the given image.',
-    swap_stack: 'The top and bottom images of a stack trade places. A painted shape stays as it is.',
-    two_inks: 'The result saves the shape and both inks, with `upper` above `lower`.',
-    print_design: 'A plain design prints in the fallback ink and a solid design prints in its own ink. A duo prints the shape twice, in the two inks from top to bottom.',
-    packing_trays: 'A stack splits into two parts. Each of those parts splits once more if it is a stack. Every piece left after that needs one tray; a single painted shape needs one tray on its own.',
+    swap_stack: 'Swap the top and bottom images of a stack, and leave a single painted shape unchanged.',
+    two_inks: 'Save the shape and both inks in a duo design, with `upper` above `lower`.',
+    print_design: 'Print a plain design in the fallback ink and a solid design in its own ink. Print a duo in both its inks, one painted shape above the other in the order the design specifies.',
+    packing_trays: 'Count one tray per piece after splitting the outer stack and any stacks directly inside it, or one tray for a single painted shape.',
   },
   NaturalNumbersAndRecursion: { ...only(choices, 'pred', 'try_pred'), ...only(numbers, 'two', 'double', 'iterate'),
     add: 'Add the counts on the two trays, counting down the parts on the second tray, n.',
-    half: 'Count how many full two-part boxes the parts can fill. A loose part does not count.',
+    half: 'Count how many full two-part boxes the parts can fill, ignoring any loose part.',
     try_sub: 'Give m minus n, or no number if the difference would be below 0.' },
 
   Polymorphism: {
-    pair_types: 'The pair needs a type for each of its two values.',
+    pair_types: 'Make a pair with a number first and a Bool second.',
     pair_values: 'Pair the color and shape, in that order.',
     switch: 'Pick yes when the Bool is true and no when it is false.',
-    independent: 'The color is red when useRed is true, blue otherwise. The shape is an arrow when useArrow is true, a square otherwise.',
+    independent: 'Choose red if `useRed` is true and blue otherwise. Choose an arrow if `useArrow` is true and a square otherwise. Pair the color with the shape.',
     whole_pair: 'Pick the first pair when the Bool is true and the second pair when it is false.',
-    batch: 'The batch holds n copies of the shape.',
-    batch_switch: 'The box is marked 3 and holds three arrows when the Bool is true. When it is false, the box is marked 5 and holds five squares.',
+    batch: 'Make a batch of the requested number of copies of the shape.',
+    batch_switch: 'Make a box labeled 3 with three arrows when the Bool is true, or a box labeled 5 with five squares when it is false.',
   },
   Functions: {
     pick_shape: 'Send the shape out unchanged.',
@@ -115,10 +115,10 @@ const goals = {
     two_badges: 'Make a function that takes a shape and gives a yellow image: the original shape above the turned shape.',
     apply: 'Give the image that the function makes from the shape.',
     twice: 'Apply the function twice, starting with the given shape.',
-    paint_with: 'The function paints the original shape in the `top` color. Below it goes the turned shape in the `bottom` color.',
-    paint_any: 'Make a function that takes a color and a shape. Its image shows the shape in that color above the same shape in yellow.',
+    paint_with: 'Make a function that paints the original shape in the `top` color above the turned shape in the `bottom` color.',
+    paint_any: 'Make a function that takes a color and a shape and paints the shape in that color above the same shape in yellow.',
     paint_blueprint: 'Make a function that takes a color, then a shape, and paints the shape in that color.',
-    pick_color: 'Use the given color to make a function that only needs a shape.',
+    pick_color: 'Make a function that needs only a shape and gives the same image as the original function with the given color.',
   },
   InductionOnNumbers: {
     ...numbers,
@@ -158,7 +158,7 @@ const goals = {
   TypeOperators: {
     shape_reply: 'Give the shape as an option, or none if there is no shape.',
     with_default: 'Give the reading if it is present, or the spare number if it is not.',
-    split_sides: 'Pair an optional count with an optional Bool. Only the reading in the input is present.',
+    split_sides: 'Give a pair with the count on the left or the Bool on the right, leaving the other spot empty.',
     MaybePair: 'Make the type of an optional report that holds a number and a Bool together.',
     MaybeTwo: 'Make a function that takes a reading type and gives the type of an optional pair of those readings.',
     ReportTypes: 'Make a pair type with an optional pair of numbers first and an optional pair of Bools second.',
@@ -166,14 +166,14 @@ const goals = {
   },
   IndexedData: vecs,
   FunctorsAndMonads: {
-    option_map: 'Change the value inside the option. An empty option stays empty.',
+    option_map: 'Apply the function to the value inside the option, leaving an empty option empty.',
     and_then: 'Give the option the function returns for the value inside, or none if the input is empty.',
     three_steps: 'Give the option after three uses of the function, or none if any use fails.',
     pair_maybe: 'Pair the numbers from a and b, in that order. Give none if either is missing.',
     for_each: 'Join the lists the function gives for each input value, in order.',
-    all_pairs: 'Each value of the first list is paired with every value of the second, in order.',
-    tick: 'The reading is the current count, and the new count is one greater.',
-    two_readings: 'Pair the readings in order. The second reading starts at the count left by the first.',
+    all_pairs: 'Make all pairs in order: for each value in the first list, pair it with the values in the second list from first to last.',
+    tick: 'Make a step that reports the current count and passes on the count plus one.',
+    two_readings: 'Give both readings in order, with the second taken at the count left by the first.',
     pass_count: 'Give the next step’s value and final count, starting that step at the updated count.',
     count_twice: 'Give two readings in order, with the count going up by one at each reading.',
     all_or_nothing: 'Give the changed values in order, or none if the function fails on any value.',
@@ -268,7 +268,7 @@ const readings = {
     even_iff_double: 'n is even if and only if it is twice some number',
   },
   IndexedData: {
-    count_is_index: 'the equality between the count and the length n',
+    count_is_index: 'the count equals the length n',
   },
 };
 
@@ -276,7 +276,7 @@ const readings = {
 export const proofReading = (chapter, job) => Object.hasOwn(readings[chapter] ?? {}, job) ? readings[chapter][job] : '';
 
 // The proposition follows this phrase in the goal line for a theorem.
-export const proofGoal = 'A proof of';
+export const proofGoal = 'Prove';
 
 /** @param {string} chapter @param {string} job */
 export const behaviorGoal = (chapter, job) => Object.hasOwn(goals[chapter] ?? {}, job) ? goals[chapter][job] : '';

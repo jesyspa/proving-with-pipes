@@ -4,7 +4,7 @@
 import { implicitInfo } from '../core/lean.ts';
 import { boardWords } from '../core/notation.ts';
 import { leanCore } from '../core/prelude.ts';
-import { behaviorGoal, proofReading } from './behavior-goals.mjs';
+import { behaviorGoal, proofGoal, proofReading } from './behavior-goals.mjs';
 import { declareTypes } from './elaborate.mjs';
 import { hiddenMentions } from './names.mjs';
 import { needsClosure } from './needs.mjs';
@@ -57,13 +57,20 @@ const imperative = new RegExp(String.raw`^(?:(?:first|next|now|then|please),?\s+
 // they start with a verb. An order consisting of the label alone still fails.
 const controlSubject = /^(?:Make blueprint|Use function)(?:, [^,]+,)? (?:is|places|takes|turns)\b/;
 /** @param {string} text @returns {string[]} */
-function orders(text) {
+function proseSentences(text) {
   // Code and quoted names can contain words or punctuation that aren't prose.
   return text.replace(/^```lean[ \t]*\n[\s\S]*?\n```[ \t]*$/gm, '\n\n')
     .replace(/`[^`\n]+`|“[^”\n]+”|"[^"\n]+"/g, '…')
     .split(/(?<=[.!?])\s+|\n[ \t]*\n+/)
     .map((s) => s.trim().replace(/^\(\s*/, ''))
-    .filter((s) => imperative.test(s) && !controlSubject.test(s));
+    .filter(Boolean);
+}
+
+const goalAction = new RegExp(String.raw`^(?:${verbs}|list|print|save)\b`, 'i');
+/** @param {string} text */
+export function isGoalTask(text) {
+  const sentences = proseSentences(text);
+  return sentences.length > 0 && sentences.every((s) => goalAction.test(s) && !controlSubject.test(s));
 }
 
 /** @param {Chapter} chapter @returns {Problem[]} */
@@ -72,14 +79,14 @@ export function orderProblems(chapter) {
   const found = [];
   /** @param {Omit<Problem, 'message' | 'code' | 'term'>} at @param {string | undefined} text */
   const check = (at, text) => {
-    for (const sentence of orders(text ?? '')) {
+    for (const sentence of proseSentences(text ?? '').filter((s) => imperative.test(s) && !controlSubject.test(s))) {
       found.push({ ...at, code: 'order', message: `opens with a command: “${sentence}”` });
     }
   };
   check({ field: 'intro' }, chapter.intro);
   for (const job of chapter.levels) {
     for (const field of /** @type {const} */ (['intro', 'outro', 'leanNote'])) check({ job: job.id, field }, job[field]);
-    // A task can be phrased directly; a formula’s reading still states a proposition.
+    // A goal directs the player; a formula’s reading still states a proposition.
     if (job.kind === 'theorem') check({ job: job.id, field: 'goal reading' }, proofReading(chapter.id, job.id));
   }
   for (const scene of chapter.scenes ?? []) allBeats(scene).forEach(({ text, bubble }, beat) => {
@@ -135,9 +142,13 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
       if (sentences < 1 || sentences > most) found.push({ job: job.id, field, code: 'sentence-count', message: `has ${sentences} sentences, not 1 to ${most}` });
       plain({ job: job.id, field }, text);
     }
-    // Text names an input only where the board shows the name.
     if (names) {
-      const goal = behaviorGoal(chapter.id, job.id);
+      // Each goal sentence tells the player what to deliver, not what the finished board does.
+      const goal = job.kind === 'theorem' ? proofGoal : behaviorGoal(chapter.id, job.id);
+      if (!isGoalTask(goal)) {
+        found.push({ job: job.id, field: 'goal', code: 'not-a-task', message: 'every goal sentence must start with an action verb' });
+      }
+      // Text names an input only where the board shows the name.
       for (const [field, text] of /** @type {const} */ ([['goal', goal], ['intro', job.intro?.match(/`[^`]*`/g)?.join(' ')], ['outro', job.outro?.match(/`[^`]*`/g)?.join(' ')]])) {
         for (const name of text ? hiddenMentions(job.statement, job.showNames, text) : []) {
           found.push({ job: job.id, field, code: 'hidden-name', term: name, message: `names the input ${name}, which the board does not show` });

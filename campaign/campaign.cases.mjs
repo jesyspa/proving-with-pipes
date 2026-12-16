@@ -5,7 +5,7 @@ import { implicitInfo } from '../core/lean.ts';
 import { leanCore } from '../core/prelude.ts';
 import { Shift } from '../editor/level.ts';
 import { declareTypes } from './elaborate.mjs';
-import { highlightProblems, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
+import { highlightProblems, isGoalTask, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
 import { inferable, parseNoInfer } from './no-infer.mjs';
 import { format, manifests, outlined } from './outline.mjs';
 import { readChapter as load, readChapters } from './read.mjs';
@@ -140,7 +140,15 @@ test('every key a scene introduces is shared by scenes of two shifts or one shif
   for (const [key, scenes] of users) assert.ok(scenes.size >= 2, `${key} is introduced by ${[...scenes]} alone`);
 });
 
-test('player text follows the writing rules', () => {
+test('a goal gives the player a task, not a description of a finished board', () => {
+  assert.ok(isGoalTask('Make an image with a blue square.'));
+  assert.ok(isGoalTask('Prove `p ∨ q`.'));
+  assert.ok(!isGoalTask('The function draws a square.'));
+  assert.ok(!isGoalTask('Draw a square. The square is blue.'));
+  assert.ok(!isGoalTask(''));
+});
+
+test('player text follows the writing rules, including a task for every goal', () => {
   const found = [...chapters.map((chapter) => ({ chapter, names: true })), { chapter: load('fixtures/scenes.json'), names: false }]
     .flatMap(({ chapter, names }) => writingProblems(chapter, { names }).map((problem) => ({ chapter: chapter.id, ...problem })));
   assert.deepEqual([...found, ...sandbox.flatMap((chapter) => orderProblems(chapter)
