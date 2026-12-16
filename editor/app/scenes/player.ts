@@ -92,8 +92,7 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     finish();
     const layout = sceneLayout(shift, shift.anchor(scene.before), scene.beats, scene.card, landing);
     const { frame, insets } = layout;
-    // A topic intro stays stacked: title, board and caption share a centre line.
-    const tall = !scene.card && !!frame && frame.h > frame.w;
+    const tall = !!frame && frame.h > frame.w;
     // Leave room for the incoming controls on every beat, not just at the cut.
     for (const edge of ['left', 'top', 'right', 'bottom'] as const) {
       stage.style.setProperty(`--landing-${edge}`, `${insets?.[edge] ?? 0}px`);
