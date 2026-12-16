@@ -16,6 +16,9 @@ import { welcomeHTML } from './welcome.ts';
 import { tour } from './walkthrough.ts';
 import type { setupWalkthrough, Step } from './walkthrough.ts';
 
+export type TextSize = 'small' | 'medium' | 'large';
+type Preference<T> = { choice(): T; set(choice: T): void };
+
 // Every visit opens on the main menu, before anything of the campaign loads;
 // a returning player continues the saved job from it. The sandbox page opens its board at once. Entering the
 // campaign fetches its manifest, which is all the menu reads; a job's shift
@@ -24,7 +27,8 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
   prepareBoard(): SceneLanding;
   welcomeBoard(from?: BoardPose): void;
   walkthrough?: Pick<ReturnType<typeof setupWalkthrough>, 'available' | 'replay' | 'changed'>;
-  theme: { choice(): ThemeChoice; set(choice: ThemeChoice): void };
+  theme: Preference<ThemeChoice>;
+  textSize: Preference<TextSize>;
   leave(): void;
   visit(): void;
   sandbox: boolean;
@@ -119,17 +123,25 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
     } catch (cause) { if (mine === request) failed(cause); }
   }
 
-  const themes: [ThemeChoice, string][] = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
-  // The theme buttons of the main menu and the Menu; `where` is the dialog's own text above them.
-  function themeButtons() {
-    const boxes = document.querySelectorAll<HTMLButtonElement>('#dialog-text [data-theme-choice]');
-    for (const box of boxes) box.onclick = () => {
-      hooks.theme.set(box.dataset.themeChoice as ThemeChoice);
-      for (const b of boxes) b.setAttribute('aria-pressed', String(b === box));
+  function choiceRow<T extends string>(id: string, label: string, choices: [T, string][], preference: Preference<T>, titled = true) {
+    const current = preference.choice();
+    return {
+      html: `<div id="${id}" class="choice-row" role="group" ${titled ? `aria-labelledby="${id}-label"` : `aria-label="${label}"`}>` +
+        (titled ? `<span id="${id}-label" class="choice-label">${label}</span>` : '') + choices.map(([value, name]) =>
+          `<button type="button" value="${value}" aria-pressed="${current === value}">${name}</button>`).join('') + '</div>',
+      bind() {
+        const buttons = document.querySelectorAll<HTMLButtonElement>(`#${id} button`);
+        for (const button of buttons) button.onclick = () => {
+          const choice = choices.find(([value]) => value === button.value);
+          if (!choice) return;
+          preference.set(choice[0]);
+          for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+        };
+      },
     };
   }
-  const themeChoice = () => `<div class="theme-choice" role="group" aria-label="Theme">${themes.map(([value, name]) =>
-    `<button type="button" data-theme-choice="${value}" aria-pressed="${hooks.theme.choice() === value}">${name}</button>`).join('')}</div>`;
+  const theme = (titled = true) => choiceRow('theme-choice', 'Theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], hooks.theme, titled);
+  const textSize = () => choiceRow('text-size-choice', 'Text size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], hooks.textSize);
 
   // Before the first job, a word on what the player is doing.
   function intro() {
@@ -145,12 +157,13 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
   }
 
   function welcome() {
-    dialog.show('Proving with Pipes', themeChoice(), [
+    const rows = [theme(), textSize()];
+    dialog.show('Proving with Pipes', rows.map(row => row.html).join(''), [
       [started || game.returning ? 'Continue' : 'Campaign', () => started ? dialog.close() : game.returning ? enter() : intro()],
       ['Sandbox', hooks.openSandbox],
       ['About', about],
     ], { primary: true, stacked: true, below: true, escape: started ? undefined : false, screen: !started });
-    themeButtons();
+    for (const row of rows) row.bind();
   }
 
   // The map of the campaign over the board, on the open job's shift unless told otherwise.
@@ -208,7 +221,8 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
   function menu() {
     const job = following();
     const where = `<p class="menu-where"><span>${inline(shiftLabel(game.c))}</span><strong>${inline(label(game.c, game.i))}${game.solved ? ' ✓' : ''}</strong></p>`;
-    dialog.show('Menu', (started && !hooks.sandbox ? where : '') + themeChoice(), [
+    const row = theme(false);
+    dialog.show('Menu', (started && !hooks.sandbox ? where : '') + row.html, [
       ...(job ? [['Next level', () => advance(job)] as [string, () => void]] : []),
       [hooks.sandbox ? 'Clear board…' : 'Restart level…', () => dialog.show(hooks.sandbox ? 'Clear the board?' : 'Restart this level?', prose(hooks.sandbox ? 'Every block and pipe on this board will be removed.' : 'The pipes and blocks on this board will be reset.'),
         [['Cancel', menu], ['Restart', () => open(game.c, game.i, true)]], { escape: menu })],
@@ -216,7 +230,7 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
       ['Main menu', hooks.sandbox ? hooks.openMainMenu : welcome],
       ['Close'],
     ], { stacked: true });
-    themeButtons();
+    row.bind();
   }
 
   function refresh() {

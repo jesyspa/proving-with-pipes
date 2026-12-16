@@ -31,7 +31,7 @@ async function lastJob(scenes = [{ id: 'closing', before: 'end', beats: [] }], s
       const floor = { x: 0, y: 0, w: 600, h: 400 };
       return { floor, bounds: floor, insets: { left: 0, top: 0, right: 0, bottom: 0 } };
     }, welcomeBoard() {},
-      theme: { choice: () => 'system', set() {} }, leave() {}, visit() {},
+      theme: { choice: () => 'system', set() {} }, textSize: { choice: () => 'medium', set() {} }, leave() {}, visit() {},
       sandbox: false, openSandbox() {}, openMainMenu() {},
       // The topic feedback prompt opens here, so the outro must be gone.
       afterOutro: (title, action) => { assert.equal(open, false); if (title) played.push(`end of ${title}`); action(); } },

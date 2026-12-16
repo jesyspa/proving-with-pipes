@@ -37,6 +37,7 @@ import type { Scheme } from './canvas/theme.ts';
 import { Game } from './state.ts';
 import type { ShiftSource } from './state.ts';
 import type { Ctx, ThemeChoice, View } from './view.ts';
+import type { TextSize } from './interact/campaign.ts';
 
 const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
 
@@ -259,6 +260,16 @@ function main() {
   };
   systemDark.addEventListener('change', () => { if (themeChoice() === 'system') applyTheme(); });
   const theme = () => setTheme(view.scheme === 'dark' ? 'light' : 'dark');
+  const textSizeKey = 'proving-with-pipes-next:text-size';
+  const savedTextSize = localStorage.getItem(textSizeKey);
+  let textSize: TextSize = savedTextSize === 'small' || savedTextSize === 'large' ? savedTextSize : 'medium';
+  const applyTextSize = () => { document.documentElement.dataset.textSize = textSize; };
+  applyTextSize();
+  const setTextSize = (choice: TextSize) => {
+    textSize = choice;
+    applyTextSize();
+    localStorage.setItem(textSizeKey, choice);
+  };
   const behavior = setupBehavior(game, $('job-target'));
   const refusal = setupRefusal(game, svg);
   const problems = setupProblems(ctx, $('problems-box'), $('faults'), true);
@@ -279,7 +290,8 @@ function main() {
   const scenes = setupScenes($('scene'), () => PALETTES[view.scheme]);
   const campaign = setupCampaign(ctx, files, dialog, scenes, {
     prepareBoard, welcomeBoard, walkthrough,
-    theme: { choice: themeChoice, set: setTheme }, leave: playtest.leave, visit: sandbox ? () => {} : playtest.visit,
+    theme: { choice: themeChoice, set: setTheme }, textSize: { choice: () => textSize, set: setTextSize },
+    leave: playtest.leave, visit: sandbox ? () => {} : playtest.visit,
     sandbox,
     openSandbox: () => location.assign(`${location.pathname}?sandbox`),
     openMainMenu: () => location.assign(location.pathname),
