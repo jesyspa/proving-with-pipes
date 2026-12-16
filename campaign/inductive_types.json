@@ -1,7 +1,7 @@
 {
   "id": "InductiveTypes",
   "title": "Inductive types",
-  "intro": "Some images are painted shapes; others are stacks of images. How an image was made tells you what you get when you take it apart.",
+  "intro": "An image can be a painted shape or a stack of images. A Match opens a case for each: one gives a color and a shape, and the other gives two images.",
   "needs": ["Products", "Sums"],
   "layers": false,
   "types": [
@@ -36,7 +36,7 @@
       "id": "add_on_top",
       "title": "One more shape",
       "kind": "def",
-      "intro": "The yellow arrow and the old stack each travel as one `Image`, even though the old stack contains two shapes.",
+      "intro": "The yellow arrow and the stack beneath it each fit one `Image` port on “stack”, even though the lower image contains two painted shapes.",
       "statement": "(c : Color) (s : Shape) (i : Image) : Image",
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "Image.stack (Image.paint c s) _",
@@ -71,9 +71,9 @@
     },
     {
       "id": "two_inks",
-      "title": "Two inks",
+      "title": "Two colors",
       "kind": "def",
-      "intro": "A `Design` is a saved print request, not an image. Plain saves just a shape, solid adds an ink, and duo saves a shape and two inks. The ink ports are named because their order matters.",
+      "intro": "A `Design` holds a shape and may hold colors, but it isn’t an `Image`. “plain” takes just a shape, “solid” takes a shape and one color, and “duo” takes a shape and two colors. The names `upper` and `lower` distinguish the two `Color` ports on “duo”.",
       "statement": "(upper lower : Color) (s : Shape) : Design",
       "showNames": ["upper", "lower"],
       "allows": { "constants": ["Design.plain", "Design.solid", "Design.duo"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -86,9 +86,9 @@
     },
     {
       "id": "print_design",
-      "title": "Print station",
+      "title": "Design to image",
       "kind": "def",
-      "intro": "All three kinds of design can request the same arrow. Which ports will Match show for each kind? The duo block’s inputs from “Two inks” give one case to predict before connecting the design.",
+      "intro": "The first three examples have the same arrow, but a Match on the `Design` input opens cases with different ports. The plain case has no color port, so it can use the separate `fallback` input.",
       "statement": "(d : Design) (fallback : Color) : Image",
       "showNames": ["fallback"],
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -103,9 +103,9 @@
     {
       "id": "packing_trays",
       "highlights": ["number"],
-      "title": "Shipping trays",
+      "title": "Count stack parts",
       "kind": "def",
-      "intro": "In the first image, one shape sits above a stack of three. In the second, two shapes sit above two. The supplied Match opens the outer stack, but either image it gives out could itself be a stack.",
+      "intro": "The supplied Match opens the outer stack into two `Image` ports. Each port can give a painted shape or a stack, so a Match on either image can tell whether it contributes one part or two.",
       "statement": "(i : Image) : Nat",
       "allows": { "constants": ["Nat.add"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "start": "match i with\n  | Image.paint c s => 1\n  | Image.stack top bottom => Nat.add _ _",

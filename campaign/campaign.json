@@ -86,14 +86,14 @@
         "Functions"
       ],
       "levels": [
-        { "id": "wrap", "title": "Color request" },
-        { "id": "fill_part", "title": "Paint a request" },
+        { "id": "wrap", "title": "Color on the right" },
+        { "id": "fill_part", "title": "Shape or color" },
         { "id": "mirror", "title": "Swapped sides" },
         { "id": "turn_if", "title": "A turn if true" },
         { "id": "both_true", "title": "Both true" },
-        { "id": "swap_red_blue", "title": "Ink swap" },
+        { "id": "swap_red_blue", "title": "Red and blue" },
         { "id": "nothing", "title": "No shape" },
-        { "id": "regroup", "title": "Design or count" },
+        { "id": "regroup", "title": "Regroup" },
         { "id": "same_side", "title": "Same side?" }
       ],
       "scenes": [
@@ -114,9 +114,9 @@
       "levels": [
         { "id": "add_on_top", "title": "One more shape" },
         { "id": "swap_stack", "title": "Top and bottom" },
-        { "id": "two_inks", "title": "Two inks" },
-        { "id": "print_design", "title": "Print station" },
-        { "id": "packing_trays", "title": "Shipping trays" }
+        { "id": "two_inks", "title": "Two colors" },
+        { "id": "print_design", "title": "Design to image" },
+        { "id": "packing_trays", "title": "Count stack parts" }
       ],
       "scenes": [
         { "id": "two_rules", "before": "add_on_top" },

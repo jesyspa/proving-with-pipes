@@ -1,7 +1,7 @@
 {
   "id": "Functions",
   "title": "Functions",
-  "intro": "Shapes become images, and a function that makes an image can go down a pipe for another station to use.",
+  "intro": "The “paint” block makes an image from a color and a shape. A pipe can carry the function that makes an image, too, so the same function can feed more than one Build.",
   "needs": [],
   "layers": false,
   "types": [
@@ -29,7 +29,7 @@
       "statement": "(c : Color) (s : Shape) : Shape",
       "hideBlocks": true,
       "values": [{ "c": "Color.red", "s": "Shape.triangle" }, { "c": "Color.blue", "s": "Shape.square" }],
-      "intro": "The bottom port wants the shape as it arrived.",
+      "intro": "The output port and the shape input port both have the label `Shape`, so a pipe can connect them directly.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "s"
     },
@@ -41,7 +41,7 @@
       "hideBlocks": true,
       "start": { "detached": "Shape.turn _" },
       "values": [{ "s": "Shape.arrow" }, { "s": "Shape.triangle" }],
-      "intro": "The “turn” block is on the board but has no pipes yet.",
+      "intro": "The “turn” block takes a `Shape` and gives a `Shape`, so it fits between the board’s input and output ports.",
       "allows": { "constants": ["Shape.turn"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Shape.turn s"
     },
@@ -67,7 +67,7 @@
       "values": [{ "c": "Color.blue", "s": "Shape.arrow" }, { "c": "Color.yellow", "s": "Shape.triangle" }],
       "allows": { "constants": ["Shape.turn", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.paint c (Shape.turn s)",
-      "intro": "“turn” sends out a `Shape`, so its output fits the shape input of “paint”. The color has its own way into “paint”."
+      "intro": "The output of “turn” fits the `Shape` port on “paint”. The board’s color input fits the `Color` port."
     },
     {
       "id": "blue_arrow",
@@ -88,7 +88,7 @@
       "statement": "(c : Color) (s : Shape) : Image",
       "start": "Image.stack (Image.paint c s) (Image.paint _ (Shape.turn _))",
       "values": [{ "c": "Color.red", "s": "Shape.arrow" }, { "c": "Color.yellow", "s": "Shape.triangle" }],
-      "intro": "The top picture is already piped. The lower picture needs the same color, and its “turn” needs the original shape.",
+      "intro": "The top image is already connected to “stack”. The lower image uses the same color and shape inputs, with “turn” between the shape input and “paint”.",
       "allows": { "constants": ["Image.paint", "Shape.turn", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))"
     },
@@ -342,7 +342,7 @@
         { "f": "fun x => Image.paint Color.red x", "s": "Shape.arrow" },
         { "f": "fun x => Image.paint Color.blue (Shape.turn x)", "s": "Shape.arrow" }
       ],
-      "intro": "A function can come in at the top, just like a shape.",
+      "intro": "The top ports give a function and a shape. A Build has a port for each, so it can apply the function to the shape.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "solution": "f s"
     },
@@ -359,7 +359,7 @@
         { "f": "fun x => Shape.turn x", "s": "Shape.arrow" },
         { "f": "fun x => Shape.square", "s": "Shape.arrow" }
       ],
-      "intro": "Both Builds can use the same `Shape → Shape` function. The shape coming in is an upright arrow in both examples.",
+      "intro": "Both Builds can use the same `Shape → Shape` function. The first Build gives a shape, so its output fits the second Build’s shape input.",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "solution": "f (f s)"
     },
