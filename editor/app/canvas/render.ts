@@ -347,13 +347,13 @@ function sortBadge(level: number, x: number, y: number, P: Palette) {
     label(glyph, x, y, w, { size: K.TAG_FONT, fill: P.pillFill, anchor: 'middle', font: SANS, weight: 750 }) + '</g>';
 }
 
-function tagContent(q: Plug, room: Rect, box: Rect, P: Palette, typeSocket: boolean) {
+const fitTagText = (text: string, width: number) => tagTextW(text) <= width + 1e-6 ? text
+  : compactTagText(text, Math.floor((width + 1e-6) / tagTextW('m')));
+
+function tagContent(q: Plug, room: Rect, P: Palette) {
   // The label gives way to the dot on its edge.
   const y = room.y + room.h / 2 + (q.pill && (q.side === 'top' || q.side === 'bottom') ? q.side === 'top' ? 1 : -1 : 0);
-  const available = room.w - K.TAG_PAD + 1e-6;
-  let text = tagCaption(q, q.text ?? '');
-  const needed = q.layer > 0 || q.makes ? tagTextW(text) : tagTextW(q.text ?? '');
-  if (needed > available) text = compactTagText(text, Math.floor(available / tagTextW('m')));
+  const text = fitTagText(tagCaption(q, q.text ?? ''), room.w - K.TAG_PAD);
   return (text ? label(text, room.x + room.w / 2, y, Infinity, { size: K.TAG_FONT, fill: P.text, anchor: 'middle' }) : '');
 }
 
@@ -381,7 +381,7 @@ function drawPill(q: Plug, o: DrawOpts, kind: string, typed: boolean, inner: boo
   // A stem, or a type socket reserved for the open zoom's inset, draws no box.
   const compartment = !q.tag?.typeSocket && !typed ? ''
     : rect(box, `data-plug-hit="" fill="transparent" stroke="${stroke}" stroke-width="1.8"`);
-  const content = tagContent(q, tagLabel(q.pill, boxed), box, P, typed || !!q.tag?.typeSocket);
+  const content = tagContent(q, tagLabel(q.pill, boxed), P);
   return outline + compartment + (inner ? zoomDetail(content) : content);
 }
 
@@ -457,7 +457,7 @@ function drawBadge(q: Plug, o: DrawOpts, level: number | undefined) {
   const { P } = o, { x, y, w, h } = q.pill!;
   return rect(q.pill!, `data-plug-hit="" rx="3" fill="${P.pillFill}" stroke="${outlineOf(q, P) ?? P.type}" stroke-width="1.5"`) +
     (level === undefined ? rect({ x: x + 3, y: y + 3, w: h - 6, h: h - 6 }, `rx="2" fill="none" stroke="${P.type}"`) : sortBadge(level, q.at.x, q.at.y, P)) +
-    label(q.text ?? '?', x + (w + h) / 2 - 2, y + h / 2, w - h - 4, { size: K.TAG_FONT, fill: P.text, anchor: 'middle' });
+    label(fitTagText(q.text ?? '?', w - h - 4), x + (w + h) / 2 - 2, y + h / 2, Infinity, { size: K.TAG_FONT, fill: P.text, anchor: 'middle' });
 }
 
 function drawOwnPlug(v: Part, q: Plug, o: DrawOpts, inset?: Inset): string {
@@ -590,8 +590,19 @@ function straightRuns(path: readonly Pt[]) {
 
 const sourceOf = (w: WireView) => `${w.wire.from.node}|${portKey(w.wire.from.port)}`;
 
+// Only the walls are solid; a badge can sit inside a zone on its own pipe.
+function walls({ x, y, w, h }: Rect, unit: number): Rect[] {
+  const r = 2 * unit;
+  return [
+    { x: x - r, y: y - r, w: 2 * r, h: h + 2 * r },
+    { x: x + w - r, y: y - r, w: 2 * r, h: h + 2 * r },
+    { x: x - r, y: y - r, w: w + 2 * r, h: 2 * r },
+    { x: x - r, y: y + h - r, w: w + 2 * r, h: 2 * r },
+  ];
+}
+
 // What the value tags of a board have to keep clear of: plugs and their tags,
-// blocks, headers and whole blueprint sheets, then each value tag as it is placed.
+// blocks, walls, headers and whole blueprint sheets, then each placed value tag.
 export function valueRoom(scene: Scene, crossings = hops(scene.wires), forCallout = false) {
   const taken = scene.nodes.flatMap(v => [
     ...v.plugs.flatMap(q => {
@@ -601,6 +612,8 @@ export function valueRoom(scene: Scene, crossings = hops(scene.wires), forCallou
     ...(v.shape === 'block' ? [v, ...stepsOf(v).map(s => s.box)] : v.kind === 'machine' ? [] : v.chip ? [v.chip] : [{ x: v.x, y: v.y,
       w: forCallout && v.shape === 'zone' ? Math.min(headerWidth(v), (textW(v.title, K.NAME_FONT) + 2 * K.TITLE_INSET) * v.unit) : headerWidth(v), h: K.TITLE * v.unit }]),
     ...(v.sheet ? [v.sheet] : []),
+    ...(!forCallout && !v.sheet && v.shape !== 'block' && v.kind !== 'machine'
+      ? [v, ...(v.banded && v.floor ? [v.floor] : [])].flatMap(b => walls(b, v.unit)) : []),
     ...boardControls(v),
   ]);
   const runs = scene.wires.flatMap(w => {

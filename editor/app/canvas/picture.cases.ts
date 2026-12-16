@@ -111,6 +111,20 @@ test('a wire value leaves a shared split, a bend and a crossing visible', () => 
   assert.equal(valueTag(blocked, crowded, 'Shape.arrow', PALETTES.light, valueRoom(crowded)), '', 'do not float beside a bend');
 });
 
+test('a badge on a pipe entering a zone leaves the wall visible', () => {
+  const wire = { wire: { id: 'entry', from: { node: 'color', port: { kind: 'out' } } },
+    path: [{ x: 10, y: 80 }, { x: 210, y: 80 }], info: { carries: 'data' } } as unknown as Parameters<typeof valueTag>[0];
+  const zone = { x: 110, y: 10, w: 140, h: 120, shape: 'zone', kind: 'lambda', plugs: [], unit: 1, islands: [] };
+  const scene = { range: { lower: 0, upper: 0 }, nodes: [
+    { x: 0, y: 0, w: 300, h: 200, kind: 'machine', plugs: [] }, zone,
+  ], wires: [wire] } as unknown as Parameters<typeof valueTag>[1];
+  const room = valueRoom(scene);
+  assert.ok(valueTag(wire, scene, 'Color.red', PALETTES.light, room));
+  const [badge] = room.tags;
+  assert.equal(badge.y + badge.h / 2, 80);
+  assert.ok(badge.x > zone.x + 2 || badge.x + badge.w < zone.x - 2);
+});
+
 test('a tall value stays inside the floor edge without disappearing', () => {
   const wire = { wire: { id: 'output', from: { node: 'stack', port: { kind: 'out' } } },
     path: [{ x: 30, y: 94 }, { x: 370, y: 94 }], info: { carries: 'data' } } as unknown as Parameters<typeof valueTag>[0];

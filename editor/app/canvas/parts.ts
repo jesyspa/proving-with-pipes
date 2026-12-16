@@ -58,6 +58,7 @@ export interface PartInfo {
   result?: { type: string; level: number }; // a Match's, once inferred
   scrutinee?: string; // the type an arm's Match splits
   armless?: boolean; // a Match on a type with no cases to handle
+  fullTags?: boolean; // a scene can reserve room for its worked example's type labels
 }
 
 export interface WireInfo {

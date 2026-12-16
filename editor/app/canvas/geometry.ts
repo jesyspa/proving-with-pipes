@@ -87,8 +87,11 @@ export const chipW = (part: PartInfo) => Math.max(textW(part.title, K.NAME_FONT)
 export const titleWidth = (part: PartInfo) => part.kind === 'arm' ? chipW(part) + K.CHIP_GAP : textW(part.title, K.NAME_FONT) + 2 * K.TITLE_INSET;
 export const badgeText = (part: PartInfo) => part.result?.type ?? '?';
 export const badgeW = (part: PartInfo) => 30 + Math.min(tagTextW(badgeText(part)), tagTextW('m') * K.TAG_LABEL_CHARS);
-// The result type badge, at the right of a Match's band.
-export const badgeRect = (part: PartInfo, w: number): Rect => ({ x: w - 8 - badgeW(part), y: (K.TITLE - K.BADGE) / 2 + 1, w: badgeW(part), h: K.BADGE });
+// The result type badge uses spare space in the band before abbreviating.
+export function badgeRect(part: PartInfo, w: number): Rect {
+  const width = Math.max(badgeW(part), Math.min(w - titleWidth(part) - 24, 30 + tagTextW(badgeText(part))));
+  return { x: w - 8 - width, y: (K.TITLE - K.BADGE) / 2 + 1, w: width, h: K.BADGE };
+}
 
 // The type socket of a zone's input, when it is shown: a λ's inferred
 // parameter type is not an inlet to fill.
@@ -122,10 +125,10 @@ function plugTagW(q: PlugInfo, text: string, compact: boolean, typeSocket = fals
   // Only reserve a label lane for the caption and any badge drawn there.
   return endW(boxed) + K.SLANT + K.TAG_PAD + tagTextW(compact ? [...caption].slice(0, K.TAG_LABEL_CHARS).join('') : caption);
 }
-// An arm's local goal shouldn't make a column wider than its work. Keep the
-// actual job goal (and the goals of user-built zones) at full width.
+// A case's local goal is a destination, not a block annotation: keep it whole.
 export const resultTyped = (part: PartInfo) => !!part.sockets.find(s => s.key === 'resultType' && !s.folded);
-export const resultW = (part: PartInfo, result: PlugInfo) => plugTagW(result, portText(result), part.kind === 'arm', resultTyped(part));
+export const resultW = (part: PartInfo, result: PlugInfo) => plugTagW(result, portText(result), false, resultTyped(part));
+const resultMargin = (part: PartInfo) => part.kind === 'arm' ? K.TAG_MARGIN + Math.abs(lean(false)) : K.PAD + 20;
 // The type box or stem, at the tag's left end.
 export const tagBox = (pill: Rect, unit = 1, boxed = true): Rect =>
   ({ x: pill.x, y: pill.y, w: endW(boxed) * unit, h: pill.h });
@@ -222,10 +225,11 @@ export function outletPill(part: PartInfo, w: number, h: number, named = false):
   const out = named ? given : { ...given, makes: undefined };
   const text = tagText(out);
   const boxed = isBoxed(out, !!out.typeSlot);
-  let pw = plugTagW(out, text, part.shape !== 'zone', !!out.typeSlot);
+  const compact = part.shape !== 'zone' && !part.fullTags;
+  let pw = plugTagW(out, text, compact, !!out.typeSlot);
   // A long type or a name stays about as wide as its block, clear of the
   // neighbors' tags.
-  if (part.shape !== 'zone') pw = grownW(plugTagW({ ...out, makes: undefined }, text, true, !!out.typeSlot),
+  if (part.shape !== 'zone') pw = grownW(plugTagW({ ...out, makes: undefined }, text, compact, !!out.typeSlot),
     plugTagW(out, text, false, !!out.typeSlot), w - Math.max(endW(boxed), K.SLANT) + endW(boxed) + K.SLANT);
   const center = w / 2 - (pw - K.SLANT + endW(boxed)) / 2;
   return { text, boxed, side: 'bottom', rect: { x: center, y: h, w: pw, h: K.PILL } };
@@ -244,19 +248,22 @@ const tagsWidth = (sockets: readonly PlugInfo[], compact: boolean) => sockets.re
 const terraces = (part: PartInfo) => [...Map.groupBy(topSockets(part), s => rise(part, s))];
 
 // A step is only as wide as its tags.
-const stepWidth = (sockets: readonly PlugInfo[]) => K.STEP_ROOM + tagsWidth(sockets, true);
+const stepWidth = (sockets: readonly PlugInfo[], compact: boolean) => K.STEP_ROOM + tagsWidth(sockets, compact);
 
 const buildControlRoom = (part: PartInfo) => part.kind === 'build' && !part.locked ? K.BUILD_CONTROL_ROOM : 0;
-const blockTagsWidth = (part: PartInfo) =>
-  terraces(part).reduce((w, [up, sockets]) => w + (up ? stepWidth(sockets) : tagsWidth(sockets, true)), buildControlRoom(part));
+function blockTagsWidth(part: PartInfo) {
+  const compact = !part.fullTags;
+  return terraces(part).reduce((w, [up, sockets]) => w + (up ? stepWidth(sockets, compact) : tagsWidth(sockets, compact)), buildControlRoom(part));
+}
 
 // Spare width goes to the inputs on the top edge, right of the steps.
 function blockTagLayout(part: PartInfo, w: number) {
   let left = 0;
+  const compact = !part.fullTags;
   return terraces(part).flatMap(([up, sockets]) => {
-    if (!up) return inputTagLayout(sockets, { x: left, y: 0, w: w - left - buildControlRoom(part) }, true);
-    const tags = inputTagLayout(sockets, { x: left + K.STEP_ROOM, y: -up * K.STEP, w: tagsWidth(sockets, true) }, true);
-    left += stepWidth(sockets);
+    if (!up) return inputTagLayout(sockets, { x: left, y: 0, w: w - left - buildControlRoom(part) }, compact);
+    const tags = inputTagLayout(sockets, { x: left + K.STEP_ROOM, y: -up * K.STEP, w: tagsWidth(sockets, compact) }, compact);
+    left += stepWidth(sockets, compact);
     return tags;
   });
 }
@@ -283,8 +290,7 @@ function inputTagLayout(sockets: PlugInfo[], edge: { x: number; y: number; w: nu
 }
 
 export function resultPill(part: PartInfo, floor: Rect, result: PlugInfo): Rect {
-  // A short form grows back into room the floor has anyway.
-  const w = grownW(resultW(part, result), plugTagW(result, portText(result), false, resultTyped(part)), floor.w - 2 * K.PAD - 40);
+  const w = resultW(part, result);
   return { x: floor.x + (floor.w - w) / 2 + lean(isBoxed(result, resultTyped(part))), y: floor.y + floor.h - (bordered(part) ? K.PILL / 2 : K.PILL), w, h: K.PILL };
 }
 
@@ -297,7 +303,9 @@ export function naturalSize(part: PartInfo): Size {
   // A nameless theorem block identifies itself by the claim on its outlet.
   const out = !part.title && !part.blueprint ? part.outlets.find(o => o.outlet?.kind === 'out') : undefined;
   const claim = out ? plugTagW(out, tagText(out), false, !!out.typeSlot) - Math.min(endW(isBoxed(out)), K.SLANT) : 0;
-  return { w: Math.max(K.BW, title, tags, claim), h: K.BH };
+  const result = part.fullTags && part.outlets.find(q => q.key === 'out');
+  const resultWidth = result && !part.blueprint ? socketTagW(result, false) : 0;
+  return { w: Math.max(K.BW, title, tags, claim, resultWidth), h: K.BH };
 }
 
 // The relative layer each part and input of a zone stands on.
@@ -800,14 +808,16 @@ function arrangeZone(ctx: Ctx, zone: NodeId): Size {
   const flowH = flows.get(0)!.h;
   const emptyLambda = part.kind === 'lambda' && flowH === 0 && !result?.wired;
   const machine = part.kind === 'machine';
-  const least = machine ? ctx.floor?.w ?? K.FLOOR_W : emptyLambda ? 300 : part.kind === 'arm' && flowH === 0 ? typedRoom(ctx) ? K.ARM_ROOM_TYPED_W : 210 : 170;
+  // Scenes do not need to reserve placement space for a polymorphic pair.
+  const armWidth = part.kind === 'arm' && flowH === 0 ? (!ctx.scene && typedRoom(ctx) ? K.ARM_ROOM_TYPED_W : 210) : 170;
+  const least = machine ? ctx.floor?.w ?? K.FLOOR_W : emptyLambda ? 300 : armWidth;
   // A board with a statement above its floor is already large.
   const unbuilt = ctx.room && !typedRoom(ctx) && part.kind === 'lambda' && (!result?.wired || kids.some(id => ctx.parts.byId.get(id)!.sockets.some(s => !s.wired && !s.folded)));
   const floorW = Math.max(least, start?.floor?.w ?? 0, unbuilt ? Math.max(ROOM.w, flows.get(0)!.w && contentW(0) + 2 * ROOM.side) : 0, contentW(0) + 2 * K.PAD, (top === 0 || part.kind === 'arm') && ports.has(0) ? portsWidth(part, ports.get(0)) + titleRailExtra(part) : 0,
-    result ? resultW(part, result) + 2 * K.PAD + 40 : 0);
+    result ? resultW(part, result) + 2 * resultMargin(part) : 0);
   const workSpace = flowH === 0 ? part.kind === 'arm' ? 10 : 30 : result?.wired ? 0 : 16;
   // An arm still to be built opens with room for a couple of blocks in a row.
-  const emptyArm = part.kind === 'arm' && flowH === 0 && !result?.wired;
+  const emptyArm = !ctx.scene && part.kind === 'arm' && flowH === 0 && !result?.wired;
   // Scene boards are packed to their contents. Leave a badge-length run
   // before the result instead of ending the last row just above its tag.
   const resultRoom = K.RESULT + (machine && ctx.sceneValues && !ctx.floor && result?.wired && result.layer === part.layer ? 34 : 0);
@@ -1675,7 +1685,7 @@ function fitContents(ctx: Ctx, id: NodeId) {
   }
   const result = part.sockets.find(s => s.key === 'result');
   fl.h = Math.max(fl.h, regionTop(ctx, id, 0) + headOf(ctx, id, 0) + K.RESULT + 10);
-  fl.w = Math.max(fl.w, floor.x + portsWidth(part, ports.get(0)) + Math.max(2 * K.PAD, part.kind === 'arm' ? titleRailExtra(part) : 0), floor.x + (result ? resultW(part, result) + 2 * K.PAD + 40 : 0));
+  fl.w = Math.max(fl.w, floor.x + portsWidth(part, ports.get(0)) + Math.max(2 * K.PAD, part.kind === 'arm' ? titleRailExtra(part) : 0), floor.x + (result ? resultW(part, result) + 2 * resultMargin(part) : 0));
   floor.w = fl.w - floor.x;
   floor.h = fl.h - floor.y;
   const hasBand = banded(ctx, id);

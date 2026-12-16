@@ -4,10 +4,10 @@ const infixes = ['↔', '→', '∨', '⊕', '∧', '×', '=', '≤', '<', '+', 
 
 function breaks(chars: string[]) {
   const spaces: number[] = [];
-  let depth = 0, quoted = false;
+  let depth = 0, quote: string | undefined;
   for (const [i, c] of chars.entries()) {
-    if (c === '"') quoted = !quoted;
-    if (quoted) continue;
+    if (quote) { if (c === quote) quote = undefined; continue; }
+    if (c === '"' || c === '“') { quote = c === '“' ? '”' : c; continue; }
     if ('([{⟨«'.includes(c)) depth++;
     if (')]}⟩»'.includes(c)) depth--;
     if (depth === 0 && c === ' ') spaces.push(i);
@@ -21,11 +21,12 @@ function head(chars: string[], limit: number): string {
   const space = all.findLast(i => i <= limit - 2);
   // Arguments that are plain atoms tell cases apart (`f false false` against `f true true`), so cut
   // the function's name before them when it can keep a few letters.
-  if (space !== undefined && all.length > 0 && !chars.slice(all[0]).some(c => '([{⟨«'.includes(c))) {
+  if (all.length && !chars.slice(all[0]).some(c => '([{⟨«'.includes(c))) {
     const keep = limit - 1 - (chars.length - all[0]);
     const args = chars.slice(all[0]).join('');
     if (keep >= 4) return chars.slice(0, keep).join('') + '…' + args;
-    if ([...args].length < limit) return '…' + args;
+    const tail = all.find(i => chars.length - i < limit);
+    if (tail !== undefined) return '…' + chars.slice(tail).join('');
   }
   // Prefer dropping whole arguments. An identifier can also exceed the budget.
   return space === undefined ? chars.slice(0, limit - 1).join('') + '…' : chars.slice(0, space).join('') + ' …';

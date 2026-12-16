@@ -4,7 +4,7 @@ import type { Beat, SceneBoard, Subject } from '../../../campaign/schema.mjs';
 import { rootOf } from '../../graph.ts';
 import type { Shift } from '../../level.ts';
 import { blankPresentation } from '../board.ts';
-import type { Rect } from '../board.ts';
+import type { Pt, Rect } from '../board.ts';
 import { sameFloor, visibleFloor } from '../canvas/framing.ts';
 import type { SceneLanding } from '../canvas/framing.ts';
 import { context, settle } from '../canvas/geometry.ts';
@@ -42,17 +42,44 @@ export function stageBoard(beats: readonly { board?: SceneBoard }[], i: number, 
   return first && stillBoard(first);
 }
 
-// The shared frame is in coordinates relative to the floor's upper-left corner.
+type Measured = { floor: Rect; frame: Rect; marks: Map<string, { box: Rect; blueprint?: boolean }> };
+
+// A named zone is the same work after it becomes a blueprint. Likewise, a
+// Match can keep its place when the statement above that work is revealed.
+function stageMarks({ scene, root, machine: { wires } }: ReturnType<typeof boardGeometry>): Measured['marks'] {
+  const marks: Measured['marks'] = new Map();
+  const seen = new Set<string>();
+  for (const part of scene.nodes) {
+    if (part.holder !== root.id) continue;
+    const node = part.node;
+    let key: string;
+    if (node.kind === 'lambda' && node.ports.length) key = `zone:${JSON.stringify(node.ports.map(p => p.name))}`;
+    else if (node.kind === 'match' && root.node.kind === 'machine') {
+      const source = wires.find(w => w.to.node === part.id && w.to.port.kind === 'scrutinee' && w.from.node === root.id)?.from.port;
+      if (source?.kind !== 'port') continue;
+      const name = root.node.ports.find(p => p.id === source.port)?.name;
+      const arms = scene.nodes.flatMap(a => a.holder === part.id && a.node.kind === 'arm' ? [a.node.ctor] : []);
+      key = `match:${JSON.stringify([name, arms])}`;
+    } else continue;
+    if (seen.has(key)) marks.delete(key);
+    else marks.set(key, { box: part, blueprint: node.kind === 'lambda' ? part.blueprint : undefined });
+    seen.add(key);
+  }
+  return marks;
+}
+
+// Frame all beats at one scale, using a common landmark for a conversion or
+// a type-layer reveal. The floor is the landmark for other scenes.
 export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], card = false, landing?: SceneLanding) {
-  const measured = new Map<string, { floor: Rect; frame: Rect }>();
+  const measured = new Map<string, Measured>();
   const boards = beats.map(({ id, subject }, b) => {
     const board = stageBoard(beats, b, card);
     if (!board) return;
     const key = JSON.stringify([board.statement, board.term, !!board.spelledOut, !!board.upper]);
     let geometry = measured.get(key);
     if (!geometry) {
-      const { floor, frame } = boardGeometry(shift, i, board, { route: false });
-      geometry = { floor, frame };
+      const built = boardGeometry(shift, i, board, { route: false });
+      geometry = { floor: built.floor, frame: built.frame, marks: stageMarks(built) };
       measured.set(key, geometry);
     }
     let calloutBox: Rect | undefined;
@@ -62,19 +89,32 @@ export function sceneLayout(shift: Shift, i: number, beats: readonly Beat[], car
     }
     return { board, ...geometry, calloutBox };
   });
-  const relative = (frame: Rect, floor: Rect) => ({ ...frame, x: frame.x - floor.x, y: frame.y - floor.y });
-  const extents = boards.flatMap(b => b ? [
-    relative(b.frame, b.floor),
-    ...(b.calloutBox ? [relative(padded(b.calloutBox), b.floor)] : []),
-  ] : []);
+  const shown = boards.filter(b => b !== undefined), first = shown[0];
+  const marks = first ? [...first.marks].filter(([key, anchor]) =>
+    shown.every(b => {
+      const next = b.marks.get(key);
+      return next && sameFloor(anchor.box, next.box);
+    }) && (key.startsWith('zone:') ? shown.some(b => b.marks.get(key)!.blueprint !== anchor.blueprint)
+      : shown.some(b => !!b.board.upper !== !!first.board.upper))) : [];
+  const mark = marks.length === 1 ? marks[0][0] : undefined;
+  const from = (b: (typeof shown)[number]): Pt => mark ? b.marks.get(mark)!.box : b.floor;
+  const relative = (frame: Rect, at: Pt) => ({ ...frame, x: frame.x - at.x, y: frame.y - at.y });
+  const extents = shown.flatMap(b => [
+    relative(b.frame, from(b)),
+    ...(b.calloutBox ? [relative(padded(b.calloutBox), from(b))] : []),
+  ]);
   const stage = extents.length ? viewFrame(enclose(extents), LEAST) : undefined;
   const last = boards.at(-1);
   const match = landing && last && sameFloor(last.floor, landing.floor) ? landing : undefined;
   // Fit the incoming job before the cut: it can show more than the scene did.
-  const frame = stage && match ? enclose([stage, relative(match.bounds, match.floor)]) : stage;
+  const landingFrame = match && last && relative(match.bounds, {
+    x: match.floor.x + from(last).x - last.floor.x,
+    y: match.floor.y + from(last).y - last.floor.y,
+  });
+  const frame = stage && landingFrame ? enclose([stage, landingFrame]) : stage;
   return {
-    frame, insets: match?.insets,
-    beats: boards.map(b => b && frame && { ...b, viewBox: svgViewBox({ ...frame, x: b.floor.x + frame.x, y: b.floor.y + frame.y }) }),
+    frame, landmark: mark !== undefined, insets: match?.insets,
+    beats: boards.map(b => b && frame && { ...b, viewBox: svgViewBox({ ...frame, x: from(b).x + frame.x, y: from(b).y + frame.y }) }),
   };
 }
 
@@ -96,7 +136,9 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   const { machine, result } = shift.sceneBoard(i, board);
   const report = result.machines.at(-1)!, { analysis } = report;
   const layers = assignLayers(machine, analysis);
-  const ctx = context(readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(shift.zones[i] ?? {}), shift.declaredNames(i)), blankPresentation(), machine.wires, board.upper ? 1 : undefined);
+  const parts = readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(shift.zones[i] ?? {}), shift.declaredNames(i));
+  if (!small) for (const part of parts.byId.values()) part.fullTags = true;
+  const ctx = context(parts, blankPresentation(), machine.wires, board.upper ? 1 : undefined);
   // A `small` board is a picture: its floor and its frame are no larger than asked.
   ctx.floor = small;
   ctx.scene = true;

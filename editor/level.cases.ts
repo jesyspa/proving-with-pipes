@@ -23,7 +23,7 @@ nightlyTest('campaign scenes and examples are valid and reference solutions use 
         const at = `${chapter.id}/${scene.id}/${beats[b].id}`;
         const [x, y, w, h] = placed.viewBox.split(' ').map(Number);
         const { floor, frame } = placed;
-        const here = [+(floor.x - x).toFixed(1), +(floor.y - y).toFixed(1), w, h];
+        const here = layout.landmark ? [w, h] : [+(floor.x - x).toFixed(1), +(floor.y - y).toFixed(1), w, h];
         assert.deepEqual(here, pose ?? here, at);
         pose = here;
         // The serialized viewBox rounds to a tenth of a unit.

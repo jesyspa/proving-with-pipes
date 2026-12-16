@@ -4,6 +4,7 @@ import { readChapter } from '../../../campaign/read.mjs';
 import { anchorSvg } from '../../board-svg.ts';
 import { Shift } from '../../level.ts';
 import { PALETTES } from '../canvas/theme.ts';
+import { K, tagLabel, tagTextW } from '../canvas/geometry.ts';
 import { renderScene } from '../canvas/render.ts';
 import { buildScene } from '../canvas/scene.ts';
 import { shiftFixtures } from '../game-fixture.ts';
@@ -240,6 +241,38 @@ test('standalone pictures keep the stage board, examples and each beat’s own s
     assert.equal(svg.match(/viewBox="([^"]*)"/)![1], quiet.viewBox);
     assert.deepEqual(haloKinds(svg), []);
     assert.doesNotMatch(svg, /class="scene-callout"/);
+  }
+});
+
+test('a scene reserves enough space for long worked-example type tags', () => {
+  const [types] = shiftFixtures('type_operators.json');
+  const scene = types.chapter.scenes!.find(s => s.id === 'type_blocks')!;
+  const i = types.anchor(scene.before), board = scene.beats[0].board!;
+  const { scene: view } = boardGeometry(types, i, board);
+  const pair = view.nodes.find(n => n.node.kind === 'const' && n.node.name === 'Prod.mk')!;
+  const long = pair.plugs.filter(q => q.pill && q.text && tagTextW(q.text) > K.TAG_LABEL_CHARS * tagTextW('m'));
+  assert.ok(long.length >= 2);
+  for (const q of long) assert.ok(tagLabel(q.pill!, !!q.boxed).w + 1e-6 >= tagTextW(q.text!) + K.TAG_PAD);
+});
+
+test('a converted zone and a Match shown before and after the type layer keep their screen positions', () => {
+  const cases = [
+    ['functions.json', 'blueprint', 'lambda'],
+    ['polymorphism.json', 'one_function', 'match'],
+  ] as const;
+  for (const [file, id, kind] of cases) {
+    const [shift] = shiftFixtures(file);
+    const scene = shift.chapter.scenes!.find(s => s.id === id)!;
+    const i = shift.anchor(scene.before), layout = sceneLayout(shift, i, scene.beats);
+    const poses = layout.beats.flatMap(beat => {
+      if (!beat) return [];
+      const { scene, root } = boardGeometry(shift, i, beat.board, { route: false });
+      const part = scene.nodes.find(p => p.holder === root.id && p.kind === kind)!;
+      const [x, y, w, h] = beat.viewBox.split(' ').map(Number);
+      return [[+(part.x - x).toFixed(1), +(part.y - y).toFixed(1), part.w, part.h, w, h]];
+    });
+    assert.ok(poses.length > 1, id);
+    for (const pose of poses.slice(1)) assert.deepEqual(pose, poses[0], id);
   }
 });
 

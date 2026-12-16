@@ -4,7 +4,11 @@ import { shiftFixtures } from '../game-fixture.ts';
 import { makeBoard } from '../board.ts';
 import { assignLayers } from '../layers.ts';
 import { readParts } from './parts.ts';
-import { tagOutline } from './geometry.ts';
+import { K, tagLabel, tagOutline, tagTextW } from './geometry.ts';
+import { Game } from '../state.ts';
+import { renderScene } from './render.ts';
+import { floorCamera } from './framing.ts';
+import { PALETTES } from './theme.ts';
 
 const [shift] = shiftFixtures('fixtures/boards.json');
 
@@ -30,6 +34,40 @@ function block(statement: string, term: string | { detached: string }, name: str
 // The names of the block's inputs that show on their sockets.
 const named = (b: ReturnType<typeof block>) => b.inputs.flatMap((q) => q.showName ? [q.label] : []);
 const words = (type: string | undefined): string[] => type!.match(/[^\s()→×=]+/g) ?? [];
+
+test('two nested case goals stay whole and distinct at fit scale', () => {
+  const [chapter] = shiftFixtures('computation_and_cases.json');
+  const game = new Game([chapter]);
+  game.open(0, chapter.anchor('either_order'), true);
+  const measures = game.scene.nodes.flatMap(v => v.kind === 'arm' && game.scene.byId.get(v.holder!)?.holder !== game.scene.nodes[0].id
+    ? v.plugs.filter(q => q.tag?.result).map(q => ({ q, id: v.id })) : []);
+  assert.equal(measures.length, 2);
+  const { scale } = floorCamera(game.scene, 850, 600);
+  const svg = renderScene(game.scene, scale, { P: PALETTES.light, selected: null });
+  const visible = measures.map(({ id, q }) => {
+    assert.ok(tagLabel(q.pill!, !!q.boxed).w + 1e-6 >= tagTextW(q.text!) + K.TAG_PAD);
+    const group = svg.split(`data-socket="${id}|result"`)[1]?.split('</g>')[0];
+    const printed = group?.match(/<text\b[^>]*>([^<]*)<\/text>/)?.[1];
+    assert.ok(printed && !printed.includes('…'));
+    return printed;
+  });
+  assert.notEqual(visible[0], visible[1]);
+});
+
+test('captured Shape leaves space at the Match input tag', () => {
+  const [chapter] = shiftFixtures('sums.json');
+  const game = new Game([chapter]);
+  game.open(0, chapter.anchor('nothing'), true);
+  const match = game.scene.nodes.find(n => n.kind === 'match')!;
+  const pill = match.plugs.find(q => q.socket?.kind === 'scrutinee')!.pill!;
+  const wire = game.scene.wires.find(w => w.wire.from.node === game.scene.nodes[0].id && w.wire.to.node !== match.id)!;
+  const gap = 6;
+  for (const [i, b] of wire.path.slice(1).entries()) {
+    const a = wire.path[i];
+    assert.ok(Math.max(a.x, b.x) < pill.x - gap || Math.min(a.x, b.x) > pill.x + pill.w + gap
+      || Math.max(a.y, b.y) < pill.y - gap || Math.min(a.y, b.y) > pill.y + pill.h + gap);
+  }
+});
 
 test('a block writes its labels with the values the board names, and shows none of its own names', () => {
   const b = block('(α β : Type) (a : α) (b : β) : β × α', 'Prod.mk b a', 'Prod.mk');
