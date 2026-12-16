@@ -1,7 +1,7 @@
 {
   "id": "IndexedData",
   "title": "Indexed data",
-  "intro": "Like `Batch 3`, `Vec Shape 3` has a length in its type. A port with that label takes a row of exactly three shapes, which can differ just as they can in a list.",
+  "intro": "A row is a list of values with a length in its type. A port labeled `Vec Shape 1` takes a row of exactly one shape.",
   "needs": ["ListsAndTrees", "InductionOnNumbers"],
   "types": [
     {
@@ -25,7 +25,7 @@
     {
       "id": "one_item",
       "title": "One-value row",
-      "intro": "The result port is labeled `Vec α 1`. The `cons` block already has the first value, and its number port on {canvasLevel:1} takes the length of the row after that value.",
+      "intro": "The `cons` block already has the value that belongs in the row. The result port takes `Vec α 1`, a row with room for just that value.",
       "kind": "def",
       "statement": "(α : Type) (x : α) : Vec α 1",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Nat.zero"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -34,13 +34,13 @@
       "start": "Vec.cons _ x _",
       "solution": "Vec.cons Nat.zero x Vec.nil",
       "values": [{ "α": "Shape", "x": "Shape.triangle" }],
-      "exampleLabels": ["One shape: triangle"],
+      "exampleLabels": ["`Shape`: triangle"],
       "outro": "The length in a row’s type is called an index."
     },
     {
       "id": "first_item",
       "title": "First value",
-      "intro": "The type of `v` has length `n + 1`, so `Match` has no empty case. Its one case has a port for the first value, even when the tail is empty.",
+      "intro": "The result needs the first value of `v`. Its length is `n + 1`, so the `Match` has no `empty` case: every row that fits has a first value.",
       "kind": "def",
       "statement": "(α : Type) (n : Nat) (v : Vec α (n + 1)) : α",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -51,12 +51,12 @@
         { "α": "Shape", "n": "1", "v": "Vec.cons 1 Shape.arrow (Vec.cons 0 Shape.square Vec.nil)" },
         { "α": "Shape", "n": "0", "v": "Vec.cons 0 Shape.triangle Vec.nil" }
       ],
-      "exampleLabels": ["Two shapes: arrow, square", "One shape: triangle"]
+      "exampleLabels": ["`Shape`: arrow, square", "`Shape`: triangle"]
     },
     {
       "id": "copies",
       "title": "Copies",
-      "intro": "Each `Match` case has its own length in the result port’s label. In the `+1` case, `cons` has the first value already, and `Self` can make the shorter row it needs.",
+      "intro": "The result is a row of copies of the given value. This time a `Nat` input sets how many values belong in the row.",
       "kind": "def",
       "statement": "(α : Type) (x : α) (n : Nat) : Vec α n",
       "allows": { "constants": ["Vec.nil", "Vec.cons"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -64,13 +64,13 @@
       "noInfer": ["Self 2"],
       "solution": "match n with\n  | Nat.zero => Vec.nil\n  | Nat.succ k => Vec.cons k x (copies α x k)",
       "values": [{ "α": "Shape", "x": "Shape.square", "n": "3" }, { "α": "Shape", "x": "Shape.square", "n": "0" }],
-      "exampleLabels": ["Three copies of square", "Zero copies of square"],
+      "exampleLabels": ["`Shape`: square, 3 copies", "`Shape`: square, 0 copies"],
       "leanNote": "Matching on the index `n` specializes the result type in each case."
     },
     {
       "id": "count",
       "title": "Row length",
-      "intro": "The row’s type already contains its length, and the result port needs that length as a `Nat` value. As with a list, `Match` separates the empty case from the case with a first value.",
+      "intro": "The length is part of the row’s type on {canvasLevel:1}, but the result port needs the count itself on {canvasLevel}.",
       "kind": "def",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -79,13 +79,13 @@
         { "α": "Shape", "n": "2", "v": "Vec.cons 1 Shape.square (Vec.cons 0 Shape.arrow Vec.nil)" },
         { "α": "Shape", "n": "0", "v": "Vec.nil" }
       ],
-      "exampleLabels": ["Two shapes: square, arrow", "No shapes"],
-      "outro": "The next level connects the two forms of the length: the `count` result and the index in the row’s type."
+      "exampleLabels": ["`Shape`: square, arrow", "`Shape`: no values"],
+      "outro": "The next level asks why the count agrees with the index for every row."
     },
     {
       "id": "count_is_index",
       "title": "Length equals index",
-      "intro": "In the `cons` case, `Self` proves the equality for the shorter row. Both lengths in the case’s result label are one larger, so `congrArg` needs a blueprint that adds one. The {control:Make blueprint} button is available for blocks on {canvasLevel:1} too.",
+      "intro": "The result needs a proof that `count` gives the length in the row’s type. In the `cons` case, the board already has that proof for the shorter row, not the whole row.",
       "kind": "theorem",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : count α n v = n",
       "allows": { "constants": ["Eq.refl", "congrArg", "Nat.succ"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -96,7 +96,7 @@
     {
       "id": "join",
       "title": "Joined rows",
-      "intro": "The `Match` opens `xs` because its values come first in the result. The result length is `n + m`, so the cases for the length of `xs` also let `+` simplify its second input.",
+      "intro": "The joined row starts with the values of `xs` and ends with those of `ys`. The result label adds `n` and `m`, the lengths of `ys` and `xs`.",
       "kind": "def",
       "statement": "(α : Type) (m n : Nat) (xs : Vec α m) (ys : Vec α n) : Vec α (n + m)",
       "allows": { "constants": ["Vec.cons", "Nat.add"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -108,12 +108,12 @@
         { "α": "Nat", "m": "2", "n": "1", "xs": "Vec.cons 1 4 (Vec.cons 0 7 Vec.nil)", "ys": "Vec.cons 0 2 Vec.nil" },
         { "α": "Nat", "m": "0", "n": "1", "xs": "Vec.nil", "ys": "Vec.cons 0 2 Vec.nil" }
       ],
-      "exampleLabels": ["Numbers: [4, 7] then [2]", "Numbers: [] then [2]"]
+      "exampleLabels": ["`Nat`: [4, 7] and [2]", "`Nat`: [] and [2]"]
     },
     {
       "id": "pair_up",
       "title": "A color for each",
-      "intro": "In the example, the arrow pairs with red and the triangle pairs with blue. The types of `xs` and `ys` have the same length, so the second `Match` needs no empty case once the first `Match` has opened a nonempty row.",
+      "intro": "The result needs one pair for each position in `xs` and `ys`. Both input labels have length `n`, so every value in either row has a partner.",
       "kind": "def",
       "statement": "(α β : Type) (n : Nat) (xs : Vec α n) (ys : Vec β n) : Vec (α × β) n",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -130,14 +130,14 @@
         },
         { "α": "Shape", "β": "Color", "n": "0", "xs": "Vec.nil", "ys": "Vec.nil" }
       ],
-      "exampleLabels": ["Two shapes and two colors", "No shapes or colors"]
+      "exampleLabels": ["`Shape`: arrow, triangle; `Color`: red, blue", "`Shape` and `Color`: no values"]
     },
     {
       "id": "unpair",
       "highlights": ["Vec.cons"],
       "title": "Unpaired rows",
       "kind": "def",
-      "intro": "One `Match` opens the first pair, and another opens the pair of shorter rows from `Self`. Each shorter row needs the corresponding value at its front to keep the two rows in the original order.",
+      "intro": "The result needs two rows from the same input: one of first values and one of second values. Both result rows are as long as the input row.",
       "statement": "(α β : Type) (n : Nat) (v : Vec (α × β) n) : Vec α n × Vec β n",
       "allows": { "constants": ["Vec.nil", "Vec.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "start": "match v with\n  | Vec.nil => Prod.mk Vec.nil Vec.nil\n  | Vec.cons k p t =>\n    match p with\n    | Prod.mk a b =>\n      match unpair α β k t with\n      | Prod.mk xs ys => Prod.mk _ _",
@@ -150,13 +150,13 @@
           "v": "Vec.cons 1 (Prod.mk Shape.square Color.yellow) (Vec.cons 0 (Prod.mk Shape.triangle Color.blue) Vec.nil)"
         }
       ],
-      "exampleLabels": ["Two shape-color pairs"]
+      "exampleLabels": ["`Shape` and `Color`: square with yellow, triangle with blue"]
     },
     {
       "id": "flatten",
       "title": "Flatten rows",
       "kind": "def",
-      "intro": "In the first example, two rows of three numbers make one row of six. In the `cons` case, `Self` combines the remaining rows, so the open number port of `join` needs the length of the combined row, not the number of rows.",
+      "intro": "The result port needs one row containing all the values in `v`. The `*` block multiplies the two lengths in the result label: two rows of three values give six values.",
       "statement": "(α : Type) (m n : Nat) (v : Vec (Vec α m) n) : Vec α (m * n)",
       "showNames": ["v"],
       "allows": { "constants": ["Vec.nil", "Nat.mul", "join"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -174,7 +174,7 @@
         { "α": "Nat", "m": "3", "n": "0", "v": "Vec.nil" },
         { "α": "Nat", "m": "0", "n": "2", "v": "Vec.cons 1 Vec.nil (Vec.cons 0 Vec.nil Vec.nil)" }
       ],
-      "exampleLabels": ["Two rows of three numbers", "No rows of three numbers", "Two empty rows"]
+      "exampleLabels": ["`Nat`: two rows of three", "`Nat`: no rows of three", "`Nat`: two empty rows"]
     }
   ],
   "scenes": [
@@ -184,41 +184,24 @@
       "title": "A length on the label",
       "beats": [
         {
-          "id": "b0",
-          "text": "The output needs the first shape from a `List Shape`. But that type allows the empty case, which has no shape to send.",
-          "board": {
-            "statement": "(xs : List Shape) : Shape",
-            "term": "match xs with | List.nil => _ | List.cons h t => h",
-            "values": { "xs": "List.nil" }
-          }
-        },
-        {
           "id": "b1",
-          "text": "A row puts its length in its type, so a port can rule out the empty case. The `empty` block gives `Vec Shape 0`, which won’t fit a `Vec Shape 1` port.",
-          "board": { "statement": ": Vec Shape 0", "term": "Vec.nil", "values": {} },
-          "subject": { "at": "output", "callout": "Only a row of length 0 fits" }
+          "text": "A `Vec` is a row of values with a length in its type. The `Vec Shape 1` input takes a row of exactly one shape.",
+          "board": {
+            "statement": "(x : Shape) (xs : Vec Shape 1) : Vec Shape 2",
+            "term": "Vec.cons _ x xs",
+            "values": { "x": "Shape.arrow", "xs": "Vec.cons 0 Shape.square Vec.nil" }
+          },
+          "subject": { "at": "xs" }
         },
         {
           "id": "b2",
-          "text": "The `cons` block makes a row one shape longer. Here it puts an arrow in front of a row holding a square, giving a row of two shapes.",
-          "board": {
-            "statement": "(n : Nat) (x : Shape) (xs : Vec Shape n) : Vec Shape (n + 1)",
-            "term": "Vec.cons n x xs",
-            "upper": true,
-            "values": { "n": "1", "x": "Shape.arrow", "xs": "Vec.cons 0 Shape.square Vec.nil" }
-          },
+          "text": "The `cons` block adds a value at the front of a row: here it puts the arrow in front of the square.",
           "subject": { "at": "Vec.cons" }
         },
         {
           "id": "b3",
-          "text": "The `1` on {canvasLevel:1} is the length of the row going in. That number helps set the port types: `Vec Shape 1` in, `Vec Shape 2` out.",
-          "board": {
-            "statement": "(n : Nat) (x : Shape) (xs : Vec Shape n) : Vec Shape (n + 1)",
-            "term": "Vec.cons n x xs",
-            "upper": true,
-            "values": { "n": "1", "x": "Shape.arrow", "xs": "Vec.cons 0 Shape.square Vec.nil" }
-          },
-          "subject": { "at": "n", "callout": "Length of the row going in" }
+          "text": "The row now has two shapes, so it fits the output port labeled `Vec Shape 2`.",
+          "subject": { "at": "output" }
         }
       ]
     },
@@ -228,21 +211,17 @@
       "title": "Which side changes?",
       "beats": [
         {
-          "id": "right_zero",
-          "text": "The first input of the pair accepts the row of length `n`: `+` checks its second input, so `n + 0` runs to `n`.",
+          "id": "left_zero",
+          "text": "The second input of `pair` is open: it needs length `0 + n`, but the row has length `n`. The `+` can’t simplify while its second input is unknown.",
           "board": {
             "statement": "(n : Nat) (row : Vec Shape n) : Vec Shape (n + 0) × Vec Shape (0 + n)",
             "term": "Prod.mk row _"
-          },
+          }
+        },
+        {
+          "id": "right_zero",
+          "text": "The `Vec Shape n` input does fit the first port of `pair`: with zero as the second input of `+`, `n + 0` simplifies to `n`.",
           "subject": { "at": "row" }
-        },
-        {
-          "id": "left_zero",
-          "text": "The second input of the pair needs a row of length `0 + n`. This time `+` can’t run: the unknown length `n` is on its second input."
-        },
-        {
-          "id": "match_length",
-          "text": "A `Match` on a row reveals whether its length is zero or one more than its tail’s length. For `+` to use that information, the length of the row being matched must be its second input."
         }
       ]
     }
