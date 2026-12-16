@@ -212,8 +212,9 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
       build.hidden = !from || !game.canApplyFunction(from);
       host.querySelector<HTMLElement>('#build-note')!.hidden = build.hidden;
       blueprint.hidden = !bp || !game.canBlueprint(bp.id);
-      const blue = !!(n && 'blueprint' in n && n.blueprint);
-      blueprint.textContent = n ? blueprintLabel(n) : 'Make blueprint';
+      const blue = !!(bp && 'blueprint' in bp && bp.blueprint);
+      blueprint.toggleAttribute('data-make', !blue);
+      blueprint.textContent = bp ? blueprintLabel(bp) : 'Make blueprint';
       blueprint.dataset.tip = blueprintTitle(blue);
       blueprint.dataset.tipKey = 'B';
       raise.hidden = lower.hidden = !(canShift() && game.hasLayerWork);

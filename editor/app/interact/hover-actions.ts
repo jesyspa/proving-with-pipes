@@ -29,7 +29,7 @@ const WAKE = 8;
 export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
   actionsFor(sel: Selection): Action[];
   run(sel: Selection, action: Action['id']): void;
-}, filled: () => void = () => {}) {
+}, selected: (id: string) => void = () => {}) {
   const { svg, view } = ctx;
   let subject: { sel: Selection; el: Element; list: Action[] } | null = null;
   let leaving = 0, resting = 0, opening = 0;
@@ -38,7 +38,7 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
   // Where the pointer last was on the subject.
   let from: Point = { x: 0, y: 0 };
   // The press under way, with the block or pipe it began on.
-  let press: (Point & { id: string }) | null = null;
+  let press: (Point & { id: string; port: boolean }) | null = null;
 
   const busy = () => !!(view.placing || view.wiring || view.moving || view.resizing || view.dividing || view.preview?.dragging);
   const stay = () => { clearTimeout(leaving); clearTimeout(resting); };
@@ -65,7 +65,6 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
     if (!list.length) { hide(); return false; }
     subject = { sel, el, list };
     bar.innerHTML = list.filter((a) => !a.keyOnly).map((a) => `<button type="button" data-action="${a.id}" aria-keyshortcuts="${a.press}" data-tip="${esc(a.title ?? a.label)}" data-tip-key="${esc(a.key)}"><span>${esc(a.label)}</span><kbd>${esc(a.key)}</kbd></button>`).join('');
-    filled();
     return true;
   }
   function show(sel: Selection, el: Element, pointer: { x: number; y: number }) {
@@ -101,7 +100,10 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
       place(el, pointer);
     }, REST_MS);
   }
-  const later = () => { clearTimeout(leaving); leaving = window.setTimeout(hide, 500); };
+  const later = () => {
+    clearTimeout(leaving);
+    leaving = window.setTimeout(() => { if (!document.querySelector('#walkthrough[open]')) hide(); }, 500);
+  };
 
   // Runs an action. Stepping is repeated, so its actions stay up beside the redrawn item.
   function act(s: NonNullable<typeof subject>, id: Action['id']) {
@@ -152,9 +154,12 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
   svg.addEventListener('pointerleave', (e) => { clearTimeout(resting); if (subject && e.pointerType === 'mouse') later(); });
   svg.addEventListener('pointerdown', (e) => {
     asleep = null;
-    const t = (e.target as Element).closest('[data-wire], [data-node], [data-resize]');
-    const id = t?.getAttribute('data-wire') ?? t?.getAttribute('data-node') ?? t?.getAttribute('data-resize');
-    press = e.button === 0 && id && !busy() ? { x: e.clientX, y: e.clientY, id } : null;
+    const target = e.target as Element;
+    const plug = plugAt(target);
+    const t = target.closest('[data-wire], [data-node], [data-resize]');
+    const id = plug?.node ?? t?.getAttribute('data-wire') ?? t?.getAttribute('data-node') ?? t?.getAttribute('data-resize');
+    press = e.button === 0 && id && (!busy() || !!plug && !view.placing && !view.moving)
+      ? { x: e.clientX, y: e.clientY, id, port: !!plug } : null;
   });
   svg.addEventListener('pointerup', (e) => {
     const p = press, pointer = { x: e.clientX, y: e.clientY };
@@ -162,13 +167,15 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
     if (!p || pastDragDistance(pointer.x - p.x, pointer.y - p.y)) return;
     // Once the board has handled the release and redrawn.
     setTimeout(() => {
-      const sel = view.selected, el = sel?.id === p.id && !busy() ? drawnAs(sel) : null;
-      // The whole board has no actions to offer.
-      if (!sel || !el || ctx.game.scene.byId.get(sel.id)?.kind === 'machine') return;
+      const sel = view.selected;
+      if (sel?.id !== p.id) return;
+      if (p.port && sel.kind === 'node' && sel.outlet) { selected(sel.id); return; }
+      if (busy() || p.port) return;
+      const el = drawnAs(sel);
+      if (!el || ctx.game.scene.byId.get(sel.id)?.kind === 'machine') return;
       stay();
-      if (!fill(sel, el)) return;
-      from = pointer;
-      openNow(el, pointer);
+      if (fill(sel, el)) { from = pointer; openNow(el, pointer); }
+      if (sel.kind === 'node') selected(sel.id);
     });
   });
   bar.addEventListener('pointerenter', stay);

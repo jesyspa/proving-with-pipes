@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+
+// Exercise the real authored targets, including the ones created by a click.
+export async function walkthrough(page, origin) {
+  await page.goto(`${origin}/editor/`, { waitUntil: 'domcontentloaded' });
+  const dialog = page.locator('#walkthrough');
+  const step = id => dialog.locator(`[data-step="${id}"] .primary`);
+  async function shown(id, holes = 1) {
+    await step(id).waitFor();
+    assert.equal(await step(id).evaluate(el => el === document.activeElement), true, id);
+    assert.equal(await dialog.locator('svg > g > rect').count(), holes, id);
+  }
+  async function advance(id, holes) {
+    await shown(id, holes);
+    await page.keyboard.press('Enter');
+  }
+  async function open(chapter, level) {
+    await page.evaluate(([c, i]) => window.__next.open(c, i), [chapter, level]);
+    assert.equal(await dialog.evaluate(el => el.open), false);
+    await page.keyboard.press('Escape');
+  }
+  const board = page.locator('#board');
+  const node = async (kind) => page.evaluate(kind => window.__next.game.scene.nodes.find(n => n.node.kind === kind).id, kind);
+  const block = id => board.locator(`.block[data-node="${id}"]`).first();
+  async function clickHeader(id) {
+    const face = board.locator(`.zone[data-node="${id}"] [data-move-face]`).first();
+    const box = await face.boundingBox();
+    await face.click({ position: { x: box.width / 4, y: box.height / 2 } });
+  }
+  async function clickPort(id, index) {
+    const port = await page.evaluate(([id, index]) => window.__next.game.machine.nodes.find(n => n.id === id).ports[index].id, [id, index]);
+    await board.locator(`[data-outlet="${id}|port:${port}"] [data-plug-hit]`).first().click();
+  }
+
+  await page.locator('#dialog-buttons .primary').click();
+  const scene = page.locator('#scene[open]');
+  await scene.waitFor();
+  assert.equal(await dialog.evaluate(el => el.open), false);
+  await scene.locator('[data-step="skip"]').click();
+  await page.locator('#level-intro.shown').waitFor({ state: 'attached' });
+  assert.equal(await dialog.evaluate(el => el.open), false);
+  await page.keyboard.press('Escape');
+  await shown('level');
+  await page.mouse.click(4, 4);
+  await advance('level');
+  await advance('pipes', 2);
+  await advance('example');
+  await advance('problems');
+  await advance('hint', 3);
+  await page.locator('#help-btn').click();
+  await page.locator('#replay-tour').click();
+  await shown('level');
+  await page.keyboard.press('Escape');
+  await page.locator('#help-btn').click();
+  await page.locator('[data-show-step="pipes"]').click();
+  await advance('pipes', 2);
+  await dialog.waitFor({ state: 'hidden' });
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await open(0, 0);
+  await clickPort(await node('machine'), 1);
+  await board.locator('[data-socket$="|result"] [data-plug-hit]').first().click();
+  await advance('next');
+  await page.keyboard.press('Escape'); // Leave the solved card, not the board.
+
+  await open(0, 1);
+  const turn = block(await node('const'));
+  await turn.hover();
+  assert.equal(await dialog.evaluate(el => el.open), false);
+  await turn.click();
+  await advance('selected', 2);
+  await open(0, 2);
+  await advance('blocks');
+  await advance('hotkeys');
+  assert.ok(await page.locator('#palette .new-block').count());
+
+  await open(0, 6);
+  const zone = await node('lambda');
+  await clickHeader(zone);
+  await advance('resize');
+  await clickPort(zone, 0);
+  await advance('edit');
+  await open(0, 7);
+  await page.locator('#help-btn').click();
+  assert.equal(await page.locator('[data-show-step="blueprint"]').count(), 0);
+  await page.keyboard.press('Escape');
+  await clickHeader(await node('lambda'));
+  await advance('blueprint');
+  await open(0, 9);
+  await clickPort(await node('machine'), 0);
+  await advance('apply');
+  await open(0, 11);
+  await shown('count', 2);
+  await page.keyboard.press('Escape');
+  await open(0, 12);
+  await clickHeader(await node('lambda'));
+  await advance('add');
+
+  await open(3, 0);
+  await advance('layers');
+  const pair = block(await node('const'));
+  const box = await pair.boundingBox();
+  await pair.click({ position: { x: box.width / 2, y: box.height * .8 } });
+  await advance('raise', 2);
+  await dialog.waitFor({ state: 'hidden' });
+}

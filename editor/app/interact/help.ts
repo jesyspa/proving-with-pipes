@@ -1,6 +1,7 @@
 import { needsClosure } from '../../../campaign/needs.mjs';
 import type { ControlFeature } from '../../../campaign/control-features.mjs';
 import type { ChapterOutline } from '../../../campaign/schema.mjs';
+import type { Step } from './walkthrough.ts';
 
 type Row = [feature: ControlFeature, action: string, mouse: string, key: string];
 
@@ -57,11 +58,27 @@ export function helpControls(topics: readonly ChapterOutline[], c: number, i: nu
 
 export const allControls = () => controlGroups.map(([heading, rows]) => ({ heading, rows: rows.map(row => ({ row, status: 'met' as const })) }));
 
-export function controlsTable(groups: ReturnType<typeof helpControls>) {
+const groupSteps: Record<string, readonly Step[]> = {
+  Pipes: ['pipes'], Blocks: ['blocks', 'hotkeys', 'selected'],
+  'Zones and functions': ['resize', 'edit', 'add', 'apply', 'count', 'blueprint'],
+  View: ['layers', 'raise'], 'Undo and hints': ['hint'],
+};
+const rowSteps: Record<string, Step> = {
+  'Set hotkey slot': 'hotkeys', 'Move block': 'selected', 'Size a part': 'resize', 'Edit input': 'edit',
+  'Add input': 'add', 'Use function': 'apply', 'Change number or Build': 'count', 'Make blueprint': 'blueprint',
+  'Show layers': 'layers', 'Move a block between layers': 'raise',
+};
+
+export function controlsTable(groups: ReturnType<typeof helpControls>, available: (id: Step) => boolean = () => false) {
+  const link = (id: Step | undefined, label: string) => id && available(id)
+    ? ` <button type="button" class="help-step" data-show-step="${id}" aria-label="Show me: ${label}">Show me</button>` : '';
   return `<div class="controls-scroll" role="region" aria-label="Control list" tabindex="0"><table class="controls"><thead><tr><th scope="col">Action</th><th scope="col">Mouse</th><th scope="col">Key</th></tr></thead>${
-    groups.map(({ heading, rows }) => `<tbody${rows.every(({ status }) => status === 'unmet') ? ' data-unmet' : ''}>
-      <tr class="controls-group"><th scope="rowgroup" colspan="3">${heading}</th></tr>${
+    groups.map(({ heading, rows }) => {
+      const groupStep = groupSteps[heading]?.find(available);
+      return `<tbody${!groupStep && rows.every(({ status }) => status === 'unmet') ? ' data-unmet' : ''}>
+      <tr class="controls-group"><th scope="rowgroup" colspan="3">${heading}${link(groupStep, heading)}</th></tr>${
         rows.map(({ row: [, action, mouse, key], status }) => `<tr${status === 'unmet' ? ' data-unmet' : ''}><th scope="row">${action}${
-          status === 'new' ? ' <span class="control-new">New</span>' : ''}</th><td>${mouse}</td><td>${key}</td></tr>`).join('')
-      }</tbody>`).join('')}</table></div>`;
+          status === 'new' ? ' <span class="control-new">New</span>' : ''}${rowSteps[action] === groupStep ? '' : link(rowSteps[action], action)}</th><td>${mouse}</td><td>${key}</td></tr>`).join('')
+      }</tbody>`;
+    }).join('')}</table></div>`;
 }

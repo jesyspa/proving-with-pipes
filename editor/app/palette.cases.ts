@@ -4,7 +4,9 @@ import { rootOf, samePort } from '../graph.ts';
 import { inside } from './canvas/geometry.ts';
 import { aimed } from './canvas/render.ts';
 import { PALETTES } from './canvas/theme.ts';
-import { controlSelector, controlUses, firstPanelLevel, pendingHighlights } from './interact/first-use.ts';
+import { controlSelector } from './interact/first-use.ts';
+import { tour, unseenSteps, WalkthroughRun } from './interact/walkthrough.ts';
+import { SaveStore } from './persistence.ts';
 import { BETWEEN_ARMS, NO_ROOM, placementAreas, placementOutcome, plainWash } from './interact/placement.ts';
 import { GRID } from './canvas/geometry.ts';
 import type { Placement } from './state.ts';
@@ -23,27 +25,33 @@ function open(id: string) {
   game.open(0, shifts[0].index.get(id)!, true);
   return game;
 }
-const pending = (game: Game) => {
-  const zones = game.shift.zones[game.i];
-  const families = { map: zones.map?.map((z) => z.name), bind: zones.bind?.map((z) => z.name) };
-  return pendingHighlights(game.job.highlights, controlUses(game.machine, families), controlUses(game.start(), families));
-};
 const root = (game: Game) => game.machine.nodes.find((n) => n.kind === 'machine')!.id;
 
-test('a panel is introduced once across topics, and never on the opening level', () => {
-  const game = deferredGame(shiftFixtures('functions.json', 'products.json', 'sums.json', 'polymorphism.json'));
-  const introductions = (panel: 'blocks' | 'layers' | 'undo') => game.outline.flatMap((topic, c) =>
-    topic.levels.flatMap((_, i) => firstPanelLevel(game.outline, c, i, panel) ? [`${c}:${i}`] : []));
-  assert.deepEqual(introductions('blocks'), ['0:2']);
-  assert.deepEqual(introductions('layers'), ['3:0']);
-  assert.deepEqual(introductions('undo'), []);
+test('a palette badge marks blocks, not actions', () => {
+  assert.equal(controlSelector('built'), '#palette [data-palette="build"]');
+  assert.equal(controlSelector('input'), undefined);
+  assert.equal(controlSelector('blueprint'), undefined);
 });
 
-test('each highlight names its page control', () => {
-  assert.match(controlSelector('built'), /\[data-palette="build"\].*#build,.*\[data-action="apply"\]/);
-  assert.match(controlSelector('True.intro'), /\[data-palette="const:True\.intro"\]/);
-  assert.match(controlSelector('input'), /\[data-addport\]/);
-  assert.match(controlSelector('blueprint'), /^#blueprint,.*\[data-action="blueprint"\]/);
+test('walkthrough dismissal and skip persist for this player and only for this run', () => {
+  const data = new Map<string, string>();
+  const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) };
+  const player = () => new SaveStore(storage, 'main');
+  let save = player();
+  const pending = () => unseenSteps([...tour, 'blocks', 'hotkeys'], id => save.sawStep(id), id => tour.includes(id as typeof tour[number]));
+  const run = new WalkthroughRun(pending(), ids => save.markSteps(ids));
+  assert.equal(run.step, 'level');
+  run.next(false);
+  assert.equal(run.step, 'pipes');
+  assert.deepEqual(pending(), tour.slice(1));
+  run.next(true);
+  assert.equal(run.step, undefined);
+  save = player();
+  assert.deepEqual(pending(), []);
+  assert.deepEqual(unseenSteps(['blocks', 'hotkeys'], id => save.sawStep(id), () => true), ['blocks', 'hotkeys']);
+  data.clear();
+  save = player();
+  assert.deepEqual(pending(), tour);
 });
 
 test('making a supplied zone a blueprint clears its highlight', () => {

@@ -111,6 +111,7 @@ export class SaveStore {
   private wins = new Map<string, JobId>();
   private variants = new Map<string, 'full' | 'short'>();
   private intros = new Set<string>();
+  private steps = new Set<string>();
   private unknownNoted?: string;
   private storage: Storage | null;
   private prefix: string;
@@ -125,6 +126,7 @@ export class SaveStore {
     const saved = this.read(`${this.prefix}progress`);
     if (record(saved)) {
       if (jobId(saved.current)) this.current = saved.current;
+      if (Array.isArray(saved.steps)) for (const id of saved.steps) if (text(id)) this.steps.add(id);
       if (Array.isArray(saved.solved)) for (const job of saved.solved) if (jobId(job)) this.win(job);
     }
   }
@@ -195,8 +197,15 @@ export class SaveStore {
     this.saveProgress();
   }
 
+  sawStep(id: string) { return this.steps.has(id); }
+  markSteps(ids: readonly string[]) {
+    const before = this.steps.size;
+    for (const id of ids) this.steps.add(id);
+    if (this.steps.size !== before) this.saveProgress();
+  }
+
   private saveProgress() {
-    this.write(`${this.prefix}progress`, { current: this.current, solved: [...this.wins.values()] });
+    this.write(`${this.prefix}progress`, { current: this.current, solved: [...this.wins.values()], steps: [...this.steps] });
   }
 
   loadBoard(job: JobId): Board | undefined {

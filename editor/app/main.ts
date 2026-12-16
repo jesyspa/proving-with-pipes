@@ -13,6 +13,7 @@ import { setupCampaign } from './interact/campaign.ts';
 import { setupDialog } from './interact/dialog.ts';
 import { setupScenes } from './scenes/player.ts';
 import { setupFirstUse } from './interact/first-use.ts';
+import { setupWalkthrough } from './interact/walkthrough.ts';
 import { setupHint } from './interact/hint.ts';
 import { setupKeyboard } from './interact/keyboard.ts';
 import { setupLayerRange } from './interact/layer-range.ts';
@@ -185,17 +186,17 @@ function main() {
       const { x, y, scale } = view.camera;
       const core = game.result.core;
       const values = examples.values(), outcome = examples.outcome();
-      const shown = [game.scene, game.machine, core, view.scheme, JSON.stringify(view.selected), view.wiring, busy, firstUse.inputPending, detailKey(game.scene, scale, core), values, outcome];
+      const shown = [game.scene, game.machine, core, view.scheme, JSON.stringify(view.selected), view.wiring, busy, detailKey(game.scene, scale, core), values, outcome];
       if (shown.some((v, i) => v !== drawn[i])) {
         drawn = shown;
         board.scene(renderScene(game.scene, scale, {
-          P, core, values, outcome, selected: view.selected, highlightInput: firstUse.inputPending,
+          P, core, values, outcome, selected: view.selected,
           canAddPort: (id) => !busy && game.canAddPort(id), canStepNumber: (id) => busy ? undefined : game.numberSteps(id), buildSteps: (id) => busy ? undefined : game.buildSteps(id), addPortRefusal: (id) => game.addPortRefusal(id), canResize: (id) => !busy && game.canResize(id), canDivide: !busy,
         }));
         markTargets();
         markGrip();
         gripScale = scale;
-        panelsStale = true; // First-use and hint marks live on scene elements.
+        panelsStale = true; // Hint marks live on scene elements.
       } else if (scale !== gripScale) {
         gripScale = scale;
         const t = gripTransform(scale);
@@ -220,6 +221,7 @@ function main() {
         toolbar.zoomed(); hint.moved();
       }
       drawNotes();
+      walkthrough.changed();
       problems.moved();
       tips.moved();
       leanPanel.draw();
@@ -263,10 +265,11 @@ function main() {
   const playtest = setupPlaytest(ctx, campaignId, problems.current, $('corner'));
   const toolbar = setupToolbar(ctx, document, playtest.count);
   const firstUse = setupFirstUse(ctx);
+  const walkthrough = setupWalkthrough(ctx, $('walkthrough'), !sandbox && !authoring);
   const palette = setupPalette(ctx, $('palette'), $('hotbar'));
   const selection = setupSelection(ctx, $('selection-box'), playtest.count);
   const layerRange = setupLayerRange(ctx, $('layer-range'));
-  const hover = setupHoverActions(ctx, $('hover-actions'), selection, () => firstUse.draw());
+  const hover = setupHoverActions(ctx, $('hover-actions'), selection, walkthrough.selected);
   const keyboard = setupKeyboard(ctx, { ...toolbar, theme, selectionKey: (k) => hover.key(k) || selection.key(k) });
   const saveWarning = $('save-warning');
   game.onSaveFailed(() => { saveWarning.hidden = false; });
@@ -275,7 +278,7 @@ function main() {
   const hint = setupHint(ctx, $('job-hint'), () => files.manifest?.hint !== false, playtest.hintPressed);
   const scenes = setupScenes($('scene'), () => PALETTES[view.scheme]);
   const campaign = setupCampaign(ctx, files, dialog, scenes, {
-    prepareBoard, welcomeBoard,
+    prepareBoard, welcomeBoard, walkthrough,
     theme: { choice: themeChoice, set: setTheme }, leave: playtest.leave, visit: sandbox ? () => {} : playtest.visit,
     sandbox,
     openSandbox: () => location.assign(`${location.pathname}?sandbox`),
@@ -302,19 +305,24 @@ function main() {
   const hideIntro = () => {
     if (!intro.classList.contains('shown')) return;
     intro.classList.remove('shown'); clearTimeout(introTimer);
-    drawNotes();
   };
-  for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, hideIntro, true);
+  function endIntro(event?: Event) {
+    if (!intro.classList.contains('shown')) return;
+    hideIntro();
+    if (walkthrough.afterIntro() && event) { event.preventDefault(); event.stopImmediatePropagation(); }
+    drawNotes();
+  }
+  for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, endIntro, true);
   function showIntro() {
     const goal = $('job-target').querySelector('p');
     if (!goal || authoring || game.job.title === 'Sandbox') return hideIntro();
     renderIntro(intro, game.job.title, goal);
     intro.classList.add('shown');
     clearTimeout(introTimer);
-    introTimer = window.setTimeout(hideIntro, 6000);
+    introTimer = window.setTimeout(endIntro, 6000);
   }
   function prepareBoard() {
-    hideIntro(); leanPanel.close(); hover.reset();
+    walkthrough.reset(); hideIntro(); leanPanel.close(); hover.reset();
     toolbar.reset(); palette.reset(); palette.draw(); $('job-title').innerHTML = inline(game.job.title); renderJob(game, $('job')); behavior.open();
     layerRange.draw();
     // Measure the destination panels before its scene takes the screen.
@@ -322,7 +330,7 @@ function main() {
     return toolbar.landing();
   }
   function welcomeBoard(from?: BoardPose) {
-    toolbar.frame(from); ctx.draw(); showIntro();
+    toolbar.frame(from); ctx.draw(); showIntro(); walkthrough.open();
   }
   // The corner row wraps where a job's examples are long; the level panel starts under it.
   const corner = $('corner');

@@ -135,6 +135,8 @@ export class Game {
   sawScene = (shift: string, scene: string) => this.store.sawScene(shift, scene);
   sceneVariant = (shift: string, scene: string) => this.store.sceneVariant(shift, scene);
   sawIntro = (introduces: string) => this.store.sawIntro(introduces);
+  sawStep = (id: string) => this.store.sawStep(id);
+  markSteps = (ids: readonly string[]) => this.store.markSteps(ids);
   markScene = (shift: string, scene: string, variant?: 'full' | 'short', introduces?: string) => this.store.markScene(shift, scene, variant, introduces);
 
   unknownNoteFits = () => this.store.unknownNoteFits(this.jobId);

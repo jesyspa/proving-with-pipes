@@ -13,6 +13,8 @@ import { aboutText, inline, prose } from './dialog.ts';
 import type { setupDialog } from './dialog.ts';
 import { allControls, controlsTable, helpControls } from './help.ts';
 import { welcomeHTML } from './welcome.ts';
+import { tour } from './walkthrough.ts';
+import type { setupWalkthrough, Step } from './walkthrough.ts';
 
 // Every visit opens on the main menu, before anything of the campaign loads;
 // a returning player continues the saved job from it. The sandbox page opens its board at once. Entering the
@@ -21,6 +23,7 @@ import { welcomeHTML } from './welcome.ts';
 export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType<typeof setupDialog>, playScene: ReturnType<typeof setupScenes>, hooks: {
   prepareBoard(): SceneLanding;
   welcomeBoard(from?: BoardPose): void;
+  walkthrough?: Pick<ReturnType<typeof setupWalkthrough>, 'available' | 'replay' | 'changed'>;
   theme: { choice(): ThemeChoice; set(choice: ThemeChoice): void };
   leave(): void;
   visit(): void;
@@ -238,9 +241,10 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
     // With no job to move on to, leaving the outro is the end of the shift.
     const stay = scene ? job ? dialog.close : onward : () => finish(() => {}, true);
     dialog.show(`Solved: ${game.job.title}`, prose(outro), [
-      ...(job ? [['Next level', onward] as [string, () => void]] : []),
+      ...(job ? [['Next level', onward, 'outro-next'] as [string, () => void, string]] : []),
       [scene && !job ? 'Finish' : 'Stay here', stay],
     ], { primary: !!(job || scene), escape: stay, aside: true });
+    hooks.walkthrough?.changed();
   }
 
   menuButton.onclick = menu;
@@ -253,8 +257,17 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
       const all = document.querySelector('#dialog-text .controls')!.toggleAttribute('data-show-all');
       document.querySelector('#help-show-all')!.setAttribute('aria-pressed', String(all));
     }
-    dialog.show('Controls', controlsTable(groups), canReveal ? [['Show all', reveal, 'help-show-all'], ['Close']] : [['Close']]);
+    const { walkthrough } = hooks;
+    const replay = (ids: readonly Step[]) => { dialog.close(); walkthrough?.replay(ids); };
+    const choices: Parameters<typeof dialog.show>[2] = [];
+    if (tour.some(id => walkthrough?.available(id))) choices.push(['Replay the tour', () => replay(tour), 'replay-tour']);
+    if (canReveal) choices.push(['Show all', reveal, 'help-show-all']);
+    choices.push(['Close']);
+    dialog.show('Controls', controlsTable(groups, walkthrough?.available), choices);
     document.querySelector('#help-show-all')?.setAttribute('aria-pressed', 'false');
+    for (const button of document.querySelectorAll<HTMLButtonElement>('#dialog-text [data-show-step]')) {
+      button.onclick = () => replay([button.dataset.showStep as Step]);
+    }
   };
   return {
     open, refresh,

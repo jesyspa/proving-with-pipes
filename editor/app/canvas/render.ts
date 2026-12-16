@@ -46,7 +46,6 @@ export interface DrawOpts {
   P: Palette;
   selected: Selection | null;
   core?: Core;
-  highlightInput?: boolean;
   canAddPort?: (id: string) => boolean;
   buildSteps?: (id: string) => { count: number; less: boolean; more: boolean } | undefined;
   canStepNumber?: (id: string) => { less: boolean; more: boolean } | undefined; // the −/+ on a Number block
@@ -727,7 +726,7 @@ function outcomeTag(scene: Scene, { ok, lines }: Outcome, P: Palette) {
 export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
   let zones = '', blocks = '', wires = '', plugs = '', grips = '', over = '', buttons = '';
   const insets = new Map<string, Inset>();
-  const full = scene.full ?? scene, quiet = { ...o, selected: null, highlightInput: false };
+  const full = scene.full ?? scene, quiet = { ...o, selected: null };
   // Small parts are drawn at their own size and scaled down.
   const own = new Map<Part, Part>(full.nodes.map(v => [v, ownSize(v)]));
   for (const part of full.nodes) {

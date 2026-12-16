@@ -5,12 +5,13 @@ import { join } from 'node:path';
 import { createAuthorServer, listenOnLoopback } from '../author-server.mjs';
 import { outlineOf } from '../campaign/schema.mjs';
 import { launchChromium } from './chromium.mjs';
+import { walkthrough } from '../editor/e2e/walkthrough.mjs';
 
 // One empty board with a single input and output: only a wire is needed.
 const level = { id: 'connect', title: 'Connect', kind: 'theorem', statement: '(p : True) : True',
   intro: 'One pipe joins the ports.', solution: 'p',
   allows: { constants: [], match: false, self: false, blueprint: false, build: false, lambda: false } };
-const chapter = { id: 'smoke', title: 'Smoke', intro: 'A test board.', levels: [level] };
+const chapter = { id: 'smoke', title: 'Smoke', intro: 'A test board.', layers: false, levels: [level] };
 const feedbackText = 'Browser smoke feedback';
 
 async function center(locator) {
@@ -78,6 +79,14 @@ try {
       const page = await context.newPage();
       await play(page, origin);
       await author(page, origin);
+      const files = ['functions.json', 'products.json', 'sums.json', 'polymorphism.json'];
+      const chapters = await Promise.all(files.map(async file => {
+        const source = await readFile(new URL(`../campaign/${file}`, import.meta.url), 'utf8');
+        await writeFile(join(campaign, file), source);
+        return outlineOf(JSON.parse(source));
+      }));
+      await writeFile(join(campaign, 'campaign.json'), JSON.stringify({ title: chapter.title, chapters: files, outline: chapters }));
+      await walkthrough(page, origin);
       assert.deepEqual(errors, []);
     } catch (error) {
       console.error(error); // Keep the failure if Chromium also exceeds its CPU limit.
