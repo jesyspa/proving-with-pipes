@@ -1,7 +1,7 @@
 {
   "id": "TypeOperators",
   "title": "Type operators",
-  "intro": "A shape can fit a `Shape` port, but what fits when there is no shape? An `Option Shape` can hold a shape or no shape at all.",
+  "intro": "A `Shape` port takes a shape. An `Option Shape` port can take either `some` with a shape inside or `none` when there is no shape.",
   "needs": ["Sums", "Polymorphism"],
   "layers": false,
   "types": [
@@ -17,7 +17,7 @@
       "id": "shape_reply",
       "title": "Optional shape",
       "kind": "def",
-      "intro": "The output needs an `Option Shape` that holds the shape if one comes in. The left case already gives `none`; the right case still has a shape to give.",
+      "intro": "The left case already gives `none`. The right case needs to give an `Option Shape` that holds the shape from its `Shape` port.",
       "statement": "(reply : Unit ⊕ Shape) : Option Shape",
       "allows": { "constants": ["Option.some", "Option.none"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Option.some"],
@@ -33,7 +33,7 @@
       "id": "with_default",
       "title": "Fallback",
       "kind": "def",
-      "intro": "The output needs the number inside the `Option Nat` if there is one and the separate number otherwise. The `some` case is complete, but the `none` case has no number of its own.",
+      "intro": "The `some` case already gives the number inside the option. The board needs to give the separate number only when the option is empty.",
       "statement": "(d : Nat) (o : Option Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match o with\n  | Option.none => _\n  | Option.some reading => reading",
@@ -49,7 +49,7 @@
       "highlights": ["Option.none"],
       "title": "Two options",
       "kind": "def",
-      "intro": "The output pair needs to hold just the number on the left or just the `Bool` on the right. Each case already has a `some` block for the value that came in.",
+      "intro": "Each `pair` block already takes the option that holds the number or the `Bool`. The other option in each pair needs to be empty.",
       "statement": "(x : Nat ⊕ Bool) : Option Nat × Option Bool",
       "allows": { "constants": ["Option.none", "Option.some", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Sum.inl n => Prod.mk (Option.some n) _\n  | Sum.inr b => Prod.mk _ (Option.some b)",
@@ -60,7 +60,7 @@
       "id": "MaybePair",
       "title": "Maybe a pair",
       "kind": "def",
-      "intro": "The output needs the type of an optional pair with a number first and a `Bool` second. `Prod` already gives the type of the pair, not a pair value: its output port is labeled `Type`.",
+      "intro": "The `Type` output port on `Prod` gives the type `Nat × Bool`, not a pair value. The board needs the type of an option that holds that whole pair or no pair.",
       "statement": ": Type",
       "allows": { "constants": ["Option", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Option"],
@@ -72,7 +72,7 @@
       "id": "MaybeTwo",
       "title": "Maybe two",
       "kind": "def",
-      "intro": "The blueprint needs to give the type of an optional pair whose two parts have the same type. Its one `Type` input stands for that shared type.",
+      "intro": "The blueprint takes one type. It needs to give the type of an optional pair in which both parts have that input type.",
       "statement": ": Type → Type",
       "allows": { "constants": ["Option", "Prod"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
       "start": "fun α => Option (_ × α)",
@@ -82,7 +82,7 @@
       "id": "ReportTypes",
       "title": "Two optional pairs",
       "kind": "def",
-      "intro": "The output needs a pair type with an optional pair of numbers first and an optional pair of `Bool` values second. The first type is already piped to `Prod`.",
+      "intro": "The first port on `Prod` already gets the type of an optional pair of numbers. The pair type needs the type of an optional pair of `Bool` values second.",
       "statement": ": Type",
       "allows": { "constants": ["MaybeTwo", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "let report := MaybeTwo; Prod (report Nat) _",
@@ -92,7 +92,7 @@
       "id": "TwoDeep",
       "title": "Two deep",
       "kind": "def",
-      "intro": "The blueprint needs to give the type that results from two uses of `F`. This time the type operator comes in through a board input, so the blueprint has to work with any type operator that fits the port.",
+      "intro": "The board input `F` carries a type operator. The blueprint needs to take a type and give the result of applying `F` twice in a row.",
       "statement": "(F : Type → Type) : Type → Type",
       "showNames": ["F"],
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -107,13 +107,13 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A `Unit ⊕ Shape` can mean ‘no shape’, but it still needs a `Unit` value on the left.",
+          "text": "When the left side of `Unit ⊕ Shape` means there is no shape, the `unit` block still has to supply a value.",
           "board": { "statement": ": Unit ⊕ Shape", "term": "Sum.inl Unit.unit", "values": {} },
           "subject": { "at": "Unit.unit" }
         },
         {
           "id": "b2",
-          "text": "An `Option Shape` holds a shape or no shape. The `none` block gives the empty option without taking a `Unit` value.",
+          "text": "The `none` block gives an `Option Shape` with no shape, without needing a `Unit` input.",
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
@@ -123,7 +123,7 @@
         },
         {
           "id": "b3",
-          "text": "The `some` block gives the other possibility: `some square` holds the square and has the same type, `Option Shape`.",
+          "text": "The `some` block takes the square and gives `some square`, another value of type `Option Shape`.",
           "subject": { "at": "Option.some" }
         }
       ]
@@ -135,7 +135,7 @@
       "beats": [
         {
           "id": "present",
-          "text": "A `Match` on an `Option Nat` can get the number out. The `Nat` port in the `some` case gives the number inside `some 2`.",
+          "text": "When `some 2` comes in on the `Option Nat` pipe, the `Nat` port in the `some` case gives `2`.",
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
             "term": "match o with | Option.none => _ | Option.some reading => reading",
@@ -145,7 +145,7 @@
         },
         {
           "id": "absent",
-          "text": "With `none` coming in, the output still needs a `Nat`, even though the option holds no number.",
+          "text": "With `none` coming into the `Match`, the board’s `Nat` output port still needs a number even though the option holds none.",
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
             "term": "match o with | Option.none => _ | Option.some reading => reading",
@@ -161,8 +161,8 @@
       "title": "One absence or two",
       "beats": [
         {
-          "id": "b1",
-          "text": "The last board gave each part of the pair its own option. The left input here instead carries one `some` around the whole pair `(3, true)`.",
+          "id": "each_some",
+          "text": "The right input carries `(some 3, some true)`: a separate option for each part of the pair, as in the last level.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",
@@ -171,16 +171,16 @@
               "readings": "Prod.mk (Option.some 3) (Option.some Bool.true)"
             }
           },
-          "subject": { "at": "report" }
-        },
-        {
-          "id": "each_some",
-          "text": "The right input carries the same number and `Bool`, but each part has its own `some`.",
           "subject": { "at": "readings" }
         },
         {
+          "id": "b1",
+          "text": "The left input carries `some (3, true)`: one `some` for the whole pair.",
+          "subject": { "at": "report" }
+        },
+        {
           "id": "partial",
-          "text": "With no `Bool`, the right input still carries `3`, in the pair `(some 3, none)`.",
+          "text": "With no `Bool`, the right input can still carry the number in `(some 3, none)`.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",
@@ -190,7 +190,7 @@
         },
         {
           "id": "partial_left",
-          "text": "The left input can’t carry `3` without the `Bool`, so the whole option is `none`.",
+          "text": "The left input needs both parts to carry a pair, so with no `Bool` it carries `none`.",
           "subject": { "at": "report" }
         }
       ]
