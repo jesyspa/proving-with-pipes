@@ -361,8 +361,8 @@
       ],
       "track": "proofs",
       "levels": [
-        { "id": "reflexive", "title": "Two counters" },
-        { "id": "substitute", "title": "Room on the tray" },
+        { "id": "reflexive", "title": "Equal to itself" },
+        { "id": "substitute", "title": "Substitution" },
         { "id": "symmetric", "title": "Reversed equality" },
         { "id": "flip_rule", "title": "Reversed rule" },
         { "id": "chain_two", "title": "Chain" },
@@ -390,8 +390,8 @@
       ],
       "track": "proofs",
       "levels": [
-        { "id": "two_counts", "title": "Two piles" },
-        { "id": "first_true", "title": "One light on" },
+        { "id": "two_counts", "title": "Equal sums" },
+        { "id": "first_true", "title": "First input true" },
         { "id": "both_same", "title": "Same Bool twice" },
         { "id": "either_order", "title": "Either order" },
         { "id": "use_the_result", "title": "From the result" }

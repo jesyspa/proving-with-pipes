@@ -1,7 +1,7 @@
 {
   "id": "InductionOnNumbers",
   "title": "Induction on numbers",
-  "intro": "An empty tray and a full one hold as many parts as the full tray alone. How can we prove that for every possible count without checking the numbers one by one?",
+  "intro": "To prove a goal for any number, a Match splits the proof into a zero case and a “+1” case. In the “+1” case, Self proves the goal for the smaller number, which helps prove it for the original number.",
   "needs": ["NaturalNumbersAndRecursion", "ComputationAndCases"],
   "track": "proofs",
   "library": [
@@ -19,7 +19,7 @@
     {
       "id": "add_succ",
       "title": "One more",
-      "intro": "One more part goes onto the second tray. The “+1” on the second input lets `+` take one step. Is that enough to make the two sides agree?",
+      "intro": "The “+1” on the second input lets `+` take one step without knowing `m` or `n`. Is that enough for “refl” to prove the equality?",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -28,7 +28,7 @@
     {
       "id": "succ_congr",
       "title": "+1 both sides",
-      "intro": "Two counters agree before the extra part arrives. The “congrArg” block needs the same function for both readings. Make blueprint turns the “+1” block on {canvasLevel:1} into a function without giving it either reading yet.",
+      "intro": "The “congrArg” block already has the proof that `a = b`, but its function port is empty. Make blueprint turns the “+1” block on {canvasLevel:1} into a blueprint whose output fits that port.",
       "kind": "theorem",
       "statement": "(a b : Nat) (h : a = b) : Nat.succ a = Nat.succ b",
       "allows": { "constants": ["Nat.succ", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
@@ -36,12 +36,12 @@
       "startingBlocks": [{ "kind": "const", "name": "Nat.succ", "x": 220, "y": 200, "level": 1 }],
       "start": "congrArg _ h",
       "solution": "congrArg (fun x => Nat.succ x) h",
-      "outro": "The next level uses this block to turn a proof about a smaller count into a proof about the next count."
+      "outro": "The next level uses this block to prove an equality for the next number from an equality for the smaller number."
     },
     {
       "id": "zero_add",
       "title": "Zero plus",
-      "intro": "The waiting block puts “+1” back on both sides of an equality. It needs a proof of `0 + k = k` for the smaller tray count. Which number can Self use?",
+      "intro": "The zero case is already proved. The block in the “+1” case needs a proof of `0 + k = k` so it can add one to both sides. Self can prove the goal for the smaller number `k`.",
       "kind": "theorem",
       "statement": "(n : Nat) : 0 + n = n",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -54,7 +54,7 @@
       "id": "succ_add",
       "highlights": ["succ_congr"],
       "title": "“+1” out",
-      "intro": "Now the extra part goes onto the first tray. The sum still counts down the second tray, so the Match gives you a smaller `k` there. Which count should stay the same when you use Self?",
+      "intro": "The “+1” is on `m`, but addition takes a step based on its second input, `n`. The Match gives a smaller `k` in place of `n`. Which input to Self stays the same?",
       "kind": "theorem",
       "statement": "(m n : Nat) : Nat.succ m + n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -97,7 +97,7 @@
     {
       "id": "add_right_comm",
       "title": "Later numbers swapped",
-      "intro": "The board groups `b` and `c` together before the swap, then restores the original grouping after it. Swapping gives an equality about two trays, but the middle step must count all three. Where does `a` belong on each side?",
+      "intro": "The proofs already on the board group `b` and `c` together before the swap and restore the original grouping after it. The missing proof needs to keep `a` on both sides while `b` and `c` swap places.",
       "kind": "theorem",
       "statement": "(a b c : Nat) : a + b + c = a + c + b",
       "allows": { "constants": ["Nat.add", "add_assoc", "add_comm", "Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
@@ -109,7 +109,7 @@
     {
       "id": "double_is_sum",
       "title": "Double is sum",
-      "intro": "For each extra part on the tray, “double” adds two to its previous count. The sum `n + n` gains one on each input instead. To use the smaller equality from Self, the two “+1”s need to be on the outside of both expressions.",
+      "intro": "In the “+1” case, “double” puts two “+1”s on its result for `k`. The sum starts with one “+1” on each input. To use Self’s proof for `k`, both sides need those two “+1”s on the outside.",
       "kind": "theorem",
       "statement": "(n : Nat) : double n = n + n",
       "allows": { "constants": ["double", "Eq.refl", "succ_congr", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },

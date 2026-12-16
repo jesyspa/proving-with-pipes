@@ -1,7 +1,7 @@
 {
   "id": "ComputationAndCases",
   "title": "Computation and cases",
-  "intro": "One counter adds two piles of parts. Another counts the same parts in different piles. When can the board tell that two calculations agree, and when does it need a Match?",
+  "intro": "The board can recognize equal values even when it shows different calculations. When an unknown input stops a calculation, a Match can give it a known value in each case.",
   "needs": ["Functions", "Products", "Sums", "NaturalNumbersAndRecursion", "Equality"],
   "track": "proofs",
   "library": [
@@ -18,10 +18,10 @@
   "levels": [
     {
       "id": "two_counts",
-      "title": "Two piles",
+      "title": "Equal sums",
       "kind": "theorem",
       "statement": ": 2 + 3 = 4 + 1",
-      "intro": "The second counter saw four parts in one pile and one in the other. Neither side of the equality shows the total. Which number could “refl” use for both?",
+      "intro": "The output shows two different sums. The “refl” block needs just one value if both sums give the same result.",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "noInfer": ["Eq.refl 1"],
       "start": "Eq.refl _",
@@ -30,8 +30,8 @@
     },
     {
       "id": "first_true",
-      "title": "One light on",
-      "intro": "The panel checks whether two lights are on. The first is on, but the second light’s signal `b` could be true or false. How far can “both true” run before it needs to know which?",
+      "title": "First input true",
+      "intro": "On the left of the equality, “both true” already has `true` as its first input. Does it need to know `b` to give the value on the right?",
       "kind": "theorem",
       "statement": "(b : Bool) : both_true Bool.true b = b",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -41,7 +41,7 @@
     {
       "id": "both_same",
       "title": "Same Bool twice",
-      "intro": "The left case already proves the equality when the switch is off. In the right case, the same switch turns both lights on. What does each side of the equality become?",
+      "intro": "The left case already proves the equality for `false`. In the right case, the Match replaces both inputs to “both true” with `true`, so the block can run there too.",
       "kind": "theorem",
       "statement": "(b : Bool) : both_true b b = b",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -51,7 +51,7 @@
     {
       "id": "either_order",
       "title": "Either order",
-      "intro": "The lights have separate switches again. Each side of the equality checks a different light first. If a Match reveals the setting of one switch, “both true” can run on one side, but can it run on the other?",
+      "intro": "The first input to “both true” is `a` on the left and `b` on the right. A Match on just one of these values lets one side run, but the other still needs to know its first input.",
       "kind": "theorem",
       "statement": "(a b : Bool) : both_true a b = both_true b a",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -60,7 +60,7 @@
     {
       "id": "use_the_result",
       "title": "From the result",
-      "intro": "The panel says both lights are on. This time “both true” appears in the report you’re given, so a Match can change the report as well as the goal. What would the report say if the first light were off?",
+      "intro": "This time “both true” appears in the type of the input proof. A Match on `a` changes that type as well as the goal. What does the input proof become when `a` is `false`?",
       "kind": "theorem",
       "statement": "(a b : Bool) (h : both_true a b = Bool.true) : a = Bool.true",
       "allows": { "constants": ["Bool.true", "Bool.false", "both_true", "Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },

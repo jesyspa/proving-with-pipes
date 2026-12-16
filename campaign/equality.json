@@ -1,16 +1,16 @@
 {
   "id": "Equality",
   "title": "Equality",
-  "intro": "Two counters can report the same number of parts. A proof that the counts are equal lets you use what you know about one count for the other, even after both go through the same block.",
+  "intro": "A proof that two values are equal lets you use a proof about one value for the other. It also lets you prove that the same function gives equal results for both values.",
   "needs": ["PredicateLogic"],
   "track": "proofs",
   "matchFamilies": ["Eq", "Exists"],
   "levels": [
     {
       "id": "reflexive",
-      "title": "Two counters",
+      "title": "Equal to itself",
       "kind": "theorem",
-      "intro": "The “refl” block has a port for a number on {canvasLevel:1}. Either counter’s reading can go there. The proof comes out of “refl” on the {canvasLevel:0}.",
+      "intro": "The “refl” block has one input on {canvasLevel:1} because it uses the same value on both sides of the equality. The output on {canvasLevel:0} needs a proof with `3` on both sides.",
       "statement": ": 3 = 3",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "start": "Eq.refl _",
@@ -19,8 +19,8 @@
     },
     {
       "id": "substitute",
-      "title": "Room on the tray",
-      "intro": "The report says that `a` parts fit on the tray. The output asks about `b` parts. Which count does the port inside the Match ask about?",
+      "title": "Substitution",
+      "intro": "The input proof is about `a`, but the output needs a proof about `b`. The Match on `a = b` makes both propositions use `a` inside its case.",
       "kind": "theorem",
       "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -73,7 +73,7 @@
     {
       "id": "congruence",
       "title": "Equal outputs",
-      "intro": "Two batches contain the same number of parts. The “congrArg” block already has proof that the counts agree. Its `f` port on {canvasLevel:1} needs the function that turns a part count into a number of boxes.",
+      "intro": "The “congrArg” block already has the proof that `a = b`. Its `f` port on {canvasLevel:1} takes the function whose results the goal compares.",
       "kind": "theorem",
       "statement": "(boxes : Nat → Nat) (a b : Nat) (h : a = b) : boxes a = boxes b",
       "allows": { "constants": ["congrArg"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -106,7 +106,7 @@
     {
       "id": "through_witness",
       "title": "Through a witness",
-      "intro": "A test record says there was an input equal to `a` for which `f` gave `b`. The record doesn’t name that input. How can its two equalities tell you what `f` gives for `a`?",
+      "intro": "A Match on the input proof reveals a value `x` along with two equalities. One connects `x` to `a`, and the other connects `f x` to `b`. How can those equalities connect `f a` to `b`?",
       "kind": "theorem",
       "statement": "(α β : Type) (f : α → β) (a : α) (b : β) (h : ∃ x, x = a ∧ f x = b) : f a = b",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Eq.symm", "Eq.trans", "congrArg"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
