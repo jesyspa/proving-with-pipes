@@ -6,6 +6,7 @@ import type { Ctx, Selection } from '../view.ts';
 import type { Action } from './selection.ts';
 import { esc } from '../canvas/render.ts';
 import { parseOutlet, plugAt, plugSelector } from './wire.ts';
+import { pastDragDistance } from './gesture.ts';
 
 type Point = { x: number; y: number };
 type Box = { left: number; right: number; top: number; bottom: number };
@@ -24,8 +25,6 @@ export function headingFor(from: Point, p: Point, box: Box, slack = 12) {
 // moves over a newly opened level before any does.
 export const REST_MS = 600;
 const WAKE = 8;
-// How far a press may travel and still count as a click.
-const CLICK = 6;
 
 export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
   actionsFor(sel: Selection): Action[];
@@ -160,7 +159,7 @@ export function setupHoverActions(ctx: Ctx, bar: HTMLElement, actions: {
   svg.addEventListener('pointerup', (e) => {
     const p = press, pointer = { x: e.clientX, y: e.clientY };
     press = null;
-    if (!p || Math.hypot(pointer.x - p.x, pointer.y - p.y) > CLICK) return;
+    if (!p || pastDragDistance(pointer.x - p.x, pointer.y - p.y)) return;
     // Once the board has handled the release and redrawn.
     setTimeout(() => {
       const sel = view.selected, el = sel?.id === p.id && !busy() ? drawnAs(sel) : null;

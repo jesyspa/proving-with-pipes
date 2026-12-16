@@ -93,6 +93,7 @@ Follow these when changing how the board looks or responds to the player.
 
 ### Interaction
 
+- Use one screen-pixel distance threshold for clicks and drags on ports, blocks, zones, palette items and grips, independent of press duration. Start a drag only beyond it; a drag released near its start without a target counts as a click.
 - Feedback appears where the player is looking: test results, example values and the expected output sit on the board, by the pipes and ports they belong to.
 - A blueprint describes a function: keep example values and evaluation animation off the whole blueprint, even when a solved job feeds the function it delivers. Keep a value on a floor pipe inside the floor edge, including the frame of a tall stack.
 - A scene keeps its caption area the height of its longest caption on every beat, so that the board keeps its scale and place.

@@ -11,6 +11,7 @@ import { portLayer } from '../layers.ts';
 import type { Pt } from '../board.ts';
 import { BETWEEN_ARMS, NO_ROOM, currentDraft, drawTo, movedAside, noZone, overMatch, pinCorner, placementOutcome } from './placement.ts';
 import { cancelAction } from './keyboard.ts';
+import { pastDragDistance } from './gesture.ts';
 import type { Ctx } from '../view.ts';
 
 export const RESIZE_STEP = 12;
@@ -318,7 +319,7 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
       return;
     }
     const p = point(e);
-    if (Math.hypot(p.x - drag.x, p.y - drag.y) > 3) drag.moved = true;
+    if (pastDragDistance(p.x - drag.x, p.y - drag.y)) drag.moved = true;
     if (drag.kind === 'place-zone') {
       const draft = currentDraft(game, view);
       if (draft && drag.pointerId === e.pointerId) { drawTo(draft, view.camera, world(e)); ctx.draw(); }
@@ -353,6 +354,9 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
       place(e, placementOutcome(game, view, draft.press));
       return;
     }
+    const wasMoved = d.moved;
+    const releasedFar = pastDragDistance(point(e).x - d.x, point(e).y - d.y);
+    d.moved = releasedFar;
     if (d.kind === 'resize') {
       view.resizing = null;
       const r = d.moved && resizeAt(d, point(e));
@@ -379,10 +383,12 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     }
     if (d.kind === 'wire') {
       const start = pendingPlug(view.wiring);
-      if (d.moved) {
+      const target = start && plugNear(svg, e, otherKind(start));
+      const tinyRelease = !pastDragDistance(point(e).x - d.x, point(e).y - d.y);
+      if (!tinyRelease || (wasMoved && target)) {
         // A drag is about the wire, not about reading the outlet it began on.
         view.selected = null;
-        if (start && !finishWire(plugNear(svg, e, otherKind(start)))) { cancelWire(); ctx.draw(); }
+        if (start && !finishWire(target || undefined)) { cancelWire(); ctx.draw(); }
       } else {
         if (d.capOnClick && start && capSocket(start)) return;
         if (start?.kind === 'outlet') lastOutletClick = { key: plugKey(start), at: e.timeStamp, x: d.x, y: d.y };

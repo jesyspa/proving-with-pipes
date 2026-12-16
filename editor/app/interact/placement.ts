@@ -9,6 +9,7 @@ import { shows } from '../canvas/visible.ts';
 import type { Range } from '../canvas/visible.ts';
 import type { Aim, Game, Placement } from '../state.ts';
 import type { View } from '../view.ts';
+import { pastDragDistance } from './gesture.ts';
 
 const targetLayer = (game: Game, feeds: End<Socket> | undefined, layer: number) => feeds
   ? portLayer(game.layers, feeds.node, feeds.port) : layer;
@@ -70,9 +71,8 @@ export function pinCorner(game: Game, view: View, press: Pt): ZoneDraft | undefi
 
 // How far on screen the pointer goes from the pinned corner before it draws a
 // size; nearer than that, the part takes its own.
-const DRAWS_FROM = 5;
 export function drawTo(draft: ZoneDraft, camera: Camera, to: Pt) {
-  draft.to = Math.hypot(to.x - draft.press.x, to.y - draft.press.y) * camera.scale > DRAWS_FROM ? to : undefined;
+  draft.to = pastDragDistance((to.x - draft.press.x) * camera.scale, (to.y - draft.press.y) * camera.scale) ? to : undefined;
 }
 
 export function placementAim(game: Game, view: View, pointer: Pt) {

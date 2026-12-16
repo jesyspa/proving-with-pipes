@@ -12,6 +12,7 @@ import { esc } from '../canvas/render.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import type { Ctx } from '../view.ts';
 import { cancelAction } from './keyboard.ts';
+import { pastDragDistance } from './gesture.ts';
 import { currentDraft, placementAt } from './placement.ts';
 import { SLOT_KEYS, editBar, readBar, shownSlots } from '../hotbar.ts';
 import type { BarEdit } from '../hotbar.ts';
@@ -136,7 +137,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
   }
   // Dragging a list entry or a slot: onto the board places its block, onto a
   // slot puts it there (a slot swaps), and a slot let go elsewhere is cleared.
-  let press: { id: number; x: number; y: number; item: Item; from?: number; dragging: boolean } | null = null;
+  let press: { id: number; x: number; y: number; item: Item; from?: number; dragging: boolean; initiallyChosen: boolean } | null = null;
   const slotAt = (e: { clientX: number; clientY: number }) => {
     const hit = Number.isFinite(e.clientX + e.clientY) ? document.elementFromPoint(e.clientX, e.clientY) : null;
     const slot = hit?.closest<HTMLElement>('#hotbar [data-slot]');
@@ -158,7 +159,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
     const item = itemAt(e);
     if (!item || e.button !== 0) return;
     const from = (e.target as Element).closest<HTMLElement>('[data-slot]')?.dataset.slot;
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, item, from: from === undefined ? undefined : Number(from), dragging: false };
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, item, from: from === undefined ? undefined : Number(from), dragging: false, initiallyChosen: same(view.placing, template(item)) };
     // Captured at once: the first move can already be outside the list.
     (e.target as Element).setPointerCapture(e.pointerId);
   }
@@ -166,7 +167,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
     if (e.button === 2) { cancel(e); return; }
     if (press?.id !== e.pointerId) return;
     if (!press.dragging) {
-      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+      if (!pastDragDistance(e.clientX - press.x, e.clientY - press.y)) return;
       press.dragging = true;
       view.zoneDraft = undefined;
       if (!same(view.placing, template(press.item))) choose(press.item);
@@ -176,11 +177,15 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
   }
   function release(e: PointerEvent) {
     if (press?.id !== e.pointerId) return;
-    const { dragging, item, from } = press;
+    const { dragging, item, from, x, y, initiallyChosen } = press;
     press = null;
     target(undefined);
     if (!dragging) return;
     suppressClick = e.type === 'pointerup';
+    if (e.type === 'pointerup' && !pastDragDistance(e.clientX - x, e.clientY - y)) {
+      if (initiallyChosen) choose(item);
+      return;
+    }
     const at = e.type === 'pointerup' ? e : { clientX: NaN, clientY: NaN, shiftKey: false };
     const slot = slotAt(at);
     if (slot !== undefined || (from !== undefined && !board?.over(at))) {

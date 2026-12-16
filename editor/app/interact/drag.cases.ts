@@ -5,6 +5,13 @@ import { deferredGame, shiftFixtures } from '../game-fixture.ts';
 import { Shift } from '../../level.ts';
 import type { Ctx, View } from '../view.ts';
 import { setupBoard } from './drag.ts';
+import { DRAG_DISTANCE, pastDragDistance } from './gesture.ts';
+
+test('click and drag share a screen-distance boundary', () => {
+  assert.equal(pastDragDistance(DRAG_DISTANCE, 0), false);
+  assert.equal(pastDragDistance(DRAG_DISTANCE, 1), true);
+  assert.equal(pastDragDistance(3, 4), false);
+});
 
 // Like a DOM event, this keeps its fields on the prototype, so a copy loses them.
 class Release {
