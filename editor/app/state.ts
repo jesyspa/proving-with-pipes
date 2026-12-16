@@ -23,7 +23,7 @@ import type { ChosenLayers, Layers } from './layers.ts';
 import { Shift, startMachine } from '../level.ts';
 import type { WorkspaceResult } from '../workspace.ts';
 import { readParts } from './canvas/parts.ts';
-import { context, dividerRange, factor, landingPart, landingRegion, layerOfPart, leastFrom, resizeTo, setLandingBox, settle, tradeArmWidth } from './canvas/geometry.ts';
+import { context, dividerRange, factor, landingRegion, layerOfPart, leastFrom, prepareLandingPart, resizeTo, setLandingBox, settle, tradeArmWidth } from './canvas/geometry.ts';
 import type { Ctx, LevelPlan, Placed, Sides } from './canvas/geometry.ts';
 import { shows, visibleScene } from './canvas/visible.ts';
 import type { Range } from './canvas/visible.ts';
@@ -42,7 +42,7 @@ export { startMachine } from '../level.ts';
 export type { Storage } from './persistence.ts';
 
 export type Placement = Template | { kind: 'build-from'; from: End<Outlet> };
-type PlacementOptions = { layer?: number | null; feeds?: End<Socket>; centerd?: boolean; size?: Size };
+type PlacementOptions = { layer?: number | null; feeds?: End<Socket> };
 // A dragged part over a zone: where it would land, where the pointer holds it,
 // what it collides with there (parts, or the wall of the room), and why it is
 // refused.
@@ -321,6 +321,7 @@ export class Game {
     if (wires.length === before.length && wires.every((w, i) => w.path === before[i].path)) return false;
     this.fullScene = { ...this.fullScene, wires };
     this.scene = visibleScene(this.fullScene, this.range);
+    this.landingPlans = undefined;
     return true;
   }
 
@@ -439,6 +440,7 @@ export class Game {
     const bound = (n: number) => Math.min(this.layers.max, Math.max(0, n));
     this.range = { lower: bound(Math.min(range.lower, range.upper)), upper: bound(Math.max(range.lower, range.upper)) };
     this.scene = visibleScene(this.fullScene, this.range);
+    this.landingPlans = undefined;
   }
 
   // The layers the job's unfinished work is on: what the reference solution
@@ -636,13 +638,14 @@ export class Game {
     }
     const world = (r: Rect): Rect => ({ x: holder.x + r.x * holder.unit, y: holder.y + r.y * holder.unit, w: r.w * holder.unit, h: r.h * holder.unit });
     const relative = layerOfPart(ctx, id), region = landingRegion(this.full, zone, relative);
-    const ready = companion === undefined ? landingPart(ctx, id) : landingPart(landingPart(ctx, id), companion);
-    if (ctx.parts.order.some(part => !ready.p.boxes[part] && !this.full.parts.byId.has(part))) {
+    prepareLandingPart(ctx, id);
+    if (companion !== undefined) prepareLandingPart(ctx, companion);
+    if (ctx.parts.order.some(part => !ctx.p.boxes[part] && !this.full.parts.byId.has(part))) {
       return fail('This would add parts outside the one being placed');
     }
     const unitOf = (id: NodeId) => holder.unit * factor(ctx, id);
-    const primary = landingShape(ready, id, unitOf(id));
-    const other = companion === undefined ? undefined : landingShape(ready, companion, unitOf(companion));
+    const primary = landingShape(ctx, id, unitOf(id));
+    const other = companion === undefined ? undefined : landingShape(ctx, companion, unitOf(companion));
     const otherFoot = other?.footprint(other.size) ?? [];
     const rightOf = (foot: readonly Rect[]) => Math.max(...foot.map(r => r.x + r.w)) - Math.min(0, ...otherFoot.map(r => r.x)) + 16 * holder.unit;
     const shape = !other ? primary : { ...primary, footprint: (size: Size) => {
@@ -657,7 +660,7 @@ export class Game {
     const art = { size: primary.size, parts: ({ w, h }: Size) => {
       if (drawn?.size.w === w && drawn.size.h === h) return drawn.parts;
       const box = { x: 0, y: 0, w, h };
-      const trial = { ...ready, p: structuredClone(ready.p) };
+      const trial = { ...ctx, p: structuredClone(ctx.p) };
       put(trial, id, box);
       const roots = new Set([id]);
       if (companion !== undefined && other) {
@@ -680,7 +683,7 @@ export class Game {
       if (this.scene !== scene) return { refusal: this.message = 'The board changed' };
       const { box, refusal } = land(gesture);
       if (refusal || !box) return { refusal: this.message = refusal ?? landingMessage.edge };
-      const p = structuredClone(ready.p), trial = { ...ctx, p };
+      const p = structuredClone(ctx.p), trial = { ...ctx, p };
       p.moved[id] = true;
       put(trial, id, box);
       if (companion !== undefined && other) {
@@ -691,14 +694,6 @@ export class Game {
       this.commitEdit({ ...checked, copy: { machine, presentation: p } }, true);
       return { id };
     } };
-  }
-
-  private placementAt(id: NodeId, zone: NodeId, at: Pt, anchor: 'corner' | 'center' | 'above', size?: Size): Placed | undefined {
-    const z = this.fullScene.byId.get(zone);
-    if (!z) return;
-    const p = local(z, at);
-    if (size) return { id, corner: p, size: { w: size.w / z.unit, h: size.h / z.unit } };
-    return anchor === 'center' ? { id, center: p } : anchor === 'above' ? { id, above: p } : { id, corner: p };
   }
 
   private previewBox(ctx: Ctx, root: NodeId, id: NodeId, placed?: Placed): Aim {
@@ -746,16 +741,13 @@ export class Game {
     return addWire(m, from, to);
   }
 
-  // Places a block on the layer of the socket it feeds, else on `layer`, else on its zone's floor.
-  place = (t: Template, zone: NodeId, at?: Pt, { layer, feeds, centerd, size }: PlacementOptions = {}) => this.edit((m, p) => {
-    const made = this.addPlacement(m, p, t, zone, layer, feeds);
-    if ('error' in made) return made.error;
-    if (at) {
-      const id = size && made.zoneBody ? made.zoneBody : made.id;
-      this.placed = this.placementAt(id, zone, at, centerd ? 'center' : 'corner', size);
-      p.moved[id] = true;
-    }
-  });
+  // Places a block without a pointer, on the holder's own layer.
+  place(t: Template, zone: NodeId): string | undefined {
+    const holder = this.scene.byId.get(zone);
+    if (!holder) return this.message = 'Blocks go on the board';
+    const { x, y, w, h } = holder.floor ?? holder;
+    return this.exactLanding(t, { zone, layer: holder.layer }).commit({ kind: 'auto', at: { x: x + w / 2, y: y + h / 2 } }).refusal;
+  }
 
   private placementZone(m: Machine, zone: NodeId) {
     const target = m.nodes.find(n => n.id === zone);
@@ -828,7 +820,6 @@ export class Game {
     const w = this.connect(m, from, to);
     return typeof w === 'string' ? w : undefined;
   });
-  move = (id: NodeId, zone: NodeId) => this.edit((m) => moveNode(m, id, zone));
   remove = (sel: { kind: 'node' | 'wire'; id: string }) => this.edit((m) => (sel.kind === 'node' ? removeNode(m, sel.id) : removeWire(m, sel.id)));
   get analysis() { return this.result.machines.at(-1)!.analysis; }
 
@@ -876,17 +867,6 @@ export class Game {
   canApplyFunction(from: End<Outlet>) {
     const type = this.analysis.outlets.get(from.node)?.find((o) => samePort(o.outlet, from.port))?.type;
     return !!this.job.allows.build && !!type && this.analysis.metas.whnf(type).tag === 'pi';
-  }
-  applyFunction(from: End<Outlet>, zone: NodeId, at: Pt, layer?: number | null, size?: Size): NodeId | undefined {
-    let id: NodeId | undefined;
-    const refusal = this.edit((m, p) => {
-      const made = this.addPlacement(m, p, { kind: 'build-from', from }, zone, layer);
-      if ('error' in made) return made.error;
-      id = made.id;
-      this.placed = this.placementAt(id, zone, at, 'center', size);
-      p.moved[id] = true;
-    });
-    return refusal ? undefined : id;
   }
 
   buildSteps(id: NodeId) {
@@ -972,7 +952,8 @@ export class Game {
         const { node, port } = step.feeds;
         this.standOn(m, p, placed, portLayer(layers, node, port));
         const socket = plugOf(this.fullScene.byId.get(node), 'socket', portKey(port));
-        if (socket) this.placed = this.placementAt(placed, step.zone, socket.at, 'above');
+        const holder = this.fullScene.byId.get(step.zone);
+        if (socket && holder) this.placed = { id: placed, above: local(holder, socket.at) };
       }
       return done.error;
     };

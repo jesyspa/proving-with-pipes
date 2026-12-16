@@ -11,10 +11,13 @@ const room = { x: 0, y: 0, w: 12, h: 6 };
 const wall = { x: 5, y: 0, w: 1, h: 5 };
 
 test('placement keeps the exact center or grab offset and checks the whole footprint', () => {
-  const { land } = landingGeometry(room, [wall], { ...shape, sizable: false });
+  const { land, wash } = landingGeometry(room, [wall], { ...shape, sizable: false });
   assert.deepEqual(land({ kind: 'click', at: { x: 2.25, y: 1.5 } }).box, { x: .25, y: .5, ...shape.size });
   assert.equal(land({ kind: 'click', at: { x: 4, y: 3 } }).refused, 'overlap');
-  assert.equal(land({ kind: 'click', at: { x: 1, y: 3 } }).refused, 'edge');
+  const nearWall = { x: 1, y: 3 };
+  assert.equal(land({ kind: 'click', at: nearWall }).refused, 'edge');
+  // The wash marks where the body can reach, not every legal center.
+  assert.ok(wash().some(box => inside(box, nearWall)));
   assert.deepEqual(land({ kind: 'move', at: { x: 8, y: 4 }, grab: { x: 1, y: .5 } }).box, { x: 7, y: 3.5, ...shape.size });
   const tagged = landingGeometry(room, [wall], { ...shape, footprint: size => [...shape.footprint(size), { x: size.w, y: 0, w: 2, h: 1 }] });
   assert.equal(tagged.land({ kind: 'move', at: { x: 0, y: 1 }, grab: { x: 0, y: 0 } }).refused, 'overlap');
@@ -52,13 +55,13 @@ const succ = { kind: 'const', name: 'Nat.succ' } as const;
 const frame = ({ x, y, w, h }: Rect) => ({ x, y, w, h });
 
 test('Game commits the preview without reflowing layer 0 or layer 1', () => {
-  for (const [layer, y] of [[0, 250.75], [1, 28.75]]) {
+  for (const [layer, y] of [[0, 250.75], [1, 25.75]]) {
     const game = board(), [zone] = game.scene.nodes;
     const before = structuredClone(game.presentation);
     const target = { zone: zone.id, layer };
-    const numeral = { kind: 'const', name: '0' } as const;
-    const plan = game.exactLanding(numeral, target);
-    assert.equal(game.exactLanding(numeral, target), plan);
+    const tool = { kind: 'const', name: 'Nat' } as const;
+    const plan = game.exactLanding(tool, target);
+    assert.equal(game.exactLanding(tool, target), plan);
     const gesture = { kind: 'click', at: { x: 500.25, y } } as const;
     const aim = plan.land(gesture);
     assert.ok(aim.box && !aim.refusal);
@@ -74,6 +77,14 @@ test('Game commits the preview without reflowing layer 0 or layer 1', () => {
     assert.ok(!moved.refusal);
     assert.equal(move.commit(to).id, put.id);
     assert.deepEqual(frame(game.scene.byId.get(put.id)!), moved.box);
+    const placed = game.scene.byId.get(put.id)!;
+    const layout = game.presentation;
+    game.resize(put.id, { w: placed.w + placed.x + 1, h: placed.h }, { left: true });
+    assert.equal(game.presentation, layout);
+    game.resize(put.id, { w: placed.w + 10, h: placed.h });
+    assert.deepEqual(frame(game.scene.byId.get(put.id)!), { ...frame(placed), w: placed.w + 10 });
+    assert.deepEqual(game.presentation.boxes[zone.id], before.boxes[zone.id]);
+    assert.deepEqual(game.presentation.floors, before.floors);
   }
 });
 
@@ -90,8 +101,14 @@ test('a drawn zone keeps its box; an oversized resize cannot grow its holder', (
   const before = game.presentation;
   game.resize(id, { w: 1100, h: 345 });
   assert.equal(game.presentation, before);
+  const neighbor = game.exactLanding(succ, { zone: zone.id, layer: 0 }).commit({ kind: 'click', at: { x: 912, y: 380 } });
+  assert.ok(neighbor.id);
+  const withNeighbor = game.presentation;
+  game.resize(id, { w: 520, h: 345 });
+  assert.equal(game.presentation, withNeighbor);
   game.resize(id, { w: 425, h: 350 });
   assert.deepEqual(frame(game.scene.byId.get(id)!), { ...box, w: 425, h: 350 });
+  assert.deepEqual(game.presentation.boxes[neighbor.id], withNeighbor.boxes[neighbor.id]);
   assert.deepEqual(game.presentation.boxes[zone.id], before.boxes[zone.id]);
   assert.deepEqual(game.presentation.floors[zone.id], before.floors[zone.id]);
 });
@@ -100,10 +117,19 @@ test('a value blocks landing and refusal never grows the board', () => {
   const game = board(), [zone] = game.scene.nodes;
   const target = { zone: zone.id, layer: 0 }, before = game.presentation;
   const click = { kind: 'click', at: { x: 500, y: 250 } } as const;
-  assert.ok(!game.exactLanding(succ, target).land(click).refusal);
-  const plan = game.exactLanding(succ, target, [{ box: { x: 500, y: 250, w: 1, h: 1 } }]);
+  const clear = game.exactLanding(succ, target);
+  assert.ok(!clear.land(click).refusal);
+  const values = [{ box: { x: 500, y: 250, w: 1, h: 1 } }];
+  const plan = game.exactLanding(succ, target, values);
+  assert.equal(game.exactLanding(succ, target, values), plan);
+  assert.notEqual(plan, clear);
   assert.ok(plan.land(click).refusal && plan.commit(click).refusal);
   assert.equal(game.presentation, before);
+  game.setRange({ lower: 0, upper: 0 });
+  assert.ok(clear.commit(click).refusal);
+  assert.equal(game.presentation, before);
+  assert.ok(!game.exactLanding(succ, target).land(click).refusal);
+  game.setRange({ lower: 0, upper: 1 });
   const upper = game.exactLanding(succ, { ...target, layer: 1 });
   const gutter = { kind: 'click', at: { x: zone.w - 6, y: zone.h - 6 } } as const;
   assert.ok(upper.land(gutter).refusal && upper.commit(gutter).refusal);

@@ -1362,12 +1362,9 @@ export function landingRegion(ctx: Ctx, zone: NodeId, r: number) {
   return { area, covers };
 }
 
-export function landingPart(ctx: Ctx, id: NodeId) {
-  const trial = { ...ctx, p: structuredClone(ctx.p) };
-  const old = trial.p.boxes[id];
-  const size = old ?? arrangePart(trial, id);
+export function prepareLandingPart(trial: Ctx, id: NodeId) {
+  const size = trial.p.boxes[id] ?? arrangePart(trial, id);
   trial.p.boxes[id] = { x: 0, y: 0, w: size.w, h: size.h };
-  return trial;
 }
 
 export function setLandingBox(ctx: Ctx, id: NodeId, box: Rect) {

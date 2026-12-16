@@ -48,7 +48,7 @@ export function dotCenter({ at, side, pill, badge, nudge = 0, unit = 1 }: Plug):
 }
 export interface WireView { wire: Wire; info: WireInfo; from: Pt; to: Pt; path: Pt[] }
 
-export function buildControls(v: Part) {
+export function buildControls(v: Pick<Part, 'kind' | 'locked' | 'plugs'>) {
   if (v.kind !== 'build' || v.locked) return;
   const args = v.plugs.flatMap(q => q.socket?.kind === 'arg' && q.pill ? [{ q, index: q.socket.index }] : []);
   const last = args.sort((a, b) => b.index - a.index)[0]?.q;
@@ -61,13 +61,15 @@ export function buildControls(v: Part) {
   return { last, less, more };
 }
 
-export function addPortControl(v: Part): Rect | undefined {
+export function addPortControl(v: Pick<Part, 'kind' | 'locked' | 'unit' | 'x' | 'y' | 'w' | 'steps' | 'islands'>): Rect | undefined {
   if (v.locked || (v.kind !== 'lambda' && v.kind !== 'pi')) return;
   const u = v.unit, w = K.ADD_PORT_SIZE * u;
   return { x: v.x + headerWidth(v) - K.ADD_PORT_INSET * u - w, y: v.y + (K.TITLE * u - w) / 2, w, h: w };
 }
 
-export function boardControls(v: Part): Rect[] {
+type ControlPart = Parameters<typeof numberControls>[0] & Parameters<typeof buildControls>[0] & Parameters<typeof addPortControl>[0];
+
+export function boardControls(v: ControlPart): Rect[] {
   const build = buildControls(v), add = addPortControl(v);
   return [...numberControls(v, v.unit), ...(build ? [build.more, ...(build.less ? [build.less] : [])] : []), ...(add ? [add] : [])];
 }
@@ -191,10 +193,11 @@ export function landingShape(ctx: Ctx, id: NodeId, unit: number): LandingShape {
         : ctx;
       const plugs = part.shape === 'zone' ? zonePlugs(sized, part, W, H) : blockPlugs(sized, part, W, H);
       const sheet = sheetOf(part, W, H);
-      const steps = stepsOf({ ...size, x: 0, y: 0, shape: part.shape, layer: part.layer,
-        plugs: plugs.map(q => q.pill ? { ...q, pill: world(q.pill) } : q) });
-      return [{ x: 0, y: 0, w: size.w, h: size.h }, ...(sheet ? [world(sheet)] : []), ...steps.map(s => s.box),
-        ...plugs.flatMap(q => q.pill ? [world(q.pill)] : [])];
+      const body = { x: 0, y: 0, w: size.w, h: size.h };
+      const view = { ...part, ...body, unit, islands: (ctx.p.islands[id] ?? []).map(world),
+        plugs: plugs.map(q => q.pill ? { ...q, pill: world(q.pill) } : q) };
+      return [body, ...(sheet ? [world(sheet)] : []), ...stepsOf(view).map(s => s.box),
+        ...view.plugs.flatMap(q => q.pill ? [q.pill] : []), ...boardControls(view)];
     },
   };
 }
@@ -565,7 +568,7 @@ function wireObstacles(nodes: Part[], byId: Map<NodeId, Part>, from: Part, a: Pl
 }
 
 // The width of a zone's title band, up to the island beside it.
-export const headerWidth = (v: Part) => v.steps?.at(-1)!.w ?? (v.islands[0]?.y === v.y ? v.islands[0].x - v.x : v.w);
+export const headerWidth = (v: Pick<Part, 'x' | 'y' | 'w' | 'steps' | 'islands'>) => v.steps?.at(-1)!.w ?? (v.islands[0]?.y === v.y ? v.islands[0].x - v.x : v.w);
 
 // Where a terraced zone's wall right of its steps runs: a gutter over the floor.
 export const shoulder = (v: Part) => Math.max(v.steps![0].y, v.floor!.y - K.BAND);
@@ -608,7 +611,8 @@ export function landingObstacles(scene: Scene, zone: NodeId, moving: NodeId | un
     const { wire, info, path } = w;
     if (lifted.has(wire.from.node) || lifted.has(wire.to.node)) { pipes.add(wire.id); return []; }
     const ends = wireEnds(scene, wire);
-    const radius = ends ? (wireWidth(info.carries) * wireUnit(ends.a, ends.b) + (ends.a.spread ?? 0)) / 2 : wireWidth(info.carries) / 2;
+    const width = wireWidth(info.carries) + (info.tool ? 3 : 0);
+    const radius = ends ? (width * wireUnit(ends.a, ends.b) + (ends.a.spread ?? 0)) / 2 : width / 2;
     return path.slice(1).map((b, i) => {
       const a = path[i];
       return { x: Math.min(a.x, b.x) - radius, y: Math.min(a.y, b.y) - radius,
@@ -617,7 +621,7 @@ export function landingObstacles(scene: Scene, zone: NodeId, moving: NodeId | un
   });
   return [...scene.nodes.flatMap(v => lifted.has(v.id) ? [] : [
     ...(ancestors.has(v.id) ? [] : [v, ...(v.sheet ? [v.sheet] : []), ...stepsOf(v).map(s => s.box)]),
-    ...v.plugs.flatMap(q => q.pill ? [q.pill] : []), ...(v.chip ? [v.chip] : []),
+    ...v.plugs.flatMap(q => q.pill ? [q.pill] : []), ...boardControls(v), ...(v.chip ? [v.chip] : []),
   ]), ...wires, ...values.filter(v => (v.node === undefined || !lifted.has(v.node)) && (v.wire === undefined || !pipes.has(v.wire))).map(v => v.box)];
 }
 

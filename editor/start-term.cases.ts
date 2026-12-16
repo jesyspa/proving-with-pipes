@@ -22,7 +22,8 @@ test('an edited starting board is written as a term that gives the same machine'
   assert.deepEqual(startOf(chapter, id, game), {}, 'an untouched board keeps what was authored');
   // A Build of the board input, left loose: a detached term.
   const input = root.ports.find((p) => p.name === 'h')!;
-  game.applyFunction({ node: root.id, port: { kind: 'port', port: input.id } }, root.id, { x: 0, y: 0 });
+  const from = { node: root.id, port: { kind: 'port', port: input.id } } as const;
+  assert.ok(game.exactLanding({ kind: 'build-from', from }, { zone: root.id, layer: 0 }).commit({ kind: 'auto', at: { x: 0, y: 0 } }).id);
   assert.deepEqual(startOf(chapter, id, game), { start: { detached: 'h _' } });
   // Wired to the output it is the start itself, and a block beside it is a starting block.
   const build = game.machine.nodes.find((n) => n.kind === 'build' && !n.locked)!;
@@ -89,7 +90,7 @@ test('a function zone in a function zone is nested on the board, and a two-input
   // A player's nested zones are written back as nested, and open as they were built.
   const game = opened(curry, 'nest', { start: 'fun hp => _' }, deferredGame);
   const outer = game.machine.nodes.find((n) => n.kind === 'lambda')!;
-  assert.equal(game.place({ kind: 'lambda', blueprint: true }, outer.id, { x: 0, y: 0 }), undefined);
+  assert.equal(game.place({ kind: 'lambda', blueprint: true }, outer.id), undefined);
   const inner = game.machine.nodes.find((n) => n.kind === 'lambda' && n.id !== outer.id)!;
   game.wire({ node: inner.id, port: { kind: 'out' } }, { node: outer.id, port: { kind: 'result' } });
   const written = startOf(curry, 'nest', game) as Start;

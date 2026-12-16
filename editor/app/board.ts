@@ -5,8 +5,8 @@ export interface Pt { x: number; y: number }
 export interface Size { w: number; h: number }
 export interface Rect extends Pt, Size {}
 
-// Where everything stands. Parts keep their place and size until the player
-// moves or resizes them; only a part placed into a full zone grows it.
+// Where everything stands. Placing, moving or resizing a part keeps the
+// surrounding layout fixed. Other edits can reflow the board.
 export interface Presentation {
   boxes: Record<NodeId, Rect>; // relative to the holder's corner; the board's to the world
   floors: Record<NodeId, Rect>; // a zone's layer 0, relative to the zone; the rest of the zone under its title is layer 1

@@ -24,7 +24,9 @@ test('a type input’s own source feeds the value typed by it, whatever the scre
   const shifts = shiftFixtures('fixtures/boards.json');
   const game = deferredGame(shifts);
   game.open(0, shifts[0].index.get('swap')!, true);
-  assert.equal(game.place({ kind: 'const', name: 'Prod.mk' }, game.machine.nodes[0].id), undefined);
+  const root = game.scene.nodes[0];
+  game.resize(root.id, { w: root.w + 600, h: root.h });
+  assert.equal(game.place({ kind: 'const', name: 'Prod.mk' }, root.id), undefined);
   const pair = game.scene.full!.byId.get(game.machine.nodes.at(-1)!.id)!;
   const inset = signatureInset(pair, 12, game.shift.core)!;
   const arg = (n: number) => pair.plugs.find(q => q.socket?.kind === 'arg' && q.socket.index === n)!;

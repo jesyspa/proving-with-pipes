@@ -317,7 +317,7 @@ function checkBoardClear(game: LayoutGame, where: string, route = true, required
   }
 }
 
-test('placing a Number on a pipe leaves its body, controls and value badges clear', () => {
+test('a Number refuses to land on a pipe and can land elsewhere without reflow', () => {
   const shift = new Shift({ id: 'step_room', title: 'Steps', intro: '', levels: [{
     id: 'more', title: 'More', kind: 'def', statement: '(n : Nat) : Nat', start: 'Nat.add n 0',
     solution: 'Nat.add n 5', values: [{ n: '3' }], allows: { constants: ['Nat.add'], numerals: true },
@@ -328,8 +328,14 @@ test('placing a Number on a pipe leaves its body, controls and value badges clea
   const input = game.machine.wires.find(w => w.from.node === root.id && w.from.port.kind === 'port')!;
   checkBoardClear(game, 'opening', true, input.id);
   const pipe = game.scene.full!.wires.find(w => w.wire.id === input.id)!;
-  assert.equal(game.place({ kind: 'const', name: '0' }, root.id,
-    { x: pipe.from.x, y: pipe.from.y + 85 }, { centerd: true }), undefined);
+  const plan = game.exactLanding({ kind: 'const', name: '0' }, { zone: root.id, layer: 0 });
+  const at = { x: pipe.from.x, y: pipe.from.y + 85 };
+  const before = game.presentation;
+  assert.ok(plan.land({ kind: 'click', at }).refusal);
+  assert.ok(plan.commit({ kind: 'click', at }).refusal);
+  assert.equal(game.presentation, before);
+  assert.ok(plan.commit({ kind: 'auto', at }).id);
+  for (const [id, box] of Object.entries(before.boxes)) assert.deepEqual(game.presentation.boxes[id], box);
   checkBoardClear(game, 'after placement', true, input.id);
   game.arrange();
   checkBoardClear(game, 'after tidying', true, input.id);
@@ -343,8 +349,11 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       game.open(c, i, true);
       const name = `${shift.chapter.id}/${job.id}`;
       checkTagRoom(game.scene, `${name} opening`);
-      // Sample openings throughout every chapter without sweeping every level twice.
-      if (i % 3 === 0 || i === shift.chapter.levels.length - 1) checkLandingWash(game, name);
+      // Sample the start, middle and end of each chapter, and the reported board.
+      if (name === 'products/swap') game.refineRoutes();
+      if (i === 0 || i === Math.floor(shift.chapter.levels.length / 2) || i === shift.chapter.levels.length - 1 || name === 'products/swap') {
+        checkLandingWash(game, name);
+      }
       // The deep audit drains the router twice on every board. Nightly keeps
       // the full route check for jobs with Number or Build controls.
       const route = process.env.PIPES_ALL_LAYOUTS === '1' || !!job.allows.numerals

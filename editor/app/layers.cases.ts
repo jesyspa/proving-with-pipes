@@ -61,7 +61,9 @@ test('a block\'s inputs above its own layer stand on steps that rise to the left
   const game = deferredGame(shifts);
   game.open(0, shifts[0].index.get('swap')!, true);
   const template = paletteItems(game).flatMap(s => s.items).find(i => i.key === 'const:Prod.mk')!.template!;
-  assert.equal(game.place(template, game.machine.nodes[0].id), undefined);
+  const root = game.scene.nodes[0];
+  game.resize(root.id, { w: root.w + 600, h: root.h });
+  assert.equal(game.place(template, root.id), undefined);
   const pair = game.scene.full!.byId.get(game.machine.nodes.at(-1)!.id)!;
   const tags = pair.plugs.filter(q => q.side === 'top').toSorted((a, b) => a.pill!.x - b.pill!.x);
   assert.deepEqual(tags.map(q => q.layer - pair.layer), [1, 1, 0, 0]);
