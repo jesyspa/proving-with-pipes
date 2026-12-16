@@ -44,6 +44,17 @@ test('focus spotlights an input with what it feeds, or the output', () => {
   assert.equal(lit(['n']).filter(kind => kind === 'node').length, 1);
 });
 
+test('focus on a zone lights the whole zone and nothing it feeds or holds', () => {
+  for (const term of ['(fun x => Nat.succ x) n', blueprint]) {
+    const { markup } = draw({ statement, term, focus: ['zone:x'] });
+    const lit = [...markup.matchAll(/data-(node|outlet|socket|wire)="([^"]*)" class="([^"]*)"/g)]
+      .filter(([, , , classes]) => classes.includes('scene-halo'));
+    // A blueprint draws its sheet and its frame as two parts of one node.
+    assert.equal([...new Set(lit.map(([, kind, id]) => `${kind}:${id}`))].length, 1, term);
+    assert.ok(lit.some(([, , , classes]) => /\blambda\b/.test(classes)), term);
+  }
+});
+
 test('a spotlight paints its pipe halo behind the pipe and its hit target', () => {
   const { markup } = draw({ statement, term: apply, focus: ['n'] });
   const wire = markup.match(/<g data-wire="[^"]*" class="[^"]*scene-halo[\s\S]*?<\/g>/)?.[0];

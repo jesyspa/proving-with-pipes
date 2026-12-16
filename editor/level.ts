@@ -288,13 +288,14 @@ export function startMachine(shift: Shift, i: number, layers: Record<NodeId, num
   return m;
 }
 
-// What a scene's focus may name: the output, the inputs, and the
-// binders and constants of the term.
+// What a scene's focus may name: the output, the inputs, the binders
+// and constants of the term, and `zone:x` for the zone that binds `x`.
 function boardNames({ docks, body }: LevelTerms) {
   const names = new Set(['output', ...docks.map((d) => d.name)]);
   anyTerm(body, (t: Term) => {
     if (t.tag === 'const') names.add(t.name);
     if ((t.tag === 'lam' && !t.shared) || t.tag === 'pi') names.add(t.v.hint);
+    if (t.tag === 'lam' && !t.shared) names.add(`zone:${t.v.hint}`);
     if (t.tag === 'match') for (const arm of t.arms) for (const v of arm.fields) names.add(v.hint);
     return false;
   });

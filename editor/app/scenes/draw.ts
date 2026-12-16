@@ -191,7 +191,13 @@ function spotlight(machine: Machine, names: readonly string[], blockName: (name:
       for (const w of machine.wires) if (w.to.node === root.id && portKey(w.to.port) === key) lit.add(`wire:${w.id}`);
       continue;
     }
+    // `zone:x` lights the whole zone whose input is `x`, and nothing it feeds.
+    const zone = name.startsWith('zone:') ? name.slice('zone:'.length) : undefined;
     for (const n of machine.nodes) {
+      if (zone !== undefined) {
+        if (n.kind === 'lambda' && n.ports.some(p => p.name === zone)) whole.add(n.id);
+        continue;
+      }
       if (n.kind === 'const' && (n.name === name || n.name === blockName(name))) whole.add(n.id);
       if (!('ports' in n)) continue;
       for (const port of n.ports) {

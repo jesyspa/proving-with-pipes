@@ -183,7 +183,7 @@ A `board` has:
 | --- | --- |
 | `statement` | As in a job. It need not be the next job's. |
 | `term` | What the board shows, written as a [partial start](#partial-starts). It may solve the statement. It may use the prelude, the shift's types, the jobs before `before` and `Self`, the board's recursive call. |
-| `focus` | Optional. Names to spotlight while the rest dims: `output`, inputs, and the binders and constants of the term. |
+| `focus` | Optional. Names to spotlight while the rest dims: `output`, inputs, the binders and constants of the term, and `zone:x` for the whole zone whose input is `x`. |
 | `spelledOut` | Optional. `true` keeps parentheses around an arrow's arrow result, `p → (q → r)`, and shows `p → False` as written instead of `¬p`. A `¬p` written in the statement stays `¬p`. |
 | `upper` | Optional. `true` shows the layers above layer 0, which a board otherwise cuts off, with their blocks at full size; set it when the caption is about them. |
 | `play` | Optional animation. `deliver` and `run` send values along the pipes to the output, one step after another. `seal` folds each λ zone on layer 0 into a closed block where its output leaves. |
