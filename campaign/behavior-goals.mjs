@@ -67,9 +67,9 @@ const goals = {
     uncurry: 'Make a function that takes the color and shape as a pair and gives the same image as the original function.',
     curry: 'Make a function that takes the color and shape separately and gives the same image as the original function.',
     batch_shape: 'Pick the shape from inside the pair.',
-    order_part: 'Paint the order’s shape in the order’s color.',
-    recolor_order: 'Change the order’s color without changing its shape or count.',
-    merge_orders: 'Make an order with the color from `first`, the shape from `second`, and the sum of their counts.',
+    order_part: 'Paint the `Order` value’s shape in its color.',
+    recolor_order: 'Change the `Order` value’s color without changing its shape or count.',
+    merge_orders: 'Make an `Order` value with the color from `first`, the shape from `second`, and the sum of their counts.',
   },
   Records: records,
   Sums: {

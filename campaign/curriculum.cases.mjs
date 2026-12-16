@@ -8,22 +8,6 @@ const chapters = readChapters();
 // Text that still breaks a curriculum rule, waiting for its topic's rewrite.
 // A rewrite removes its entries; never add one.
 const pending = new Set([
-  'Products/opening/b1: story-word request',
-  'Products/opening/b2/callout: story-word request',
-  'Products/order_part/intro: story-word printing',
-  'Products/order_part/intro: story-word customer',
-  'Products/order_part/intro: story-word order',
-  'Products/order_part/goal: story-word order',
-  'Products/recolor_order/title: story-word order',
-  'Products/recolor_order/intro: story-word customer',
-  'Products/recolor_order/intro: story-word order',
-  'Products/recolor_order/goal: story-word order',
-  'Products/merge_orders/title: story-word print',
-  'Products/merge_orders/intro: story-word print',
-  'Products/merge_orders/intro: story-word customers',
-  'Products/merge_orders/intro: story-word design',
-  'Products/merge_orders/intro: story-word order',
-  'Products/merge_orders/goal: story-word order',
 ]);
 
 // A level or scene uses only what the player has met: the text says what
