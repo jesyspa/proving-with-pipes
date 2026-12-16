@@ -174,6 +174,6 @@ export function inlinePictures(text: string): string {
     const picture = k % 2 === 0 ? parsePicture(part) : undefined;
     if (!picture) return escape(part);
     const { w, h, svg } = drawPicture(picture, PAGE_INK), said = escape(pictureWords(picture));
-    return `<svg class="picture" role="img" aria-label="${said}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><title>${said}</title>${svg}</svg>`;
+    return `<svg class="picture" role="img" aria-label="${said}" data-tip="${said}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${svg}</svg>`;
   }).join('');
 }

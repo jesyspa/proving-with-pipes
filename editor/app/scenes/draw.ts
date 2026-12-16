@@ -18,6 +18,7 @@ import { assignLayers } from '../layers.ts';
 import { exampleInputs, wireValues } from '../../values.ts';
 import { overlay, valueRuns } from './animate.ts';
 import { BUBBLE_LANE, bubbleRoom, drawBubble } from './bubble.ts';
+import type { Callout } from './bubble.ts';
 
 // A small board keeps the scale of one this size instead of filling the screen.
 const LEAST = { w: 480, h: 270 };
@@ -26,8 +27,8 @@ const MARGIN = 12;
 // `names` says what `focus` calls a drawn element, keyed `kind:id` as its data attribute.
 // `animation` goes over `markup` to play the beat; without the editor's styles
 // the board stands still as `markup` draws it.
-// `bubble` goes over both.
-export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; bubble: string; names: Map<string, string> }
+// `bubble` is for standalone pictures; the player uses `callout` for a DOM card.
+export interface BoardDrawing { viewBox: string; floor: Rect; markup: string; animation: string; bubble: string; callout?: Callout; names: Map<string, string> }
 
 // The board on the stage at beat i: its own, or else the last one before it,
 // standing still. None before the scene's first board.
@@ -109,7 +110,7 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   return { machine, result, report, scene, root, floor, frame };
 }
 
-export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { bubble, room = 0, small }: { bubble?: Bubble; room?: number; small?: { w: number; h: number } } = {}): BoardDrawing {
+export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { bubble, room = 0, small, live = false }: { bubble?: Bubble; room?: number; small?: { w: number; h: number }; live?: boolean } = {}): BoardDrawing {
   const { machine, result, report, scene, root, floor, frame } = boardGeometry(shift, i, board, { small });
   const { x, y, w, h } = frame;
   // A wire that would run out of the frame is left out whole.
@@ -142,9 +143,10 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
     ...(part === root ? [] : [{ box: part.sheet ?? part }, ...stepsOf(part)]),
     ...part.plugs.flatMap(plug => plug.pill ? [{ box: plug.pill }] : []),
   ]) : undefined;
-  const said = bubble ? drawBubble(bubble, portTags(machine, root, bubble.ports), frame, P, obstacles) : '';
+  const callout = bubble && { frame, targets: portTags(machine, root, bubble.ports), obstacles };
+  const said = bubble && callout && !live ? drawBubble(bubble, callout.targets, frame, P, obstacles) : '';
   const reserved = Math.max(room, bubbleRoom([{ bubble }]));
-  return { floor, bubble: said, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(frame, reserved, small ? { w: 0, h: 0 } : LEAST)), markup,
+  return { floor, bubble: said, callout, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(frame, reserved, small ? { w: 0, h: 0 } : LEAST)), markup,
     names: elementNames(machine, shift.chapter.levels.slice(0, i).map((job) => job.id), (name) => shift.blockName(i, name)) };
 }
 

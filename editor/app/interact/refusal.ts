@@ -2,10 +2,20 @@
 // looking: by the pointer, or by the focused part when a key did it.
 import type { Game } from '../state.ts';
 import { inline } from './dialog.ts';
+import { placeTip, tipCard } from '../tip-card.ts';
+import type { ScreenBox } from '../tip-card.ts';
 
 const SHOWN_MS = 4000, GAP = 14;
 
-export function setupRefusal(game: Game, svg: SVGSVGElement, note: HTMLElement) {
+export function setupRefusal(game: Game, svg: SVGSVGElement) {
+  const { element: note, body } = tipCard('alert');
+  note.id = 'refusal';
+  note.role = 'status';
+  const preview = tipCard('alert');
+  preview.element.id = 'placement-refusal';
+  preview.element.setAttribute('aria-hidden', 'true');
+  note.hidden = preview.element.hidden = true;
+  document.body.append(note, preview.element);
   let pointer: { x: number; y: number } | undefined, byKey = false, timer = 0;
   const hide = () => { note.hidden = true; clearTimeout(timer); };
   const follow = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
@@ -19,15 +29,19 @@ export function setupRefusal(game: Game, svg: SVGSVGElement, note: HTMLElement) 
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
   return {
+    moved(message?: string, at?: ScreenBox) {
+      preview.element.hidden = !message || !at || !note.hidden;
+      if (preview.element.hidden) return;
+      if (preview.body.textContent !== message) preview.body.textContent = message!;
+      placeTip(preview.element, at!, { sides: ['above', 'below', 'right', 'left'] });
+    },
     // Takes the game's message, so that a repeated refusal shows again.
     refresh() {
       if (!game.message) return;
-      note.innerHTML = inline(game.message);
+      body.innerHTML = inline(game.message);
       game.message = '';
-      note.hidden = false;
-      const { x, y } = spot(), w = note.offsetWidth, h = note.offsetHeight;
-      note.style.left = `${Math.max(8, Math.min(x - w / 2, innerWidth - w - 8))}px`;
-      note.style.top = `${y - h - GAP < 8 ? y + GAP : y - h - GAP}px`;
+      const { x, y } = spot();
+      placeTip(note, new DOMRect(x, y, 0, 0), { gap: GAP, sides: ['above', 'below'] });
       clearTimeout(timer);
       timer = window.setTimeout(hide, SHOWN_MS);
     },

@@ -214,7 +214,8 @@ export function setupSelection(ctx: Ctx, host: HTMLElement, count: (key: Playtes
       blueprint.hidden = !bp || !game.canBlueprint(bp.id);
       const blue = !!(n && 'blueprint' in n && n.blueprint);
       blueprint.textContent = n ? blueprintLabel(n) : 'Make blueprint';
-      blueprint.title = blueprintTitle(blue);
+      blueprint.dataset.tip = blueprintTitle(blue);
+      blueprint.dataset.tipKey = 'B';
       raise.hidden = lower.hidden = !(canShift() && game.hasLayerWork);
       del.hidden = !canDelete();
       const s = steps();

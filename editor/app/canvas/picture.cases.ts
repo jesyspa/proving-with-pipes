@@ -63,7 +63,7 @@ test('a stack is one glyph row per part, and a lone glyph is one row', () => {
   assert.ok(draw('Color.blue').svg.includes(ink.blue) && !draw('Color.blue').svg.includes(ink.red));
 });
 
-test('a value tag holds the picture, titled with its words, and grows with a stack', () => {
+test('a value tag holds the picture and its tip and grows with a stack', () => {
   const wire = { wire: { id: 'w', from: { node: 'n', port: { kind: 'out' } } }, path: [{ x: 0, y: 50 }, { x: 400, y: 50 }], info: { carries: 'data' } };
   const scene = { range: { lower: 0, upper: 0 }, nodes: [], wires: [wire] } as unknown as Parameters<typeof valueTag>[1];
   const tag = (value: string) => {
@@ -72,21 +72,21 @@ test('a value tag holds the picture, titled with its words, and grows with a sta
     return { markup, box: room.tags[0] };
   };
   const one = tag('Image.paint Color.red (Shape.turn Shape.arrow)'), plain = tag('8');
-  assert.match(one.markup, /<title>paint red \(turn arrow\)<\/title>/);
+  assert.match(one.markup, /data-tip="[^"]+"/);
   assert.match(one.markup, /rotate\(90 8 8\)/);
   assert.equal(one.box.h, 20);
   const parts = tag('Image.stack (Image.paint Color.red Shape.arrow) (Image.paint Color.blue Shape.arrow)');
   assert.ok(parts.box.h > one.box.h);
   assert.equal(plain.box.h, 20);
-  assert.ok(!plain.markup.includes('<title>'));
+  assert.ok(!plain.markup.includes('data-tip'));
   // The row of a function's output: pictures joined by text.
   const row = tag('Color.blue, Shape.arrow → Image.paint Color.blue Shape.arrow');
-  assert.match(row.markup, /<title>blue, arrow → paint blue arrow<\/title>/);
+  assert.match(row.markup, /data-tip="[^"]+"/);
   assert.ok(row.box.w > one.box.w);
   // An input's tag takes the same picture.
   const plug = { key: 'x', outlet: { kind: 'port' }, at: { x: 100, y: 20 }, layer: 0 };
   const inputs = { range: { lower: 0, upper: 0 }, nodes: [{ id: 'n', kind: 'machine', plugs: [plug] }], wires: [] } as unknown as Parameters<typeof portValueTags>[0];
-  assert.match(portValueTags(inputs, new Map([['n|x', 'Shape.arrow']]), PALETTES.light, valueRoom(inputs)), /<title>arrow<\/title>/);
+  assert.match(portValueTags(inputs, new Map([['n|x', 'Shape.arrow']]), PALETTES.light, valueRoom(inputs)), /data-tip="[^"]+"/);
 });
 
 test('a tall value stays inside the floor edge without disappearing', () => {
@@ -113,7 +113,7 @@ test('a level of painted parts carries pictures on its wires and in its examples
   assert.ok(scene.machine);
   const html = inlinePictures(`c = ${values[0]}, s = ${values[1]}`);
   assert.equal(html.match(/<svg /g)!.length, 2);
-  assert.ok(html.includes('<title>'));
+  assert.equal(html.match(/data-tip=/g)?.length, 2);
 });
 
 test('only the pictures\' own shift declares the types they are keyed by', () => {

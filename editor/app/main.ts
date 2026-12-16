@@ -4,6 +4,8 @@ import { CampaignFiles } from './campaign-files.ts';
 import { setupLeanPanel } from './lean-panel.ts';
 import { moveAim, setupBoard } from './interact/drag.ts';
 import { setupBoardFocus } from './interact/board-focus.ts';
+import { setupBoardNotes } from './interact/board-notes.ts';
+import { setupTooltips } from './interact/tooltips.ts';
 import { setupBehavior } from './interact/behavior.ts';
 import { setupExamples } from './interact/examples.ts';
 import { wireTargets } from './interact/wire.ts';
@@ -25,6 +27,7 @@ import { setupHoverActions } from './interact/hover-actions.ts';
 import { setupToolbar } from './interact/toolbar.ts';
 import { currentDraft, placementOutcome, placementAreas } from './interact/placement.ts';
 import { tierWeights } from './camera.ts';
+import type { Rect } from './board.ts';
 import type { BoardPose } from './canvas/framing.ts';
 import { detailKey, aimed, ghost, gripTransform, previewPath, renderCarried, renderPlacementAreas, renderScene, sizing, pinned } from './canvas/render.ts';
 import { K } from './canvas/geometry.ts';
@@ -131,6 +134,7 @@ function main() {
       if (!game.opened) return;
       const P = PALETTES[view.scheme];
       let preview = '';
+      let refused: { message: string; at: Rect } | undefined;
       if (view.preview) {
         const { from, to, path, dragging } = view.preview;
         // After a click, a pointer still on the picked tag draws no dashes over it.
@@ -146,6 +150,7 @@ function main() {
         const to = aim.box ?? held;
         preview += renderCarried(game.scene, carriedIds(id), { x: to.x - mv.x, y: to.y - mv.y }, view.camera.scale, P);
         preview += aimed(held, aim, P, view.camera.scale, false);
+        if (aim.refusal) refused = { message: aim.refusal, at: held };
       }
       const draft = currentDraft(game, view);
       svg.classList.toggle('sizing', !!draft?.to);
@@ -153,7 +158,9 @@ function main() {
       if (view.placing && pointer) {
         const { at, options, aim, held } = placementOutcome(game, view, pointer);
         // A part drawn to a size has its outline where it lands, not at the pointer.
-        preview += aimed(options.size ? aim.box ?? held : held, aim, P, view.camera.scale);
+        const atBox = options.size ? aim.box ?? held : held;
+        preview += aimed(atBox, aim, P, view.camera.scale);
+        if (aim.refusal) refused = { message: aim.refusal, at: atBox };
         if (options.size) {
           preview += sizing({ ...at, ...options.size }, aim, P, view.camera.scale);
           preview += pinned(pointer, P, view.camera.scale);
@@ -178,18 +185,13 @@ function main() {
       const { x, y, scale } = view.camera;
       const core = game.result.core;
       const values = examples.values(), outcome = examples.outcome();
-      // A player who has finished no job has yet to learn what an orange dot asks.
-      const labelOpen = view.placing ? undefined : !game.outline.some((shift, c) => shift.levels.some((_, i) => game.isSolved(c, i)));
-      const nameNote = !view.placing && game.nameNoteShows();
-      const unknownNote = game.unknownNoteFits();
-      const shown = [game.scene, game.machine, core, view.scheme, JSON.stringify(view.selected), view.wiring, busy, firstUse.inputPending, detailKey(game.scene, scale, core), values, outcome, labelOpen, nameNote, unknownNote];
+      const shown = [game.scene, game.machine, core, view.scheme, JSON.stringify(view.selected), view.wiring, busy, firstUse.inputPending, detailKey(game.scene, scale, core), values, outcome];
       if (shown.some((v, i) => v !== drawn[i])) {
         drawn = shown;
         board.scene(renderScene(game.scene, scale, {
-          P, core, values, outcome, labelOpen, nameNote, unknownNote, selected: view.selected, highlightInput: firstUse.inputPending,
+          P, core, values, outcome, selected: view.selected, highlightInput: firstUse.inputPending,
           canAddPort: (id) => !busy && game.canAddPort(id), canStepNumber: (id) => busy ? undefined : game.numberSteps(id), buildSteps: (id) => busy ? undefined : game.buildSteps(id), addPortRefusal: (id) => game.addPortRefusal(id), canResize: (id) => !busy && game.canResize(id), canDivide: !busy,
         }));
-        if (sceneLayer.querySelector('.unknown-label')) game.markUnknownNote();
         markTargets();
         markGrip();
         gripScale = scale;
@@ -204,9 +206,11 @@ function main() {
       if (detail !== detailSet) svg.style.setProperty('--zoom-detail', detailSet = detail);
       cameraLayer.setAttribute('transform', `translate(${+(-x * scale).toFixed(1)} ${+(-y * scale).toFixed(1)}) scale(${scale})`);
       if (preview !== previewShown) previewLayer.innerHTML = previewShown = preview;
-      board.moved();
       examples.place(view.camera);
-      problems.moved();
+      if (refused) {
+        const frame = svg.getBoundingClientRect(), r = refused.at;
+        refusal.moved(refused.message, new DOMRect(frame.left + (r.x - x) * scale, frame.top + (r.y - y) * scale, r.w * scale, r.h * scale));
+      } else refusal.moved();
       svg.dataset.scale = view.camera.scale.toFixed(3);
       const panels = panelState();
       if (panelsStale || panels.some((v, i) => v !== panelsShown[i])) {
@@ -215,6 +219,9 @@ function main() {
       } else {
         toolbar.zoomed(); hint.moved();
       }
+      drawNotes();
+      problems.moved();
+      tips.moved();
       leanPanel.draw();
       playtest.viewChanged?.(countZoom);
       if (game.routesPending && !refining) refining = window.setTimeout(refine);
@@ -251,7 +258,7 @@ function main() {
   systemDark.addEventListener('change', () => { if (themeChoice() === 'system') applyTheme(); });
   const theme = () => setTheme(view.scheme === 'dark' ? 'light' : 'dark');
   const behavior = setupBehavior(game, $('job-target'));
-  const refusal = setupRefusal(game, svg, $('refusal'));
+  const refusal = setupRefusal(game, svg);
   const problems = setupProblems(ctx, $('problems-box'), $('faults'), true);
   const playtest = setupPlaytest(ctx, campaignId, problems.current, $('corner'));
   const toolbar = setupToolbar(ctx, document, playtest.count);
@@ -276,23 +283,27 @@ function main() {
     afterOutro: playtest.afterOutro, showPrivacy: playtest.showPrivacy,
   }, $('menu-btn'), $('help-btn'), $('next-level'), $('intro-btn'));
 
-  // Closing a note is all a press on it does.
-  svg.addEventListener('pointerdown', (e) => {
-    if (!(e.target as Element).closest('[data-dismiss-note]')) return;
-    e.stopPropagation();
-    game.closeNameNote();
-    ctx.draw();
-  }, true);
   palette.connect(setupBoard(ctx, selection.renameInput));
   const examples = setupExamples(ctx, $('examples'));
-  const board = setupBoardFocus(ctx, sceneLayer, $('formula-tooltip'));
+  const board = setupBoardFocus(ctx, sceneLayer);
+  const notes = setupBoardNotes(ctx, $('board-notes'));
+  const tips = setupTooltips(ctx);
+  function drawNotes() {
+    // A player who has finished no job has yet to learn what an orange dot asks.
+    const labelOpen = view.placing ? undefined : !game.outline.some((shift, c) => shift.levels.some((_, i) => game.isSolved(c, i)));
+    notes.moved(labelOpen, !view.placing && game.nameNoteShows(), game.unknownNoteFits());
+  }
   const markTargets = wireTargets(ctx);
   new ResizeObserver(() => { if (game.opened) { toolbar.resize(); toolbar.point(); } }).observe(svg);
 
   // Title and target stand in the center when a level opens, until the player acts or a few seconds pass.
   const intro = $('level-intro');
   let introTimer = 0;
-  const hideIntro = () => { intro.classList.remove('shown'); clearTimeout(introTimer); };
+  const hideIntro = () => {
+    if (!intro.classList.contains('shown')) return;
+    intro.classList.remove('shown'); clearTimeout(introTimer);
+    drawNotes();
+  };
   for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, hideIntro, true);
   function showIntro() {
     const goal = $('job-target').querySelector('p');

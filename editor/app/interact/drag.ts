@@ -225,6 +225,23 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     moveFrame ||= requestAnimationFrame(flushMove);
   });
 
+  function control(t: Element) {
+    const addPort = t.closest('[data-addport]')?.getAttribute('data-addport');
+    if (addPort) { game.addPort(addPort); ctx.refresh(); return true; }
+    const stepper = t.closest('[data-stepbuild], [data-stepnumber]');
+    if (!stepper) return false;
+    const build = stepper.hasAttribute('data-stepbuild');
+    const id = stepper.getAttribute(build ? 'data-stepbuild' : 'data-stepnumber')!;
+    const delta = stepper.getAttribute('data-delta') === '-1' ? -1 : 1;
+    const steps = build ? game.buildSteps(id) : game.numberSteps(id);
+    if (steps?.[delta < 0 ? 'less' : 'more']) {
+      cancelWire();
+      if (build) game.stepBuild(id, delta); else game.stepNumber(id, delta);
+      ctx.refresh();
+    }
+    return true;
+  }
+
   svg.addEventListener('pointerdown', (e) => {
     flushMove();
     cancelAnimationFrame(zoomFrame);
@@ -259,21 +276,7 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
       svg.setPointerCapture(e.pointerId);
       return;
     }
-    if (uncap(t)) return;
-    const addPort = t.closest('[data-addport]')?.getAttribute('data-addport');
-    if (addPort) { game.addPort(addPort); ctx.refresh(); return; }
-    const build = t.closest('[data-stepbuild]');
-    if (build) {
-      const id = build.getAttribute('data-stepbuild')!, delta = build.getAttribute('data-delta') === '-1' ? -1 : 1;
-      if (game.buildSteps(id)?.[delta < 0 ? 'less' : 'more']) { cancelWire(); game.stepBuild(id, delta); ctx.refresh(); }
-      return;
-    }
-    const stepper = t.closest('[data-stepnumber]');
-    if (stepper) {
-      const id = stepper.getAttribute('data-stepnumber')!, delta = Number(stepper.getAttribute('data-delta')) < 0 ? -1 : 1;
-      if (game.numberSteps(id)?.[delta < 0 ? 'less' : 'more']) { cancelWire(); game.stepNumber(id, delta); ctx.refresh(); }
-      return;
-    }
+    if (uncap(t) || control(t)) return;
     const pending = pendingPlug(view.wiring);
     const nid = t.closest('[data-node]')?.getAttribute('data-node');
     const part = nid ? game.scene.byId.get(nid) : undefined;
@@ -421,7 +424,7 @@ export function setupBoard(ctx: Ctx, renameInput: (from: End<Outlet>) => boolean
     if (!el.hasAttribute('data-board-focus')) return;
     const id = el.getAttribute('data-resize');
     if (id) { nudge(id, 1, 1); return; }
-    if (uncap(el)) return;
+    if (uncap(el) || control(el)) return;
     const plug = plugAt(el), node = el.getAttribute('data-node');
     if (plug) choosePlug(plug);
     else if (node) selectNode(node);

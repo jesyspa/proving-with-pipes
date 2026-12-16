@@ -92,8 +92,8 @@ function start({ ctx, reset }: { ctx: Ctx; reset(): void }) {
       const at = plug ? plug.at : { x: node.x + node.w, y: node.y };
       const mark = document.createElementNS(pins.namespaceURI, 'g') as SVGGElement;
       mark.setAttribute('transform', `translate(${at.x} ${at.y}) scale(${1 / view.camera.scale})`);
-      mark.innerHTML = `<circle r="9"/><text dy="4">${n + 1}</text><title></title>`;
-      mark.querySelector('title')!.textContent = `${elementName(element)}: ${text}`;
+      mark.innerHTML = `<circle r="9"/><text dy="4">${n + 1}</text>`;
+      mark.dataset.tip = `${elementName(element)}: ${text}`;
       return [mark];
     }));
   }

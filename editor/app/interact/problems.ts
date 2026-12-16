@@ -9,6 +9,7 @@ import { workCamera } from '../canvas/framing.ts';
 import { plugKey, socketSelector } from './wire.ts';
 import { clearArea } from './toolbar.ts';
 import { inline } from './dialog.ts';
+import { positionTip, tipCard } from '../tip-card.ts';
 
 const STATUS_CLASS = { unfinished: 'open', invalid: 'bad', layers: 'bad', unproved: 'open', solved: 'solved' } as const;
 
@@ -123,13 +124,11 @@ export function setupProblems(ctx: Ctx, box: HTMLDetailsElement, faults: HTMLEle
       const left = frame.left + (r.x - x) * scale, top = frame.top + (r.y - y) * scale;
       return { left, top, right: left + r.w * scale, bottom: top + r.h * scale };
     };
-    // The note on `?` stays in sight too.
-    const label = svg.querySelector('.unknown-label')?.getBoundingClientRect();
+    const notes: Box[] = [...document.querySelectorAll('#board-notes .tip-card:not([hidden])')].map(e => e.getBoundingClientRect());
     // The blocks, and every tag and its socket, a zone's among them.
     const blocks = [...game.scene.byId.values()]
       .flatMap((v) => [...v.shape === 'block' ? [v] : [], ...v.plugs.flatMap((q) =>
         [...q.pill ? [q.pill] : [], { x: q.at.x - 6, y: q.at.y - 6, w: 12, h: 12 }])]).map(screen);
-    const notes: Box[] = label ? [label] : [];
     // A note that hides the faulty wire hides what it is about.
     const segments = (wires: typeof game.scene.wires) => wires.flatMap((w) => w.path.slice(1).map((b, i) => {
       const a = w.path[i];
@@ -190,8 +189,8 @@ export function setupProblems(ctx: Ctx, box: HTMLDetailsElement, faults: HTMLEle
       };
       const best = places.reduce((a, b) => (cost(b) < cost(a) ? b : a));
       note.style.maxWidth = best.width ? `${best.width}px` : '';
-      note.style.left = `${best.left}px`;
-      note.style.top = `${best.top}px`;
+      positionTip(note, best.left, best.top, at!, best.left >= at!.right ? 'right'
+        : best.left + best.w <= at!.left ? 'left' : best.top + best.h <= middle ? 'above' : 'below');
       notes.push({ left: best.left, top: best.top, right: best.left + best.w, bottom: best.top + best.h });
     });
   }
@@ -212,7 +211,13 @@ export function setupProblems(ctx: Ctx, box: HTMLDetailsElement, faults: HTMLEle
       if (unlisted) rows.splice(entries.filter((e) => e.kind === 'gap').length, 0, `<li class="gap">${unlisted} more ${unlisted === 1 ? 'port' : 'ports'} to pipe</li>`);
       if (rows.length) html += `<ul class="errors">${rows.join('')}</ul>`;
       el.innerHTML = html;
-      faults.innerHTML = entries.map((e) => e.kind === 'error' && e.beside ? `<p hidden>${inline(joined(e.text))}</p>` : '').join('');
+      faults.replaceChildren(...entries.flatMap(e => {
+        if (e.kind !== 'error' || !e.beside) return [];
+        const { element, body } = tipCard('alert');
+        element.hidden = true;
+        body.innerHTML = inline(joined(e.text));
+        return [element];
+      }));
     },
   };
 }

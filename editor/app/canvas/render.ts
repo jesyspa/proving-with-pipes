@@ -8,7 +8,7 @@ import type { Selection } from '../view.ts';
 import { GRID as GRID_STEP, K, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
 import type { Area } from '../interact/placement.ts';
 import type { Aim } from '../state.ts';
-import { dotCenter, frameOf, headerWidth, plugOf, route, stepsOf, wireUnit, shoulder } from './scene.ts';
+import { dotCenter, headerWidth, plugOf, route, stepsOf, wireUnit, shoulder } from './scene.ts';
 import { visibleFloor } from './framing.ts';
 import type { Part, Plug, Scene, WireView } from './scene.ts';
 import { sortName } from './parts.ts';
@@ -55,9 +55,6 @@ export interface DrawOpts {
   canDivide?: boolean;
   values?: ReadonlyMap<string, string>; // see `wireValues`
   outcome?: Outcome; // marked under the job's output
-  labelOpen?: boolean; // see `openLabel`
-  nameNote?: boolean; // see `nameLabel`
-  unknownNote?: boolean; // see `unknownLabel`; on unless false
 }
 
 function zoneColors(P: Palette, v: Part): { fill: string; stroke: string } {
@@ -144,7 +141,7 @@ function armLabel(v: Part, o: DrawOpts, scale: number, index: number): string {
     s += name(c.y + 8, K.NAME_FONT) + (long ? label(v.scrutinee, mid, c.y + 20, c.w - 8, { fill: P.muted, anchor: 'middle' })
       : `<text x="${n(mid)}" y="${n(c.y + 20)}" font-size="${K.TAG_FONT}" font-family="${MONO}" font-weight="700" fill="${P.text}" text-anchor="middle" dominant-baseline="central" xml:space="preserve">${dim(before)}${esc(lit)}${dim(after)}</text>`);
   } else s += name(c.y + c.h / 2, K.NAME_FONT);
-  return `<g class="arm-label"><title>${esc(v.title)}</title>${s}</g>`;
+  return `<g class="arm-label" data-tip="${esc(v.title)}">${s}</g>`;
 }
 
 const BEND = 5;
@@ -270,7 +267,7 @@ function drawBlock(v: Part, o: DrawOpts, opened: boolean, scale: number): string
   const frame = `stroke="${sel ? P.select : v.error ? P.bad : c.stroke}" stroke-width="${sel ? 3 : 2}"`;
   s += body(v, c.fill, frame);
   if (!opened) s += blockTitle(v, o, scale);
-  return `<g data-node="${esc(v.id)}" class="part block ${v.kind}">${v.title !== '' ? `<title>${esc(v.title)}</title>` : ''}${s}</g>`;
+  return `<g data-node="${esc(v.id)}" class="part block ${v.kind}"${v.title ? ` data-tip="${esc(v.title)}"` : ''}>${s}</g>`;
 }
 
 function wireColor(P: Palette, w: WireView) {
@@ -335,14 +332,14 @@ function drawWire(w: WireView, scene: Scene, o: DrawOpts, over?: number[][], tub
     s += `<path class="flow" d="${paint}" fill="none" stroke="${w.info.tool ? color : P.page}" stroke-opacity=".75" stroke-width="${n(width * .5)}" stroke-linecap="round" stroke-dasharray="0.1 ${gap}" style="--gap:${gap}px" pointer-events="none"/>`;
   }
   if (!shade) s += `<path d="${d}" fill="none" stroke="transparent" stroke-width="12" stroke-linejoin="round"/>`;
-  return obscured(`<g data-wire="${esc(w.wire.id)}" class="wire ${w.info.carries}${w.wire.locked && w.info.layer > 0 ? ' context' : ''}">${tip ? `<title>${esc(tip)}</title>` : ''}${s}</g>`, shade);
+  return obscured(`<g data-wire="${esc(w.wire.id)}" class="wire ${w.info.carries}${w.wire.locked && w.info.layer > 0 ? ' context' : ''}"${tip ? ` data-tip="${esc(tip)}"` : ''}>${s}</g>`, shade);
 }
 
 function sortBadge(level: number, x: number, y: number, P: Palette) {
   const w = sortBadgeWidth(level);
   const glyph = level === 0 ? 'P' : level === 1 ? 'T' : `T${String(level - 1).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[+d])}`;
   const name = sortName(level);
-  return `<g data-sort-badge="${name}" pointer-events="none"><title>Type: ${name}</title>` +
+  return `<g data-sort-badge="${name}" data-tip="Type: ${name}" pointer-events="all">` +
     rect({ x: x - w / 2, y: y - 7, w, h: 14 }, `fill="${P.type}" rx="4"`) +
     label(glyph, x, y, w, { size: K.TAG_FONT, fill: P.pillFill, anchor: 'middle', font: SANS, weight: 750 }) + '</g>';
 }
@@ -359,7 +356,7 @@ function tagContent(q: Plug, room: Rect, box: Rect, P: Palette, typeSocket: bool
 
 // A socket waiting for a wire is outlined orange like its dot; red is only for
 // what is wrong.
-const needsWire = (q: Plug) => q.missing && q.wireable && !q.later;
+export const needsWire = (q: Plug) => q.missing && q.wireable && !q.later;
 const outlineOf = (q: Plug, P: Palette) => needsWire(q) ? P.open : q.error && !q.missing ? P.bad : undefined;
 
 // What fades from the board when it is zoomed far out; see `detailShown`.
@@ -490,7 +487,7 @@ function drawOwnPlug(v: Part, q: Plug, o: DrawOpts, inset?: Inset): string {
   }
   const layer = q.socket && q.layer !== v.layer ? `layer ${q.layer}` : '';
   const tip = [q.badge ? `result type : ${q.text}` : portText(q), layer, q.filled ? `inferred ${q.filled}` : '', q.error].filter(Boolean).join(' · ');
-  return `<g ${attr} class="plug">${tip ? `<title>${esc(tip)}</title>` : ''}${s}</g>`;
+  return `<g ${attr} class="plug"${tip ? ` data-tip="${esc(tip)}"` : ''}>${s}</g>`;
 }
 
 // Marks what stands where a Match short of room would grow.
@@ -504,75 +501,6 @@ function inTheWay(scene: Scene, P: Palette) {
       rect(box, `rx="6" fill="none" stroke="${P.bad}" stroke-width="3" stroke-dasharray="8 5"`) +
       label('In the way', box.x + box.w / 2, box.y - 9, 90, { size: K.NAME_FONT, fill: P.bad, font: SANS, anchor: 'middle', weight: 750 }) + '</g>';
   }).join('');
-}
-
-// Says what a `?` in a tag means, beside one of them: where it covers least of
-// the board and stays on the board, by the lowest tag of those as clear,
-// which leaves the highest to the orange label. `others` are the values and
-// notes already drawn there.
-function unknownLabel(scene: Scene, P: Palette, others: readonly Rect[]) {
-  const full = scene.full ?? scene;
-  const unknown = full.nodes.flatMap(v => v.plugs)
-    .filter(q => q.pill && q.text?.includes('?') && !shadeOf(scene.range, q.layer))
-    .toSorted((a, b) => b.at.y - a.at.y || b.at.x - a.at.x);
-  if (!unknown.length) return '';
-  // Two lines, narrow enough for the free floor of an arm.
-  const lines = ['? : type set by', 'what you pipe'], w = Math.max(...lines.map(t => textW(t, K.NAME_FONT))) + 16, h = 38;
-  // A zone, Match or arm is open floor inside its walls.
-  const walls = ({ x, y, w, h }: Rect): Rect[] => [{ x, y, w, h: 4 }, { x, y: y + h - 4, w, h: 4 }, { x, y, w: 4, h }, { x: x + w - 4, y, w: 4, h }];
-  const taken: Rect[] = [...others, ...full.nodes.flatMap(v => [...v.shape === 'block' ? [v] : walls(v), ...v.sheet ? frameOf(v, v.sheet) : [], ...v.plugs.flatMap(q => q.pill ?? [])]),
-    ...full.wires.flatMap(({ path }) => path.slice(1).map((b, i) => ({ x: Math.min(path[i].x, b.x) - 3, y: Math.min(path[i].y, b.y) - 3, w: Math.abs(b.x - path[i].x) + 6, h: Math.abs(b.y - path[i].y) + 6 })))];
-  const shared = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x))
-    * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-  const covered = (a: Rect) => taken.reduce((sum, b) => sum + shared(a, b), a.w * a.h - shared(a, full.nodes[0]));
-  const box = unknown.flatMap(({ pill }) => {
-    const middle = pill!.y + pill!.h / 2 - h / 2, centerd = pill!.x + pill!.w / 2 - w / 2;
-    const right = pill!.x + pill!.w + 8, left = pill!.x - w - 8;
-    return [0, 30, -30].flatMap(dy => [{ x: right, y: middle + dy }, { x: left, y: middle + dy }])
-      .concat([8, 38].flatMap(gap => [{ x: centerd, y: pill!.y + pill!.h + gap }, { x: centerd, y: pill!.y - h - gap }]));
-  }).map(p => ({ ...p, w, h })).reduce((a, b) => (covered(b) < covered(a) ? b : a));
-  return `<g class="unknown-label" pointer-events="none">` + rect(box, `rx="5" fill="${P.pillFill}" stroke="${P.muted}"`) +
-    lines.map((t, i) => label(t, box.x + w / 2, box.y + 11 + 16 * i, w - 8, { size: K.NAME_FONT, fill: P.text, font: SANS, anchor: 'middle' })).join('') + '</g>';
-}
-
-const OPEN_NOTE = 'Orange: needs a pipe';
-function openLabelSpot(scene: Scene) {
-  const open = (scene.full ?? scene).nodes.flatMap(v => v.plugs)
-    .filter(q => needsWire(q) && !shadeOf(scene.range, q.layer));
-  if (!open.length) return;
-  const q = open.reduce((a, b) => b.at.y < a.at.y ? b : a);
-  const w = textW(OPEN_NOTE, K.NAME_FONT) + 20;
-  // Raised clear of the neighboring sockets.
-  return { q, box: { x: q.side === 'left' ? q.at.x - 16 - w : q.at.x + 16, y: q.at.y - 52, w, h: 26 } };
-}
-
-// Says what an orange dot means, beside the highest one on the board.
-function openLabel(scene: Scene, P: Palette) {
-  const spot = openLabelSpot(scene);
-  if (!spot) return '';
-  const { q, box } = spot, { w } = box;
-  return `<g class="open-label" pointer-events="none">` +
-    `<path d="M${n(q.at.x)} ${n(q.at.y)}L${n(q.side === 'left' ? box.x + box.w - 12 : box.x + 12)} ${n(box.y + box.h)}" stroke="${P.open}" stroke-width="3"/>` +
-    rect(box, `rx="6" fill="${P.open}"`) +
-    label(OPEN_NOTE, box.x + box.w / 2, box.y + box.h / 2, w - 8, { size: K.NAME_FONT, fill: '#18211b', anchor: 'middle', weight: 750 }) + '</g>';
-}
-
-// Says what a name on an input is for, below the first named input of the
-// board's root zone and its example value, until the player closes it or
-// edits the board.
-const NAME_NOTE = 'A name tells inputs of one type apart';
-function nameLabel(scene: Scene, P: Palette) {
-  const root = (scene.full ?? scene).nodes[0];
-  const q = root.plugs.find(q => q.outlet?.kind === 'port' && q.showName && q.label && q.pill && !shadeOf(scene.range, q.layer));
-  if (!q) return '';
-  const pill = q.pill!, w = textW(NAME_NOTE, K.NAME_FONT) + 44, h = 26;
-  const box = { x: pill.x, y: pill.y + pill.h + 56, w, h };
-  const from = { x: pill.x + 14, y: pill.y + pill.h };
-  return `<g class="name-label" data-dismiss-note="">` +
-    `<path d="M${n(from.x)} ${n(from.y)}L${n(box.x + 14)} ${n(box.y)}" stroke="${P.edge}" stroke-width="3"/>` +
-    rect(box, `rx="6" fill="${P.pillFill}" stroke="${P.edge}" stroke-width="2"`) +
-    label(NAME_NOTE, box.x + (w - 24) / 2, box.y + h / 2, w - 32, { size: K.NAME_FONT, fill: P.text, anchor: 'middle', weight: 750 }) +
-    label('×', box.x + w - 14, box.y + h / 2, 16, { size: 18, fill: P.muted, anchor: 'middle', weight: 750 }) + '</g>';
 }
 
 // Grips keep a readable size on screen, so they follow the scale between redraws.
@@ -596,20 +524,20 @@ function grip(v: Part, o: DrawOpts, scale: number) {
   const s = v.sheet, half = K.SHEET / 2;
   const sheet = s ? frame({ x: s.x + half, y: s.y + half, w: s.w - K.SHEET, h: s.h - K.SHEET }, ' resize-band', ` stroke-width="${K.SHEET + 6}"`) : '';
   return sheet + frame(v, '', '', v.steps && { top: headerWidth(v), side: v.floor!.y }) +
-    `<g data-resize="${esc(v.id)}" class="resize-grip${shown ? ' shown' : ''}" transform="translate(${n(v.x + v.w - 1)} ${n(v.y + v.h - 1)})"><title>Drag to resize</title><path data-grip="" transform="${gripTransform(scale)}" d="M0 0h-1l1 -1z" fill="${v.cramped ? o.P.bad : o.P.edge}"/></g>`;
+    `<g data-resize="${esc(v.id)}" class="resize-grip${shown ? ' shown' : ''}" data-tip="Drag to resize" transform="translate(${n(v.x + v.w - 1)} ${n(v.y + v.h - 1)})"><path data-grip="" transform="${gripTransform(scale)}" d="M0 0h-1l1 -1z" fill="${v.cramped ? o.P.bad : o.P.edge}"/></g>`;
 }
 
 function addPort(v: Part, o: DrawOpts) {
   const w = ADD_PORT_SIZE, x = v.x + headerWidth(v) - ADD_PORT_INSET - w, y = v.y + (K.TITLE - w) / 2;
   const refused = o.addPortRefusal?.(v.id);
-  return `<g data-addport="${esc(v.id)}" class="add-port"${refused ? ' aria-disabled="true" opacity="0.45"' : ''}><title>${esc(refused ?? 'Add input')}</title>${rect({ x, y, w, h: w }, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
+  return `<g data-addport="${esc(v.id)}" class="add-port" data-tip="${esc(refused ?? 'Add input')}" aria-label="Add input"${refused ? ' aria-disabled="true" opacity="0.45"' : ''}>${rect({ x, y, w, h: w }, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
     label('+', x + w / 2, y + w / 2, w, { fill: o.P.text, size: 14, anchor: 'middle' }) + '</g>';
 }
 
 function stepButtons(v: Part, o: DrawOpts, can: { less: boolean; more: boolean }) {
   const w = 18, gap = 4, x = v.x + v.w / 2 - w - gap / 2, y = v.y - w - 3;
   const one = (delta: -1 | 1, dx: number, text: string, on: boolean, name: string) =>
-    `<g data-stepnumber="${esc(v.id)}" data-delta="${delta}" class="add-port"${on ? '' : ' aria-disabled="true" opacity="0.45"'}><title>${name}</title>${rect({ x: x + dx, y, w, h: w }, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
+    `<g data-stepnumber="${esc(v.id)}" data-delta="${delta}" class="add-port" data-tip="${name}"${on ? '' : ' aria-disabled="true" opacity="0.45"'}>${rect({ x: x + dx, y, w, h: w }, `fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5" rx="4"`)}` +
     label(text, x + dx + w / 2, y + w / 2, w, { fill: o.P.text, size: 14, anchor: 'middle' }) + '</g>';
   return one(-1, 0, '−', can.less, 'Decrease number') + one(1, w + gap, '+', can.more, 'Increase number');
 }
@@ -622,8 +550,7 @@ function buildButtons(v: Part, o: DrawOpts, scene: Scene) {
   const { x, y, w, h } = last.pill, end = x + w;
   const next = Math.max(...v.plugs.flatMap(q => q.socket?.kind === 'arg' && q.pill ? [q.pill.x + q.pill.w] : []));
   const at = (delta: -1 | 1, cx: number, cy: number, glyph: string, enabled: boolean) =>
-    `<g data-stepbuild="${esc(v.id)}" data-delta="${delta}" class="add-port"${enabled ? '' : ' aria-disabled="true" opacity="0.45" pointer-events="none"'}>` +
-    `<title>${delta < 0 ? 'Remove last input' : 'Add input'}</title>` +
+    `<g data-stepbuild="${esc(v.id)}" data-delta="${delta}" class="add-port" data-tip="${delta < 0 ? 'Remove last input' : 'Add input'}"${enabled ? '' : ' aria-disabled="true" opacity="0.45" pointer-events="none"'}>` +
     rect({ x: cx - 11, y: cy - 11, w: 22, h: 22 }, 'fill="transparent"') +
     rect({ x: cx - 7, y: cy - 7, w: 14, h: 14 }, `rx="${delta < 0 ? 7 : 4}" fill="${o.P.plugFill}" stroke="${o.P.edge}" stroke-width="1.5"`) +
     label(glyph, cx, cy, 14, { fill: o.P.text, size: 13, anchor: 'middle' }) + '</g>';
@@ -769,7 +696,7 @@ function valueContent(box: Rect, look: ValueLook, P: Palette) {
     return 'text' in piece ? label(piece.text, at + w / 2, box.y + box.h / 2, w, { size: K.NAME_FONT, fill: P.text, anchor: 'middle', weight: 750 })
       : `<g transform="translate(${at} ${box.y + (box.h - h) / 2})">${svg}</g>`;
   }).join('');
-  return `<title>${esc(valueWords(look.parts.map((p) => p.piece)))}</title>${row}`;
+  return `<g data-tip-passive="" data-tip="${esc(valueWords(look.parts.map((p) => p.piece)))}">${row}</g>`;
 }
 
 // Whether the example on the board comes out right, and what to say if not.
@@ -881,7 +808,7 @@ export function renderScene(scene: Scene, scale: number, o: DrawOpts): string {
     const value = o.values?.get(w.wire.id);
     if (value !== undefined) values += `<g class="zoom-detail" pointer-events="none">${valueTag(w, scene, value, o.P, room)}</g>`;
   }
-  return `${full.nodes.some(v => v.sheet) ? grid(o.P) : ''}${zones}${wires}${blocks}${grips}${plugs}${over}${values}${buttons}${o.outcome ? outcomeTag(scene, o.outcome, o.P) : ''}${inTheWay(scene, o.P)}${o.labelOpen ? openLabel(scene, o.P) : ''}${o.nameNote ? nameLabel(scene, o.P) : ''}${o.labelOpen === undefined ? '' : (o.unknownNote === false ? '' : unknownLabel(scene, o.P, [...room.tags, ...o.labelOpen ? [openLabelSpot(scene)?.box ?? []].flat() : []]))}`;
+  return `${full.nodes.some(v => v.sheet) ? grid(o.P) : ''}${zones}${wires}${blocks}${grips}${plugs}${over}${values}${buttons}${o.outcome ? outcomeTag(scene, o.outcome, o.P) : ''}${inTheWay(scene, o.P)}`;
 }
 
 // What `renderScene` and the board's labels draw differently across scales,
@@ -936,8 +863,7 @@ export function ghost(r: Rect, P: Palette, ok = true) {
 // elsewhere.
 const ELSEWHERE = 2 * GRID_STEP; // nearer than this, it lands where it is held
 export function aimed(held: Rect, { box, grown, refusal }: Aim, P: Palette, scale: number, outline = true) {
-  if (refusal) return ghost(held, P, false) +
-    `<text x="${n(held.x)}" y="${n(held.y - 6 / scale)}" font-family="${SANS}" font-size="${n(K.NAME_FONT / scale)}" font-weight="650" fill="${P.bad}" stroke="${P.floor[0]}" stroke-width="${n(4 / scale)}" paint-order="stroke" pointer-events="none">${esc(refusal)}</text>`;
+  if (refusal) return ghost(held, P, false);
   const edges = (grown ?? []).slice(0, 1).map(r => rect(r, `fill="none" stroke="${P.accent}" stroke-width="2" stroke-dasharray="10 6" vector-effect="non-scaling-stroke" pointer-events="none" rx="3"`));
   if (!outline) return edges.join('');
   const away = box && Math.max(Math.abs(box.x - held.x), Math.abs(box.y - held.y)) > ELSEWHERE;

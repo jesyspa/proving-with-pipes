@@ -38,7 +38,7 @@ export function setupExamples({ game, draw, svg }: Ctx, host: HTMLElement, clear
     for (const button of host.querySelectorAll<HTMLElement>('[data-example]'))
       button.setAttribute('aria-pressed', String(Number(button.dataset.example) === (chosen < 0 ? standing : chosen)));
   };
-  const button = (k: number, label: string) => `<button type="button" data-example="${k}" title="${esc(plain(label))}">${labelHTML(label)}</button>`;
+  const button = (k: number, label: string) => `<button type="button" data-example="${k}" data-tip="${esc(plain(label))}">${labelHTML(label)}</button>`;
   const labelOf = (k: number, authored: boolean) => {
     const { statement, values = [] } = game.shift.level(game.i);
     return authored ? pickedExampleLabel(game.shift, game.i, statement, values[k], k, game.result.core)

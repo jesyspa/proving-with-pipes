@@ -16,7 +16,7 @@
 <div class="board-surface">
   <svg id="board" tabindex="-1" role="group" aria-label="Board" xmlns="http://www.w3.org/2000/svg"></svg>
   <div id="faults" aria-hidden="true"></div>
-  <div id="formula-tooltip" aria-hidden="true" hidden></div>
+  <div id="board-notes"></div>
 </div>
 <div id="examples" class="float group examples" role="group" aria-label="Example" hidden></div>
 <div id="corner" class="float corner">
@@ -24,7 +24,7 @@
   <button id="job-hint" hidden>Show hint</button>
   <button id="lean-btn" type="button" aria-controls="lean-box" aria-expanded="false">Lean</button>
   <div class="group" role="group" aria-label="History">
-    <button id="undo" title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z">Undo</button><button id="redo" title="Redo (Ctrl+Y)" aria-keyshortcuts="Control+Y">Redo</button>
+    <button id="undo" data-tip="Undo" data-tip-key="Ctrl+Z" aria-keyshortcuts="Control+Z">Undo</button><button id="redo" data-tip="Redo" data-tip-key="Ctrl+Y" aria-keyshortcuts="Control+Y">Redo</button>
   </div>
   <button id="intro-btn" type="button" hidden>Repeat intro</button>
   <div class="group"><button id="help-btn" aria-haspopup="dialog">Help</button><button id="menu-btn" aria-haspopup="dialog">Menu</button></div>
@@ -37,7 +37,7 @@
   </div>
   <div id="board-tools" class="board-status" aria-label="Board controls">
     <div id="carry" class="group" role="group" aria-label="Layer" hidden>
-      <button id="carry-lower" type="button" aria-keyshortcuts="PageDown" title="Lower (PageDown)">Lower</button><span id="carry-layer"></span><button id="carry-raise" type="button" aria-keyshortcuts="PageUp" title="Raise (PageUp)">Raise</button>
+      <button id="carry-lower" type="button" aria-keyshortcuts="PageDown" data-tip="Lower" data-tip-key="PageDown">Lower</button><span id="carry-layer"></span><button id="carry-raise" type="button" aria-keyshortcuts="PageUp" data-tip="Raise" data-tip-key="PageUp">Raise</button>
     </div>
   </div>
   <details id="selection-box" class="float box" open hidden>
@@ -64,7 +64,6 @@
     </div>
   </div>
 </div>
-<div id="refusal" class="refusal" role="status" hidden></div>
 <div id="hover-actions" class="float hover-actions" role="toolbar" aria-label="Actions" hidden></div>
 <div id="hotbar" class="float hotbar" role="toolbar" aria-label="Hotkeys" hidden></div>
 <div class="side" aria-label="Level">
