@@ -205,16 +205,32 @@ test('level text states what the game does instead of ordering moves', () => {
   const chapter = load('fixtures/boards.json');
   const said = (text) => {
     chapter.levels[0].intro = text;
-    return writingProblems(chapter, { names: true }).filter(({ code }) => code === 'order').length;
+    return orderProblems(chapter).filter(p => p.job === chapter.levels[0].id && p.field === 'intro').length;
   };
-  assert.equal(said('Select “paint” and choose Make blueprint.'), 1);
-  assert.equal(said('Place a Match and pipe the pair to it.'), 1);
+  assert.equal(said('Press {control:Make blueprint}.'), 1);
+  assert.equal(said('Place a `Match` and pipe the pair to it.'), 1);
   assert.equal(said('Use the function on the shape, then use it on the result.'), 1);
-  assert.equal(said('Make blueprint turns a block into a function. “paint” fills a shape, and a Build uses a function.'), 0);
+  assert.equal(said('The {control:Make blueprint} button turns a block into a function.'), 0);
   assert.equal(said('Make a list of the values, then the branch’s own value.'), 1);
   assert.equal(said('This board has room. Pipe the output.\n\nThen, add a second block.'), 2);
-  assert.equal(said('`Build` takes a function. “turn” takes a shape.'), 0);
-  assert.equal(said('Make blueprint.'), 1);
+  assert.equal(said('`Build` takes a function. `turn` takes a shape.'), 0);
+  assert.equal(said('Make blueprint turns a block into a function.'), 1);
+});
+
+test('references distinguish button labels, block names and ordinary prose', () => {
+  const chapter = load('fixtures/boards.json');
+  const job = chapter.levels[0];
+  const issues = (text) => {
+    job.intro = text;
+    return writingProblems(chapter, { names: true }).filter(p => p.job === job.id && p.field === 'intro' && p.code?.endsWith('-reference')).map(p => p.code);
+  };
+  assert.deepEqual(issues('The {control:Make blueprint} button puts `turn` on a pipe so it can turn a shape.'), []);
+  assert.deepEqual(issues('The control is available when you press {control:Use function}.'), []);
+  assert.deepEqual(issues('The Make blueprint button puts a block on a pipe.'), ['control-reference']);
+  assert.deepEqual(issues('{control:Make blueprint} puts a block on a pipe.'), ['control-reference']);
+  assert.deepEqual(issues('The {control:Make blueprint} action puts a block on a pipe.'), ['control-reference']);
+  assert.deepEqual(issues('A Build uses a function.'), ['name-reference']);
+  assert.deepEqual(issues('The “turn” block takes a shape.'), ['name-reference']);
 });
 
 test('the command check reaches scene captions in both versions', () => {
@@ -236,7 +252,7 @@ test('the main campaign’s text avoids the words the game replaced', () => {
   const banned = (...terms) => terms.map((term) => `banned-word ${term}`);
   assert.deepEqual(said('Add one to each item.'), banned('item'));
   assert.deepEqual(said('A solved job is a block on its socket.'), banned('job', 'socket'));
-  assert.deepEqual(said('Your build uses a Build, “flag as number” and a function zone.'), banned('build', 'function zone'));
+  assert.deepEqual(said('Your build uses a `Build`, `flag as number` and a function zone.'), banned('build', 'function zone'));
   assert.deepEqual(said('Wiring is done.'), banned('Wiring'));
   assert.deepEqual(said('Leave it unwired.'), banned('unwired'));
   assert.deepEqual(said('Use in place on an arm of a Π zone.'), banned('arm', 'Π zone', 'Use in place'));

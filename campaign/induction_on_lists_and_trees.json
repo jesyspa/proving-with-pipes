@@ -1,7 +1,7 @@
 {
   "id": "InductionOnListsAndTrees",
   "title": "Induction on lists and trees",
-  "intro": "A Match on a list has an empty case and a case with a first value and a tail. Self can give a proof for the tail, leaving only the first value to account for. A Match on a tree can give two smaller trees, so Self can give a proof for each one.",
+  "intro": "A `Match` on a list has an empty case and a case with a first value and a tail. `Self` can give a proof for the tail, leaving only the first value to account for. A `Match` on a tree can give two smaller trees, so `Self` can give a proof for each one.",
   "needs": ["ListsAndTrees", "InductionOnNumbers"],
   "track": "proofs",
   "types": [
@@ -71,7 +71,7 @@
     {
       "from": "InductionOnNumbers",
       "id": "succ_add",
-      "title": "“+1” out",
+      "title": "`+1` out",
       "kind": "theorem",
       "statement": "(m n : Nat) : Nat.succ m + n = Nat.succ (m + n)",
       "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (succ_add m k)"
@@ -103,7 +103,7 @@
       "title": "Joining an empty list",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) : append α xs List.nil = xs",
-      "intro": "Self proves the equality for the tail `t`. Both sides of the goal in this case have `h` at the front. With `h` piped in, {control:Make blueprint} turns `cons` into a function that needs only the list behind it.",
+      "intro": "`Self` proves the equality for the tail `t`. Both sides of the goal in this case have `h` at the front. With `h` piped in, the {control:Make blueprint} button turns `cons` into a function that needs only the list behind it.",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "start": "match xs with\n  | List.nil => Eq.refl _\n  | List.cons h t => congrArg _ (append_nil α t)",
       "noInfer": ["congrArg 4", "List.cons 1"],
@@ -112,7 +112,7 @@
     {
       "id": "reverse_append_singleton",
       "title": "Last comes first",
-      "intro": "Self proves the equality for the tail, with `x` at the front of the reversed list. Reversing the longer lists in this case puts `h` at the end on both sides, so the missing blueprint has to account for `h`.",
+      "intro": "`Self` proves the equality for the tail, with `x` at the front of the reversed list. Reversing the longer lists in this case puts `h` at the end on both sides, so the missing blueprint has to account for `h`.",
       "kind": "theorem",
       "statement": "(α : Type) (xs : List α) (x : α) : reverse α (append α xs (List.cons x List.nil)) = List.cons x (reverse α xs)",
       "allows": { "constants": ["List.nil", "List.cons", "Eq.refl", "congrArg", "append", "reverse"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -136,7 +136,7 @@
       "id": "mirror_mirror",
       "title": "Double mirror",
       "kind": "theorem",
-      "intro": "Each blueprint keeps the branch value and one smaller tree fixed. Each `congrArg` therefore needs a Self proof for the smaller tree on the side that its blueprint leaves open.",
+      "intro": "Each blueprint keeps the branch value and one smaller tree fixed. Each `congrArg` therefore needs a `Self` proof for the smaller tree on the side that its blueprint leaves open.",
       "statement": "(α : Type) (t : Tree α) : mirror α (mirror α t) = t",
       "allows": { "constants": ["Tree.leaf", "Tree.node", "mirror", "Eq.refl", "congrArg", "Eq.trans"], "match": true, "self": true, "blueprint": true, "build": true, "lambda": true },
       "noInfer": ["Self 1"],
@@ -174,7 +174,7 @@
         },
         {
           "id": "b2",
-          "text": "The output asks for a proof that the two ways of counting agree for any lists. But “join” can’t run until it knows whether the first list is empty or has a front value.",
+          "text": "The output asks for a proof that the two ways of counting agree for any lists. But `join` can’t run until it knows whether the first list is empty or has a front value.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
             "term": { "detached": "_" },
@@ -183,7 +183,7 @@
         },
         {
           "id": "b3",
-          "text": "A Match on the first list gives “join” the empty case and the case with a front value.",
+          "text": "A `Match` on the first list gives `join` the empty case and the case with a front value.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
             "term": "match xs with | List.nil => _ | List.cons h t => congrArg (fun n => Nat.succ n) _",
@@ -192,7 +192,7 @@
         },
         {
           "id": "count_front",
-          "text": "In the case with a front value, both counts are one more than they would be without it. With the “+1” blueprint, “congrArg” adds that one back to both sides of the equality.",
+          "text": "In the case with a front value, both counts are one more than they would be without it. With the `+1` blueprint, `congrArg` adds that one back to both sides of the equality.",
           "subject": { "at": "Nat.succ" }
         }
       ]
@@ -204,12 +204,12 @@
       "beats": [
         {
           "id": "b1",
-          "text": "`7 :: t` is a list with `7` at the front and an unknown tail `t`. After the first “reverse”, `7` must be at the end; the second “reverse” has to bring it back.",
+          "text": "`7 :: t` is a list with `7` at the front and an unknown tail `t`. After the first `reverse`, `7` must be at the end; the second `reverse` has to bring it back.",
           "board": { "statement": "(t : List Nat) : List Nat", "term": "reverse Nat (reverse Nat (List.cons 7 t))" }
         },
         {
           "id": "b2",
-          "text": "The first “reverse” has turned into “join”: it puts `[7]` after the reversed `t`. The second “reverse” can’t go on, because the front of that joined list depends on the unknown `t`.",
+          "text": "The first `reverse` has turned into `join`: it puts `[7]` after the reversed `t`. The second `reverse` can’t go on, because the front of that joined list depends on the unknown `t`.",
           "board": {
             "statement": "(t : List Nat) : List Nat",
             "term": "reverse Nat (append Nat (reverse Nat t) (List.cons 7 List.nil))"
@@ -217,7 +217,7 @@
         },
         {
           "id": "b3",
-          "text": "Instead of running the second “reverse”, the board could use a proof that reversing a list with one added value at the end brings that value to the front."
+          "text": "Instead of running the second `reverse`, the board could use a proof that reversing a list with one added value at the end brings that value to the front."
         }
       ]
     },
@@ -228,13 +228,13 @@
       "beats": [
         {
           "id": "start",
-          "text": "A list has one tail, but a branch has two smaller trees. What happens to the tree on the left when “mirror” runs twice?",
+          "text": "A list has one tail, but a branch has two smaller trees. What happens to the tree on the left when `mirror` runs twice?",
           "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node l 7 r" },
           "subject": { "at": "l", "callout": "Starts on the left" }
         },
         {
           "id": "once",
-          "text": "The first “mirror” swaps the two trees and mirrors each of them. The `7` stays in the middle.",
+          "text": "The first `mirror` swaps the two trees and mirrors each of them. The `7` stays in the middle.",
           "board": { "statement": "(l r : Tree Nat) : Tree Nat", "term": "Tree.node (mirror Nat r) 7 (mirror Nat l)" },
           "subject": { "at": "l", "callout": "This tree moves to the right" }
         },

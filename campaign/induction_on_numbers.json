@@ -1,7 +1,7 @@
 {
   "id": "InductionOnNumbers",
   "title": "Induction on numbers",
-  "intro": "To prove a goal for any number, a Match splits the proof into a zero case and a “+1” case. In the “+1” case, Self proves the goal for the smaller number, which helps prove it for the original number.",
+  "intro": "To prove a goal for any number, a `Match` splits the proof into a zero case and a `+1` case. In the `+1` case, `Self` proves the goal for the smaller number, which helps prove it for the original number.",
   "needs": ["NaturalNumbersAndRecursion", "ComputationAndCases"],
   "track": "proofs",
   "library": [
@@ -19,7 +19,7 @@
     {
       "id": "add_succ",
       "title": "One more",
-      "intro": "The “+1” on the second input lets `+` take one step without knowing `m` or `n`. Is that enough for “refl” to prove the equality?",
+      "intro": "The `+1` on the second input lets `+` take one step without knowing `m` or `n`. Is that enough for `refl` to prove the equality?",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -28,7 +28,7 @@
     {
       "id": "succ_congr",
       "title": "+1 both sides",
-      "intro": "The “congrArg” block already has the proof that `a = b`, but its function port is empty. Make blueprint turns the “+1” block on {canvasLevel:1} into a blueprint whose output fits that port.",
+      "intro": "The `congrArg` block already has the proof that `a = b`, but its function port is empty. The {control:Make blueprint} button turns the `+1` block on {canvasLevel:1} into a blueprint whose output fits that port.",
       "kind": "theorem",
       "statement": "(a b : Nat) (h : a = b) : Nat.succ a = Nat.succ b",
       "allows": { "constants": ["Nat.succ", "congrArg"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": false },
@@ -41,20 +41,20 @@
     {
       "id": "zero_add",
       "title": "Zero plus",
-      "intro": "The zero case is already proved. The block in the “+1” case needs a proof of `0 + k = k` so it can add one to both sides. Self can prove the goal for the smaller number `k`.",
+      "intro": "The zero case is already proved. The block in the `+1` case needs a proof of `0 + k = k` so it can add one to both sides. `Self` can prove the goal for the smaller number `k`.",
       "kind": "theorem",
       "statement": "(n : Nat) : 0 + n = n",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
       "start": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
       "solution": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (zero_add k)",
-      "leanNote": "This is proof by induction. The proposition Self proves for the smaller number is called the induction hypothesis. The `P` in the Match header shows the motive: a function that takes the count and gives the proposition to prove for that count."
+      "leanNote": "This is proof by induction. The proposition `Self` proves for the smaller number is called the induction hypothesis. The `P` in the `Match` header shows the motive: a function that takes the count and gives the proposition to prove for that count."
     },
     {
       "id": "succ_add",
       "highlights": ["succ_congr"],
-      "title": "“+1” out",
-      "intro": "The “+1” is on `m`, but addition takes a step based on its second input, `n`. The Match gives a smaller `k` in place of `n`. Which input to Self stays the same?",
+      "title": "`+1` out",
+      "intro": "The `+1` is on `m`, but addition takes a step based on its second input, `n`. The `Match` gives a smaller `k` in place of `n`. Which input to `Self` stays the same?",
       "kind": "theorem",
       "statement": "(m n : Nat) : Nat.succ m + n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -75,7 +75,7 @@
     {
       "id": "mul_one",
       "title": "Times one",
-      "intro": "Multiplication counts down its second number: `n * 0` is 0, and each “+1” adds one more `n`. Here the second number is known, so the multiplication can run even though the sum it leaves behind can’t.",
+      "intro": "Multiplication counts down its second number: `n * 0` is 0, and each `+1` adds one more `n`. Here the second number is known, so the multiplication can run even though the sum it leaves behind can’t.",
       "kind": "theorem",
       "statement": "(n : Nat) : n * 1 = n",
       "allows": { "constants": ["Eq.refl", "zero_add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -86,7 +86,7 @@
     {
       "id": "add_comm",
       "title": "Swapped sum",
-      "intro": "At zero, one sum can run and the other needs an earlier proof. In the “+1” case Self has already swapped the smaller sum. What earlier proof connects `+1 (k + m)` to `+1 k + m`?",
+      "intro": "At zero, one sum can run and the other needs an earlier proof. In the `+1` case `Self` has already swapped the smaller sum. What earlier proof connects `+1 (k + m)` to `+1 k + m`?",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + n = n + m",
       "allows": { "constants": ["Eq.refl", "succ_congr", "zero_add", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -109,7 +109,7 @@
     {
       "id": "double_is_sum",
       "title": "Double is sum",
-      "intro": "In the “+1” case, “double” puts two “+1”s on its result for `k`. The sum starts with one “+1” on each input. To use Self’s proof for `k`, both sides need those two “+1”s on the outside.",
+      "intro": "In the `+1` case, `double` puts two `+1`s on its result for `k`. The sum starts with one `+1` on each input. To use `Self`’s proof for `k`, both sides need those two `+1`s on the outside.",
       "kind": "theorem",
       "statement": "(n : Nat) : double n = n + n",
       "allows": { "constants": ["double", "Eq.refl", "succ_congr", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -139,7 +139,7 @@
         },
         {
           "id": "general",
-          "text": "The same step works for unknown numbers `m` and `n`: `+` can take a step as soon as it sees “+1” on its second input.",
+          "text": "The same step works for unknown numbers `m` and `n`: `+` can take a step as soon as it sees `+1` on its second input.",
           "board": { "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)", "term": "_", "upper": true }
         }
       ]
@@ -157,7 +157,7 @@
         },
         {
           "id": "b1",
-          "text": "A Match on `n` lets `+` run in each case. In the zero case, `0 + 0` runs to `0`, so “refl” fits.",
+          "text": "A `Match` on `n` lets `+` run in each case. In the zero case, `0 + 0` runs to `0`, so `refl` fits.",
           "board": {
             "statement": "(n : Nat) : 0 + n = n",
             "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
@@ -166,11 +166,11 @@
         },
         {
           "id": "one_more",
-          "text": "In the “+1” case, `n` is one more than `k`. The sum takes one step, leaving `+1 (0 + k) = +1 k`."
+          "text": "In the `+1` case, `n` is one more than `k`. The sum takes one step, leaving `+1 (0 + k) = +1 k`."
         },
         {
           "id": "smaller",
-          "text": "The block you just made can prove this equality with “+1” on both sides if it gets a proof of `0 + k = k`.",
+          "text": "The block you just made can prove this equality with `+1` on both sides if it gets a proof of `0 + k = k`.",
           "board": {
             "statement": "(n : Nat) : 0 + n = n",
             "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ _",
@@ -180,7 +180,7 @@
         },
         {
           "id": "why_self",
-          "text": "`0 + k = k` is the board’s own goal for the smaller number `k`. Self gives the proof for `k`, just as it would give the result for `k` on a board that makes numbers."
+          "text": "`0 + k = k` is the board’s own goal for the smaller number `k`. `Self` gives the proof for `k`, just as it would give the result for `k` on a board that makes numbers."
         }
       ]
     },

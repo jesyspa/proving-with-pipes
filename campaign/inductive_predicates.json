@@ -1,7 +1,7 @@
 {
   "id": "InductivePredicates",
   "title": "Inductive predicates",
-  "intro": "`Even n` says that `n` is even. On the board, `0 is even` starts a proof, and `n + 2 is even` extends it from one even number to the next. A Match lets you use those same cases when a proof of `Even n` is already an input.",
+  "intro": "`Even n` says that `n` is even. On the board, `0 is even` starts a proof, and `n + 2 is even` extends it from one even number to the next. A `Match` lets you use those same cases when a proof of `Even n` is already an input.",
   "needs": ["PredicateLogic", "InductionOnNumbers"],
   "track": "proofs",
   "types": [
@@ -29,7 +29,7 @@
       "id": "even_double",
       "title": "Even doubles",
       "kind": "theorem",
-      "intro": "In the `+1` case, the result asks for a proof about twice `+1 k`, which is two more than `2 * k`. Self can supply the proof about `2 * k` that the `n + 2 is even` block needs.",
+      "intro": "In the `+1` case, the result asks for a proof about twice `+1 k`, which is two more than `2 * k`. `Self` can supply the proof about `2 * k` that the `n + 2 is even` block needs.",
       "statement": "(n : Nat) : Even (2 * n)",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
@@ -40,18 +40,18 @@
       "id": "even_add",
       "title": "Even sum",
       "kind": "theorem",
-      "intro": "The board has a proof of evenness for each number in `m + n`. A Match can give Self a smaller proof, and a Match on the second proof also gives `+` the form of its second input: zero or two more than a smaller number.",
+      "intro": "The board has a proof of evenness for each number in `m + n`. A `Match` can give `Self` a smaller proof, and a `Match` on the second proof also gives `+` the form of its second input: zero or two more than a smaller number.",
       "statement": "(m n : Nat) (hm : Even m) (hn : Even n) : Even (m + n)",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 3"],
       "solution": "match hn with\n  | Even.zero => hm\n  | Even.step k h' => Even.step _ (even_add m k hm h')",
-      "leanNote": "Running Self on the smaller proof is induction on how `n` was shown even."
+      "leanNote": "Running `Self` on the smaller proof is induction on how `n` was shown even."
     },
     {
       "id": "even_half",
       "title": "Half",
       "kind": "theorem",
-      "intro": "Inside the second Match, the proof port gives `2 * k = m`. The blueprint adds two to both sides, so the number port on the “witness” block needs a value whose double is `2 * k + 2`.",
+      "intro": "Inside the second `Match`, the proof port gives `2 * k = m`. The blueprint adds two to both sides, so the number port on the `witness` block needs a value whose double is `2 * k + 2`.",
       "statement": "(n : Nat) (h : Even n) : ∃ k, 2 * k = n",
       "allows": { "constants": ["Nat.succ", "Nat.add", "Exists.intro", "Eq.refl", "congrArg"], "match": true, "self": true, "blueprint": true, "build": true, "lambda": true, "numerals": true },
       "noInfer": ["Exists.intro 2"],
@@ -62,7 +62,7 @@
       "id": "even_or_next",
       "title": "Even or next",
       "kind": "theorem",
-      "intro": "The `+1` case asks which of `k + 1` and `k + 2` is even. Self can give a proof that either `k` or `k + 1` is even, so a second Match can show which proof you have.",
+      "intro": "The `+1` case asks which of `k + 1` and `k + 2` is even. `Self` can give a proof that either `k` or `k + 1` is even, so a second `Match` can show which proof you have.",
       "statement": "(n : Nat) : Even n ∨ Even (n + 1)",
       "allows": { "constants": ["Even.zero", "Even.step", "Or.inl", "Or.inr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
@@ -73,7 +73,7 @@
       "id": "even_iff_double",
       "title": "Even means double",
       "kind": "theorem",
-      "intro": "The first blueprint already proves that an even number is twice some number. The second has the opposite task: a Match on its input can give you a number `k` and an equality `2 * k = n`, so a proof about `2 * k` can also give a proof about `n`.",
+      "intro": "The first blueprint already proves that an even number is twice some number. The second has the opposite task: a `Match` on its input can give you a number `k` and an equality `2 * k = n`, so a proof about `2 * k` can also give a proof about `n`.",
       "statement": "(n : Nat) : Even n ↔ ∃ k, 2 * k = n",
       "allows": { "constants": ["Iff.intro", "even_double", "even_half"], "match": true, "self": false, "blueprint": true, "build": false, "lambda": true },
       "highlights": ["even_double"],
@@ -94,13 +94,13 @@
         },
         {
           "id": "b1",
-          "text": "A proof of `Even 4` can start with zero pairs. The “0 is even” block gives a proof of `Even 0` without any inputs.",
+          "text": "A proof of `Even 4` can start with zero pairs. The `0 is even` block gives a proof of `Even 0` without any inputs.",
           "board": { "statement": ": Even 0", "term": "Even.zero" },
           "subject": { "at": "Even.zero" }
         },
         {
           "id": "b2",
-          "text": "The “n + 2 is even” block adds one pair: it takes a proof of `Even n` and gives a proof of `Even (n + 2)`.",
+          "text": "The `n + 2 is even` block adds one pair: it takes a proof of `Even n` and gives a proof of `Even (n + 2)`.",
           "board": { "statement": "(n : Nat) (h : Even n) : Even (n + 2)", "term": "Even.step _ h" },
           "subject": { "at": "Even.step" }
         },
@@ -118,7 +118,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "To prove that `2 + n` is even, the board already has a proof of `Even n`. A Match on that proof tells us which of the two blocks made it.",
+          "text": "To prove that `2 + n` is even, the board already has a proof of `Even n`. A `Match` on that proof tells us which of the two blocks made it.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
             "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
@@ -127,7 +127,7 @@
         },
         {
           "id": "b2",
-          "text": "In the “0 is even” case, `n` is `0`, so the sum runs to `2`.",
+          "text": "In the `0 is even` case, `n` is `0`, so the sum runs to `2`.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
             "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
@@ -140,7 +140,7 @@
         },
         {
           "id": "smaller_proof",
-          "text": "Self can work on a smaller proof, just as it worked on a smaller number. Given `k` and `h'`, it proves that `2 + k` is even.",
+          "text": "`Self` can work on a smaller proof, just as it worked on a smaller number. Given `k` and `h'`, it proves that `2 + k` is even.",
           "board": {
             "statement": "(n : Nat) (h : Even n) : Even (2 + n)",
             "term": "match h with | Even.zero => Even.step _ Even.zero | Even.step k h' => Even.step _ (Self k h')"
@@ -149,7 +149,7 @@
         },
         {
           "id": "put_back",
-          "text": "The last “n + 2 is even” block adds the pair back to the proof from Self, giving a proof that `2 + n` is even."
+          "text": "The last `n + 2 is even` block adds the pair back to the proof from `Self`, giving a proof that `2 + n` is even."
         }
       ]
     },
@@ -171,13 +171,13 @@
         },
         {
           "id": "report",
-          "text": "The output asks for a proof that some number of pairs makes `6`. The “witness” block needs both the number `3` and a proof that `2 * 3 = 6`.",
+          "text": "The output asks for a proof that some number of pairs makes `6`. The `witness` block needs both the number `3` and a proof that `2 * 3 = 6`.",
           "board": { "statement": ": ∃ k, 2 * k = 6", "term": "Exists.intro 3 (Eq.refl 6)", "upper": true },
           "subject": { "at": "Exists.intro" }
         },
         {
           "id": "pairs_equality",
-          "text": "The proof from “refl” fits the “witness” block because `2 * 3` runs to `6`.",
+          "text": "The proof from `refl` fits the `witness` block because `2 * 3` runs to `6`.",
           "subject": { "at": "Eq.refl" }
         }
       ]

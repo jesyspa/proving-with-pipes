@@ -22,7 +22,7 @@
     {
       "id": "pair_types",
       "title": "Two layers",
-      "intro": "The values already reach “pair,” but one type pipe is missing. If you select an empty port and place a block from the Blocks panel, the block appears on that port’s layer and feeds it.",
+      "intro": "The values already reach `pair`, but one type pipe is missing. If you select an empty port and place a block from the Blocks panel, the block appears on that port’s layer and feeds it.",
       "kind": "def",
       "statement": "(n : Nat) (b : Bool) : Nat × Bool",
       "layerIntro": "upper",
@@ -36,7 +36,7 @@
     {
       "id": "pair_values",
       "title": "The values below",
-      "intro": "The type ports on “pair” have pipes, but its value ports are empty. Only the upper layer is active.",
+      "intro": "The type ports on `pair` have pipes, but its value ports are empty. Only the upper layer is active.",
       "kind": "def",
       "statement": "(s : Shape) (c : Color) : Color × Shape",
       "layerIntro": "lower",
@@ -147,11 +147,11 @@
       "beats": [
         {
           "id": "why",
-          "text": "How can the same “pair” block take a color and a shape on one board, but a number and a Bool on another?"
+          "text": "How can the same `pair` block take a color and a shape on one board, but a number and a `Bool` on another?"
         },
         {
           "id": "below",
-          "text": "The bottom pipes carry `3` and `true` into “pair.” Their port labels, `Nat` and `Bool`, tell you what kind of value each pipe can carry.",
+          "text": "The bottom pipes carry `3` and `true` into `pair`. Their port labels, `Nat` and `Bool`, tell you what kind of value each pipe can carry.",
           "board": {
             "upper": true,
             "statement": "(n : Nat) (b : Bool) : Nat × Bool",
@@ -161,7 +161,7 @@
         },
         {
           "id": "above",
-          "text": "The same “pair” block can take different kinds of values because it takes their types on the layer above. On {canvasLevel:1}, the `Nat` block supplies the type of `3`, not the number itself.",
+          "text": "The same `pair` block can take different kinds of values because it takes their types on the layer above. On {canvasLevel:1}, the `Nat` block supplies the type of `3`, not the number itself.",
           "board": {
             "upper": true,
             "statement": "(n : Nat) (b : Bool) : Nat × Bool",
@@ -182,7 +182,7 @@
       "beats": [
         {
           "id": "colors",
-          "text": "This Match chooses between red and blue. With `true` at the `Bool` input, it gives red.",
+          "text": "This `Match` chooses between red and blue. With `true` at the `Bool` input, it gives red.",
           "board": {
             "statement": "(b : Bool) (x y : Color) : Color",
             "term": "match b with\n  | Bool.false => _\n  | Bool.true => x",
@@ -192,7 +192,7 @@
         },
         {
           "id": "shapes",
-          "text": "The same pipes can choose between an arrow and a square. With `true` at the `Bool` input, the Match gives the arrow.",
+          "text": "The same pipes can choose between an arrow and a square. With `true` at the `Bool` input, the `Match` gives the arrow.",
           "board": {
             "statement": "(b : Bool) (x y : Shape) : Shape",
             "term": "match b with\n  | Bool.false => _\n  | Bool.true => x",
@@ -202,7 +202,7 @@
         },
         {
           "id": "other_shape",
-          "text": "When the Bool changes to `false`, the same Match waits at the other case. It still needs a shape there.",
+          "text": "When the `Bool` changes to `false`, the same `Match` waits at the other case. It still needs a shape there.",
           "board": {
             "statement": "(b : Bool) (x y : Shape) : Shape",
             "term": "match b with\n  | Bool.false => _\n  | Bool.true => x",
@@ -255,7 +255,7 @@
         },
         {
           "id": "copies",
-          "text": "The `3` on layer 1 is what makes “copies” deliver the right type.",
+          "text": "The `3` on layer 1 is what makes `copies` deliver the right type.",
           "subject": { "at": "Batch.copies" }
         }
       ]

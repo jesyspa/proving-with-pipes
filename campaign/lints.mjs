@@ -10,6 +10,7 @@ import { hiddenMentions } from './names.mjs';
 import { needsClosure } from './needs.mjs';
 import { allBeats } from './schema.mjs';
 import { floorOf, parseSolution, parseStatement, requirements } from './solution.mjs';
+import { inlineRuns } from './text.mjs';
 
 /** @typedef {import('./schema.mjs').Chapter} Chapter */
 /** @typedef {import('./schema.mjs').Level} Level */
@@ -30,7 +31,7 @@ const taughtVocabulary = new Map([
 ]);
 
 // Words the main campaign's text avoids, with the word the game uses instead. A
-// block's name in quotes may hold one, as in “flag as number”.
+// block's exact name may hold one, as in `flag as number`.
 const banned = /** @type {const} */ ([
   [/\bitems?\b/i, 'value or connection'], [/\bshifts?\b/i, 'topic'], [/\bjobs?\b/i, 'level'], [/\bmachines?\b/i, 'block or board'],
   [/\bbuilds?\b/, 'your board'], [/\bflags?\b/i, 'Bool'], [/\bchoices?\b/i, 'a value of a sum type'], [/\breasons?\b/i, 'proof'],
@@ -43,24 +44,54 @@ const banned = /** @type {const} */ ([
 // can be an English word, so only a code span of the name alone refers to its
 // block. A longer code span quotes an expression as wires write it.
 const isJobName = (/** @type {string} */ name) => !name.includes('.') && name !== 'congrArg';
-// A constant whose block shows its own name, as congrArg's does, may be named.
-const names = [...boardWords.keys()].filter((name) => isJobName(name) || boardWords.get(name) !== name);
+// A block that shows its Lean name can be referred to by that name.
+const names = [...boardWords.keys()].filter((name) => boardWords.get(name) !== name);
 const leanConstant = new RegExp(String.raw`(?<![\w.'])(?:${names.filter((n) => !isJobName(n)).join('|').replaceAll('.', '\\.')})(?![\w']|\.\w)|(?<=\x60)(?:${names.filter(isJobName).join('|')})(?=\x60)`);
 
-const quoted = new Set(boardWords.values());
-/** Text without the block names it quotes. @param {string | undefined} text */
-const unquoted = (text) => text?.replace(/“([^”]*)”/g, (all, name) => quoted.has(name) ? '' : all);
+const boardNames = new Set([...boardWords.values(), '+', 'Not', 'Build', 'Match', 'Self', 'Number', 'Π']);
+const fence = /^```lean[ \t]*\n[\s\S]*?\n```[ \t]*$/gm;
+/** @param {string} text */
+const proseRuns = (text) => inlineRuns(text.replace(fence, '\n\n'), { level: 'layer', levels: 'layers', name: n => `layer ${n}` });
+/** Text without exact block names or button references. @param {string | undefined} text */
+const unquoted = (text) => proseRuns(text ?? '').map(run =>
+  run.kind === 'control' || (run.kind === 'code' && boardNames.has(run.text)) ? '…' : run.text).join('');
+
+// Capitalized names and multiword button labels can be checked without guessing
+// whether a word like “paint” names the block or describes what it does.
+const bareName = /\b(?:Builds?|Match(?:es)?|Self|Bool(?:s)?|Nat)\b/;
+const bareControl = /\b(?:Make blueprint|Use function|Turn back into a (?:block|zone)|Show hint|Hide hint|Apply step)\b/;
+/** @param {string} text */
+function* referenceIssues(text) {
+  const runs = proseRuns(text);
+  for (const [i, run] of runs.entries()) {
+    if (run.kind === 'control') {
+      const before = runs[i - 1], after = runs[i + 1];
+      if (!(before?.kind === 'text' && /\bpress\s+$/i.test(before.text)) &&
+          !(after?.kind === 'text' && /^\s+buttons?\b/.test(after.text))) {
+        // Two adjacent button references can share the trailing “buttons”.
+        if (!(after?.kind === 'text' && /^\s+and\s+$/.test(after.text) && runs[i + 2]?.kind === 'control' && /^\s+buttons\b/.test(runs[i + 3]?.text ?? ''))) {
+          yield ['control-reference', run.text, 'write “press {control:label}” or “the {control:label} button”'];
+        }
+      } else if (after?.kind === 'text' && /^\s+actions?\b/.test(after.text)) {
+        yield ['control-reference', run.text, 'name the button, not an action'];
+      }
+    } else if (run.kind === 'text') {
+      const label = run.text.match(bareControl)?.[0];
+      if (label) yield ['control-reference', label, 'mark exact button labels with {control:label}'];
+      const name = [...run.text.matchAll(/[“"]([^”"\n]+)[”"]/g)].map(([, name]) => name.replace(/[,.]$/, '')).find(name => boardNames.has(name)) ?? run.text.match(bareName)?.[0];
+      if (name) yield ['name-reference', name, 'put exact block, type and port names in backticks'];
+    } else if (bareControl.test(run.text)) {
+      yield ['control-reference', run.text, 'mark exact button labels with {control:label}'];
+    }
+  }
+}
 
 const verbs = 'add|advance|answer|apply|assume|attach|build|change|check|choose|click|combine|compare|connect|consider|count|create|cut|delete|divide|double|drag|drop|draw|enter|feed|fill|find|flip|fold|follow|give|halve|hide|hold|imagine|join|keep|leave|let|look|make|match|mirror|move|multiply|name|notice|open|paint|pair|pick|pipe|place|press|prove|put|read|regroup|remember|remove|rename|replace|reset|return|reverse|rotate|run|see|select|send|set|show|split|stack|start|step|stop|subtract|suppose|swap|take|tap|think|transform|try|turn|type|unfold|use|wire|write|zip';
 const imperative = new RegExp(String.raw`^(?:(?:first|next|now|then|please),?\s+)*(?:(?:do not|don['’]t|never)\s+)?(?:${verbs})\b`, 'i');
-// These unquoted control labels can be the subject of a statement even though
-// they start with a verb. An order consisting of the label alone still fails.
-const controlSubject = /^(?:Make blueprint|Use function)(?:, [^,]+,)? (?:is|places|takes|turns)\b/;
 /** @param {string} text @returns {string[]} */
 function proseSentences(text) {
   // Code and quoted names can contain words or punctuation that aren't prose.
-  return text.replace(/^```lean[ \t]*\n[\s\S]*?\n```[ \t]*$/gm, '\n\n')
-    .replace(/`[^`\n]+`|“[^”\n]+”|"[^"\n]+"/g, '…')
+  return proseRuns(text).map(run => run.kind === 'text' ? run.text.replace(/“[^”\n]+”|"[^"\n]+"/g, '…') : '…').join('')
     .split(/(?<=[.!?])\s+|\n[ \t]*\n+/)
     .map((s) => s.trim().replace(/^\(\s*/, ''))
     .filter(Boolean);
@@ -70,7 +101,7 @@ const goalAction = new RegExp(String.raw`^(?:${verbs}|list|print|save)\b`, 'i');
 /** @param {string} text */
 export function isGoalTask(text) {
   const sentences = proseSentences(text);
-  return sentences.length > 0 && sentences.every((s) => goalAction.test(s) && !controlSubject.test(s));
+  return sentences.length > 0 && sentences.every((s) => goalAction.test(s));
 }
 
 /** @param {Chapter} chapter @returns {Problem[]} */
@@ -79,7 +110,7 @@ export function orderProblems(chapter) {
   const found = [];
   /** @param {Omit<Problem, 'message' | 'code' | 'term'>} at @param {string | undefined} text */
   const check = (at, text) => {
-    for (const sentence of proseSentences(text ?? '').filter((s) => imperative.test(s) && !controlSubject.test(s))) {
+    for (const sentence of proseSentences(text ?? '').filter((s) => imperative.test(s))) {
       found.push({ ...at, code: 'order', message: `opens with a command: “${sentence}”` });
     }
   };
@@ -116,7 +147,13 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
     }
   };
   /** @param {Omit<Problem, 'message' | 'code' | 'term'>} at @param {string | undefined} text */
+  const references = (at, text) => {
+    if (!names || !text) return;
+    for (const [code, term, message] of referenceIssues(text)) found.push({ ...at, code, term, message });
+  };
+  /** @param {Omit<Problem, 'message' | 'code' | 'term'>} at @param {string | undefined} text */
   const named = (at, text) => {
+    references(at, text);
     const name = vocabulary && text?.replace(/`[^`]*\s[^`]*`/g, '…').match(leanConstant)?.[0];
     if (name) found.push({ ...at, code: 'board-word', term: name, message: `the board calls ${name} “${boardWords.get(name)}”` });
     avoided(at, text);
@@ -124,7 +161,7 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
   /** @param {Omit<Problem, 'message' | 'code' | 'term'>} at @param {string | undefined} text @param {string} [beatId] */
   const plain = (at, text, beatId) => {
     named(at, text);
-    // A block's name in quotes may hold one, as in “excluded middle”.
+    // Exact block names can use Lean vocabulary, as in `excluded middle`.
     const key = [chapter.id, at.job ?? at.scene, beatId, at.field].filter(Boolean).join('/');
     const taught = taughtVocabulary.get(key);
     const word = vocabulary && [...(unquoted(text) ?? '').matchAll(leanVocabulary)].find(([word]) => word.toLowerCase() !== taught);
@@ -145,6 +182,7 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
     if (names) {
       // Each goal sentence tells the player what to deliver, not what the finished board does.
       const goal = job.kind === 'theorem' ? proofGoal : behaviorGoal(chapter.id, job.id);
+      references({ job: job.id, field: 'goal' }, goal);
       if (!isGoalTask(goal)) {
         found.push({ job: job.id, field: 'goal', code: 'not-a-task', message: 'every goal sentence must start with an action verb' });
       }
@@ -156,7 +194,9 @@ export function writingProblems(chapter, { vocabulary = true, names = false } = 
       }
     }
     // The note is readable before the job is solved.
+    references({ job: job.id, field: 'leanNote' }, job.leanNote);
     avoided({ job: job.id, field: 'leanNote' }, job.leanNote);
+    for (const label of job.exampleLabels ?? []) references({ job: job.id, field: 'exampleLabels' }, label);
     if (job.leanNote && contains(job.leanNote, job.solution)) found.push({ job: job.id, field: 'leanNote', code: 'contains-solution', message: 'contains the solution' });
   }
   for (const scene of chapter.scenes ?? []) {

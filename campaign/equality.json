@@ -10,7 +10,7 @@
       "id": "reflexive",
       "title": "Equal to itself",
       "kind": "theorem",
-      "intro": "The “refl” block has one input on {canvasLevel:1} because it uses the same value on both sides of the equality. The output on {canvasLevel:0} needs a proof with `3` on both sides.",
+      "intro": "The `refl` block has one input on {canvasLevel:1} because it uses the same value on both sides of the equality. The output on {canvasLevel:0} needs a proof with `3` on both sides.",
       "statement": ": 3 = 3",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "start": "Eq.refl _",
@@ -20,7 +20,7 @@
     {
       "id": "substitute",
       "title": "Substitution",
-      "intro": "The input proof is about `a`, but the output needs a proof about `b`. The Match on `a = b` makes both propositions use `a` inside its case.",
+      "intro": "The input proof is about `a`, but the output needs a proof about `b`. The `Match` on `a = b` makes both propositions use `a` inside its case.",
       "kind": "theorem",
       "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -42,7 +42,7 @@
     {
       "id": "flip_rule",
       "title": "Reversed rule",
-      "intro": "The rule says `f` leaves every input unchanged, but it puts the result of `f` on the left. The “symm” block reverses an equality, just as you did in “Reversed equality”.",
+      "intro": "The rule says `f` leaves every input unchanged, but it puts the result of `f` on the left. The `symm` block reverses an equality, just as you did in “Reversed equality”.",
       "kind": "theorem",
       "statement": "(α : Type) (f : α → α) (h : ∀ x, f x = x) (a : α) : a = f a",
       "allows": { "constants": ["Eq.symm"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -54,7 +54,7 @@
     {
       "id": "chain_two",
       "title": "Chain",
-      "intro": "The two proofs overlap at `b`: one gets from `a` to `b`, the other from `b` to `c`. The “trans” block takes the two proofs and gives one proof that `a = c`.",
+      "intro": "The two proofs overlap at `b`: one gets from `a` to `b`, the other from `b` to `c`. The `trans` block takes the two proofs and gives one proof that `a = c`.",
       "kind": "theorem",
       "statement": "(α : Type) (a b c : α) (hab : a = b) (hbc : b = c) : a = c",
       "allows": { "constants": ["Eq.trans"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -73,7 +73,7 @@
     {
       "id": "congruence",
       "title": "Equal outputs",
-      "intro": "The “congrArg” block already has the proof that `a = b`. Its `f` port on {canvasLevel:1} takes the function whose results the goal compares.",
+      "intro": "The `congrArg` block already has the proof that `a = b`. Its `f` port on {canvasLevel:1} takes the function whose results the goal compares.",
       "kind": "theorem",
       "statement": "(boxes : Nat → Nat) (a b : Nat) (h : a = b) : boxes a = boxes b",
       "allows": { "constants": ["congrArg"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -95,7 +95,7 @@
     {
       "id": "both_arguments",
       "title": "Both arguments",
-      "intro": "Here `f` could be “stack”, which puts one image on top of another. The blueprint on {canvasLevel:1} lets you compare the top images while keeping the bottom one fixed. Which stack could sit between `f a c` and `f b d` so that each step changes just one input?",
+      "intro": "Here `f` could be `stack`, which puts one image on top of another. The blueprint on {canvasLevel:1} lets you compare the top images while keeping the bottom one fixed. Which stack could sit between `f a c` and `f b d` so that each step changes just one input?",
       "kind": "theorem",
       "statement": "(α β : Type) (f : α → α → β) (a b c d : α) (hab : a = b) (hcd : c = d) : f a c = f b d",
       "allows": { "constants": ["Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -106,7 +106,7 @@
     {
       "id": "through_witness",
       "title": "Through a witness",
-      "intro": "A Match on the input proof reveals a value `x` along with two equalities. One connects `x` to `a`, and the other connects `f x` to `b`. How can those equalities connect `f a` to `b`?",
+      "intro": "A `Match` on the input proof reveals a value `x` along with two equalities. One connects `x` to `a`, and the other connects `f x` to `b`. How can those equalities connect `f a` to `b`?",
       "kind": "theorem",
       "statement": "(α β : Type) (f : α → β) (a : α) (b : β) (h : ∃ x, x = a ∧ f x = b) : f a = b",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Eq.symm", "Eq.trans", "congrArg"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -133,7 +133,7 @@
         },
         {
           "id": "b2",
-          "text": "The “refl” block proves that a value equals itself. That’s why it takes just one number, even though `Eq` above it needs two.",
+          "text": "The `refl` block proves that a value equals itself. That’s why it takes just one number, even though `Eq` above it needs two.",
           "board": { "statement": ": 3 = 3", "term": "Eq.refl _", "upper": true },
           "subject": { "at": "Eq.refl" }
         }
@@ -151,11 +151,11 @@
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
             "term": { "detached": "_" }
           },
-          "subject": { "at": "ha", "callout": "Proof about a" }
+          "subject": { "at": "ha", "callout": "Proof about `a`" }
         },
         {
           "id": "b2",
-          "text": "Matching on the proof of `a = b` gives just the “refl” case, where both sides are the same value. Inside that case the result port asks for `Fits a`.",
+          "text": "Matching on the proof of `a = b` gives just the `refl` case, where both sides are the same value. Inside that case the result port asks for `Fits a`.",
           "board": {
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
             "term": "match h with | Eq.refl _ => _"

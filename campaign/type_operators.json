@@ -17,7 +17,7 @@
       "id": "shape_reply",
       "title": "Optional shape",
       "kind": "def",
-      "intro": "The Match opens the sum. Its left case already has `none`, and its right case has a shape that fits the input of `some`.",
+      "intro": "The `Match` opens the sum. Its left case already has `none`, and its right case has a shape that fits the input of `some`.",
       "statement": "(reply : Unit ⊕ Shape) : Option Shape",
       "allows": { "constants": ["Option.some", "Option.none"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Option.some"],
@@ -49,7 +49,7 @@
       "highlights": ["Option.none"],
       "title": "Two options",
       "kind": "def",
-      "intro": "The Match gives a number in the left case and a `Bool` in the right case. Each `pair` block has two option ports, but its case has only one value, so the other port takes `none`.",
+      "intro": "The `Match` gives a number in the left case and a `Bool` in the right case. Each `pair` block has two option ports, but its case has only one value, so the other port takes `none`.",
       "statement": "(x : Nat ⊕ Bool) : Option Nat × Option Bool",
       "allows": { "constants": ["Option.none", "Option.some", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Sum.inl n => Prod.mk _ _\n  | Sum.inr b => Prod.mk _ _",
@@ -81,7 +81,7 @@
       "id": "ReportTypes",
       "title": "Two optional pairs",
       "kind": "def",
-      "intro": "The `MaybeTwo` block provides the function you just made. One Build uses it with `Nat` to fill the first port on `Prod`; the second port needs the same function with `Bool`.",
+      "intro": "The `MaybeTwo` block provides the function you just made. One `Build` uses it with `Nat` to fill the first port on `Prod`; the second port needs the same function with `Bool`.",
       "statement": ": Type",
       "allows": { "constants": ["MaybeTwo", "Prod", "Nat", "Bool"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "Prod (MaybeTwo Nat) _",
@@ -109,7 +109,7 @@
         },
         {
           "id": "b2",
-          "text": "`Option Shape` can hold a shape or no shape. Its “none” block makes the value with no shape, without a separate `Unit` value.",
+          "text": "`Option Shape` can hold a shape or no shape. Its `none` block makes the value with no shape, without a separate `Unit` value.",
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
@@ -119,7 +119,7 @@
         },
         {
           "id": "b3",
-          "text": "The “some” block supplies the other possibility: it takes a square and gives `some square`, also of type `Option Shape`.",
+          "text": "The `some` block supplies the other possibility: it takes a square and gives `some square`, also of type `Option Shape`.",
           "board": {
             "statement": ": Option Shape × Option Shape",
             "term": "Prod.mk Option.none (Option.some Shape.square)",
@@ -136,7 +136,7 @@
       "beats": [
         {
           "id": "present",
-          "text": "The output needs a `Nat`, not an `Option Nat`. With `some 2` coming in, the `some` case of the Match gives `2` on a `Nat` port.",
+          "text": "The output needs a `Nat`, not an `Option Nat`. With `some 2` coming in, the `some` case of the `Match` gives `2` on a `Nat` port.",
           "board": {
             "statement": "(d : Nat) (o : Option Nat) : Nat",
             "term": "match o with | Option.none => _ | Option.some n => n",
@@ -172,12 +172,12 @@
               "readings": "Prod.mk (Option.some 3) (Option.some Bool.true)"
             }
           },
-          "subject": { "at": "report", "callout": "One some for the whole pair" }
+          "subject": { "at": "report", "callout": "One `some` for the whole pair" }
         },
         {
           "id": "each_some",
           "text": "On the right, each part of the pair has its own `some`.",
-          "subject": { "at": "readings", "callout": "A some for each part" }
+          "subject": { "at": "readings", "callout": "A `some` for each part" }
         },
         {
           "id": "partial",
@@ -207,7 +207,7 @@
         },
         {
           "id": "b3",
-          "text": "Here a pipe at a port labeled `Type` carries a type on the {canvasLevel:0} itself. There’s no Layers control in this topic: these types are what the board makes, not annotations to pipe on a higher layer.",
+          "text": "Here a pipe at a port labeled `Type` carries a type on the {canvasLevel:0} itself. There’s no layer control in this topic: these types are what the board makes, not annotations to pipe on a higher layer.",
           "subject": { "at": "output" }
         }
       ]

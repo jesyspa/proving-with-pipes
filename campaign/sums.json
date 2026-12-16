@@ -1,7 +1,7 @@
 {
   "id": "Sums",
   "title": "Sums",
-  "intro": "A sum lets one pipe carry either a shape or a color. A Match opens a case for each side, so each case can use the value that came in.",
+  "intro": "A sum lets one pipe carry either a shape or a color. A `Match` opens a case for each side, so each case can use the value that came in.",
   "needs": ["Functions"],
   "layers": false,
   "types": [
@@ -27,7 +27,7 @@
       "id": "wrap",
       "title": "Color on the right",
       "kind": "def",
-      "intro": "The output port is labeled `Shape ⊕ Color`, not `Color`. The “right” block takes a color here because `Color` is on the right of `⊕`.",
+      "intro": "The output port is labeled `Shape ⊕ Color`, not `Color`. The `right` block takes a color here because `Color` is on the right of `⊕`.",
       "statement": "(c : Color) : Shape ⊕ Color",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Sum.inr"],
@@ -39,7 +39,7 @@
       "title": "Shape or color",
       "kind": "def",
       "statement": "(x : Shape ⊕ Color) (d : Color) (t : Shape) : Image",
-      "intro": "In the shape case, “paint” already has the shape from the Match and the color from the board’s input. In the color case, “paint” already has the shape from the board’s input, and the Match gives the missing color.",
+      "intro": "In the shape case, `paint` already has the shape from the `Match` and the color from the board’s input. In the color case, `paint` already has the shape from the board’s input, and the `Match` gives the missing color.",
       "allows": { "constants": ["Image.paint"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "hideBlocks": true,
       "start": "match x with\n  | Sum.inl s => Image.paint d s\n  | Sum.inr c => Image.paint _ t",
@@ -53,7 +53,7 @@
       "id": "mirror",
       "title": "Swapped sides",
       "kind": "def",
-      "intro": "The Match has a shape case and a color case. The output port is labeled `Color ⊕ Shape`, so the blocks that fit it take a color on the left and a shape on the right.",
+      "intro": "The `Match` has a shape case and a color case. The output port is labeled `Color ⊕ Shape`, so the blocks that fit it take a color on the left and a shape on the right.",
       "statement": "(x : Shape ⊕ Color) : Color ⊕ Shape",
       "allows": { "constants": ["Sum.inl", "Sum.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Sum.inl"],
@@ -65,7 +65,7 @@
       "id": "turn_if",
       "title": "A turn if true",
       "kind": "def",
-      "intro": "A Match on the `Bool` input opens a `true` case and a `false` case. The shape has its own port, so either case can use it.",
+      "intro": "A `Match` on the `Bool` input opens a `true` case and a `false` case. The shape has its own port, so either case can use it.",
       "statement": "(b : Bool) (s : Shape) : Shape",
       "allows": { "constants": ["Shape.turn"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match b with\n  | Bool.false => s\n  | Bool.true => Shape.turn s",
@@ -76,7 +76,7 @@
       "title": "Both true",
       "kind": "def",
       "statement": "(a b : Bool) : Bool",
-      "intro": "The Match already opens cases for `a`. When `a` is false, changing `b` doesn’t change the result. When `a` is true, the result depends on `b`.",
+      "intro": "The `Match` already opens cases for `a`. When `a` is false, changing `b` doesn’t change the result. When `a` is true, the result depends on `b`.",
       "showNames": ["a", "b"],
       "allows": { "constants": ["Bool.true", "Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Bool.false"],
@@ -94,7 +94,7 @@
       "highlights": ["Color.red"],
       "title": "Red and blue",
       "kind": "def",
-      "intro": "A Match that takes a `Color` has three cases: red, blue and yellow. The red and yellow cases are already piped; the blue case still needs to send red.",
+      "intro": "A `Match` that takes a `Color` has three cases: red, blue and yellow. The red and yellow cases are already piped; the blue case still needs to send red.",
       "statement": "(c : Color) : Color",
       "allows": { "constants": ["Color.red", "Color.blue", "Color.yellow"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match c with\n  | Color.red => Color.blue\n  | Color.blue => _\n  | Color.yellow => Color.yellow",
@@ -106,7 +106,7 @@
       "title": "No shape",
       "kind": "def",
       "statement": "(b : Bool) (s : Shape) : Unit ⊕ Shape",
-      "intro": "The output is `Unit ⊕ Shape`. The `true` case already puts the shape on the right; the “unit” block gives a `Unit` value for the left in the `false` case.",
+      "intro": "The output is `Unit ⊕ Shape`. The `true` case already puts the shape on the right; the `unit` block gives a `Unit` value for the left in the `false` case.",
       "allows": { "constants": ["Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["Unit.unit"],
       "start": "match b with\n  | Bool.false => _\n  | Bool.true => Sum.inr s",
@@ -138,7 +138,7 @@
       "title": "Same side?",
       "kind": "def",
       "statement": "(x y : Shape ⊕ Color) : Bool",
-      "intro": "A Match on either input opens a case for the left side and a case for the right. Red and yellow are different values, but both are on the right of `Shape ⊕ Color`.",
+      "intro": "A `Match` on either input opens a case for the left side and a case for the right. Red and yellow are different values, but both are on the right of `Shape ⊕ Color`.",
       "allows": { "constants": ["Bool.true", "Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match x with\n  | Sum.inl s =>\n    match y with\n    | Sum.inl t => Bool.true\n    | Sum.inr d => Bool.false\n  | Sum.inr c =>\n    match y with\n    | Sum.inl t => Bool.false\n    | Sum.inr d => Bool.true",
       "values": [
@@ -162,13 +162,13 @@
         },
         {
           "id": "b1",
-          "text": "`Shape ⊕ Color` is a sum type: each of its values holds one shape or one color, never both. `Shape` is on the left of `⊕`, so “left” puts the triangle on that side.",
+          "text": "`Shape ⊕ Color` is a sum type: each of its values holds one shape or one color, never both. `Shape` is on the left of `⊕`, so `left` puts the triangle on that side.",
           "board": { "statement": ": Shape ⊕ Color", "term": "Sum.inl Shape.triangle", "play": "run", "values": {} },
           "subject": { "at": "output", "callout": "Left: the triangle" }
         },
         {
           "id": "b2",
-          "text": "On the right of `⊕` is `Color`, so “right” puts yellow on that side. The output type is still `Shape ⊕ Color`.",
+          "text": "On the right of `⊕` is `Color`, so `right` puts yellow on that side. The output type is still `Shape ⊕ Color`.",
           "board": { "statement": ": Shape ⊕ Color", "term": "Sum.inr Color.yellow", "play": "run", "values": {} },
           "subject": { "at": "output", "callout": "Right: yellow" }
         }
@@ -182,7 +182,7 @@
       "short": [
         {
           "id": "s1",
-          "text": "“paint” needs a shape and a color separately, but a `Shape ⊕ Color` value holds only one. A Match opens each side in its own case: the left case adds red to the arrow.",
+          "text": "`paint` needs a shape and a color separately, but a `Shape ⊕ Color` value holds only one. A `Match` opens each side in its own case: the left case adds red to the arrow.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -206,7 +206,7 @@
       "beats": [
         {
           "id": "b3",
-          "text": "“paint” needs a shape and a color on separate pipes, but a `Shape ⊕ Color` value supplies only one. A Match opens the sum in two cases, one for each side.",
+          "text": "`paint` needs a shape and a color on separate pipes, but a `Shape ⊕ Color` value supplies only one. A `Match` opens the sum in two cases, one for each side.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -216,7 +216,7 @@
         },
         {
           "id": "b4",
-          "text": "With an arrow on the left, only the left case runs, and a red arrow comes out: the shape port gives the arrow to “paint”, and the “red” block gives the color.",
+          "text": "With an arrow on the left, only the left case runs, and a red arrow comes out: the shape port gives the arrow to `paint`, and the `red` block gives the color.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -227,7 +227,7 @@
         },
         {
           "id": "b5",
-          "text": "With blue on the right, only the right case runs. The color port supplies blue and the “square” block supplies the shape, so a blue square comes out.",
+          "text": "With blue on the right, only the right case runs. The color port supplies blue and the `square` block supplies the shape, so a blue square comes out.",
           "board": {
             "statement": "(x : Shape ⊕ Color) : Image",
             "term": "match x with\n  | Sum.inl s => Image.paint Color.red s\n  | Sum.inr c => Image.paint c Shape.square",
@@ -241,22 +241,22 @@
     {
       "id": "choices",
       "before": "turn_if",
-      "title": "A Bool with two cases",
+      "title": "A `Bool` with two cases",
       "beats": [
         {
           "id": "b2",
-          "text": "To choose how to paint the arrow, the Match only needs to know which case to run. The `Bool` value tells it which one: `false` or `true`.",
+          "text": "To choose how to paint the arrow, the `Match` only needs to know which case to run. The `Bool` value tells it which one: `false` or `true`.",
           "board": {
             "statement": "(b : Bool) (s : Shape) : Image",
             "term": "match b with\n  | Bool.false => Image.paint Color.blue s\n  | Bool.true => Image.paint Color.red s",
             "play": "run",
             "values": { "b": "Bool.false", "s": "Shape.arrow" }
           },
-          "subject": { "at": "b", "callout": "The Bool is false" }
+          "subject": { "at": "b", "callout": "The `Bool` is false" }
         },
         {
           "id": "no_ports",
-          "text": "A Match on a `Bool` has one case for each value. Neither value holds anything, so the cases have no ports."
+          "text": "A `Match` on a `Bool` has one case for each value. Neither value holds anything, so the cases have no ports."
         },
         {
           "id": "b3",
@@ -271,7 +271,7 @@
         },
         {
           "id": "same_arrow",
-          "text": "Both “paint” blocks take the same arrow, on a pipe from outside the Match. Only the color differs.",
+          "text": "Both `paint` blocks take the same arrow, on a pipe from outside the `Match`. Only the color differs.",
           "subject": { "at": "s" }
         }
       ]
@@ -289,7 +289,7 @@
         },
         {
           "id": "unit_value",
-          "text": "A sum could use one side for a shape and the other for ‘no shape’. That second meaning needs just one value, which the “unit” block supplies at type `Unit`.",
+          "text": "A sum could use one side for a shape and the other for ‘no shape’. That second meaning needs just one value, which the `unit` block supplies at type `Unit`.",
           "board": { "statement": ": Unit", "term": "Unit.unit", "play": "run", "values": {} },
           "subject": { "at": "Unit.unit" }
         },

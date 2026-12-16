@@ -1,7 +1,7 @@
 {
   "id": "ListsAndTrees",
   "title": "Lists and trees",
-  "intro": "A Match opens a nonempty list into its first value and the rest of the list. A tree branch has two smaller trees instead, so Self can work on each side separately.",
+  "intro": "A `Match` opens a nonempty list into its first value and the rest of the list. A tree branch has two smaller trees instead, so `Self` can work on each side separately.",
   "needs": ["NaturalNumbersAndRecursion", "TypeOperators"],
   "types": [
     {
@@ -15,7 +15,7 @@
     {
       "id": "two_list",
       "title": "Two-number list",
-      "intro": "The “cons” on the board already puts `n` in front of the empty list. Another “cons” can put `m` in front of that list.",
+      "intro": "The `cons` on the board already puts `n` in front of the empty list. Another `cons` can put `m` in front of that list.",
       "kind": "def",
       "statement": "(m n : Nat) : List Nat",
       "allows": { "constants": ["List.nil", "List.cons"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -28,7 +28,7 @@
     {
       "id": "first_or",
       "title": "First value",
-      "intro": "For `[4, 7, 2]`, Match gives `4` and `[7, 2]` on separate ports, so the first number is already available. For `[]`, the case has no value port, but the separate number input is still available.",
+      "intro": "For `[4, 7, 2]`, `Match` gives `4` and `[7, 2]` on separate ports, so the first number is already available. For `[]`, the case has no value port, but the separate number input is still available.",
       "kind": "def",
       "statement": "(d : Nat) (xs : List Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -45,7 +45,7 @@
     {
       "id": "length",
       "title": "Count",
-      "intro": "The nonempty case has one value and a shorter list. Self gives the length of that shorter list, so adding one includes the first value.",
+      "intro": "The nonempty case has one value and a shorter list. `Self` gives the length of that shorter list, so adding one includes the first value.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -66,7 +66,7 @@
       "id": "append",
       "title": "Join",
       "kind": "def",
-      "intro": "Joining `[1, 2]` to `[3]` keeps 3 at the back. Self has two list ports, but the Match gives you a shorter list only for `xs`.",
+      "intro": "Joining `[1, 2]` to `[3]` keeps 3 at the back. `Self` has two list ports, but the `Match` gives you a shorter list only for `xs`.",
       "statement": "(α : Type) (xs ys : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "showNames": ["xs", "ys"],
@@ -93,7 +93,7 @@
       "highlights": ["List.nil"],
       "title": "List of results",
       "kind": "def",
-      "intro": "The example function wraps a number in “some”. A Build can use it on one number, but the “cons” also needs a whole list of results for the tail.",
+      "intro": "The example function wraps a number in `some`. A `Build` can use it on one number, but the `cons` also needs a whole list of results for the tail.",
       "statement": "(α β : Type) (f : α → β) (xs : List α) : List β",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => List.cons _ _",
@@ -113,13 +113,13 @@
           "xs": "List.nil (A := Nat)"
         }
       ],
-      "exampleLabels": ["Wrap each number in some: [3, 0, 2]", "Wrap each number in some: []"],
+      "exampleLabels": ["Wrap each number in `some`: [3, 0, 2]", "Wrap each number in `some`: []"],
       "outro": "Applying a function to each value in a list is called mapping it over the list."
     },
     {
       "id": "reverse",
       "title": "Reverse",
-      "intro": "A “cons” can only put 1 back at the front, but `[1, 2, 3]` needs 1 at the back. The “join” block from Join takes two lists, in order.",
+      "intro": "A `cons` can only put 1 back at the front, but `[1, 2, 3]` needs 1 at the back. The `join` block from Join takes two lists, in order.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -138,7 +138,7 @@
     {
       "id": "single",
       "title": "One-value tree",
-      "intro": "The “branch” already has its value, but both sides need trees. A “leaf” sends out a tree that holds no value.",
+      "intro": "The `branch` already has its value, but both sides need trees. A `leaf` sends out a tree that holds no value.",
       "kind": "def",
       "statement": "(α : Type) (x : α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -166,12 +166,12 @@
         },
         { "α": "Nat", "t": "Tree.leaf (α := Nat)" }
       ],
-      "leanNote": "Calling Self only on parts of the input is called structural recursion."
+      "leanNote": "Calling `Self` only on parts of the input is called structural recursion."
     },
     {
       "id": "flatten",
       "title": "Flatten",
-      "intro": "The example tree reads `[2, 5, 8]` from left to right. Unlike in “Mirror”, Self now gives lists. The output needs both lists and the branch’s own value in order.",
+      "intro": "The example tree reads `[2, 5, 8]` from left to right. Unlike in “Mirror”, `Self` now gives lists. The output needs both lists and the branch’s own value in order.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -193,7 +193,7 @@
     {
       "id": "zip",
       "title": "Zip",
-      "intro": "In the example, each number is paired with the `Bool` in the same position in the other list. Even if one Match gives a front value, the other Match must give one too before you can make a pair.",
+      "intro": "In the example, each number is paired with the `Bool` in the same position in the other list. Even if one `Match` gives a front value, the other `Match` must give one too before you can make a pair.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (ys : List β) : List (α × β)",
       "allows": { "constants": ["List.nil", "List.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -236,12 +236,12 @@
         },
         {
           "id": "b3",
-          "text": "The “empty” block makes `[]`, the list with nothing in it.",
+          "text": "The `empty` block makes `[]`, the list with nothing in it.",
           "board": { "statement": ": List Nat", "term": "List.nil" }
         },
         {
           "id": "b4",
-          "text": "To make a list with one number, “cons” starts with the empty list and puts 5 in front of it, giving `[5]`.",
+          "text": "To make a list with one number, `cons` starts with the empty list and puts 5 in front of it, giving `[5]`.",
           "board": {
             "statement": "(n : Nat) (rest : List Nat) : List Nat",
             "term": "List.cons n rest",
@@ -252,7 +252,7 @@
         },
         {
           "id": "b2",
-          "text": "The list at the “cons” input can already hold a number: putting 3 in front of `[5]` gives `[3, 5]`.",
+          "text": "The list at the `cons` input can already hold a number: putting 3 in front of `[5]` gives `[3, 5]`.",
           "board": {
             "statement": "(n : Nat) (rest : List Nat) : List Nat",
             "term": "List.cons n rest",
@@ -270,7 +270,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A `List Nat` pipe carries the whole list, not its first number. A Match opens the list: the `[]` case has no ports, and the “cons” case has one for the front value and one for the rest of the list.",
+          "text": "A `List Nat` pipe carries the whole list, not its first number. A `Match` opens the list: the `[]` case has no ports, and the `cons` case has one for the front value and one for the rest of the list.",
           "board": {
             "statement": "(xs : List Nat) : List Nat",
             "term": "match xs with\n  | List.nil => _\n  | List.cons h t => t",
@@ -300,7 +300,7 @@
         },
         {
           "id": "b2",
-          "text": "To make a `Tree Nat` that holds only 6, the “branch” block still needs a tree on each side. Each side can be a “leaf”, a tree that holds no numbers.",
+          "text": "To make a `Tree Nat` that holds only 6, the `branch` block still needs a tree on each side. Each side can be a `leaf`, a tree that holds no numbers.",
           "board": {
             "statement": "(left : Tree Nat) (n : Nat) (right : Tree Nat) : Tree Nat",
             "term": "Tree.node left n right",
@@ -311,7 +311,7 @@
         },
         {
           "id": "b3",
-          "text": "The same “branch” can hold different trees on either side. Here 4 is above a left tree with 2 and a right tree with 9.",
+          "text": "The same `branch` can hold different trees on either side. Here 4 is above a left tree with 2 and a right tree with 9.",
           "board": {
             "statement": "(left : Tree Nat) (n : Nat) (right : Tree Nat) : Tree Nat",
             "term": "Tree.node left n right",
@@ -332,7 +332,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The input carries a whole tree, but the output needs just the number at the top. The Match gives 4 its own port in the branch case without opening either smaller tree.",
+          "text": "The input carries a whole tree, but the output needs just the number at the top. The `Match` gives 4 its own port in the branch case without opening either smaller tree.",
           "board": {
             "statement": "(d : Nat) (t : Tree Nat) : Nat",
             "term": "match t with\n  | Tree.leaf => d\n  | Tree.node l x r => x",

@@ -35,7 +35,7 @@
         { "id": "zone_part", "title": "A zone for `s`" },
         { "id": "zone_make", "title": "A zone for `t`" },
         { "id": "zone_pipe", "title": "Zone on a pipe" },
-        { "id": "zone_twice", "title": "Two Builds" },
+        { "id": "zone_twice", "title": "Two `Build` blocks" },
         { "id": "send_zone", "title": "Blueprint as output" },
         { "id": "apply", "title": "A function input" },
         { "id": "twice", "title": "Two uses" },
@@ -99,7 +99,7 @@
       "scenes": [
         { "id": "sums", "before": "wrap", "title": "A shape or a color" },
         { "id": "open_sum", "before": "fill_part", "title": "Opening a sum" },
-        { "id": "choices", "before": "turn_if", "title": "A Bool with two cases" },
+        { "id": "choices", "before": "turn_if", "title": "A `Bool` with two cases" },
         { "id": "unit", "before": "nothing", "title": "A value for no shape" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 1 }
@@ -392,14 +392,14 @@
       "levels": [
         { "id": "two_counts", "title": "Equal sums" },
         { "id": "first_true", "title": "First input true" },
-        { "id": "both_same", "title": "Same Bool twice" },
+        { "id": "both_same", "title": "Same `Bool` twice" },
         { "id": "either_order", "title": "Either order" },
         { "id": "use_the_result", "title": "From the result" }
       ],
       "scenes": [
         { "id": "running", "before": "two_counts" },
         { "id": "which_input", "before": "first_true", "title": "How much has to run?" },
-        { "id": "same_switch", "before": "both_same", "title": "One Bool, twice" }
+        { "id": "same_switch", "before": "both_same", "title": "One `Bool`, twice" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "step-count": 0, "layers": 0, "size-part": 2 }
     },
@@ -415,7 +415,7 @@
         { "id": "add_succ", "title": "One more" },
         { "id": "succ_congr", "title": "+1 both sides" },
         { "id": "zero_add", "title": "Zero plus" },
-        { "id": "succ_add", "title": "“+1” out" },
+        { "id": "succ_add", "title": "`+1` out" },
         { "id": "add_assoc", "title": "Regroup" },
         { "id": "mul_one", "title": "Times one" },
         { "id": "add_comm", "title": "Swapped sum" },

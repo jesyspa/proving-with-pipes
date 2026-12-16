@@ -1,7 +1,7 @@
 {
   "id": "ClassicalLogic",
   "title": "Classical logic",
-  "intro": "The “excluded middle” block gives a proof that a proposition or its negation holds. A Match on that proof lets you work toward the same goal in both cases, even when you don’t know which case holds.",
+  "intro": "The `excluded middle` block gives a proof that a proposition or its negation holds. A `Match` on that proof lets you work toward the same goal in both cases, even when you don’t know which case holds.",
   "needs": ["PropositionalLogic", "PredicateLogic"],
   "track": "proofs",
   "matchFamilies": ["Or", "False"],
@@ -9,7 +9,7 @@
     {
       "id": "excluded_middle",
       "title": "Whether or not",
-      "intro": "The orange port on “excluded middle” takes a proposition on {canvasLevel:1}. The two rules can each give a proof of `Pass`: one needs a proof of `Red`, and the other needs a proof of `¬Red`.",
+      "intro": "The orange port on `excluded middle` takes a proposition on {canvasLevel:1}. The two rules can each give a proof of `Pass`: one needs a proof of `Red`, and the other needs a proof of `¬Red`.",
       "kind": "theorem",
       "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -93,7 +93,7 @@
     {
       "id": "exists_counterexample",
       "title": "Counterexample",
-      "intro": "The input rules out `∀ x, P x`. The Match splits on whether `¬P x` holds for some value. In the case with no such value, the proof from “No counterexample” is available as a block.",
+      "intro": "The input rules out `∀ x, P x`. The `Match` splits on whether `¬P x` holds for some value. In the case with no such value, the proof from “No counterexample” is available as a block.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∀ x, P x)) : ∃ x, ¬P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "no_counterexample", "Not", "Exists"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -119,7 +119,7 @@
         },
         {
           "id": "b2",
-          "text": "Even without knowing the arrow’s color, the “excluded middle” block gives a proof of `Red ∨ ¬Red` when its input is `Red`.",
+          "text": "Even without knowing the arrow’s color, the `excluded middle` block gives a proof of `Red ∨ ¬Red` when its input is `Red`.",
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
@@ -129,7 +129,7 @@
         },
         {
           "id": "b3",
-          "text": "With `Red` as the proposition, Match gives a proof of `Red` in one case and `¬Red` in the other. Each proof lets one of the functions give `Pass`.",
+          "text": "With `Red` as the proposition, `Match` gives a proof of `Red` in one case and `¬Red` in the other. Each proof lets one of the functions give `Pass`.",
           "board": {
             "upper": true,
             "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
@@ -145,7 +145,7 @@
       "beats": [
         {
           "id": "need_proposition",
-          "text": "The “excluded middle” block takes one proposition at a time. To ask whether `Clear n` holds for every number `n`, the board needs one proposition about all the numbers at once."
+          "text": "The `excluded middle` block takes one proposition at a time. To ask whether `Clear n` holds for every number `n`, the board needs one proposition about all the numbers at once."
         },
         {
           "id": "b1",
@@ -155,13 +155,13 @@
         },
         {
           "id": "inside",
-          "text": "To make that proposition, the `Π` zone needs a proposition about its number `n`, not a proof. A Build inside the zone makes `Clear n`.",
+          "text": "To make that proposition, the `Π` zone needs a proposition about its number `n`, not a proof. A `Build` inside the zone makes `Clear n`.",
           "board": { "statement": "(Clear : Nat → Prop) : Prop", "term": "∀ (n : Nat), Clear n" },
           "subject": { "at": "Clear" }
         },
         {
           "id": "fault",
-          "text": "If the input is `Faulty` instead of `Clear`, the “Not” block makes `¬Faulty 3` from `Faulty 3`. For any `n`, `¬Faulty n` can take the place of `Clear n` inside the `Π` zone.",
+          "text": "If the input is `Faulty` instead of `Clear`, the `Not` block makes `¬Faulty 3` from `Faulty 3`. For any `n`, `¬Faulty n` can take the place of `Clear n` inside the `Π` zone.",
           "board": { "statement": "(Faulty : Nat → Prop) : Prop", "term": "¬Faulty 3" },
           "subject": { "at": "Not" }
         }

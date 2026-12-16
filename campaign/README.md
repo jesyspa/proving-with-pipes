@@ -73,7 +73,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - Every sentence helps the player. Text reads as written by a person for a person: plain, specific and connected, with every phrase meaning something in plain English.
 - Keep an outro only if it names the idea the player just used or connects it to what comes next. Omit explanations of how the solved board works, even when they point out something the player might not have noticed: the outro gives the player a name to remember or a reason to carry the idea forward.
 - Text names things concretely: "red, green, or blue" rather than "one of three colors".
-- Text refers to inputs by their names and uses a control’s label as the subject of a statement about what it does: “Make blueprint turns a block into a blueprint.”
+- Refer to exact block, type and visible port names in backticks, and leave generic words in ordinary prose. Write “press {control:Make blueprint}” or “the {control:Make blueprint} button”; use the latter to describe what the button does without ordering a move.
 - The game uses US English, as Lean and Mathlib do: in player text, level and scene ids, identifiers, comments and docs.
 
 ### Levels
@@ -145,7 +145,7 @@ An optional shift field `track` is `"programs"` (the default) or `"proofs"`. The
 | `outro` | Optional, up to four sentences shown after the job is solved. The last job's outro closes the shift. |
 | `leanNote` | Optional. How Lean or a logic book names what the job does, shown only in the Lean panel, before and after solving, so it must not contain the solution. |
 
-Use blank lines (`\n\n` in JSON) between paragraphs and backticks for types, formulas and block labels. Write exact button labels as `{control:Make blueprint}`. Both kinds of reference work in titles, goals, captions and callouts. Write `{canvasLevel}`, `{canvasLevels}` or `{canvasLevel:1}` for the board's layer names (bottom layer, layer 1, …), reserving “job” for a campaign puzzle.
+Use blank lines (`\n\n` in JSON) between paragraphs and backticks for formulas. The reference markup above also works in titles, goals, example labels, captions and callouts. Write `{canvasLevel}`, `{canvasLevels}` or `{canvasLevel:1}` for the board's layer names (bottom layer, layer 1, …), reserving “job” for a campaign puzzle.
 
 `allows` has these fields:
 

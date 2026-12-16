@@ -1,7 +1,7 @@
 {
   "id": "PropositionalLogic",
   "title": "Propositional logic",
-  "intro": "A pipe can carry a proof, such as a proof of `Red`, the proposition that the arrow is red. A Build can turn that proof into another when its function takes `Red` at the input.",
+  "intro": "A pipe can carry a proof, such as a proof of `Red`, the proposition that the arrow is red. A `Build` can turn that proof into another when its function takes `Red` at the input.",
   "needs": ["Functions", "Products", "Sums"],
   "track": "proofs",
   "layers": false,
@@ -11,7 +11,7 @@
       "id": "use_rule",
       "title": "Red arrow",
       "kind": "theorem",
-      "intro": "The Build already has a function from proofs of `Red` to proofs of `Lit`, so its open port needs the proof of `Red`.",
+      "intro": "The `Build` already has a function from proofs of `Red` to proofs of `Lit`, so its open port needs the proof of `Red`.",
       "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "lamp _",
@@ -22,7 +22,7 @@
       "id": "use_true",
       "title": "From True",
       "kind": "theorem",
-      "intro": "The Build takes a proof of `True` to produce a proof of `Lit`. There’s no input pipe carrying `True`, but the “trivial” block gives a proof of it on its own.",
+      "intro": "The `Build` takes a proof of `True` to produce a proof of `Lit`. There’s no input pipe carrying `True`, but the `trivial` block gives a proof of it on its own.",
       "statement": "(Lit : Prop) (test : True → Lit) : Lit",
       "allows": { "constants": ["True.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "highlights": ["True.intro"],
@@ -38,19 +38,19 @@
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "highlights": ["And.intro"],
       "solution": "And.intro arrow lamp",
-      "leanNote": "Lean calls the “both” block `And.intro`."
+      "leanNote": "Lean calls the `both` block `And.intro`."
     },
     {
       "id": "end_signals",
       "highlights": ["And.right"],
       "title": "First and second",
       "kind": "theorem",
-      "intro": "The “first” block already gives the `Red` proof. The proof of `Lit ∧ Open` has the missing `Open` proof as its second part.",
+      "intro": "The `first` block already gives the `Red` proof. The proof of `Lit ∧ Open` has the missing `Open` proof as its second part.",
       "statement": "(Red Lit Open : Prop) (front : Red ∧ Lit) (back : Lit ∧ Open) : Red ∧ Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "And.intro (And.left front) _",
       "solution": "And.intro (And.left front) (And.right back)",
-      "leanNote": "Lean writes “first” and “second” as `And.left` and `And.right`."
+      "leanNote": "Lean writes `first` and `second` as `And.left` and `And.right`."
     },
     {
       "id": "both_panels",
@@ -63,13 +63,13 @@
       "start": "And.intro (Or.inr lamp) _",
       "solution": "And.intro (Or.inr lamp) (Or.inl lamp)",
       "outro": "The next level starts with a proof of an “or” instead of asking you to make one.",
-      "leanNote": "Lean calls “left” and “right” `Or.inl` and `Or.inr`."
+      "leanNote": "Lean calls `left` and `right` `Or.inl` and `Or.inr`."
     },
     {
       "id": "cases",
       "title": "Either way",
       "kind": "theorem",
-      "intro": "The Match opens `Red ∨ Lit`, so each case gets a different proof. The left case already uses `Red` to prove `Open`; the right case gets `Lit` instead.",
+      "intro": "The `Match` opens `Red ∨ Lit`, so each case gets a different proof. The left case already uses `Red` to prove `Open`; the right case gets `Lit` instead.",
       "statement": "(Red Lit Open : Prop) (signal : Red ∨ Lit) (sensor : Red → Open) (lamp : Lit → Open) : Open",
       "allows": { "constants": ["Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "match signal with\n  | Or.inl a => sensor a\n  | Or.inr b => _",
@@ -80,7 +80,7 @@
       "id": "signal_rule",
       "title": "If it’s red",
       "kind": "theorem",
-      "intro": "The “both” block inside the blueprint needs proofs of `Lit` and `Open`. The proof of `Lit` is already available outside; the Build needs the blueprint’s `Red` input to prove `Open`.",
+      "intro": "The `both` block inside the blueprint needs proofs of `Lit` and `Open`. The proof of `Lit` is already available outside; the `Build` needs the blueprint’s `Red` input to prove `Open`.",
       "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun arrow => And.intro _ (gate _)",
@@ -100,7 +100,7 @@
       "id": "from_curried",
       "title": "Both at once",
       "kind": "theorem",
-      "intro": "The blueprint takes a proof of `Red ∧ Lit`, but the function that proves `Open` takes the proofs separately. The Match opens the combined proof so each part has its own port.",
+      "intro": "The blueprint takes a proof of `Red ∧ Lit`, but the function that proves `Open` takes the proofs separately. The `Match` opens the combined proof so each part has its own port.",
       "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) : Red ∧ Lit → Open",
       "allows": { "constants": ["And.intro", "And.left", "And.right"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun x => match x with\n  | And.intro a b => _",
@@ -111,7 +111,7 @@
       "id": "not_elim",
       "title": "Contradiction",
       "kind": "theorem",
-      "intro": "The Build already has the proof of `¬Lit` at its function input. That proof is a function that takes `Lit` and gives `False`.",
+      "intro": "The `Build` already has the proof of `¬Lit` at its function input. That proof is a function that takes `Lit` and gives `False`.",
       "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "start": "off _",
@@ -134,7 +134,7 @@
       "id": "double_negation",
       "title": "Not not",
       "kind": "theorem",
-      "intro": "In `¬¬p`, the outer “not” rules out `¬p`. The blueprint you need takes a proof of `¬p` at its input. What can that proof do?",
+      "intro": "In `¬¬p`, the outer `not` rules out `¬p`. The blueprint you need takes a proof of `¬p` at its input. What can that proof do?",
       "statement": "(p : Prop) (hp : p) : ¬¬p",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": true, "build": true, "lambda": true },
       "solution": "fun hnp => hnp hp",
@@ -144,7 +144,7 @@
       "id": "explosion",
       "title": "From False",
       "kind": "theorem",
-      "intro": "The proof of `False` doesn’t fit the `p` port directly. What cases would a Match on that proof have to cover?",
+      "intro": "The proof of `False` doesn’t fit the `p` port directly. What cases would a `Match` on that proof have to cover?",
       "statement": "(p : Prop) (h : False) : p",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "nomatch h",
@@ -175,7 +175,7 @@
       "highlights": ["And.left"],
       "title": "Not both",
       "kind": "theorem",
-      "intro": "This time you know that at least one of `p` and `q` fails. Both cases of the Match can use the pair of proofs from the blueprint’s input.",
+      "intro": "This time you know that at least one of `p` and `q` fails. Both cases of the `Match` can use the pair of proofs from the blueprint’s input.",
       "statement": "(p q : Prop) (h : ¬p ∨ ¬q) : ¬(p ∧ q)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun hpq => match h with\n  | Or.inl hnp => _\n  | Or.inr hnq => _",
@@ -186,7 +186,7 @@
       "id": "and_or",
       "title": "Share",
       "kind": "theorem",
-      "intro": "Both sides of the output need a proof of `p`. The open Match gives you one, but what tells you whether to pair it with a proof of `q` or a proof of `r`?",
+      "intro": "Both sides of the output need a proof of `p`. The open `Match` gives you one, but what tells you whether to pair it with a proof of `q` or a proof of `r`?",
       "statement": "(p q r : Prop) (h : p ∧ (q ∨ r)) : (p ∧ q) ∨ (p ∧ r)",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match h with\n  | And.intro hp hqr => _",
@@ -196,12 +196,12 @@
       "id": "sensor_rule",
       "title": "Both directions",
       "kind": "theorem",
-      "intro": "One function takes a proof of `Red` and gives a proof of `Lit`; the other goes in reverse. The ports of “both ways” distinguish the two directions by the order of `Red` and `Lit`.",
+      "intro": "One function takes a proof of `Red` and gives a proof of `Lit`; the other goes in reverse. The ports of `both ways` distinguish the two directions by the order of `Red` and `Lit`.",
       "statement": "(Red Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit",
       "allows": { "constants": ["Iff.intro"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "Iff.intro _ _",
       "solution": "Iff.intro sensor onlyRed",
-      "leanNote": "Lean calls “both ways” `Iff.intro`. Its inputs are implications in opposite directions."
+      "leanNote": "Lean calls `both ways` `Iff.intro`. Its inputs are implications in opposite directions."
     },
     {
       "id": "not_iff",
@@ -239,7 +239,7 @@
         },
         {
           "id": "b4",
-          "text": "`Red → Lit` reads “if Red, then Lit”. Its proof fits the side of a Build because it’s a function that turns a proof of `Red` into the needed proof of `Lit`.",
+          "text": "`Red → Lit` reads “if Red, then Lit”. Its proof fits the side of a `Build` because it’s a function that turns a proof of `Red` into the needed proof of `Lit`.",
           "board": { "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit", "term": "lamp _" },
           "subject": { "at": "lamp" }
         }
@@ -262,7 +262,7 @@
         },
         {
           "id": "trivial",
-          "text": "The “trivial” block gives a proof of `True` all by itself. There’s no input on top because there’s nothing to check.",
+          "text": "The `trivial` block gives a proof of `True` all by itself. There’s no input on top because there’s nothing to check.",
           "board": { "statement": ": True", "term": "True.intro", "play": "deliver" }
         }
       ]
@@ -283,7 +283,7 @@
         },
         {
           "id": "b2",
-          "text": "The “both” block works like “pair”. It needs a proof of each side before it can give a proof of the whole proposition.",
+          "text": "The `both` block works like `pair`. It needs a proof of each side before it can give a proof of the whole proposition.",
           "board": {
             "statement": "(Red Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit",
             "term": "And.intro arrow _"
@@ -299,7 +299,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "Now the input carries both proofs on one pipe, but the output needs only `Lit`. Since `Lit` is on the right of `Red ∧ Lit`, “second” gives that proof on its own.",
+          "text": "Now the input carries both proofs on one pipe, but the output needs only `Lit`. Since `Lit` is on the right of `Red ∧ Lit`, `second` gives that proof on its own.",
           "board": {
             "statement": "(Red Lit : Prop) (report : Red ∧ Lit) : Lit",
             "term": "And.right report",
@@ -308,7 +308,7 @@
         },
         {
           "id": "gate",
-          "text": "When the input carries a proof of `Lit ∧ Open` instead, `Lit` is on the left. This time “first” gives the proof of `Lit`.",
+          "text": "When the input carries a proof of `Lit ∧ Open` instead, `Lit` is on the left. This time `first` gives the proof of `Lit`.",
           "board": {
             "statement": "(Lit Open : Prop) (report : Lit ∧ Open) : Lit",
             "term": "And.left report",
@@ -330,12 +330,12 @@
         },
         {
           "id": "left",
-          "text": "Here we have a proof of `Red`, the left side. The “left” block turns it into a proof of `Red ∨ Lit`.",
+          "text": "Here we have a proof of `Red`, the left side. The `left` block turns it into a proof of `Red ∨ Lit`.",
           "board": { "statement": "(Red Lit : Prop) (arrow : Red) : Red ∨ Lit", "term": "Or.inl arrow", "play": "run" }
         },
         {
           "id": "right",
-          "text": "With a proof of `Lit` instead, “right” gives the same output type, `Red ∨ Lit`.",
+          "text": "With a proof of `Lit` instead, `right` gives the same output type, `Red ∨ Lit`.",
           "board": { "statement": "(Red Lit : Prop) (light : Lit) : Red ∨ Lit", "term": "Or.inr light", "play": "run" }
         },
         {
@@ -367,7 +367,7 @@
         },
         {
           "id": "cases",
-          "text": "A Match opens it just like a sum. In one case we get a proof of `Red`, in the other a proof of `Lit`.",
+          "text": "A `Match` opens it just like a sum. In one case we get a proof of `Red`, in the other a proof of `Lit`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (signal : Red ∨ Lit) (sensor : Red → Open) (lamp : Lit → Open) : Open",
             "term": "match signal with | Or.inl a => _ | Or.inr b => _"
@@ -400,7 +400,7 @@
         {
           "id": "group",
           "text": "The output type `Red → Lit ∧ Open` groups as `Red → (Lit ∧ Open)`, so the whole “and” is the result.",
-          "subject": { "at": "output", "callout": "If Red, then both Lit and Open" }
+          "subject": { "at": "output", "callout": "If `Red`, then both `Lit` and `Open`" }
         },
         {
           "id": "function",
@@ -413,7 +413,7 @@
         },
         {
           "id": "b2",
-          "text": "Inside, the blueprint’s bottom port takes a proof of `Lit ∧ Open` from “both”.",
+          "text": "Inside, the blueprint’s bottom port takes a proof of `Lit ∧ Open` from `both`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open",
             "term": "fun arrow => And.intro _ (gate _)"
@@ -434,7 +434,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "The rule `Red → Lit → Open` groups as `Red → (Lit → Open)`. The first Build takes a proof of `Red` and gives a function that still needs a proof of `Lit`.",
+          "text": "The rule `Red → Lit → Open` groups as `Red → (Lit → Open)`. The first `Build` takes a proof of `Red` and gives a function that still needs a proof of `Lit`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "let k := gate arrow; k lamp",
@@ -444,7 +444,7 @@
         },
         {
           "id": "b3",
-          "text": "The second Build supplies the proof of `Lit` to that remaining function and gets a proof of `Open`.",
+          "text": "The second `Build` supplies the proof of `Lit` to that remaining function and gets a proof of `Open`.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "let k := gate arrow; k lamp",
@@ -454,7 +454,7 @@
         },
         {
           "id": "b4",
-          "text": "One Build with two inputs can do both steps. Either way, the proofs come in on separate pipes.",
+          "text": "One `Build` with two inputs can do both steps. Either way, the proofs come in on separate pipes.",
           "board": {
             "statement": "(Red Lit Open : Prop) (gate : Red → Lit → Open) (arrow : Red) (lamp : Lit) : Open",
             "term": "gate arrow lamp",
@@ -471,7 +471,7 @@
         },
         {
           "id": "unpack",
-          "text": "A Match on that proof has one case, with both proofs on separate ports for the rule."
+          "text": "A `Match` on that proof has one case, with both proofs on separate ports for the rule."
         }
       ]
     },
@@ -492,12 +492,12 @@
         },
         {
           "id": "impossible",
-          "text": "Earlier we used `True`, which always holds. The output asks for `False`, which can never hold: no block like “trivial” makes a proof of it by itself.",
+          "text": "Earlier we used `True`, which always holds. The output asks for `False`, which can never hold: no block like `trivial` makes a proof of it by itself.",
           "subject": { "at": "output" }
         },
         {
           "id": "b2",
-          "text": "`¬Lit` reads “not Lit”. It’s short for `Lit → False`, so a proof of `¬Lit` is a function. The Build hasn’t changed, only the way the rule is written.",
+          "text": "`¬Lit` reads “not Lit”. It’s short for `Lit → False`, so a proof of `¬Lit` is a function. The `Build` hasn’t changed, only the way the rule is written.",
           "board": { "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False", "term": "off _" },
           "subject": { "at": "off" }
         }
@@ -510,12 +510,12 @@
       "beats": [
         {
           "id": "lamp",
-          "text": "This Build gets `False` by applying a proof of `¬Lit` to a proof of `Lit`.",
+          "text": "This `Build` gets `False` by applying a proof of `¬Lit` to a proof of `Lit`.",
           "board": { "statement": "(Lit : Prop) (on : Lit) (off : ¬Lit) : False", "term": "off on", "play": "run" }
         },
         {
           "id": "p",
-          "text": "The same Build works when `p` stands for any proposition: a proof of `p` and a proof of `¬p` give `False`.",
+          "text": "The same `Build` works when `p` stands for any proposition: a proof of `p` and a proof of `¬p` give `False`.",
           "board": { "statement": "(p : Prop) (yes : p) (no : ¬p) : False", "term": "no yes", "play": "run" }
         },
         {
@@ -531,7 +531,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "A Match on a `Bool` has two cases, but neither gives the proof of `Lit` that the output needs.",
+          "text": "A `Match` on a `Bool` has two cases, but neither gives the proof of `Lit` that the output needs.",
           "board": {
             "statement": "(Lit : Prop) (x : Bool) : Lit",
             "term": "match x with | Bool.false => _ | Bool.true => _"
@@ -539,7 +539,7 @@
         },
         {
           "id": "b3",
-          "text": "Now the input is a proof of `False`. There’s no way to make that proof, so the Match has no cases. There’s no case left in which we owe a proof of `Lit`.",
+          "text": "Now the input is a proof of `False`. There’s no way to make that proof, so the `Match` has no cases. There’s no case left in which we owe a proof of `Lit`.",
           "board": { "statement": "(Lit : Prop) (x : False) : Lit", "term": "nomatch x" }
         }
       ]
@@ -557,7 +557,7 @@
         },
         {
           "id": "b2",
-          "text": "With rules in both directions, the “both ways” block gives a proof of `Red ↔ Lit`. This reads “Red if and only if Lit”.",
+          "text": "With rules in both directions, the `both ways` block gives a proof of `Red ↔ Lit`. This reads “Red if and only if Lit”.",
           "board": {
             "statement": "(Red Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit",
             "term": "Iff.intro _ _"
@@ -572,7 +572,7 @@
       "beats": [
         {
           "id": "forward",
-          "text": "With the two-way rule, “forwards” takes a proof of the left side, `Red`, and gives a proof of the right side, `Lit`.",
+          "text": "With the two-way rule, `forwards` takes a proof of the left side, `Red`, and gives a proof of the right side, `Lit`.",
           "board": {
             "statement": "(Red Lit : Prop) (rule : Red ↔ Lit) (arrow : Red) : Lit",
             "term": "Iff.mp rule arrow",
@@ -581,7 +581,7 @@
         },
         {
           "id": "back",
-          "text": "“backwards” uses that same rule in the other direction, giving a proof of `Red` from a proof of `Lit`.",
+          "text": "`backwards` uses that same rule in the other direction, giving a proof of `Red` from a proof of `Lit`.",
           "board": {
             "statement": "(Red Lit : Prop) (rule : Red ↔ Lit) (lamp : Lit) : Red",
             "term": "Iff.mpr rule lamp",
