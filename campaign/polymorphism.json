@@ -21,7 +21,7 @@
     {
       "id": "pair_types",
       "title": "Two layers",
-      "intro": "The values already reach “pair,” but one type pipe is missing. Layers starts at `0`; dragging its right arrow up to `1` makes the upper ports usable.\n\nWith an empty port selected, a block placed from the Blocks panel goes on that port’s layer, already piped to it.",
+      "intro": "The values already reach “pair,” but one type pipe is missing. With an empty port selected, a block placed from the Blocks panel goes on that port’s layer, already piped to it.",
       "kind": "def",
       "statement": "(n : Nat) (b : Bool) : Nat × Bool",
       "layerIntro": "upper",
@@ -35,7 +35,7 @@
     {
       "id": "pair_values",
       "title": "The values below",
-      "intro": "This “pair” has its types but no values. Both arrows start at `1`, so only the upper layer is active. Dragging the left arrow down to `0` brings the lower ports into reach.",
+      "intro": "This “pair” has its types but no values. Only the upper layer is active.",
       "kind": "def",
       "statement": "(s : Shape) (c : Color) : Color × Shape",
       "layerIntro": "lower",
