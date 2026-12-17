@@ -132,18 +132,18 @@ const armInputs = (v: Part) => v.plugs.filter(q => q.outlet?.kind === 'port' && 
 function armLabel(v: Part, o: DrawOpts, scale: number, index: number): string {
   const { P } = o, c = v.chip!, mid = c.x + c.w / 2;
   let s = '';
-  const name = (y: number) => label(v.title, mid, y, c.w, { fill: P.text, size: K.NAME_FONT, anchor: 'middle', weight: 700 });
-  // "case" says what the name under or beside it is.
+  // "case" says what the name beside it is.
   const word = `font-family="${SANS}" font-weight="400" fill="${P.muted}"`;
   const centered = (y: number, size: number, attrs: string, body: string) =>
     `<text x="${n(mid)}" y="${n(y)}" font-size="${size}" ${attrs} text-anchor="middle" dominant-baseline="central" pointer-events="none" xml:space="preserve">${body}</text>`;
+  const name = (y: number) => centered(y, K.NAME_FONT, `font-family="${MONO}" font-weight="700" fill="${P.text}"`, `<tspan ${word}>case </tspan>${esc(v.title)}`);
   if (scale >= OPEN_START && v.scrutinee) {
     const [before, lit, after] = splitType(v.scrutinee, armInputs(v)[0] ?? '', index);
     const dim = (t: string) => t && `<tspan fill="${P.muted}" font-weight="400">${esc(t)}</tspan>`;
     const long = textW(v.scrutinee) > c.w - 8;
-    s += centered(c.y + 7, K.NAME_FONT, `font-family="${MONO}" font-weight="700" fill="${P.text}"`, `<tspan ${word}>case </tspan>${esc(v.title)}`) + (long ? label(v.scrutinee, mid, c.y + 20, c.w - 8, { fill: P.muted, anchor: 'middle' })
+    s += name(c.y + 7) + (long ? label(v.scrutinee, mid, c.y + 20, c.w - 8, { fill: P.muted, anchor: 'middle' })
       : `<text x="${n(mid)}" y="${n(c.y + 20)}" font-size="${K.TAG_FONT}" font-family="${MONO}" font-weight="700" fill="${P.text}" text-anchor="middle" dominant-baseline="central" xml:space="preserve">${dim(before)}${esc(lit)}${dim(after)}</text>`);
-  } else s += centered(c.y + 6, K.TAG_FONT, word, 'case') + name(c.y + 18);
+  } else s += name(c.y + c.h / 2);
   return `<g class="arm-label" data-tip="${esc(v.title)}">${s}</g>`;
 }
 
