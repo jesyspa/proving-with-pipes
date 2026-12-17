@@ -54,11 +54,11 @@ def apply (f : Shape → Image) (s : Shape) : Image :=
 def twice (f : Shape → Shape) (s : Shape) : Shape :=
   f (f s)
 
-def pick_color (f : Color → Shape → Image) (c : Color) : Shape → Image :=
-  f c
-
 def paint_any : Color → Shape → Image :=
   fun (c : Color) => fun (s : Shape) => Image.stack (Image.paint c s) (Image.paint Color.yellow s)
+
+def pick_color (f : Color → Shape → Image) (c : Color) : Shape → Image :=
+  f c
 
 def paint_blueprint : Color → Shape → Image :=
   fun (c : Color) => fun (s : Shape) => Image.paint c s

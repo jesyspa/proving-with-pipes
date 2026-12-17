@@ -38,13 +38,11 @@ Each topic lists the steps that introduce something, then its gaps. Steps not li
 - zone_twice: places `build`
 - twice: says Apply
 - paint_any: controls add-input
-- plus_five: shows `Nat`
+- plus_five: places `number`; shows `Nat`
 
 Gaps:
 
-- `plus_five` shows `Nat` and the `+` block but supplies the number: start it as `n + _` so the player places the number here, and `InductiveTypes/packing_trays` no longer places two new blocks.
-- Scene `opening` makes several points (a level's task, ports and types, a block's one step, a block with two inputs): keep ports and values, and move the block steps to `turn_shape`'s intro or a second scene.
-- Scene `makers` adds the `Color → Shape → Image` notation to its point about inputs one at a time: move the notation to `pick_color`.
+- No gap found.
 
 ### Products
 

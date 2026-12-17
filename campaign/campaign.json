@@ -39,8 +39,8 @@
         { "id": "send_zone", "title": "Blueprint as output" },
         { "id": "apply", "title": "A function input" },
         { "id": "twice", "title": "Two uses" },
+        { "id": "paint_any", "title": "Yellow below" },
         { "id": "pick_color", "title": "Only the color" },
-        { "id": "paint_any", "title": "Yellow backing" },
         { "id": "paint_blueprint", "title": "Paint function" },
         { "id": "plus_five", "title": "Five more", "marks": ["number"] }
       ],
@@ -52,7 +52,7 @@
         { "id": "function_inputs", "before": "apply", "title": "Functions on inputs" },
         { "id": "makers", "before": "pick_color", "title": "A color first" }
       ],
-      "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 1, "blocks": 2, "size-part": 6, "rename-input": 6, "build": 8, "step-count": 8, "blueprint": 8, "add-input": 14 }
+      "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 1, "blocks": 2, "size-part": 6, "rename-input": 6, "build": 8, "step-count": 8, "blueprint": 8, "add-input": 13 }
     },
     {
       "id": "Products",

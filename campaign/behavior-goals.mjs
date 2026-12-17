@@ -113,7 +113,7 @@ const goals = {
     plus_five: 'Add five to the number.',
     shape_and_turn: 'Show the original shape above the turned shape, both in the given color.',
     zone_part: 'Stack three shapes in the given color, from top to bottom: `s`, a turned copy of `s`, then `t`.',
-    zone_make: 'Stack `s` above a copy of `t` rotated 180°, both in the given color.',
+    zone_make: 'Stack `s` above `t` after two quarter turns clockwise, both in the given color.',
     zone_pipe: 'Stack three shapes in the given color, from top to bottom: `s`, a turned copy of `s`, then `t`.',
     zone_twice: 'Stack four shapes in the given color, from top to bottom: `s`, a turned copy of `s`, `t`, then a turned copy of `t`.',
     send_zone: 'Send out a blueprint that stacks any shape above a turned copy of that shape, both in the given color.',
