@@ -59,7 +59,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 - A type and a value of that type look clearly different, and each thing on the board has a label of its own.
 - A level opens with the layers the player works on active, except when the player is learning to reveal a layer. Teach the Layers control on the playable board, because scenes show the board without its controls. A port takes a value on one layer and its type on the next. A number can help specify a type, so layer 1 is not reserved for types.
 - A port shows a name when the player needs it to tell inputs apart, and the first level with such a name points it out.
-- Example values appear in introductory levels, in a form the player has met. A type input shows its concrete type in the example label, not as a value on the board.
+- Example values appear in introductory levels, in a form the player has met. A type input shows its concrete type in the example label, not as a value on the board. An example button shows only the first 20 or so characters of its label, so the labels of one level differ within those characters: lead with what tells the examples apart, and write an `exampleLabels` entry where the automatic label starts with inputs the examples share. A whole-campaign test checks this.
 - Lean on the board stays light, in the notation the player knows; a player who wants more can see a block's Lean signature.
 
 ### Words and text

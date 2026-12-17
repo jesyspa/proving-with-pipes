@@ -85,7 +85,8 @@
         { "useRed": "Bool.true", "useArrow": "Bool.false" },
         { "useRed": "Bool.true", "useArrow": "Bool.true" },
         { "useRed": "Bool.false", "useArrow": "Bool.false" }
-      ]
+      ],
+      "exampleLabels": ["`false`, `true`", "`true`, `false`", "`true`, `true`", "`false`, `false`"]
     },
     {
       "id": "whole_pair",
@@ -105,6 +106,10 @@
       "values": [
         { "b": "Bool.true", "first": "Prod.mk Color.red Shape.arrow", "second": "Prod.mk Color.blue Shape.square" },
         { "b": "Bool.false", "first": "Prod.mk Color.red Shape.arrow", "second": "Prod.mk Color.blue Shape.square" }
+      ],
+      "exampleLabels": [
+        "`true`, first = (red, arrow), second = (blue, square)",
+        "`false`, first = (red, arrow), second = (blue, square)"
       ]
     },
     {

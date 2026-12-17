@@ -69,11 +69,7 @@
           "f": "fun x => match x with | Nat.zero => Option.none | Nat.succ k => Option.some k"
         }
       ],
-      "exampleLabels": [
-        "`Option Nat`: step back from `some 3`",
-        "`Option Nat`: step back from `some 0`",
-        "`Option Nat`: step back from `none`"
-      ],
+      "exampleLabels": ["`some 3`, step back on `Nat`", "`some 0`, step back on `Nat`", "`none`, step back on `Nat`"],
       "outro": "Using the value inside an option to get another option is called bind.",
       "leanNote": "Lean calls this `Option.bind`."
     },
@@ -138,9 +134,9 @@
         }
       ],
       "exampleLabels": [
-        "`Nat` list: step back on [3, 0]",
-        "`Nat` list: step back on []",
-        "`Nat` list: step back on [3, 1]"
+        "`Nat` list [3, 0], step back on each",
+        "`Nat` list [], step back on each",
+        "`Nat` list [3, 1], step back on each"
       ]
     },
     {

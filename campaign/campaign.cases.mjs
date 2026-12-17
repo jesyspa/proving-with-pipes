@@ -6,6 +6,7 @@ import { leanCore } from '../core/prelude.ts';
 import { PALETTES } from '../editor/app/canvas/theme.ts';
 import { drawBoard, stageBoard } from '../editor/app/scenes/draw.ts';
 import { Shift, startMachine } from '../editor/level.ts';
+import { pickedExampleLabel, readableRows } from '../editor/values.ts';
 import { levelPlacements } from '../editor/level-placements.ts';
 import { paletteMarks, palettePlacements } from '../editor/palette-placements.ts';
 import { declareTypes } from './elaborate.mjs';
@@ -148,6 +149,24 @@ test('a caption names a lit earlier-job block by the title it shows', () => {
         const title = theorems.has(beat.subject?.at) && titles.get(beat.subject.at);
         if (title) assert.ok(beat.text.includes(`\`${title}\``), `${chapter.id}/${scene.id}/${beat.id}`);
       }
+    }
+  }
+});
+
+// An example button cuts its label at 24ch with an ellipsis (#examples in
+// editor/app/style.css), leaving about 20 characters, so a level's labels
+// must differ within those or the player cannot tell the examples apart.
+const VISIBLE_LABEL = 20;
+test('a level’s example labels differ within what their buttons show', () => {
+  for (const chapter of chapters) {
+    const shift = new Shift(chapter);
+    for (let i = 0; i < shift.length; i++) {
+      const { id, statement, values = [] } = shift.level(i);
+      if (values.length < 2) continue;
+      const core = shift.check(i, shift.machine(i, { solution: true })).core;
+      const shown = readableRows(shift, i, statement, core)
+        .map((k) => pickedExampleLabel(shift, i, statement, values[k], k, core).replaceAll('`', '').slice(0, VISIBLE_LABEL));
+      assert.equal(new Set(shown).size, shown.length, `${chapter.id}/${id}: ${shown.join(' | ')}`);
     }
   }
 });

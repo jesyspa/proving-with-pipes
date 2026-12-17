@@ -72,7 +72,6 @@
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => List.cons h (append α _ _)",
       "noInfer": ["Self 1", "Self 2"],
       "solution": "match xs with\n  | List.nil => ys\n  | List.cons h t => List.cons h (append α t ys)",
-      "showTypeExamples": true,
       "values": [
         {
           "α": "Nat",
@@ -85,7 +84,8 @@
           "xs": "List.cons (A := Nat) 1 (List.cons (A := Nat) 2 (List.nil (A := Nat)))",
           "ys": "List.nil (A := Nat)"
         }
-      ]
+      ],
+      "exampleLabels": ["`Nat`: [1, 2] and [3]", "`Nat`: [] and [3]", "`Nat`: [1, 2] and []"]
     },
     {
       "id": "map",
@@ -111,10 +111,7 @@
           "xs": "List.nil (A := Nat)"
         }
       ],
-      "exampleLabels": [
-        "`Nat → Option Nat`: `some`; `List Nat`: `[3, 0, 2]`",
-        "`Nat → Option Nat`: `some`; `List Nat`: `[]`"
-      ],
+      "exampleLabels": ["`some` on `Nat` list [3, 0, 2]", "`some` on `Nat` list []"],
       "outro": "Applying a function to each value in a list is called mapping it over the list."
     },
     {
@@ -199,7 +196,6 @@
       "showNames": ["xs", "ys"],
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => _",
       "solution": "match xs with\n  | List.nil => List.nil\n  | List.cons h t => match ys with\n    | List.nil => List.nil\n    | List.cons h' t' => List.cons (Prod.mk h h') (zip α β t t')",
-      "showTypeExamples": true,
       "values": [
         {
           "α": "Nat",
@@ -220,6 +216,12 @@
           "ys": "List.cons (A := Bool) Bool.true (List.nil (A := Bool))"
         },
         { "α": "Nat", "β": "Bool", "xs": "List.cons (A := Nat) 9 (List.nil (A := Nat))", "ys": "List.nil (A := Bool)" }
+      ],
+      "exampleLabels": [
+        "`Nat`, `Bool`: [1, 2, 3] and [true, false]",
+        "`Nat`, `Bool`: [7] and [false, true]",
+        "`Nat`, `Bool`: [] and [true]",
+        "`Nat`, `Bool`: [9] and []"
       ]
     }
   ],
