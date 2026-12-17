@@ -84,7 +84,7 @@
     {
       "id": "add_comm",
       "title": "Swapped sum",
-      "intro": "The left sum starts with `m`, and the right sum starts with `n`. The proof has to show that swapping them leaves the sum unchanged in both cases.",
+      "intro": "The left sum starts with `m`, and the right sum starts with `n`. Each case of the `Match` on `n` is partly built and still has one open port.",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + n = n + m",
       "allows": { "constants": ["Eq.refl", "succ_congr", "zero_add", "succ_add", "Eq.symm", "Eq.trans"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -164,12 +164,12 @@
         },
         {
           "id": "smaller",
-          "text": "`0 + +1 k` gives `+1 (0 + k)`, so the `+1 both sides` block can finish this case once it has a proof of `0 + k = k`.",
-          "subject": { "at": "succ_congr", "callout": "`+1 both sides`" }
+          "text": "`0 + +1 k` gives `+1 (0 + k)`, so the block that turns `a = b` into `+1 a = +1 b` can finish this case once it has a proof of `0 + k = k`.",
+          "subject": { "at": "succ_congr" }
         },
         {
           "id": "why_self",
-          "text": "That smaller proof can come from `Self`: as in `Double`, it gives this level’s result for a smaller input, so at `k` it proves `0 + k = k`.",
+          "text": "That smaller proof can come from `Self`: as in the Double level, it gives this level’s result for a smaller input, so at `k` it proves `0 + k = k`.",
           "subject": { "at": "Self" }
         }
       ]
@@ -227,8 +227,8 @@
         },
         {
           "id": "b1",
-          "text": "`Swapped sum` already proves that `b + c` equals `c + b`, but it says nothing about the `5`.",
-          "subject": { "at": "add_comm", "callout": "`Swapped sum`" }
+          "text": "The block that proves `b + c = c + b` says nothing about the `5`.",
+          "subject": { "at": "add_comm" }
         },
         {
           "id": "add_five",
