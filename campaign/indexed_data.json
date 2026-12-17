@@ -94,7 +94,7 @@
     {
       "id": "join",
       "title": "Joined rows",
-      "intro": "The joined row needs the values of `xs` before the values of `ys`. The result label puts the length of `xs` second in `n + m`, where `+` can take a step in each `Match` case.",
+      "intro": "The joined row needs the values of `xs` before the values of `ys`. The result label is `n + m`, with the length of `xs` second, so `+` can take a step in each `Match` case.",
       "kind": "def",
       "statement": "(α : Type) (m n : Nat) (xs : Vec α m) (ys : Vec α n) : Vec α (n + m)",
       "allows": { "constants": ["Vec.cons", "Nat.add"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -180,8 +180,12 @@
       "title": "A length on the label",
       "beats": [
         {
+          "id": "any_length",
+          "text": "A port labeled `List Shape` takes a list of any length, even `empty`, so it cannot ask for exactly one shape."
+        },
+        {
           "id": "b1",
-          "text": "The `Vec Shape 1` input takes a row of exactly one shape: the `1` in the row’s type is its length.",
+          "text": "A `Vec Shape 1` input can: it takes a row of exactly one shape, and the `1` in the row’s type is its length.",
           "board": {
             "statement": "(x : Shape) (xs : Vec Shape 1) : Vec Shape 2",
             "term": "Vec.cons _ x xs",

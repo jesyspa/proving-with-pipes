@@ -39,7 +39,7 @@
       "id": "even_add",
       "title": "Even sum",
       "kind": "theorem",
-      "intro": "This time the inputs are two proofs, `Even m` and `Even n`, rather than a number, and the board starts empty.",
+      "intro": "This time the inputs are two proofs, `Even m` and `Even n`, rather than a number. The result port needs a proof that their two numbers together can be grouped into pairs.",
       "statement": "(m n : Nat) (hm : Even m) (hn : Even n) : Even (m + n)",
       "allows": { "constants": ["Even.zero", "Even.step"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 3"],
@@ -103,7 +103,8 @@
         },
         {
           "id": "infer_number",
-          "text": "The proof input of `n + 2 is even` already tells the board which number it is about. That is why the `Nat` port needs no pipe here."
+          "text": "The proof input of `n + 2 is even` already tells the board which number it is about. That is why the `Nat` port needs no pipe here.",
+          "subject": { "at": "Even.step" }
         },
         {
           "id": "fits_two",
@@ -141,7 +142,7 @@
         },
         {
           "id": "step_result",
-          "text": "With the last pair, `n` is `k + 2`, so the result port in this case needs `Even (2 + (k + 2))`."
+          "text": "That block added a pair, so here `n` is `k + 2`, and the case’s result port needs `Even (2 + (k + 2))`."
         }
       ]
     },
@@ -153,13 +154,14 @@
         { "id": "need", "text": "A proof that a number is twice some number has to supply that number." },
         {
           "id": "six",
-          "text": "A proof of `Even 6` already holds it. At `0 is even`, the pair count is zero.",
+          "text": "A proof of `Even 6` already holds it: the number of pairs. At `0 is even`, that count is zero.",
           "board": { "statement": ": Even 6", "term": "Even.step _ (Even.step _ (Even.step _ Even.zero))" },
           "subject": { "at": "Even.zero" }
         },
         {
           "id": "steps",
-          "text": "Each `n + 2 is even` block adds one pair to that count. There are three of those blocks, so the count for six is three."
+          "text": "Each `n + 2 is even` block adds one pair to that count. There are three of those blocks, so the count for six is three.",
+          "subject": { "at": "Even.step" }
         }
       ]
     }

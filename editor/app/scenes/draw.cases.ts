@@ -124,7 +124,7 @@ test('highlighted branches and their port share one glow behind the board marks'
 
 test('a scene shows indexed rows with their items drawn as values', () => {
   const [chapter] = shiftFixtures('indexed_data.json');
-  const board = chapter.chapter.scenes!.find(s => s.id === 'vec')!.beats[0].board!;
+  const board = chapter.chapter.scenes!.find(s => s.id === 'vec')!.beats.find(b => b.board)!.board!;
   const { scene, root } = boardGeometry(chapter, 0, board);
   const output = scene.wires.find(w => w.wire.to.node === root.id && w.wire.to.port.kind === 'result')!;
   const { markup } = drawBoard(chapter, 0, board, PALETTES.light);

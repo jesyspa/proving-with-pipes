@@ -149,7 +149,7 @@
       "id": "length_reverse",
       "title": "Reversed length",
       "kind": "theorem",
-      "intro": "The `empty` case already has its proof. In the open `cons` case, the two lengths are for the whole list, including its first value `h`.",
+      "intro": "The `empty` case already has its proof. In the open `cons` case, the reversed list must have the same `length` as the whole list, first value `h` included.",
       "statement": "(α : Type) (xs : List α) : length α (reverse α xs) = length α xs",
       "allows": { "constants": ["List.nil", "List.cons", "Nat.succ", "Nat.add", "Eq.refl", "Eq.trans", "length", "append", "reverse", "length_append", "succ_congr", "add_comm"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
       "noInfer": ["Self 1"],
@@ -211,7 +211,8 @@
         },
         {
           "id": "open_first",
-          "text": "So the next proof opens that unknown list with a `Match`: in each case `join` can take a step, and then `reverse` can too."
+          "text": "So the next proof opens that unknown list with a `Match`: in each case `join` can take a step, and then `reverse` can too.",
+          "subject": { "at": "t" }
         }
       ]
     },
