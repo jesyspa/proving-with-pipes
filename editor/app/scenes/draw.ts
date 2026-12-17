@@ -137,7 +137,9 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   const { machine, result } = shift.sceneBoard(i, board);
   const report = result.machines.at(-1)!, { analysis } = report;
   const layers = assignLayers(machine, analysis);
-  const parts = readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(shift.zones[i] ?? {}), shift.declaredNames(i));
+  // A scene after the last job names zones as that job's board does.
+  const zones = shift.zones[Math.min(i, shift.length - 1)] ?? {};
+  const parts = readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(zones), shift.declaredNames(i));
   for (const part of parts.byId.values()) {
     if (!small) part.fullTags = true;
     // Worked examples refer to earlier jobs by name. Library theorem blocks

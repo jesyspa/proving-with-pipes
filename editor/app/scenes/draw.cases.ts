@@ -7,6 +7,7 @@ import { PALETTES } from '../canvas/theme.ts';
 import { K, tagLabel, tagTextW } from '../canvas/geometry.ts';
 import { renderScene } from '../canvas/render.ts';
 import { buildScene } from '../canvas/scene.ts';
+import { zoneLabels } from '../../../campaign/container-implementations.mjs';
 import { shiftFixtures } from '../game-fixture.ts';
 import { boardGeometry, drawBoard, sceneLayout, stageBoard } from './draw.ts';
 import { placeCallout, resolveSubject } from './subject.ts';
@@ -144,6 +145,15 @@ test('a scene shows the name of the earlier proof job it refers to', () => {
   const congruence = scene.nodes.find(p => p.node.kind === 'const' && p.node.name === chapter.blockName(i, 'succ_congr'))!;
   const { markup } = drawBoard(chapter, i, beat.board!, PALETTES.light);
   assert.match(markup.split(`data-node="${congruence.id}"`)[1].split('</g>')[0], /<text\b/);
+});
+
+test('a scene after the last job names a zone as that job\'s board does', () => {
+  const zones = new Shift(readChapter('fixtures/zones.json'));
+  const last = zones.length - 1;
+  const board = { statement: '(xs : List Nat) : List Nat', term: 'list_map _ _ (fun x => Nat.succ x) xs' };
+  const title = (i: number) => boardGeometry(zones, i, board).scene.nodes.find(p => p.node.kind === 'const' && p.node.name === 'list_map')?.title;
+  assert.ok(zoneLabels(zones.zones[last]).has('list_map'));
+  assert.equal(title(zones.length), title(last));
 });
 
 test('an open case shows its specialized proof goal before its result is wired', () => {
