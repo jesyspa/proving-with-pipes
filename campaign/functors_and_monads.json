@@ -1,7 +1,7 @@
 {
   "id": "FunctorsAndMonads",
   "title": "Functors and monads",
-  "intro": "The first board has a `Match` that opens an option so a function can use the value inside.",
+  "intro": "Functions work on the values inside options and lists, and pass a count from one step to the next.",
   "needs": ["Products", "TypeOperators", "ListsAndTrees"],
   "layers": false,
   "types": [
@@ -16,7 +16,7 @@
     {
       "id": "option_map",
       "title": "Optional value",
-      "intro": "The output needs the function’s result inside an option. The `none` case is already complete, but the `some` block still has an open input.",
+      "intro": "The `none` case is already complete. The `some` case has a `some` block with an open input, and the board’s function input is not used yet.",
       "kind": "def",
       "statement": "(α β : Type) (o : Option α) (f : α → β) : Option β",
       "allows": { "constants": ["Option.none", "Option.some"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -37,13 +37,13 @@
         "`Nat → Bool`: `some 3`, is zero?",
         "`Nat → Nat`: `none`, double"
       ],
-      "outro": "Changing the value inside an option this way is called mapping.",
+      "outro": "Changing the value inside an option this way is mapping, as with the values of a list.",
       "leanNote": "Lean calls this `Option.map`. A type operator that supports mapping is called a functor."
     },
     {
       "id": "and_then",
       "title": "Another option",
-      "intro": "The output needs the option the function gives for the value in the `some` case. This time the function input has type `α → Option β`: its result is already an option.",
+      "intro": "This time the function input’s type is `α → Option β`: its result is already an option. The `none` case is complete; in the examples, the function steps a number down by one, giving `none` at 0.",
       "kind": "def",
       "statement": "(α β : Type) (box : Option α) (f : α → Option β) : Option β",
       "allows": { "constants": ["Option.none"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -80,7 +80,7 @@
     {
       "id": "three_steps",
       "title": "Three steps",
-      "intro": "The output needs the option after three uses of the function, or `none` if any use gives `none`. The supplied `Bind zone` gives `none` for an empty option; otherwise it gives the option from its blueprint.",
+      "intro": "The supplied `Bind zone` does what your `Match` did last level: `none` stays `none`, and a value inside goes to the blueprint. The board uses the function twice this way; in the examples it steps down by one, giving `none` at 0.",
       "kind": "def",
       "statement": "(step : Nat → Option Nat) (n : Nat) : Option Nat",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "bind": true },
@@ -95,7 +95,7 @@
     {
       "id": "pair_maybe",
       "title": "Pair, if present",
-      "intro": "The output needs a pair of the numbers in `a` and `b`, or `none` if either is missing. The supplied `Bind zone` takes a blueprint that returns an option. A `Map zone` takes a blueprint that returns just the value to put inside the option.",
+      "intro": "The supplied `Bind zone` already opens `a`, and its blueprint needs to give an option. A `Map zone` is on offer too: its blueprint gives a plain value, which the zone puts inside `some`, while `none` stays `none`.",
       "kind": "def",
       "statement": "(a b : Option Nat) : Option (Nat × Nat)",
       "showNames": ["a", "b"],
@@ -111,7 +111,7 @@
     {
       "id": "all_or_nothing",
       "title": "All or nothing",
-      "intro": "The output needs the changed list in order, or `none` if the function gives `none` for any value. The `empty` case of the `Match` is still open, but an empty list can be a result, too.",
+      "intro": "The output is one option holding a whole list. The `cons` case already applies the function to the head inside a `Bind zone`; the `empty` case is open too.",
       "kind": "def",
       "statement": "(α β : Type) (step : α → Option β) (xs : List α) : Option (List β)",
       "allows": { "constants": ["Option.some", "List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false, "bind": true, "map": true },
@@ -146,7 +146,7 @@
     {
       "id": "for_each",
       "title": "Joined lists",
-      "intro": "The output needs one list with the function’s results in order. The list from the first value already reaches `join`, but the second port of `join` is open.",
+      "intro": "The function input gives a list for each value: in the first example, `[2, 1]` for 2 and `[]` for 0. The head’s list already reaches `join`, but the second input of `join` is open.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (f : α → List β) : List β",
       "allows": { "constants": ["List.nil", "List.append"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
@@ -161,13 +161,13 @@
         },
         { "α": "Nat", "β": "Nat", "xs": "List.nil", "f": "fun x => List.cons x List.nil" }
       ],
-      "exampleLabels": ["`Nat` list: expand [2, 0, 5]", "`Nat` list: expand []"],
+      "exampleLabels": ["`Nat` list: [2, 0, 5]", "`Nat` list: []"],
       "leanNote": "This is list bind, which Lean calls `List.flatMap`. The supplied `join` is Lean’s `List.append`."
     },
     {
       "id": "all_pairs",
       "title": "Every pair",
-      "intro": "The output needs one pair for every combination of a value from `xs` with a value from `ys`. The supplied `Bind zone (List)` takes `xs` and a blueprint that gives a list of pairs for one value from `xs`.",
+      "intro": "The supplied `Bind zone (List)` already takes `xs`. Its blueprint is empty: for one value from `xs`, it needs to give a list of pairs.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (ys : List β) : List (α × β)",
       "showNames": ["xs", "ys"],
@@ -188,7 +188,7 @@
     {
       "id": "tick",
       "title": "Current and next",
-      "intro": "The output needs a `State` that returns the starting count and updates it by one. The supplied `state` block already receives a blueprint with two open inputs on its `pair` block.",
+      "intro": "The `state` block’s `Nat → Nat × Nat` input takes a function from the count to a pair: the result, then the updated count. A blueprint already supplies it, with both inputs of its `pair` open.",
       "kind": "def",
       "statement": ": State Nat",
       "allows": { "constants": ["State.mk", "Prod.mk", "Nat.succ"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true },
@@ -199,7 +199,7 @@
     {
       "id": "two_readings",
       "title": "Two results",
-      "intro": "The output needs the two results from running the same `State` twice, carrying the updated count from the first run into the second. The supplied `Match` gives a port for the first result and another for the updated count.",
+      "intro": "The first `run` and a `Match` on its pair are already on the board: the `a` port has the first result, and the `m` port the updated count.",
       "kind": "def",
       "statement": "(meter : State Nat) (n : Nat) : Nat × Nat",
       "allows": { "constants": ["State.run", "Prod.mk"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -214,18 +214,18 @@
     {
       "id": "pass_count",
       "title": "Pass the count",
-      "intro": "The output needs a `State` that uses the first result to choose the next `State` and passes on the updated count. The second `run` already receives that next `State`, but its number input is open.",
+      "intro": "The supplied blueprint runs the first `State` and applies the function input to its result. The second `run` already receives that next `State`, but its `Nat` input is open.",
       "kind": "def",
       "statement": "(α β : Type) (first : State α) (f : α → State β) : State β",
       "allows": { "constants": ["State.mk", "State.run"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "State.mk (fun s => match State.run first s with | Prod.mk x next => State.run (f x) _)",
       "solution": "State.mk (fun s =>\n  match State.run first s with\n  | Prod.mk x next => State.run (f x) next)",
-      "outro": "Chaining two uses of `State` this way is called bind."
+      "outro": "Chaining two uses of `State` this way is bind again, as with options."
     },
     {
       "id": "count_twice",
       "title": "Both results",
-      "intro": "The output needs a `State` that pairs two successive numbers and advances the count by two. The two supplied `Bind zone (State)` blocks each receive `tick`; the inner blueprint still has an open `State` result port.",
+      "intro": "Two `Bind zone (State)` blocks already take `tick`, one inside the other. The inner blueprint’s `State` output is still open.",
       "kind": "def",
       "statement": ": State (Nat × Nat)",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk"], "match": false, "self": false, "blueprint": true, "build": false, "lambda": true, "bind": true },
@@ -237,7 +237,7 @@
     {
       "id": "number_all",
       "title": "Number the list",
-      "intro": "The output needs a `State` that pairs each list value with its number and gives the next unused number as the updated count. The `Match` already handles the `empty` case, and the supplied `Bind zone (State)` takes `tick` for the first value.",
+      "intro": "The `empty` case is already complete. In the `cons` case, a `Bind zone (State)` already takes `tick` for the head, and its blueprint is empty.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : State (List (Nat × α))",
       "allows": { "constants": ["tick", "State.mk", "Prod.mk", "List.nil", "List.cons"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": true, "bind": true },
@@ -251,11 +251,11 @@
     {
       "id": "opening",
       "before": "and_then",
-      "title": "Two kinds of step",
+      "title": "Two kinds of function",
       "beats": [
         {
           "id": "twice",
-          "text": "The two inputs of `pair` both need options, but only one of the `Apply` blocks gives an option.",
+          "text": "The last level put `some` around a function’s result. Here both `pair` inputs need options, but only one of the `Apply` blocks gives one.",
           "board": {
             "statement": "(n : Nat) (double : Nat → Nat) (back : Nat → Option Nat) : Option Nat × Option Nat",
             "term": "Prod.mk (Option.some (double n)) (back n)",
@@ -268,12 +268,12 @@
         },
         {
           "id": "b1",
-          "text": "The `some` block turns the first `Apply` result, 6, into the option `some 6`.",
+          "text": "The first `Apply` block gives the plain number 6, so a `some` block puts it inside an option.",
           "subject": { "at": "Option.some" }
         },
         {
           "id": "b2",
-          "text": "The function from the `Nat → Option Nat` input already gives the option `some 2`, so that option goes straight to `pair`.",
+          "text": "The function from the `Nat → Option Nat` input already gives an option, `some 2`, so that goes straight to `pair`.",
           "subject": { "at": "back" }
         }
       ]
@@ -285,7 +285,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The two `Apply` blocks each give a list, but the output needs a single list of results.",
+          "text": "A function can also give a whole list for one number: here two `Apply` blocks each give a list, but the output needs a single one.",
           "board": {
             "statement": "(a b : Nat) (f : Nat → List Nat) : List Nat",
             "term": "List.append (f a) (f b)",
@@ -310,7 +310,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The `Bind zone (List)` joins the lists that its blueprint gives for the individual input numbers.",
+          "text": "The last level joined the lists a function gave for each value. The `Bind zone (List)` does that joining itself, for the lists its blueprint gives.",
           "subject": { "at": "for_each" },
           "board": {
             "statement": "(xs : List Nat) : List Nat",
@@ -320,7 +320,7 @@
         },
         {
           "id": "b2",
-          "text": "The output is one list: `[1, 2]` from the first input value, followed by `[5, 6]` from the second.",
+          "text": "Here the blueprint gives `[1, 2]` for 1 and `[5, 6]` for 5, so the output is the one list `[1, 2, 5, 6]`.",
           "subject": { "at": "output" }
         }
       ]
@@ -332,7 +332,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The `State Nat` input to `run` holds a function that takes a count and returns two numbers: its result and the count for the next use.",
+          "text": "A count that moves on with each use has to be handed along, so a `State Nat` holds a function that takes a count and gives a result and an updated count.",
           "subject": { "at": "s" },
           "board": {
             "statement": "(s : State Nat) (n : Nat) : Nat × Nat",
@@ -342,12 +342,12 @@
         },
         {
           "id": "run",
-          "text": "The `run` block uses the function held in the `State Nat` with the starting count, 3.",
+          "text": "The `run` block takes that `State Nat` and a starting count, here 3, and uses the function on the count.",
           "subject": { "at": "State.run" }
         },
         {
           "id": "b2",
-          "text": "The output pair has the result, 6, first and the updated count, 4, second.",
+          "text": "`run` gives both numbers as a pair: the result, 6, first and the updated count, 4, second.",
           "subject": { "at": "output" }
         }
       ]
@@ -359,7 +359,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The board has a `Nat` input to return, but the output needs a `State Nat` that leaves the count unchanged.",
+          "text": "Each `State` so far changed the count or passed it on. A plain number can also become a `State Nat` that leaves the count unchanged.",
           "board": {
             "statement": "(v : Nat) : State Nat",
             "term": "State.mk (fun c => Prod.mk v c)",
@@ -368,12 +368,12 @@
         },
         {
           "id": "b2",
-          "text": "The `state` block puts the function from the blueprint into a `State Nat` value.",
+          "text": "As in the earlier levels, the `state` block puts the blueprint’s function into a `State Nat`.",
           "subject": { "at": "State.mk" }
         },
         {
           "id": "original_count",
-          "text": "The blueprint’s count input goes straight to the second port of `pair`, so the blueprint gives back the same count.",
+          "text": "Inside the blueprint, the count goes straight to the second input of `pair`, so the updated count equals the starting one.",
           "subject": { "at": "c" }
         }
       ]
@@ -385,7 +385,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The `state and then` block binds two uses of `State`, passing the count from `tick` into the next `State`.",
+          "text": "On options, lists and `State`, bind passed one step’s result to the next. Here the `state and then` block, your `Bind zone (State)`, does that with `tick`.",
           "subject": { "at": "pass_count" },
           "board": {
             "statement": "(n : Nat) : Nat × Nat",
@@ -395,7 +395,7 @@
         },
         {
           "id": "pass_value",
-          "text": "The `state` block makes the next `State`: it returns the result from `tick` without changing the count again. That is `pure`.",
+          "text": "The next step only returns that result, through the `state` block, without changing the count again: that is `pure`.",
           "subject": { "at": "State.mk" }
         }
       ]

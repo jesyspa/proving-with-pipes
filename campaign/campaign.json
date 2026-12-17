@@ -194,7 +194,7 @@
       "scenes": [
         { "id": "maybe", "before": "shape_reply" },
         { "id": "read_option", "before": "with_default", "title": "A value or none" },
-        { "id": "type_blocks", "before": "MaybePair", "title": "One absence or two" }
+        { "id": "type_blocks", "before": "MaybePair", "title": "One option or two" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 0, "rename-input": 4, "blueprint": 4, "build": 5, "step-count": 5 }
     },
@@ -248,7 +248,7 @@
         { "id": "number_all", "title": "Number the list" }
       ],
       "scenes": [
-        { "id": "opening", "before": "and_then", "title": "Two kinds of step" },
+        { "id": "opening", "before": "and_then", "title": "Two kinds of function" },
         { "id": "several", "before": "for_each", "title": "One list" },
         { "id": "many", "before": "all_pairs", "title": "Groups in order" },
         { "id": "state", "before": "tick", "title": "A count passed along" },

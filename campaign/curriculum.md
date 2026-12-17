@@ -135,8 +135,7 @@ Gaps:
 
 Gaps:
 
-- The topic sets `"layers": false` but puts type blocks and `Type` ports on the board (`MaybePair`, `MaybeTwo`, `ReportTypes`, `TwoDeep`, scene `type_blocks`). Settle which is right before rewriting the text.
-- Scene `type_blocks` makes two points (two ways to carry an optional pair; type blocks and `Type` ports): split it, or move the second to `MaybePair`.
+- No gap found. `"layers": false` stays: the type blocks and `Type` ports of this topic are the level’s values on the bottom layer, and Polymorphism has already had the player place type blocks.
 
 ### Lists and trees
 
@@ -162,8 +161,7 @@ Gaps:
 
 Gaps:
 
-- Scene `state` shows `State.run` before its text names the run block: name it in the first beat.
-- Scene `closing` recaps three monads and the empty list: keep one point (`bind` chains, `pure` returns) and shorten the rest.
+- No gap found.
 
 ### Propositional logic
 

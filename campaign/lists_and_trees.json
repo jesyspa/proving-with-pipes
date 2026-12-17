@@ -15,7 +15,7 @@
     {
       "id": "two_list",
       "title": "Two-number list",
-      "intro": "The `cons` block already makes a one-number list with `n`. The output needs a two-number list with `m` first and `n` second.",
+      "intro": "The supplied `cons` block already makes the list `[n]`. The output needs both numbers, with `m` first.",
       "kind": "def",
       "statement": "(m n : Nat) : List Nat",
       "allows": { "constants": ["List.nil", "List.cons"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -27,7 +27,7 @@
     {
       "id": "first_or",
       "title": "First value",
-      "intro": "The `Match` opens the list. The output needs the first number from that list, or the number from the separate `Nat` input when the list is empty.",
+      "intro": "A `Match` already opens the list, with both cases still open. The board’s separate `Nat` input is there for a list with no first number.",
       "kind": "def",
       "statement": "(d : Nat) (xs : List Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -44,7 +44,7 @@
     {
       "id": "length",
       "title": "Count",
-      "intro": "The output needs the number of values, including repeats. The first example, `[8, 8, 2]`, needs a count of 3: both 8s count.",
+      "intro": "The output counts every value, repeats included, so `[8, 8, 2]` needs 3. In the `cons` case, `Self` already sends its count to `+1`, with its list still open.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -65,7 +65,7 @@
       "id": "append",
       "title": "Join",
       "kind": "def",
-      "intro": "Both inputs have the same type, so the names tell them apart. The output needs one list with the values of `xs` followed by the values of `ys`: `[1, 2, 3]` in the first example.",
+      "intro": "For `[1, 2]` and `[3]`, the output needs `[1, 2, 3]`. The `cons` case already puts the head of `xs` in front of what `Self` gives.",
       "statement": "(α : Type) (xs ys : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "showNames": ["xs", "ys"],
@@ -91,7 +91,7 @@
       "id": "map",
       "title": "List of results",
       "kind": "def",
-      "intro": "The input list holds values of type `α`, but the output needs a list of results of type `β`, one per input value in the same order. In the example, the function puts each number in a `some` value.",
+      "intro": "Each value in the output needs to come from the function input, in the same order as the input list. The `cons` case supplies a `cons` block with open inputs; in the examples, the function is `some`.",
       "statement": "(α β : Type) (f : α → β) (xs : List α) : List β",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => List.cons _ _",
@@ -120,7 +120,7 @@
     {
       "id": "reverse",
       "title": "Reverse",
-      "intro": "The input and output have the same list type. The output needs those same values from last to first, so `[1, 2, 3]` becomes `[3, 2, 1]`.",
+      "intro": "The same values need to come out from last to first, so `[1, 2, 3]` becomes `[3, 2, 1]`. A `Match` on the list is already in place, with both cases open.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -138,7 +138,7 @@
     {
       "id": "single",
       "title": "One-value tree",
-      "intro": "The `branch` block already takes the given value at its middle port. The output needs a tree with just that value, with no values on either side.",
+      "intro": "The supplied `branch` block already takes the given value at its middle port. The tree needs no values on its left or right.",
       "kind": "def",
       "statement": "(α : Type) (x : α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -150,7 +150,7 @@
     {
       "id": "mirror",
       "title": "Mirror",
-      "intro": "The output needs left and right swapped at every branch, with each branch keeping its own value. In the first example, even 1, which starts to the left of 2, has to end up on its right.",
+      "intro": "The `branch` case already sends its value and two `Self` results to a new `branch`, but each `Self` still needs a tree. In the first example, even 1, left of 2, has to end up right of it.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -170,7 +170,7 @@
     {
       "id": "flatten",
       "title": "Flatten",
-      "intro": "This time the output takes a list, not another tree. It needs the values from left to right: 2 is left of 5 and 8 is right of it, so the first example needs `[2, 5, 8]`.",
+      "intro": "This time the output is a list: a tree with 2 left of 5 and 8 right of it needs `[2, 5, 8]`. The `leaf` case already gives `empty`.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : List α",
       "allows": { "constants": ["List.nil", "List.cons", "append"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -192,7 +192,7 @@
     {
       "id": "zip",
       "title": "Zip",
-      "intro": "The `Match` opens `xs`, but each output pair needs a value from the same position in `ys` as well. The first example needs just two pairs because `ys` runs out first.",
+      "intro": "The `Match` on `xs` is in place, but each pair in the output needs a value from `ys` too. In the first example `ys` runs out first, so there are only two pairs.",
       "kind": "def",
       "statement": "(α β : Type) (xs : List α) (ys : List β) : List (α × β)",
       "allows": { "constants": ["List.nil", "List.cons", "Prod.mk"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -235,13 +235,13 @@
         },
         {
           "id": "b3",
-          "text": "The `empty` block gives `[]`, the list with no values.",
+          "text": "Every list starts from no values at all: the `empty` block gives `[]`, the empty list.",
           "board": { "statement": "(n : Nat) : List Nat", "term": "List.cons n List.nil", "values": { "n": "5" } },
           "subject": { "at": "List.nil" }
         },
         {
           "id": "b4",
-          "text": "The `cons` block puts a value at the front of a list: 5 in front of `[]` gives `[5]`.",
+          "text": "From there, the `cons` block adds a value to the front of a list: 5 in front of `[]` gives `[5]`.",
           "subject": { "at": "List.cons" }
         }
       ]
@@ -253,7 +253,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The `List Nat` input carries the whole list, so its pipe cannot give just the first number.",
+          "text": "`cons` puts numbers into a list, but getting the first one back takes more than the `List Nat` pipe, which carries the whole list.",
           "board": {
             "statement": "(xs : List Nat) : List Nat",
             "term": "match xs with\n  | List.nil => List.nil\n  | List.cons h t => t",
@@ -263,12 +263,12 @@
         },
         {
           "id": "b2",
-          "text": "The `Match` gives the head, or first value, its own port in the `cons` case: `h` gives 4.",
+          "text": "A `Match` opens the list: in its `cons` case, the `h` port gives the head, or first value, which is 4 here.",
           "subject": { "at": "h" }
         },
         {
           "id": "tail",
-          "text": "The other port, `t`, gives the tail: the list of values after the head, here `[7, 2]`.",
+          "text": "Beside it, the `t` port gives the tail: the list of values after the head, here `[7, 2]`.",
           "subject": { "at": "t" }
         },
         {
@@ -284,7 +284,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "A list continues in one direction, along its tail. A `Tree Nat` can hold a number with a tree to its left and another to its right.",
+          "text": "A list continues in only one direction, along its tail. A `Tree Nat` can branch, holding a number with a tree to its left and another to its right.",
           "board": { "statement": "(n : Nat) : Tree Nat", "term": "Tree.node Tree.leaf n _", "values": { "n": "6" } }
         },
         {
@@ -306,7 +306,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The `Tree Nat` input carries the whole tree, not its left and right parts separately.",
+          "text": "Changing a tree takes its parts, but the pipe from the `Tree Nat` input carries the whole tree.",
           "board": {
             "statement": "(t : Tree Nat) : Tree Nat",
             "term": "match t with\n  | Tree.leaf => Tree.leaf\n  | Tree.node l x r => l",
@@ -316,7 +316,7 @@
         },
         {
           "id": "left",
-          "text": "The `Match` opens the branch: the `l` port gives the whole tree to the left of 4.",
+          "text": "A `Match` opens it: in the `branch` case, the `l` port gives the whole tree to the left of 4.",
           "subject": { "at": "l" }
         },
         { "id": "middle", "text": "The middle port, `x`, gives the branch’s own number, 4.", "subject": { "at": "x" } },

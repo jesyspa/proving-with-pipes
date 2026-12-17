@@ -14,7 +14,7 @@ def shape_reply (reply : Unit ⊕ Shape) : Option Shape :=
 def with_default (d : Nat) (o : Option Nat) : Nat :=
   match o with
   | Option.none => d
-  | Option.some reading => reading
+  | Option.some n => n
 
 def split_sides (x : Nat ⊕ Bool) : Option Nat × Option Bool :=
   match x with
