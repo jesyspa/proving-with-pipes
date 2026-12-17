@@ -113,7 +113,7 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     dialog.setAttribute('aria-label', plain(scene.title ?? shift.chapter.title));
     dots.innerHTML = scene.beats.map((_, i) => {
       const name = `Step ${i + 1} of ${scene.beats.length}`;
-      return `<button type="button" data-beat="${i}" data-tip="${name}" aria-label="${name}"><i></i></button>`;
+      return `<button type="button" data-beat="${i}" data-tip="${name}" data-tip-side="above" aria-label="${name}"><i></i></button>`;
     }).join('');
     show();
     dialog.showModal();

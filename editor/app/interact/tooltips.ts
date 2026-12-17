@@ -1,5 +1,6 @@
 import { CLOSED_START } from '../camera.ts';
 import { overlap, placeTip, tipCard, viewport } from '../tip-card.ts';
+import type { Side } from '../tip-card.ts';
 import type { Ctx } from '../view.ts';
 import { plugBounds, plugSelector } from './wire.ts';
 import { inline } from './dialog.ts';
@@ -83,7 +84,9 @@ export function setupTooltips({ svg, view }: Ctx) {
     // A card in a modal must be in the same top layer as its target.
     const host = modal ?? document.body;
     if (element.parentElement !== host) host.append(element);
-    placeTip(element, r);
+    // One of a tight row or list names a side that leaves its neighbors in sight.
+    const side = el.getAttribute('data-tip-side') as Side | null;
+    placeTip(element, r, side ? { sides: [side] } : undefined);
     describe(focus && !formula ? el : null);
   }
   addEventListener('pointermove', e => {

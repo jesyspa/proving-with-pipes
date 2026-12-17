@@ -124,7 +124,7 @@ export function setupMap(game: Game, stars: () => boolean, hooks: MapHooks) {
     const levels = game.levelStates(c);
     const jobs = `<ol class="jobs">${shift.levels.map((job, i) => {
       const current = game.c === c && game.i === i;
-      return `${scenes(job.id)}<li><button data-job="${c}:${i}" class="${levels[i]}" data-tip="${named(job.title, levels[i])}"${current ? ' aria-current="true"' : ''}>${mark(levels[i])}<span class="num">${i + 1}.</span><span>${inline(job.title)}${star(c, i)}</span></button></li>`;
+      return `${scenes(job.id)}<li><button data-job="${c}:${i}" class="${levels[i]}" data-tip="${named(job.title, levels[i])}" data-tip-side="left"${current ? ' aria-current="true"' : ''}>${mark(levels[i])}<span class="num">${i + 1}.</span><span>${inline(job.title)}${star(c, i)}</span></button></li>`;
     }).join('')}${scenes('end')}</ol>`;
     const target = Math.max(0, shift.levels.findIndex((_, i) => !game.isSolved(c, i)));
     const go = s === 'done' ? '' : s === 'started' ? `Continue · Level ${target + 1}` : 'Start · Level 1';
