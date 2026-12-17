@@ -18,7 +18,7 @@ inductive Image : Type where
 def wrap (c : Color) : Shape ⊕ Color :=
   Sum.inr c
 
-def fill_part (x : Shape ⊕ Color) (d : Color) (t : Shape) : Image :=
+def fill_part (d : Color) (x : Shape ⊕ Color) (t : Shape) : Image :=
   match x with
   | Sum.inl s => Image.paint d s
   | Sum.inr c => Image.paint c t

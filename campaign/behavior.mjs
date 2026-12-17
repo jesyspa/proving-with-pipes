@@ -286,8 +286,8 @@ const suiteTable = {
   },
   Sums: {
     wrap: examples([[yellow], [blue]]),
-    fill_part: examples([[shapeLeft(arrow), red, triangle], [colorRight(yellow), red, triangle],
-      [shapeLeft(square), blue, arrow], [colorRight(red), blue, square]]),
+    fill_part: examples([[red, shapeLeft(arrow), triangle], [red, colorRight(yellow), triangle],
+      [blue, shapeLeft(square), arrow], [blue, colorRight(red), square]]),
     mirror: examples([[shapeLeft(arrow)], [colorRight(blue)], [shapeLeft(square)], [colorRight(red)]]),
     turn_if: examples([[yes, arrow], [no, arrow], [yes, triangle], [no, square]]),
     ...only(choices, 'both_true'),
