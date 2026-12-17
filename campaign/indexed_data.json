@@ -83,7 +83,7 @@
     {
       "id": "count_is_index",
       "title": "Length equals index",
-      "intro": "The goal asks for a proof that `count` gives the length in the row’s type. In the `cons` case, the `Self` block gives that equality for the shorter row.",
+      "intro": "The `empty` case already has its proof. In the `cons` case, the `Self` block gives the same equality for the shorter row.",
       "kind": "theorem",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : count α n v = n",
       "allows": { "constants": ["Eq.refl", "congrArg", "Nat.succ"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -94,7 +94,7 @@
     {
       "id": "join",
       "title": "Joined rows",
-      "intro": "The joined row needs the values of `xs` before the values of `ys`. The result label puts the length of `xs` second in `n + m`, where `+` can use its length in each `Match` case.",
+      "intro": "The joined row needs the values of `xs` before the values of `ys`. The result label puts the length of `xs` second in `n + m`, where `+` can take a step in each `Match` case.",
       "kind": "def",
       "statement": "(α : Type) (m n : Nat) (xs : Vec α m) (ys : Vec α n) : Vec α (n + m)",
       "allows": { "constants": ["Vec.cons", "Nat.add"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -153,7 +153,7 @@
       "id": "flatten",
       "title": "Flatten rows",
       "kind": "def",
-      "intro": "The result needs all the values in `v` in a single row, in the same order. The `*` block on {canvasLevel:1} sets the result length: two rows of three values give six values.",
+      "intro": "The result needs all the values in `v` in one row, in the same order. Its length `m * n` is `m` times `n`: two rows of three values give six values.",
       "statement": "(α : Type) (m n : Nat) (v : Vec (Vec α m) n) : Vec α (m * n)",
       "showNames": ["v"],
       "allows": { "constants": ["Vec.nil", "Nat.mul", "join"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -208,7 +208,7 @@
       "beats": [
         {
           "id": "left_zero",
-          "text": "The second row in the result needs length `0 + n`, but the available row has length `n`. The `+` can’t reduce `0 + n` without knowing `n`.",
+          "text": "The second row in the result needs length `0 + n`, but the row from the input has length `n`. `+` cannot take a step with an unknown second input, so `0 + n` stays as it is.",
           "board": {
             "statement": "(n : Nat) (row : Vec Shape n) : Vec Shape (n + 0) × Vec Shape (0 + n)",
             "term": "Prod.mk row _"
@@ -216,7 +216,7 @@
         },
         {
           "id": "right_zero",
-          "text": "The row from the `Vec Shape n` input does fit as the first row: `n + 0` reduces to `n` even when `n` is unknown.",
+          "text": "The same row does fit as the first row: in `n + 0` the second input is `0`, so `+` takes a step and gives `n`.",
           "subject": { "at": "row" }
         }
       ]

@@ -248,21 +248,12 @@ Gaps:
 - reverse_reverse: places `reverse`
 - length_reverse: places `length_append`
 
-Gaps:
-
-- `length_append` says the lengths are in "reverse order" before the `reverse` block appears: say "the opposite order".
-
 ### Inductive predicates
 
 - scene even: shows `Even`
 - even_four: places `Even.step`
 - even_add: places `match:Even`
 - even_iff_double: places `even_double`
-
-Gaps:
-
-- Scene `count_pairs` adds the witness block's count to its point about steps: move the count into `even_half`.
-- `even_half` refers to a second Match where the statement has one: point at the Match on the proof.
 
 ### Indexed data
 
@@ -271,8 +262,3 @@ Gaps:
 - count: places `match:Vec`
 - unpair: places `Vec.cons`
 - flatten: places `Nat.mul`
-
-Gaps:
-
-- Scene `vec` starts with an empty-list case before its point about a row's length in its type: drop that beat or move it to `first_item`.
-- `flatten` first places `*` and does not name it in its text: say what the product of the two lengths is.

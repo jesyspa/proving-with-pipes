@@ -90,7 +90,7 @@
     {
       "id": "length_append",
       "title": "Joined length",
-      "intro": "Both `Match` cases need a proof that the length after `join` equals the sum of the two lengths. In the output formula the sum starts with the length of `ys`, the second list.",
+      "intro": "Each `Match` case needs the equality with `xs` replaced by that case’s list. In the output formula the sum starts with the length of `ys`, the second list.",
       "kind": "theorem",
       "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
       "allows": { "constants": ["Nat.succ", "Nat.add", "Eq.refl", "congrArg", "length", "append"], "match": true, "self": true, "blueprint": true, "build": false, "lambda": false },
@@ -168,7 +168,7 @@
           "text": "The output asks for a proof that the length of the joined list equals the sum of the two lengths.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
-            "term": "match xs with | List.nil => _ | List.cons h t => congrArg (fun n => Nat.succ n) _",
+            "term": "_",
             "upper": true
           },
           "subject": { "at": "output" }
@@ -180,8 +180,13 @@
         },
         {
           "id": "b3",
-          "text": "The first list `xs` feeds both `join` and the `Match` that opens it, so `join` can take a step separately in each case.",
-          "subject": { "at": "xs" }
+          "text": "The first list `xs` now also feeds a `Match`, which gives one case where `xs` is `empty` and one where it has a first value. In each case, `join` can take a step.",
+          "subject": { "at": "xs" },
+          "board": {
+            "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
+            "term": "match xs with | List.nil => _ | List.cons h t => _",
+            "upper": true
+          }
         }
       ]
     },
@@ -203,6 +208,10 @@
           "id": "b2",
           "text": "`reverse` cannot take a step until it sees whether the joined list is `empty` or `cons`.",
           "subject": { "at": "reverse" }
+        },
+        {
+          "id": "open_first",
+          "text": "So the next proof opens that unknown list with a `Match`: in each case `join` can take a step, and then `reverse` can too."
         }
       ]
     },
@@ -213,7 +222,7 @@
       "beats": [
         {
           "id": "start",
-          "text": "This `branch` shows what two calls to `mirror` do to a tree: the middle value stays `7`.",
+          "text": "Running `mirror` twice on a `branch` with middle value `7` gives this `branch`: the `7` stays in the middle.",
           "board": {
             "statement": "(l r : Tree Nat) : Tree Nat",
             "term": "Tree.node (mirror Nat (mirror Nat l)) 7 (mirror Nat (mirror Nat r))"
