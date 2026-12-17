@@ -112,8 +112,8 @@ const naturals = {
     open([nat], (f, k) => [app(f, succ(k)), succ(app(f, k))])],
   double: doubling,
   add: addition(false),
-  iterate: examples([[inc, zero, three], [inc, one, three], [twice, three, two],
-    [inc, num(17), three], [fn(nat, () => two), zero, four], [fn(nat, () => two), three, four]]),
+  iterate: examples([[three, zero, inc], [three, one, inc], [two, three, twice],
+    [three, num(17), inc], [four, zero, fn(nat, () => two)], [four, three, fn(nat, () => two)]]),
 };
 const lists = {
   nums: examples([[]]), two_list: examples([[three, one], [zero, four]]), length, append, plus: addition(true), map: listMap,

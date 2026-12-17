@@ -23,10 +23,10 @@ def add (m : Nat) (n : Nat) : Nat :=
   | Nat.zero => m
   | Nat.succ k => Nat.succ (add m k)
 
-def iterate (f : Nat → Nat) (n : Nat) (x : Nat) : Nat :=
+def iterate (x : Nat) (n : Nat) (f : Nat → Nat) : Nat :=
   match n with
   | Nat.zero => x
-  | Nat.succ k => f (iterate f k x)
+  | Nat.succ k => f (iterate x k f)
 
 def half (n : Nat) : Nat :=
   match n with
