@@ -3,7 +3,7 @@
 import type { SceneBoard } from '../../../campaign/schema.mjs';
 import type { NodeId } from '../../graph.ts';
 import { K } from '../canvas/geometry.ts';
-import { drawSheet, label, portValueTags, SANS, valueRoom, valueTag } from '../canvas/render.ts';
+import { drawSheet, label, portValueTags, valueRoom, valueTag } from '../canvas/render.ts';
 import type { Scene, WireView } from '../canvas/scene.ts';
 import type { Palette } from '../canvas/theme.ts';
 
@@ -60,7 +60,7 @@ function seal(scene: Scene, P: Palette) {
     return `<g class="scene-seal" data-sealed="${n(x)} ${n(y)} ${n(w)} ${h}" style="${timed(START + .5, .8)}">` +
       `<rect x="${n(area.x - 3)}" y="${n(top - 3)}" width="${n(area.w + 6)}" height="${n(area.y + area.h - top + 5)}" fill="${P.floor[0]}"/>` +
       sheet + `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${h}" rx="3" fill="${P.lambda}" stroke="${P.lambdaEdge}" stroke-width="2.5"/>` +
-      label(zone.title, x + w / 2, y + h / 2, w, { fill: P.text, font: SANS, size: 13, weight: 750, anchor: 'middle' }) + '</g>';
+      label(zone.title, x + w / 2, y + h / 2, w, { fill: P.text, size: 13, weight: 750, anchor: 'middle' }) + '</g>';
   }).join('');
   // The values on what the seal covers go with it: on its wires, and on the
   // ports behind it.

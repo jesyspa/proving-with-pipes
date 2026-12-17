@@ -13,7 +13,7 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
    its own strip, and --frame-edge names the edge a job's framing leaves to it. */
 body { overflow: hidden; }
 .board-surface { position: fixed; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-/* SVG artwork (including inferred sizes) does not follow the UI preference. */
+/* SVG artwork keeps its own units; the preference scales the board's zoom instead. */
 :is(#board, .scene-board) { font-size: 14px; }
 .float {
   position: relative; z-index: 2; background: var(--panel); border-radius: 8px;
@@ -48,7 +48,7 @@ body { overflow: hidden; }
   flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
   background: var(--bad); color: var(--panel); font-weight: 800;
 }
-#board-notes .tip-note { max-width: none; white-space: nowrap; font-size: 14px; }
+#board-notes .tip-note { max-width: none; white-space: nowrap; }
 .tip-note[data-note="open"]::after { content: ''; order: -1; flex: none; width: 10px; height: 10px; margin-top: 5px; background: var(--open); border-radius: 50%; }
 .tip-close { pointer-events: auto; margin: -4px -6px -4px 0; padding: 0 5px; min-height: 26px; border-color: transparent; background: transparent; color: var(--quiet); font-size: var(--fs-l); }
 .tip-step { max-width: min(18rem, calc(100vw - 16px)); padding: 10px 14px; pointer-events: auto; }
@@ -88,7 +88,7 @@ body:has(dialog.aside[open]) #next-level { visibility: hidden; }
 .float.examples { position: fixed; display: flex; flex-wrap: wrap; justify-content: center; width: max-content; padding: 4px 6px; }
 .float.examples[hidden] { display: none; }
 .examples-label { width: 12ch; color: var(--quiet); font-size: var(--fs-s); line-height: calc(13 / 12); text-align: right; }
-#examples button { white-space: nowrap; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+#examples button { font-family: var(--mono); white-space: nowrap; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
 #carry-layer { min-width: 6ch; text-align: center; font-variant-numeric: tabular-nums; }
 /* The left column: the palette at the top; the selection and the layer range
    stand in the bottom corner. */
@@ -219,6 +219,7 @@ html[data-solved="true"] #job-title::before { content: '✓ '; color: var(--good
 .hotbar [data-slot] span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; }
 .hotbar .empty { background: color-mix(in srgb, var(--btn) 45%, transparent); }
 .hotbar .empty kbd { opacity: .45; }
+.hotbar [data-slot] span { font-family: var(--mono); }
 .hotbar-label { align-self: center; padding: 0 6px; color: var(--quiet); font-size: var(--fs-s); }
 .hotbar kbd { position: absolute; top: 1px; left: 5px; font: var(--fs-s) var(--mono); color: var(--quiet); }
 .hotbar button.active kbd { color: inherit; }

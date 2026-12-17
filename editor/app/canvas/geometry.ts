@@ -49,8 +49,8 @@ export const K = {
   // A Match is a small floor: a layer 1 band with its result type, then arms
   // standing between gutters that carry outside wires down to them.
   HEAD: 46, // the band and the lane under it
-  ARM_SIDE: 28, // the outer gutters
-  ARM_GUTTER: 40, // between arm columns
+  ARM_SIDE: 22, // the outer gutters
+  ARM_GUTTER: 32, // between arm columns
   ARM_FOOT: 24, // under the arms
   ARM_ROOM_TYPED_W: 407, // an empty arm in a board with a type input: wide enough to take a Prod pair drawn with its type tags
   ARMLESS_W: 150, // a Match with no arms is its band and a line saying so
@@ -83,7 +83,7 @@ export const portText = (p: PlugInfo) => p.showName && p.label ? `${p.label} : $
 export const tagText = (p: PlugInfo) => p.bare ? '' : portText(p);
 // An arm's label has room for its constructor and, zoomed in, the split type.
 const SPLIT_CHARS = 22;
-export const chipW = (part: PartInfo) => Math.max(textW(part.title, K.NAME_FONT), textW([...part.scrutinee ?? ''].slice(0, SPLIT_CHARS).join(''))) + 12;
+export const chipW = (part: PartInfo) => Math.max(textW(part.title, K.NAME_FONT), textW([...part.scrutinee ?? ''].slice(0, SPLIT_CHARS).join('')), tagTextW('case')) + 12;
 export const titleWidth = (part: PartInfo) => part.kind === 'arm' ? chipW(part) + K.CHIP_GAP : textW(part.title, K.NAME_FONT) + 2 * K.TITLE_INSET;
 export const badgeText = (part: PartInfo) => part.result?.type ?? '?';
 export const badgeW = (part: PartInfo) => 30 + Math.min(tagTextW(badgeText(part)), tagTextW('m') * K.TAG_LABEL_CHARS);
@@ -299,7 +299,7 @@ export function naturalSize(part: PartInfo): Size {
   const tags = blockTagsWidth(part);
   const title = Math.max(textW(part.title, K.NAME_FONT) + (part.symbol ? K.SYMBOL + 4 : 0) + 24, textW(part.lean ?? '') + 12);
   if (part.armless) return { w: Math.max(K.ARMLESS_W, tags, titleWidth(part) + badgeW(part) + 24), h: K.TITLE + K.ARMLESS_BODY };
-  if (part.shape === 'match') return { w: Math.max(220, tags, titleWidth(part) + badgeW(part) + 24), h: K.HEAD + 70 };
+  if (part.shape === 'match') return { w: Math.max(176, tags, titleWidth(part) + badgeW(part) + 24), h: K.HEAD + 46 };
   // A nameless theorem block identifies itself by the claim on its outlet.
   const out = !part.title && !part.blueprint ? part.outlets.find(o => o.outlet?.kind === 'out') : undefined;
   const claim = out ? plugTagW(out, tagText(out), false, !!out.typeSlot) - Math.min(endW(isBoxed(out)), K.SLANT) : 0;
@@ -809,7 +809,7 @@ function arrangeZone(ctx: Ctx, zone: NodeId): Size {
   const emptyLambda = part.kind === 'lambda' && flowH === 0 && !result?.wired;
   const machine = part.kind === 'machine';
   // Scenes do not need to reserve placement space for a polymorphic pair.
-  const armWidth = part.kind === 'arm' && flowH === 0 ? (!ctx.scene && typedRoom(ctx) ? K.ARM_ROOM_TYPED_W : 210) : 170;
+  const armWidth = part.kind === 'arm' && flowH === 0 ? (!ctx.scene && typedRoom(ctx) ? K.ARM_ROOM_TYPED_W : 180) : 150;
   const least = machine ? ctx.floor?.w ?? K.FLOOR_W : emptyLambda ? 300 : armWidth;
   // A board with a statement above its floor is already large.
   const unbuilt = ctx.room && !typedRoom(ctx) && part.kind === 'lambda' && (!result?.wired || kids.some(id => ctx.parts.byId.get(id)!.sockets.some(s => !s.wired && !s.folded)));
@@ -821,7 +821,7 @@ function arrangeZone(ctx: Ctx, zone: NodeId): Size {
   // Scene boards are packed to their contents. Leave a badge-length run
   // before the result instead of ending the last row just above its tag.
   const resultRoom = K.RESULT + (machine && ctx.sceneValues && !ctx.floor && result?.wired && result.layer === part.layer ? 34 : 0);
-  const floorH = Math.max(start?.floor?.h ?? 0, emptyLambda ? 264 : emptyArm ? 240 : machine ? ctx.floor?.h ?? (top ? K.FLOOR_H_UNDER : K.FLOOR_H) : 0, head(0) + flowH + resultRoom + workSpace,
+  const floorH = Math.max(start?.floor?.h ?? 0, emptyLambda ? 264 : emptyArm ? 200 : machine ? ctx.floor?.h ?? (top ? K.FLOOR_H_UNDER : K.FLOOR_H) : 0, head(0) + flowH + resultRoom + workSpace,
     unbuilt ? Math.max(ROOM.h, flowH && head(0) + flowH + K.RESULT + ROOM.under) : 0);
   // The starting floor can already be larger than its finished contents.
   if (unfinished(by.get(0) ?? [])) {
@@ -1956,7 +1956,7 @@ export function leastSize(ctx: Ctx, id: NodeId): Size {
   if (floor) { floor.w = 0; floor.h = 0; }
   for (const isl of terraced(part) ? probe.p.islands[id] ?? [] : []) isl.w = 0;
   fitContents(probe, id);
-  return { w: Math.max(part.kind === 'arm' ? 170 : 0, b.w), h: b.h };
+  return { w: Math.max(part.kind === 'arm' ? 150 : 0, b.w), h: b.h };
 }
 
 export function dividerRange(ctx: Ctx, left: NodeId) {

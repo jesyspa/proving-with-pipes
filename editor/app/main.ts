@@ -27,7 +27,8 @@ import { setupSelection } from './interact/selection.ts';
 import { setupHoverActions } from './interact/hover-actions.ts';
 import { setupToolbar } from './interact/toolbar.ts';
 import { currentDraft, drawsZone, moveOutcome, placementOutcome, placementWash } from './interact/placement.ts';
-import { tierWeights } from './camera.ts';
+import { tierWeights, zoomAt } from './camera.ts';
+import { textScale } from './canvas/framing.ts';
 import type { Rect } from './board.ts';
 import type { BoardPose } from './canvas/framing.ts';
 import { detailKey, ghost, gripTransform, landingValueBoxes, previewPath, renderLanding, renderPlacementWash, renderScene } from './canvas/render.ts';
@@ -277,6 +278,10 @@ function main() {
   const applyTextSize = () => { document.documentElement.dataset.textSize = textSize; };
   applyTextSize();
   const setTextSize = (choice: TextSize) => {
+    // The board keeps its size beside the text.
+    const ratio = textScale(choice) / textScale(textSize);
+    view.camera = zoomAt(view.camera, ratio, svg.clientWidth / 2, svg.clientHeight / 2);
+    ctx.draw();
     textSize = choice;
     applyTextSize();
     localStorage.setItem(textSizeKey, choice);

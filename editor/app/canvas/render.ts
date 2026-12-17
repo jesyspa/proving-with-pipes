@@ -132,14 +132,18 @@ const armInputs = (v: Part) => v.plugs.filter(q => q.outlet?.kind === 'port' && 
 function armLabel(v: Part, o: DrawOpts, scale: number, index: number): string {
   const { P } = o, c = v.chip!, mid = c.x + c.w / 2;
   let s = '';
-  const name = (y: number, size: number) => label(v.title, mid, y, c.w, { fill: P.text, font: SANS, size, anchor: 'middle', weight: 700 });
+  const name = (y: number) => label(v.title, mid, y, c.w, { fill: P.text, size: K.NAME_FONT, anchor: 'middle', weight: 700 });
+  // "case" says what the name under or beside it is.
+  const word = `font-family="${SANS}" font-weight="400" fill="${P.muted}"`;
+  const centered = (y: number, size: number, attrs: string, body: string) =>
+    `<text x="${n(mid)}" y="${n(y)}" font-size="${size}" ${attrs} text-anchor="middle" dominant-baseline="central" pointer-events="none" xml:space="preserve">${body}</text>`;
   if (scale >= OPEN_START && v.scrutinee) {
     const [before, lit, after] = splitType(v.scrutinee, armInputs(v)[0] ?? '', index);
     const dim = (t: string) => t && `<tspan fill="${P.muted}" font-weight="400">${esc(t)}</tspan>`;
     const long = textW(v.scrutinee) > c.w - 8;
-    s += name(c.y + 8, K.NAME_FONT) + (long ? label(v.scrutinee, mid, c.y + 20, c.w - 8, { fill: P.muted, anchor: 'middle' })
+    s += centered(c.y + 7, K.NAME_FONT, `font-family="${MONO}" font-weight="700" fill="${P.text}"`, `<tspan ${word}>case </tspan>${esc(v.title)}`) + (long ? label(v.scrutinee, mid, c.y + 20, c.w - 8, { fill: P.muted, anchor: 'middle' })
       : `<text x="${n(mid)}" y="${n(c.y + 20)}" font-size="${K.TAG_FONT}" font-family="${MONO}" font-weight="700" fill="${P.text}" text-anchor="middle" dominant-baseline="central" xml:space="preserve">${dim(before)}${esc(lit)}${dim(after)}</text>`);
-  } else s += name(c.y + c.h / 2, K.NAME_FONT);
+  } else s += centered(c.y + 6, K.TAG_FONT, word, 'case') + name(c.y + 18);
   return `<g class="arm-label" data-tip="${esc(v.title)}">${s}</g>`;
 }
 
@@ -181,10 +185,10 @@ function drawZone(v: Part, o: DrawOpts, hasAddPort: boolean, range: Range, scale
   const { P } = o;
   const sel = o.selected?.kind === 'node' && o.selected.id === v.id && !o.selected.outlet;
   if (v.shape === 'match') {
-    let s = body(v, P.floor[1], `stroke="${sel ? P.select : P.match}" stroke-width="${sel ? 3.5 : 3}"`);
+    let s = body(v, P.floor[1], `stroke="${sel ? P.select : P.match}" stroke-width="${sel ? 3 : 2}"`);
     s += rect({ x: v.x + 1.5, y: v.y + 1.5, w: v.w - 3, h: K.TITLE - 1.5 }, `data-move-face="" fill="${P.floor[2]}"`);
     s += matchFlow(v, arms, P);
-    s += label('Match', v.x + 10, v.y + K.TITLE / 2 + 1, v.w - 20, { fill: P.text, font: SANS, size: K.NAME_FONT, weight: 750 });
+    s += label('Match', v.x + 10, v.y + K.TITLE / 2 + 1, v.w - 20, { fill: P.text, size: K.NAME_FONT, weight: 750 });
     if (v.armless || v.cramped) s += label(v.cramped ? 'Too small: resize it ◢' : 'no cases', v.x + v.w / 2, v.y + (v.h + K.TITLE) / 2, v.w - 12, { fill: v.cramped ? P.bad : P.muted, font: SANS, size: 12, anchor: 'middle' });
     return `<g data-node="${esc(v.id)}" class="part match${v.error ? ' error' : ''}">${s}</g>`;
   }
@@ -201,7 +205,7 @@ function drawZone(v: Part, o: DrawOpts, hasAddPort: boolean, range: Range, scale
   const titleW = headerWidth(v);
   const titleSpace = titleW - K.TITLE_INSET - (hasAddPort ? ADD_PORT_SIZE + 2 * ADD_PORT_INSET : K.TITLE_INSET);
   if (!root) s += rect({ x: v.x + 1.25, y: v.y + 1.25, w: titleW - 2.5, h: K.TITLE - 2 }, `${v.kind === 'arm' ? '' : 'data-move-face="" '}fill="${v.steps ? 'transparent' : c.fill}"`);
-  if (title) s += label(title, v.x + K.TITLE_INSET, v.y + K.TITLE / 2, titleSpace, { fill: P.text, font: SANS, size: K.NAME_FONT, weight: 750 });
+  if (title) s += label(title, v.x + K.TITLE_INSET, v.y + K.TITLE / 2, titleSpace, { fill: P.text, size: K.NAME_FONT, weight: 750 });
   if (v.banded && !v.steps) {
     v.islands.forEach((r, i) => {
       const above = v.islands[i + 1];
@@ -345,7 +349,7 @@ function sortBadge(level: number, x: number, y: number, P: Palette) {
   const name = sortName(level);
   return `<g data-sort-badge="${name}" data-tip="Type: ${name}" pointer-events="all">` +
     rect({ x: x - w / 2, y: y - 7, w, h: 14 }, `fill="${P.type}" rx="4"`) +
-    label(glyph, x, y, w, { size: K.TAG_FONT, fill: P.pillFill, anchor: 'middle', font: SANS, weight: 750 }) + '</g>';
+    label(glyph, x, y, w, { size: K.TAG_FONT, fill: P.pillFill, anchor: 'middle', weight: 750 }) + '</g>';
 }
 
 const fitTagText = (text: string, width: number) => tagTextW(text) <= width + 1e-6 ? text

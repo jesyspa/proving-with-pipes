@@ -95,7 +95,7 @@ async function play(page, origin) {
   near(await fontSize(page.locator('.scene-caption')), 19.2 * 16 / 14);
   assert.ok(await scale() < 1, 'a scene shrinks to fit a small frame');
   await page.setViewportSize({ width: 1800, height: 1100 });
-  assert.ok(Math.abs(await scale() - 1) < 1e-6, 'a scene stays at 1 CSS px per unit in a large frame');
+  near(await scale(), 16 / 14); // Boards follow the text size, set to Large above.
   await page.setViewportSize(small);
   const before = await scale();
   await page.locator('#scene [data-step="next"]').click();
@@ -103,21 +103,15 @@ async function play(page, origin) {
   assert.ok(Math.abs(await page.evaluate(() => window.__next.view.camera.scale) - before) < 1e-6,
     'the level keeps the scene scale on the same floor');
   await page.locator('html[data-solved="false"]').waitFor({ state: 'attached' });
-  const board = page.locator('#board');
-  const port = page.locator('#board [data-outlet*="|port:"] circle');
-  const boardMetrics = async () => ({
-    transform: await board.locator('[data-camera]').getAttribute('transform'),
-    hitBox: await port.boundingBox(),
-    label: await fontSize(board.locator('text').first()),
-  });
-  const metrics = await boardMetrics();
+  const zoom = () => page.evaluate(() => window.__next.view.camera.scale);
+  const zoomed = await zoom();
   await page.keyboard.press('Escape');
   await page.locator('#menu-btn').press('Enter');
   await button('Main menu').press('Enter');
   await button('Small').press('Space');
   await button('Continue').press('Enter');
   assert.equal(await fontSize(page.locator('#menu-btn')), 12);
-  assert.deepEqual(await boardMetrics(), metrics, 'changing the UI text leaves the open board alone');
+  near(await zoom(), zoomed * 12 / 16); // The open board keeps its size beside the text, Large to Small.
   const [from, to] = await Promise.all([
     center(page.locator('#board [data-outlet*="|port:"] circle')),
     center(page.locator('#board [data-socket$="|result"] circle')),
