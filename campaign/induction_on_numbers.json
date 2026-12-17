@@ -148,7 +148,7 @@
           "text": "A `Match` on `n` settles that: in each case the second input is either `0` or `+1` of a smaller number, so `+` can work.",
           "board": {
             "statement": "(n : Nat) : 0 + n = n",
-            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Self _)",
+            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Self k)",
             "upper": true
           }
         },
@@ -169,7 +169,7 @@
         },
         {
           "id": "why_self",
-          "text": "That smaller proof can come from `Self`: as in the Double level, it gives this level’s result for a smaller input, so at `k` it proves `0 + k = k`.",
+          "text": "As in the Double level, `Self` gives the result for a smaller input. The pipe from `k` feeds it that smaller number, so it gives a proof of `0 + k = k`.",
           "subject": { "at": "Self" }
         }
       ]

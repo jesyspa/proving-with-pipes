@@ -391,6 +391,7 @@
         { "f": "fun c s => Image.paint c s", "c": "Color.red" },
         { "f": "fun c s => Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))", "c": "Color.blue" }
       ],
+      "exampleLabels": ["Red: paint the shape", "Blue: paint before and after a turn"],
       "toolValues": ["Shape.arrow"],
       "intro": "The input label `Color → (Shape → Image)` makes the grouping explicit: after a color, the result is a `Shape → Image` function. The `Apply` block already has the input function and a color.",
       "spelledOut": true,

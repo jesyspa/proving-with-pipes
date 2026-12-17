@@ -115,7 +115,7 @@
     {
       "id": "batch",
       "title": "Shape copies",
-      "intro": "The result port is labeled `Batch n`, so its count is the number from the `n` input. The `Batch 5` input always has five copies, so it cannot feed that port.",
+      "intro": "The result port is labeled `Batch n`, so its count is the number from the `n` input. The `Batch 5` input has five copies even when `n` is not five; the result needs the right count for every `n`.",
       "kind": "def",
       "statement": "(n : Nat) (s : Shape) (stock : Batch 5) : Batch n",
       "hideBlocks": true,

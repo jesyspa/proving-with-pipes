@@ -168,25 +168,17 @@
           "text": "The output asks for a proof that the length of the joined list equals the sum of the two lengths.",
           "board": {
             "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
-            "term": "_",
-            "upper": true
+            "term": "match xs with | List.nil => _ | List.cons h t => _"
           },
           "subject": { "at": "output" }
         },
         {
           "id": "join_waits",
-          "text": "In that equality, `join` cannot take a step until it knows whether the first list is empty or has a first value.",
-          "subject": { "at": "append" }
+          "text": "In `length (join xs ys)`, `join` cannot take a step until it knows whether the first list `xs` is empty or has a first value."
         },
         {
           "id": "b3",
-          "text": "The first list `xs` now also feeds a `Match`, which gives one case where `xs` is `empty` and one where it has a first value. In each case, `join` can take a step.",
-          "subject": { "at": "xs" },
-          "board": {
-            "statement": "(α : Type) (xs ys : List α) : length α (append α xs ys) = length α ys + length α xs",
-            "term": "match xs with | List.nil => _ | List.cons h t => _",
-            "upper": true
-          }
+          "text": "The `Match` on `xs` gives one case where it’s empty and one where it has a first value. The case result labels show what `join` gets in place of `xs`: `[]` or `h :: t`."
         }
       ]
     },

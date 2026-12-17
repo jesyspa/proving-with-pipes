@@ -159,7 +159,7 @@
       "beats": [
         {
           "id": "each_some",
-          "text": "The last level made a pair of options, like the one on the right input: `(some 3, some true)` has a separate `some` for each part.",
+          "text": "The last level made a pair of options with one value missing. When both values are present, as at the right input, `(some 3, some true)` has a separate `some` for each part.",
           "board": {
             "statement": "(report : Option (Nat × Bool)) (readings : Option Nat × Option Bool) : Option (Nat × Bool) × (Option Nat × Option Bool)",
             "term": "Prod.mk report readings",

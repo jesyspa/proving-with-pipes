@@ -68,7 +68,7 @@
     {
       "id": "count",
       "title": "Row length",
-      "intro": "The result needs the number of values in the row. The length in the row’s type is on {canvasLevel:1}, but the result port takes the number itself on {canvasLevel}.",
+      "intro": "The result needs the number of values in the row. The length in the row’s type is on {canvasLevel:1}, but the result port takes the number itself on the {canvasLevel:0}.",
       "kind": "def",
       "statement": "(α : Type) (n : Nat) (v : Vec α n) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },

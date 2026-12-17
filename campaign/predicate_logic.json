@@ -9,7 +9,7 @@
     {
       "id": "pick_claim",
       "title": "At 3",
-      "intro": "The input proof covers stacks of every height, but this board needs only a proof of `Stable 3`.",
+      "intro": "The input proof covers stacks of every height, but the result needs only a proof of `Stable 3`. The `Apply` output still reads `Stable n`: `n` stands for the number that the open input will take.",
       "kind": "theorem",
       "statement": "(Stable : Nat → Prop) (h : ∀ n, Stable n) : Stable 3",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
