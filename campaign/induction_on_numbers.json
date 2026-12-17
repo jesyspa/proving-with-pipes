@@ -41,7 +41,7 @@
     {
       "id": "zero_add",
       "title": "Zero plus",
-      "intro": "The output asks for a proof that zero plus `n` gives `n`. The `0` case is complete, but the result for `+1 k` still needs a proof.",
+      "intro": "The output asks for a proof that zero plus `n` gives `n`. The `0` case is complete, but the result for `k + 1` still needs a proof.",
       "kind": "theorem",
       "statement": "(n : Nat) : 0 + n = n",
       "allows": { "constants": ["Eq.refl", "succ_congr"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -164,7 +164,7 @@
         },
         {
           "id": "smaller",
-          "text": "`0 + +1 k` gives `+1 (0 + k)`, so `+1 both sides`, which turns `a = b` into `+1 a = +1 b`, can finish this case once it has a proof of `0 + k = k`.",
+          "text": "`0 + (k + 1)` gives `0 + k + 1`, so `+1 both sides`, which turns `a = b` into `a + 1 = b + 1`, can finish this case once it has a proof of `0 + k = k`.",
           "subject": { "at": "succ_congr" }
         },
         {
