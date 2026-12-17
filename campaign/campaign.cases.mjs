@@ -4,7 +4,8 @@ import test from 'node:test';
 import { implicitInfo } from '../core/lean.ts';
 import { leanCore } from '../core/prelude.ts';
 import { PALETTES } from '../editor/app/canvas/theme.ts';
-import { drawBoard, stageBoard } from '../editor/app/scenes/draw.ts';
+import { shiftFixtures } from '../editor/app/game-fixture.ts';
+import { drawBoard, stageBoard, subjectTargets } from '../editor/app/scenes/draw.ts';
 import { Shift, startMachine } from '../editor/level.ts';
 import { pickedExampleLabel, readableRows } from '../editor/values.ts';
 import { levelPlacements } from '../editor/level-placements.ts';
@@ -13,7 +14,7 @@ import { declareTypes } from './elaborate.mjs';
 import { boardActionHighlightProblems, isGoalTask, orderProblems, paletteShapeProblems, paletteUseProblems, writingProblems } from './lints.mjs';
 import { inferable, parseNoInfer } from './no-infer.mjs';
 import { format, manifests, outlined } from './outline.mjs';
-import { readChapter as load, readChapters } from './read.mjs';
+import { readChapter as load, readChapters, readManifest } from './read.mjs';
 import { needsClosure, levelStates, needsProblems, readyShifts, reducedNeeds, shiftStates } from './needs.mjs';
 import { allBeats, outlineOf, parseChapter, parseManifest } from './schema.mjs';
 import { floorOf, parseSolution, parseStatement, requirements } from './solution.mjs';
@@ -119,17 +120,20 @@ test('every scene board reads', () => {
 });
 
 test('every scene subject resolves and each callout fits with a clear arrow', () => {
-  for (const chapter of [...chapters, ...sandbox]) {
+  // The shared shifts keep their layouts for the nightly scene checks.
+  for (const shift of shiftFixtures(...readManifest().chapters, ...readManifest('sandbox/').chapters.map(file => `sandbox/${file}`))) {
+    const { chapter } = shift;
     if (!chapter.scenes?.some(scene => allBeats(scene).some(beat => beat.subject))) continue;
-    const shift = new Shift(chapter);
     for (const scene of chapter.scenes) for (const beats of [scene.beats, scene.short ?? []]) for (const [i, beat] of beats.entries()) {
       if (!beat.subject) continue;
       const at = `${chapter.id}/${scene.id}/${beat.id}`;
       const board = stageBoard(beats, i);
       assert.ok(board, at);
+      const anchor = shift.anchor(scene.before);
+      // Only a callout needs the whole drawing, pipes included, to find its place.
       assert.doesNotThrow(() => {
-        const drawing = drawBoard(shift, shift.anchor(scene.before), board, PALETTES.light, beat);
-        if (beat.subject?.callout) assert.ok(drawing.calloutBox);
+        if (beat.subject.callout) assert.ok(drawBoard(shift, anchor, board, PALETTES.light, beat).calloutBox);
+        else assert.ok(subjectTargets(shift, anchor, board, beat.subject).length);
       }, at);
     }
   }

@@ -758,8 +758,8 @@ nightlyTest('every campaign callout stands clear beside its subject with a short
   const onEdge = (box: Rect, p: Pt) => edges(box).some(l => { const r = span(l);
     return Math.abs(r.w ? p.y - r.y : p.x - r.x) < .2 && (r.w ? p.x >= r.x - .2 && p.x <= r.x + r.w + .2 : p.y >= r.y - .2 && p.y <= r.y + r.h + .2); });
   let checked = 0;
-  for (const file of readManifest().chapters) {
-    const chapter = readChapter(file), shift = new Shift(chapter);
+  for (const shift of shiftFixtures(...readManifest().chapters)) {
+    const { chapter } = shift;
     for (const scene of chapter.scenes ?? []) for (const beats of [scene.beats, scene.short ?? []]) for (const [b, beat] of beats.entries()) {
       if (!beat.subject?.callout) continue;
       const at = `${chapter.id}/${scene.id}/${beat.id}`, i = shift.anchor(scene.before), board = stageBoard(beats, b)!;

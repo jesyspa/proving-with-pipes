@@ -11,7 +11,7 @@ import { context, settle } from '../canvas/geometry.ts';
 import { readParts } from '../canvas/parts.ts';
 import { renderScene, valueRoom } from '../canvas/render.ts';
 import { buildScene } from '../canvas/scene.ts';
-import type { Part } from '../canvas/scene.ts';
+import type { Part, Scene } from '../canvas/scene.ts';
 import { PALETTES } from '../canvas/theme.ts';
 import type { Palette } from '../canvas/theme.ts';
 import { assignLayers } from '../layers.ts';
@@ -132,7 +132,23 @@ const padded = ({ x, y, w, h }: Rect): Rect => ({ x: x - MARGIN, y: y - MARGIN, 
 
 const svgViewBox = ({ x, y, w, h }: Rect) => [x, y, w, h].map(v => +v.toFixed(1)).join(' ');
 
-export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { small, route = true }: { small?: { w: number; h: number }; route?: boolean } = {}) {
+type Geometry = ReturnType<typeof layOut>;
+
+// Laying out and routing a board is most of the work of drawing it, and a
+// scene shows one board over several beats, so each shift keeps its layouts.
+// Nothing may change a layout once it is kept.
+const layouts = new WeakMap<Shift, Map<string, Geometry>>();
+
+export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { small, route = true }: { small?: { w: number; h: number }; route?: boolean } = {}): Geometry {
+  const key = JSON.stringify([i, board.statement, board.term, !!board.spelledOut, !!board.upper, board.values !== undefined, small, route]);
+  let kept = layouts.get(shift);
+  if (!kept) layouts.set(shift, kept = new Map());
+  let geometry = kept.get(key);
+  if (!geometry) kept.set(key, geometry = layOut(shift, i, board, small, route));
+  return geometry;
+}
+
+function layOut(shift: Shift, i: number, board: SceneBoard, small: { w: number; h: number } | undefined, route: boolean) {
   const { machine, result } = shift.sceneBoard(i, board);
   const report = result.machines.at(-1)!, { analysis } = report;
   const layers = assignLayers(machine, analysis);
@@ -156,16 +172,9 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   const shown = board.upper ? [scene.bounds]
     : [floor, ...root.plugs.flatMap((q) => q.pill && q.tag && q.layer === 0 ? [q.pill] : [])];
   const frame = padded(enclose(shown));
-  return { machine, result, report, scene, root, floor, frame };
-}
-
-export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { subject, small }: { subject?: Subject; small?: { w: number; h: number } } = {}): BoardDrawing {
-  const { machine, result, report, scene, root, floor, frame } = boardGeometry(shift, i, board, { small });
-  const { x, y, w, h } = frame;
-  // A wire that would run out of the frame is left out whole.
-  const framed = scene.wires.filter((wire) => wire.path.every((p) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h));
   // A tag's type socket whose wire is left out would be a mark with nothing on it.
-  if (!board.upper) {
+  if (route && !board.upper) {
+    const framed = framedWires({ scene, frame });
     for (const part of scene.nodes) {
       const unfed = part.plugs.filter((q) => (q.socket?.kind === 'type' || q.socket?.kind === 'resultType') && !q.badge
         && !framed.some((wire) => { const end = wire.path.at(-1)!; return Math.abs(end.x - q.at.x) + Math.abs(end.y - q.at.y) < 20; }));
@@ -174,11 +183,16 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
         q.tag?.typeSocket ? { ...q, boxed: q.sort !== undefined, tag: { ...q.tag, typeSocket: false } } : q);
     }
   }
-  // A statement block goes whole, or its outlet would peek in at the top.
-  const nodes = board.upper ? scene.nodes : scene.nodes.filter((v) => v === root || v.y + v.h > floor.y);
-  const visible = { ...scene, nodes, wires: board.upper ? scene.wires : framed };
-  const blockName = (name: string) => shift.blockName(i, name);
-  const picked = subject && resolveSubject(subject, machine, visible, frame, blockName);
+  return { machine, result, report, scene, root, floor, frame };
+}
+
+export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette, { subject, small }: { subject?: Subject; small?: { w: number; h: number } } = {}): BoardDrawing {
+  const geometry = boardGeometry(shift, i, board, { small });
+  const { machine, result, report, scene, root, floor, frame } = geometry;
+  const { x, y, w, h } = frame;
+  const visible = visibleScene(board, geometry, framedWires(geometry));
+  const { nodes } = visible;
+  const picked = subject && resolveSubject(subject, machine, visible, frame, (name) => shift.blockName(i, name));
   let markup = renderScene(visible, 1, { P, selected: null, core: result.core, canResize: () => false, halo: picked?.picked });
   if (picked) markup = classed(markup, 'scene-halo', picked.picked);
   const idle = new Set<string>();
@@ -219,6 +233,25 @@ export function drawBoard(shift: Shift, i: number, board: SceneBoard, P: Palette
   }
   const paddedFrame = calloutBox ? enclose([frame, padded(calloutBox)]) : frame;
   return { floor, callout, calloutBox, animation: played ? played.markup + tags : '', viewBox: svgViewBox(viewFrame(paddedFrame, small ? { w: 0, h: 0 } : LEAST)), markup };
+}
+
+// A wire that would run out of the frame is left out whole.
+function framedWires({ scene, frame: { x, y, w, h } }: Pick<Geometry, 'scene' | 'frame'>) {
+  return scene.wires.filter((wire) => wire.path.every((p) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h));
+}
+
+// A statement block goes whole, or its outlet would peek in at the top.
+function visibleScene(board: SceneBoard, { scene, root, floor }: Geometry, framed: Scene['wires']): Scene {
+  const nodes = board.upper ? scene.nodes : scene.nodes.filter((v) => v === root || v.y + v.h > floor.y);
+  return { ...scene, nodes, wires: board.upper ? scene.wires : framed };
+}
+
+// What a subject points at, without drawing the board. Only a zone entry is
+// found on the pipes, so the board is routed only for one.
+export function subjectTargets(shift: Shift, i: number, board: SceneBoard, subject: Subject) {
+  const geometry = boardGeometry(shift, i, board, { route: subject.at.includes('@zone:') });
+  const visible = visibleScene(board, geometry, framedWires(geometry));
+  return resolveSubject(subject, geometry.machine, visible, geometry.frame, (name) => shift.blockName(i, name)).targets;
 }
 
 // The drawn edges of the zones and their layers inside the board, and of the
