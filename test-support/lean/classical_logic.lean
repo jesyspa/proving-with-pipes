@@ -1,11 +1,11 @@
 namespace Floors
 
-theorem excluded_middle (Red : Prop) (Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass :=
+theorem excluded_middle (Red : Prop) (Turned : Prop) (onRed : Red → Turned) (onOther : ¬Red → Turned) : Turned :=
   match Classical.em Red with
   | Or.inl a => onRed a
   | Or.inr b => onOther b
 
-theorem by_contrapositive (Red : Prop) (Lit : Prop) (h : ¬Red → ¬Lit) (on : Lit) : Red :=
+theorem by_contrapositive (Red : Prop) (Turned : Prop) (h : ¬Red → ¬Turned) (on : Turned) : Red :=
   match Classical.em Red with
   | Or.inl a => a
   | Or.inr b => nomatch h b on

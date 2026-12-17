@@ -1,39 +1,39 @@
 namespace Floors
 
-theorem use_rule (Red : Prop) (Lit : Prop) (arrow : Red) (lamp : Red → Lit) : Lit :=
+theorem use_rule (Red : Prop) (Turned : Prop) (arrow : Red) (lamp : Red → Turned) : Turned :=
   lamp arrow
 
-theorem use_true (Lit : Prop) (test : True → Lit) : Lit :=
+theorem use_true (Turned : Prop) (test : True → Turned) : Turned :=
   test True.intro
 
-theorem both (Red : Prop) (Lit : Prop) (arrow : Red) (lamp : Lit) : Red ∧ Lit :=
+theorem both (Red : Prop) (Turned : Prop) (arrow : Red) (lamp : Turned) : Red ∧ Turned :=
   And.intro arrow lamp
 
-theorem end_signals (Red : Prop) (Lit : Prop) (Open : Prop) (front : Red ∧ Lit) (back : Lit ∧ Open) : Red ∧ Open :=
+theorem end_signals (Red : Prop) (Turned : Prop) (Stacked : Prop) (front : Red ∧ Turned) (back : Turned ∧ Stacked) : Red ∧ Stacked :=
   And.intro (And.left front) (And.right back)
 
-theorem both_panels (Red : Prop) (Lit : Prop) (Open : Prop) (lamp : Lit) : (Red ∨ Lit) ∧ (Lit ∨ Open) :=
-  And.intro (Or.inr (a := Red) lamp) (Or.inl (b := Open) lamp)
+theorem both_panels (Red : Prop) (Turned : Prop) (Stacked : Prop) (lamp : Turned) : (Red ∨ Turned) ∧ (Turned ∨ Stacked) :=
+  And.intro (Or.inr (a := Red) lamp) (Or.inl (b := Stacked) lamp)
 
-theorem cases (Red : Prop) (Lit : Prop) (Open : Prop) (signal : Red ∨ Lit) (sensor : Red → Open) (lamp : Lit → Open) : Open :=
+theorem cases (Red : Prop) (Turned : Prop) (Stacked : Prop) (signal : Red ∨ Turned) (sensor : Red → Stacked) (lamp : Turned → Stacked) : Stacked :=
   match signal with
   | Or.inl a => sensor a
   | Or.inr b => lamp b
 
-theorem signal_rule (Red : Prop) (Lit : Prop) (Open : Prop) (lamp : Lit) (gate : Red → Open) : Red → Lit ∧ Open :=
+theorem signal_rule (Red : Prop) (Turned : Prop) (Stacked : Prop) (lamp : Turned) (gate : Red → Stacked) : Red → Turned ∧ Stacked :=
   fun (arrow : Red) => And.intro lamp (gate arrow)
 
-theorem compose (Red : Prop) (Lit : Prop) (Open : Prop) (sensor : Red → Lit) (gate : Lit → Open) : Red → Open :=
+theorem compose (Red : Prop) (Turned : Prop) (Stacked : Prop) (sensor : Red → Turned) (gate : Turned → Stacked) : Red → Stacked :=
   fun (a : Red) => gate (sensor a)
 
-theorem from_curried (Red : Prop) (Lit : Prop) (Open : Prop) (gate : Red → Lit → Open) : Red ∧ Lit → Open :=
-  fun (x : Red ∧ Lit) => match x with
+theorem from_curried (Red : Prop) (Turned : Prop) (Stacked : Prop) (gate : Red → Turned → Stacked) : Red ∧ Turned → Stacked :=
+  fun (x : Red ∧ Turned) => match x with
   | And.intro a b => gate a b
 
-theorem not_elim (Lit : Prop) (on : Lit) (off : ¬Lit) : False :=
+theorem not_elim (Turned : Prop) (on : Turned) (off : ¬Turned) : False :=
   off on
 
-theorem modus_tollens (Red : Prop) (Lit : Prop) (sensor : Red → Lit) (off : ¬Lit) : ¬Red :=
+theorem modus_tollens (Red : Prop) (Turned : Prop) (sensor : Red → Turned) (off : ¬Turned) : ¬Red :=
   fun (a : Red) => off (sensor a)
 
 theorem double_negation (p : Prop) (hp : p) : ¬¬p :=
@@ -59,10 +59,10 @@ theorem and_or (p : Prop) (q : Prop) (r : Prop) (h : p ∧ (q ∨ r)) : p ∧ q 
     | Or.inl hq => Or.inl (And.intro hp hq)
     | Or.inr hr => Or.inr (And.intro hp hr)
 
-theorem sensor_rule (Red : Prop) (Lit : Prop) (sensor : Red → Lit) (onlyRed : Lit → Red) : Red ↔ Lit :=
+theorem sensor_rule (Red : Prop) (Turned : Prop) (sensor : Red → Turned) (onlyRed : Turned → Red) : Red ↔ Turned :=
   Iff.intro sensor onlyRed
 
-theorem not_iff (Red : Prop) (Lit : Prop) (sensor : Red ↔ Lit) : ¬Red ↔ ¬Lit :=
-  Iff.intro (fun (other : ¬Red) => fun (lit : Lit) => other (Iff.mpr sensor lit)) (fun (off : ¬Lit) => fun (red : Red) => off (Iff.mp sensor red))
+theorem not_iff (Red : Prop) (Turned : Prop) (sensor : Red ↔ Turned) : ¬Red ↔ ¬Turned :=
+  Iff.intro (fun (other : ¬Red) => fun (lit : Turned) => other (Iff.mpr sensor lit)) (fun (off : ¬Turned) => fun (red : Red) => off (Iff.mp sensor red))
 
 end Floors

@@ -196,19 +196,19 @@ const goals = {
 /** @type {Record<string, Record<string, string>>} */
 const readings = {
   PropositionalLogic: {
-    both: '`Red` and `Lit`',
-    end_signals: '`Red` and `Open`',
-    both_panels: 'both (`Red` or `Lit`) and (`Lit` or `Open`)',
-    signal_rule: 'if `Red`, then both `Lit` and `Open`',
-    compose: 'if `Red`, then `Open`',
-    from_curried: 'if both `Red` and `Lit`, then `Open`',
+    both: '`Red` and `Turned`',
+    end_signals: '`Red` and `Stacked`',
+    both_panels: 'both (`Red` or `Turned`) and (`Turned` or `Stacked`)',
+    signal_rule: 'if `Red`, then both `Turned` and `Stacked`',
+    compose: 'if `Red`, then `Stacked`',
+    from_curried: 'if both `Red` and `Turned`, then `Stacked`',
     modus_tollens: 'the arrow is not red',
     double_negation: 'not not `p`',
     not_or_to_and_not: 'neither `p` nor `q`',
     or_not_to_not_and: 'not both `p` and `q`',
     and_or: 'either both `p` and `q`, or both `p` and `r`',
-    sensor_rule: '`Red` if and only if `Lit`',
-    not_iff: 'not `Red` if and only if not `Lit`',
+    sensor_rule: '`Red` if and only if `Turned`',
+    not_iff: 'not `Red` if and only if not `Turned`',
   },
   PredicateLogic: {
     pick_claim: '`Q` holds for 3',

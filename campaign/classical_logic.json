@@ -9,9 +9,9 @@
     {
       "id": "excluded_middle",
       "title": "Whether or not",
-      "intro": "The task is to prove `Pass` in both cases. One input function can give that proof if `Red` holds, and the other can give it if `Red` does not hold.",
+      "intro": "One input function gives a proof of `Turned` if `Red` holds, and the other gives one if `Red` does not hold.",
       "kind": "theorem",
-      "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
+      "statement": "(Red Turned : Prop) (onRed : Red → Turned) (onOther : ¬Red → Turned) : Turned",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em _ with\n  | Or.inl a => _\n  | Or.inr b => _",
@@ -21,19 +21,19 @@
     {
       "id": "by_contrapositive",
       "title": "Red after all",
-      "intro": "The task is to prove `Red` from `Lit` and `¬Red → ¬Lit`. The left case already gives a proof of `Red`; the right case still needs one.",
+      "intro": "The board supplies proofs of `Turned` and `¬Red → ¬Turned`. The left case already gives a proof of `Red`; the right case, which has a proof of `¬Red`, still needs one.",
       "kind": "theorem",
-      "statement": "(Red Lit : Prop) (h : ¬Red → ¬Lit) (on : Lit) : Red",
+      "statement": "(Red Turned : Prop) (h : ¬Red → ¬Turned) (on : Turned) : Red",
       "allows": { "constants": ["Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Classical.em 0"],
       "start": "match Classical.em Red with\n  | Or.inl a => a\n  | Or.inr b => _",
       "solution": "match Classical.em Red with\n  | Or.inl a => a\n  | Or.inr b => nomatch (h b on)",
-      "leanNote": "The implication `¬Red → ¬Lit` is called the contrapositive of `Lit → Red`."
+      "leanNote": "The implication `¬Red → ¬Turned` is called the contrapositive of `Turned → Red`."
     },
     {
       "id": "de_morgan",
       "title": "One fails",
-      "intro": "The task is to prove that at least one of `p` and `q` does not hold. The input rules out `p ∧ q`, but the left case still needs a result when `p` holds.",
+      "intro": "The input rules out `p ∧ q`, but the left case still needs a result when `p` holds.",
       "kind": "theorem",
       "statement": "(p q : Prop) (h : ¬(p ∧ q)) : ¬p ∨ ¬q",
       "allows": { "constants": ["And.intro", "And.left", "And.right", "Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -45,7 +45,7 @@
     {
       "id": "not_not_elim",
       "title": "Without the two nots",
-      "intro": "The task is to prove `q`. The `p → q` input needs a proof of `p`, but the other input proves `¬¬p` instead.",
+      "intro": "The `p → q` input needs a proof of `p`, but the other input proves `¬¬p` instead.",
       "kind": "theorem",
       "statement": "(p q : Prop) (h : ¬¬p) (hpq : p → q) : q",
       "allows": { "constants": ["Or.inl", "Or.inr", "Classical.em"], "match": true, "self": false, "blueprint": false, "build": true, "lambda": false },
@@ -57,7 +57,7 @@
       "id": "forall_em",
       "title": "All or not",
       "kind": "theorem",
-      "intro": "The input gives a proposition about one number at a time. The task is to prove that the proposition ‘no number is `Faulty`’ either holds or does not hold.",
+      "intro": "The input gives a proposition about one number at a time, but the result is about every number at once.",
       "statement": "(Faulty : Nat → Prop) : (∀ (n : Nat), ¬Faulty n) ∨ ¬(∀ (n : Nat), ¬Faulty n)",
       "allows": { "constants": ["Nat", "Not", "Classical.em", "Or.inl", "Or.inr"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "pi": true },
       "startingBlocks": [
@@ -81,7 +81,7 @@
     {
       "id": "no_counterexample",
       "title": "No counterexample",
-      "intro": "The input rules out a counterexample: a value for which `P` does not hold. The task is to prove that `P` holds for every value. Inside the blueprint, the right case still needs a proof of `P x`.",
+      "intro": "The input rules out a counterexample: a value for which `P` does not hold. Inside the blueprint, the right case still needs a proof of `P x`.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∃ x, ¬P x)) : ∀ x, P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "Exists.intro"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -92,7 +92,7 @@
     {
       "id": "exists_counterexample",
       "title": "Counterexample",
-      "intro": "The input rules out `∀ x, P x`. The task is to prove there is a counterexample, including in the right case, which starts with a proof that there is none.",
+      "intro": "The input rules out `∀ x, P x`. The right case still needs a counterexample, though it starts with a proof that there is none.",
       "kind": "theorem",
       "statement": "(α : Type) (P : α → Prop) (h : ¬(∀ x, P x)) : ∃ x, ¬P x",
       "allows": { "constants": ["Classical.em", "Or.inl", "Or.inr", "no_counterexample", "Not", "Exists"], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
@@ -108,10 +108,10 @@
       "beats": [
         {
           "id": "b4",
-          "text": "The `Pass` output needs a proof. Neither input function can give one without a proof of its own input type.",
+          "text": "The `Turned` output needs a proof. Neither input function can give one without a proof of its own input type.",
           "board": {
             "upper": true,
-            "statement": "(Red Pass : Prop) (onRed : Red → Pass) (onOther : ¬Red → Pass) : Pass",
+            "statement": "(Red Turned : Prop) (onRed : Red → Turned) (onOther : ¬Red → Turned) : Turned",
             "term": "match Classical.em Red with\n  | Or.inl a => _\n  | Or.inr b => _"
           },
           "subject": { "at": "output" }
@@ -123,12 +123,12 @@
         },
         {
           "id": "b3",
-          "text": "In the left case of the `Match`, port `a` supplies the proof of `Red` that the `Red → Pass` function needs.",
+          "text": "In the left case of the `Match`, port `a` supplies the proof of `Red` that the `Red → Turned` function needs.",
           "subject": { "at": "a" }
         },
         {
           "id": "right_case",
-          "text": "In the right case, port `b` supplies the proof of `¬Red` that the `¬Red → Pass` function needs.",
+          "text": "In the right case, port `b` supplies the proof of `¬Red` that the `¬Red → Turned` function needs.",
           "subject": { "at": "b" }
         }
       ]
