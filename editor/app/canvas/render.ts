@@ -5,7 +5,7 @@ import { CLOSED_START, FAR_END, OPEN_START, PRESET } from '../camera.ts';
 import type { Pt, Rect } from '../board.ts';
 import { portKey } from '../../graph.ts';
 import type { Selection } from '../view.ts';
-import { K, numberControls, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagOutline, tagTextW, textW } from './geometry.ts';
+import { K, numberControls, passesThrough, portText, sortBadgeWidth, tagBox, tagCaption, tagLabel, tagLabelInk, tagOutline, tagTextW, textW } from './geometry.ts';
 import { addPortControl, boardControls, buildControls, dotCenter, headerWidth, plugOf, stepsOf, wireUnit, shoulder } from './scene.ts';
 import { visibleFloor } from './framing.ts';
 import type { Part, Plug, Scene, WireView } from './scene.ts';
@@ -29,7 +29,8 @@ const n = (v: number) => +v.toFixed(1);
 const rect = (r: Rect, a: string) => `<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(Math.max(0, r.w))}" height="${n(Math.max(0, r.h))}" ${a}/>`;
 
 // Text cut to a width, with the whole of it as a tooltip when cut.
-export function label(s: string, x: number, y: number, maxW: number, a: { size?: number; fill: string; anchor?: string; font?: string; weight?: number }) {
+// `y` is the text's middle, or its baseline when `alphabetic` is set.
+export function label(s: string, x: number, y: number, maxW: number, a: { size?: number; fill: string; anchor?: string; font?: string; weight?: number; alphabetic?: boolean }) {
   const size = a.size ?? 12;
   let shown = s;
   if (textW(s, size) > maxW) {
@@ -37,7 +38,7 @@ export function label(s: string, x: number, y: number, maxW: number, a: { size?:
     shown = [...s].slice(0, k).join('') + '…';
   }
   if (maxW < size) return '';
-  return `<text x="${n(x)}" y="${n(y)}" font-size="${size}" font-family="${a.font ?? MONO}" font-weight="${a.weight ?? 600}" fill="${a.fill}" text-anchor="${a.anchor ?? 'start'}" dominant-baseline="central" pointer-events="none">${esc(shown)}</text>`;
+  return `<text x="${n(x)}" y="${n(y)}" font-size="${size}" font-family="${a.font ?? MONO}" font-weight="${a.weight ?? 600}" fill="${a.fill}" text-anchor="${a.anchor ?? 'start'}"${a.alphabetic ? '' : ' dominant-baseline="central"'} pointer-events="none">${esc(shown)}</text>`;
 }
 
 export interface DrawOpts {
@@ -355,11 +356,16 @@ function sortBadge(level: number, x: number, y: number, P: Palette) {
 const fitTagText = (text: string, width: number) => tagTextW(text) <= width + 1e-6 ? text
   : compactTagText(text, Math.floor((width + 1e-6) / tagTextW('m')));
 
-function tagContent(q: Plug, room: Rect, P: Palette) {
-  // The label gives way to the dot on its edge.
-  const y = room.y + room.h / 2 + (q.pill && (q.side === 'top' || q.side === 'bottom') ? q.side === 'top' ? 1 : -1 : 0);
+// The text a port tag shows in its label's room, and where it is drawn. The
+// dot on the tag's edge reaches less far in than the text's ink starts.
+export function tagTextPlace(q: Plug, room: Rect) {
   const text = fitTagText(tagCaption(q, q.text ?? ''), room.w - K.TAG_PAD);
-  return (text ? label(text, room.x + room.w / 2, y, Infinity, { size: K.TAG_FONT, fill: P.text, anchor: 'middle' }) : '');
+  return { text, ...tagLabelInk(room, text) };
+}
+
+function tagContent(q: Plug, room: Rect, P: Palette) {
+  const { text, x, y } = tagTextPlace(q, room);
+  return (text ? label(text, x, y, Infinity, { size: K.TAG_FONT, fill: P.text, anchor: 'middle', alphabetic: true }) : '');
 }
 
 // A socket waiting for a wire is outlined orange like its dot; red is only for
@@ -459,10 +465,10 @@ function drawPlug(v: Part, q: Plug, o: DrawOpts, inset?: Inset): string {
 
 // A Match's result type on its band; its square is where a type wire ends.
 function drawBadge(q: Plug, o: DrawOpts, level: number | undefined) {
-  const { P } = o, { x, y, w, h } = q.pill!;
+  const { P } = o, { x, y, w, h } = q.pill!, text = fitTagText(q.text ?? '?', w - h - 4);
   return rect(q.pill!, `data-plug-hit="" rx="3" fill="${P.pillFill}" stroke="${outlineOf(q, P) ?? P.type}" stroke-width="1.5"`) +
     (level === undefined ? rect({ x: x + 3, y: y + 3, w: h - 6, h: h - 6 }, `rx="2" fill="none" stroke="${P.type}"`) : sortBadge(level, q.at.x, q.at.y, P)) +
-    label(fitTagText(q.text ?? '?', w - h - 4), x + (w + h) / 2 - 2, y + h / 2, Infinity, { size: K.TAG_FONT, fill: P.text, anchor: 'middle' });
+    label(text, x + (w + h) / 2 - 2, tagLabelInk(q.pill!, text).y, Infinity, { size: K.TAG_FONT, fill: P.text, anchor: 'middle', alphabetic: true });
 }
 
 function drawOwnPlug(v: Part, q: Plug, o: DrawOpts, inset?: Inset): string {

@@ -136,6 +136,19 @@ export const tagBox = (pill: Rect, unit = 1, boxed = true): Rect =>
 // The label's room, between the end and the slant.
 export const tagLabel = (pill: Rect, boxed: boolean): Rect =>
   ({ x: pill.x + endW(boxed), y: pill.y, w: pill.w - endW(boxed) - K.SLANT, h: pill.h });
+// JetBrains Mono, which draws tag labels, in em: brackets and bars reach 0.84
+// above the baseline, and descenders 0.18 below it.
+const MONO_INK = { above: 0.84, below: 0.18 };
+// Where a tag's label is drawn, as the point on its alphabetic baseline, and
+// the box its ink can cover. The ink, from bracket tops to descenders, is
+// centred between the tag's top and bottom: a label pushed toward either edge
+// runs its descenders or brackets into the outline. The label is placed by its
+// alphabetic baseline because renderers disagree on where a `central` one lies.
+export function tagLabelInk(room: Rect, text: string, size = K.TAG_FONT): { x: number; y: number; ink: Rect } {
+  const x = room.x + room.w / 2, w = textW(text, size);
+  const y = room.y + room.h / 2 + (MONO_INK.above - MONO_INK.below) / 2 * size;
+  return { x, y, ink: { x: x - w / 2, y: y - MONO_INK.above * size, w, h: (MONO_INK.above + MONO_INK.below) * size } };
+}
 // Where a tag's wire meets it: the middle of its label on its free side, or
 // the middle of its slanted end.
 export function tagAnchor(pill: Rect, side: TagSide, boxed = false): Pt {

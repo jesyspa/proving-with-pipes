@@ -16,9 +16,9 @@ import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import type { Rect } from './app/board.ts';
 import { MAX_SCALE, PRESET } from './app/camera.ts';
-import { arrange, context, findSpot, GRID, hasRoom, inside, K, KINK_REACH, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagOutline, textW } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, GRID, hasRoom, inside, K, KINK_REACH, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagLabel, tagOutline, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
-import { drawSheet, renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
+import { drawSheet, renderScene, tagTextPlace, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
 import { addPortControl, buildControls, dotCenter, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
 import type { Part, Plug, Scene } from './app/canvas/scene.ts';
 import { remember, trackConflict, wireWidth } from './app/canvas/routing.ts';
@@ -272,9 +272,31 @@ test('a floor widens to hold the inputs that stand over Builds beside a blueprin
   const game = deferredGame([shift]);
   game.open(0, 0, true);
   checkTagRoom(game.scene, 'opening');
+  checkTagText(game.scene, 'opening');
   game.load(game.referenceBoard(game.machine));
   checkTagRoom(game.scene, 'solved');
 });
+
+// A tag's label stays inside its tag, with room between its ink and the
+// outline: a descender or bracket that meets the outline reads as cut off,
+// most of all against the dark edge of the board. The ink runs from bracket
+// tops to descenders in the font that draws tags; the renderer places the label
+// with the same measure, so this holds in the browser without one.
+const INK_GAP = 1.5;
+function checkTagText(scene: Scene, where: string) {
+  for (const v of (scene.full ?? scene).nodes) {
+    for (const q of v.plugs) {
+      if (!q.pill || q.badge || !q.text) continue;
+      const k = (q.unit ?? 1) * v.unit, pill = { x: 0, y: 0, w: q.pill.w / k, h: q.pill.h / k };
+      const room = tagLabel(pill, !!q.boxed), { text, ink } = tagTextPlace(q, room);
+      if (!text) continue;
+      const edge = 1.8 / 2 + INK_GAP;
+      assert.ok(ink.y >= edge - 1e-6 && ink.y + ink.h <= pill.h - edge + 1e-6,
+        `${where}: ${v.id}/${q.key} label reaches ${Math.min(ink.y, pill.h - ink.y - ink.h).toFixed(2)} from its tag's top or bottom`);
+      assert.ok(ink.x >= room.x - 1e-6 && ink.x + ink.w <= room.x + room.w + 1e-6, `${where}: ${v.id}/${q.key} label runs past its tag's ends`);
+    }
+  }
+}
 
 type LayoutGame = ReturnType<typeof deferredGame>;
 type BoardItem = { box: Rect; owner: Part; name: string };
@@ -516,6 +538,7 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       checkInferredLabels(game.scene, names, `${name} opening`);
       checkTagRoom(game.scene, `${name} opening`);
       checkInputOrder(game, name);
+      checkTagText(game.scene, `${name} opening`);
       checkStraightPipes(game.scene, `${name} opening`);
       // Sample the start, middle and end of each chapter, and the reported board.
       if (name === 'products/swap') game.refineRoutes();
@@ -533,6 +556,7 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       game.load(game.referenceBoard(game.machine));
       checkInferredLabels(game.scene, names, `${name} solved`);
       checkTagRoom(game.scene, `${job.id} solved`);
+      checkTagText(game.scene, `${name} solved`);
       checkStraightPipes(game.scene, `${name} solved`);
     }
     for (const scene of shift.chapter.scenes ?? []) {
@@ -547,6 +571,7 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
           const where = `${shift.chapter.id}/${scene.id} ${beat.id}`;
           checkInferredLabels(layout, shift.declaredNames(i), where);
           checkTagRoom(layout, where);
+          checkTagText(layout, where);
           checkStraightPipes(layout, where);
           checkBoardItems(layout.full ?? layout, where);
         }
