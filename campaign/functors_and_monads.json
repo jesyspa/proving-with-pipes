@@ -80,7 +80,7 @@
     {
       "id": "three_steps",
       "title": "Three steps",
-      "intro": "The supplied `Bind zone` does what your `Match` did last level: `none` stays `none`, and a value inside goes to the blueprint. The board uses the function twice this way; in the examples it steps down by one, giving `none` at 0.",
+      "intro": "The supplied `Bind zone` does what your `Match` did last level: `none` stays `none`, and a value inside goes to the blueprint. The board already applies the function twice, once to the number input and once inside the blueprint; in the examples it steps down by one, giving `none` at 0.",
       "kind": "def",
       "statement": "(step : Nat → Option Nat) (n : Nat) : Option Nat",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "bind": true },
@@ -385,7 +385,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "On options, lists and `State`, bind passed one step’s result to the next. Here the `state and then` block, your `Bind zone (State)`, does that with `tick`.",
+          "text": "On options, lists and `State`, bind passed one step’s result to the next. Here the `Bind zone (State)` does that with `tick`.",
           "subject": { "at": "pass_count" },
           "board": {
             "statement": "(n : Nat) : Nat × Nat",

@@ -44,7 +44,7 @@
     {
       "id": "length",
       "title": "Count",
-      "intro": "The output counts every value, repeats included, so `[8, 8, 2]` needs 3. In the `cons` case, `Self` already sends its count to `+1`, with its list still open.",
+      "intro": "Repeated values count too, so `[8, 8, 2]` needs 3. In the `cons` case, `Self` already sends its count to `+1`, with its list still open.",
       "kind": "def",
       "statement": "(α : Type) (xs : List α) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
@@ -91,7 +91,7 @@
       "id": "map",
       "title": "List of results",
       "kind": "def",
-      "intro": "Each value in the output needs to come from the function input, in the same order as the input list. The `cons` case supplies a `cons` block with open inputs; in the examples, the function is `some`.",
+      "intro": "The `cons` case supplies a `cons` block with both inputs open. In the examples, the function is `some`, so `[3, 0, 2]` needs `[some 3, some 0, some 2]`.",
       "statement": "(α β : Type) (f : α → β) (xs : List α) : List β",
       "allows": { "constants": ["List.nil", "List.cons"], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "start": "match xs with\n  | List.nil => _\n  | List.cons h t => List.cons _ _",
@@ -150,7 +150,7 @@
     {
       "id": "mirror",
       "title": "Mirror",
-      "intro": "The `branch` case already sends its value and two `Self` results to a new `branch`, but each `Self` still needs a tree. In the first example, even 1, left of 2, has to end up right of it.",
+      "intro": "The `branch` case already sends its value and two `Self` results to a new `branch`, but each `Self` still needs a tree. In the first example, 1 sits left of 2 inside the left tree, and it too has to end up on the right of 2.",
       "kind": "def",
       "statement": "(α : Type) (t : Tree α) : Tree α",
       "allows": { "constants": ["Tree.leaf", "Tree.node"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
