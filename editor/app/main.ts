@@ -145,7 +145,7 @@ function main() {
       if (!game.opened) return;
       const P = PALETTES[view.scheme];
       let preview = '';
-      let refused: { message: string; at: Rect } | undefined;
+      let refused: { message: string; at: Rect; home?: Rect } | undefined;
       if (view.preview) {
         const { from, to, path, dragging } = view.preview;
         // After a click, a pointer still on the picked tag draws no dashes over it.
@@ -180,7 +180,7 @@ function main() {
               { x: box.x - moving.x, y: box.y - moving.y });
           } else if (gesture.kind === 'draw') preview += ghost(box, P, false);
         }
-        if (message) refused = { message, at: drawsZone(view.placing) && gesture.kind === 'click' ? { ...gesture.at, w: 0, h: 0 } : box };
+        if (message) refused = { message, at: drawsZone(view.placing) && gesture.kind === 'click' ? { ...gesture.at, w: 0, h: 0 } : box, home: moving || undefined };
       }
       const feeds = placement?.target?.feeds ?? view.feeding ?? undefined;
       const areasState = [view.placing, JSON.stringify(feeds), view.moving?.id, scene, obstacles];
@@ -221,8 +221,9 @@ function main() {
       if (preview !== previewShown) previewLayer.innerHTML = previewShown = preview;
       examples.place(view.camera);
       if (refused) {
-        const frame = svg.getBoundingClientRect(), r = refused.at;
-        refusal.moved(refused.message, new DOMRect(frame.left + (r.x - x) * scale, frame.top + (r.y - y) * scale, r.w * scale, r.h * scale));
+        const frame = svg.getBoundingClientRect();
+        const screen = (r: Rect) => new DOMRect(frame.left + (r.x - x) * scale, frame.top + (r.y - y) * scale, r.w * scale, r.h * scale);
+        refusal.moved(refused.message, screen(refused.at), refused.home && screen(refused.home));
       } else refusal.moved();
       svg.dataset.scale = view.camera.scale.toFixed(3);
       const panels = panelState();
@@ -245,10 +246,12 @@ function main() {
       document.documentElement.dataset.theme = view.scheme;
       document.documentElement.dataset.solved = String(game.solved);
       renderProgress(game, $('job-progress'), !sandbox && !authoring);
-      refusal.refresh(); toolbar.refresh(); problems.refresh(); hint.refresh(); firstUse.refresh();
+      toolbar.refresh(); problems.refresh(); hint.refresh(); firstUse.refresh();
       leanPanel.invalidate();
       panelsStale = true;
       ctx.draw();
+      // After drawing, so that the notes the board shows again after a drag are there to keep clear of.
+      refusal.refresh();
       playtest.refresh(); campaign.refresh();
       // Last, so that it measures the panels as they now are.
       toolbar.follow();
