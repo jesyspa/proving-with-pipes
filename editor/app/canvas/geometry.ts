@@ -1130,9 +1130,11 @@ function balanceOpeningFloor(ctx: Ctx, root: NodeId, reference?: Machine) {
   const ports = portLayers(ctx, root).get(0) ?? [];
   if (ports.length) {
     const keys = ports.map(p => p.key);
-    const loose = kids.toSorted((a, b) => ctx.p.boxes[a].x - ctx.p.boxes[b].x);
-    const order = floorInputOrder(root, keys, { nodes: [...ctx.parts.byId.values()].map(p => p.node), wires: [...ctx.links] }, loose, reference,
-      key => ports.find(p => p.key === key)!.type ?? key);
+    // A level's tags keep the order the statement declares, whatever the
+    // wiring, as the example picker lists them. A scene's board lines them up
+    // with what uses them.
+    const order = !ctx.scene ? keys : floorInputOrder(root, keys, { nodes: [...ctx.parts.byId.values()].map(p => p.node), wires: [...ctx.links] },
+      kids.toSorted((a, b) => ctx.p.boxes[a].x - ctx.p.boxes[b].x), reference, key => ports.find(p => p.key === key)!.type ?? key);
     ctx.p.floorInputs = { order, width: ctx.p.floors[root].w };
   }
   // A Match only takes the order: its arms hold their own rows.

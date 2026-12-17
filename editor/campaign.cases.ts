@@ -493,6 +493,18 @@ function checkInferredLabels(scene: Scene, declared: ReadonlyMap<string, readonl
   }
 }
 
+// A board's input tags stand in the order the level declares its inputs, left
+// to right, the order the example picker lists them in. The wiring and the
+// sliding of a tag over a straight pipe never reorder them.
+function checkInputOrder(game: ReturnType<typeof deferredGame>, where: string) {
+  const { statement } = game.shift.level(game.i);
+  const declared = game.shift.boardTerms(game.i, statement, '_').docks.map(d => d.name);
+  const root = game.scene.nodes[0];
+  const tags = root.plugs.filter(q => q.outlet?.kind === 'port' && q.pill && q.layer === 0 && declared.includes(q.label));
+  const shown = tags.toSorted((a, b) => a.pill!.x - b.pill!.x).map(q => q.label);
+  assert.deepEqual(shown, declared.filter(n => shown.includes(n)), `${where}: input tags are out of declared order`);
+}
+
 nightlyTest('campaign boards keep their tags in frame and their work clear', () => {
   const shifts = shiftFixtures(...readManifest().chapters, ...readManifest('sandbox/').chapters.map(file => `sandbox/${file}`));
   const game = deferredGame(shifts);
@@ -503,6 +515,7 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       const names = shift.declaredNames(i);
       checkInferredLabels(game.scene, names, `${name} opening`);
       checkTagRoom(game.scene, `${name} opening`);
+      checkInputOrder(game, name);
       checkStraightPipes(game.scene, `${name} opening`);
       // Sample the start, middle and end of each chapter, and the reported board.
       if (name === 'products/swap') game.refineRoutes();
