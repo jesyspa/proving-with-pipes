@@ -1,7 +1,6 @@
 // A scene board as static SVG, drawn by the game's renderer. No DOM here.
 import { zoneLabels } from '../../../campaign/container-implementations.mjs';
 import type { Beat, SceneBoard, Subject } from '../../../campaign/schema.mjs';
-import { blockLabel, isFloorConstant } from '../../../core/notation.ts';
 import { rootOf } from '../../graph.ts';
 import type { Shift } from '../../level.ts';
 import { blankPresentation } from '../board.ts';
@@ -139,13 +138,8 @@ export function boardGeometry(shift: Shift, i: number, board: SceneBoard, { smal
   const layers = assignLayers(machine, analysis);
   // A scene after the last job names zones as that job's board does.
   const zones = shift.zones[Math.min(i, shift.length - 1)] ?? {};
-  const parts = readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(zones), shift.declaredNames(i));
-  for (const part of parts.byId.values()) {
-    if (!small) part.fullTags = true;
-    // Worked examples refer to earlier jobs by name. Library theorem blocks
-    // still identify themselves by their output alone.
-    if (!part.title && part.node.kind === 'const' && isFloorConstant(part.node.name)) part.title = blockLabel(part.node.name);
-  }
+  const parts = readParts(machine, analysis, result.core, [], layers, shift.chapter.layers === false, zoneLabels(zones), shift.declaredNames(i), shift.jobTitles(i));
+  if (small) for (const part of parts.byId.values()) part.compactTags = true;
   const ctx = context(parts, blankPresentation(), machine.wires, board.upper ? 1 : undefined);
   // A `small` board is a picture: its floor and its frame are no larger than asked.
   ctx.floor = small;

@@ -87,7 +87,7 @@ const SPLIT_CHARS = 22;
 export const chipW = (part: PartInfo) => Math.max(textW(`case ${part.title}`, K.NAME_FONT), textW([...part.scrutinee ?? ''].slice(0, SPLIT_CHARS).join(''))) + 12;
 export const titleWidth = (part: PartInfo) => part.kind === 'arm' ? chipW(part) + K.CHIP_GAP : textW(part.title, K.NAME_FONT) + 2 * K.TITLE_INSET;
 export const badgeText = (part: PartInfo) => part.result?.type ?? '?';
-export const badgeW = (part: PartInfo) => 30 + Math.min(tagTextW(badgeText(part)), tagTextW('m') * K.TAG_LABEL_CHARS);
+export const badgeW = (part: PartInfo) => 30 + Math.min(tagTextW(badgeText(part)), part.compactTags ? tagTextW('m') * K.TAG_LABEL_CHARS : Infinity);
 // The result type badge uses spare space in the band before abbreviating.
 export function badgeRect(part: PartInfo, w: number): Rect {
   const width = Math.max(badgeW(part), Math.min(w - titleWidth(part) - 24, 30 + tagTextW(badgeText(part))));
@@ -226,7 +226,7 @@ export function outletPill(part: PartInfo, w: number, h: number, named = false):
   const out = named ? given : { ...given, makes: undefined };
   const text = tagText(out);
   const boxed = isBoxed(out, !!out.typeSlot);
-  const compact = part.shape !== 'zone' && !part.fullTags;
+  const compact = part.shape !== 'zone' && !!part.compactTags;
   let pw = plugTagW(out, text, compact, !!out.typeSlot);
   // A long type or a name stays about as wide as its block, clear of the
   // neighbors' tags.
@@ -253,14 +253,14 @@ const stepWidth = (sockets: readonly PlugInfo[], compact: boolean) => K.STEP_ROO
 
 const buildControlRoom = (part: PartInfo) => part.kind === 'build' && !part.locked ? K.BUILD_CONTROL_ROOM : 0;
 function blockTagsWidth(part: PartInfo) {
-  const compact = !part.fullTags;
+  const compact = !!part.compactTags;
   return terraces(part).reduce((w, [up, sockets]) => w + (up ? stepWidth(sockets, compact) : tagsWidth(sockets, compact)), buildControlRoom(part));
 }
 
 // Spare width goes to the inputs on the top edge, right of the steps.
 function blockTagLayout(part: PartInfo, w: number) {
   let left = 0;
-  const compact = !part.fullTags;
+  const compact = !!part.compactTags;
   return terraces(part).flatMap(([up, sockets]) => {
     if (!up) return inputTagLayout(sockets, { x: left, y: 0, w: w - left - buildControlRoom(part) }, compact);
     const tags = inputTagLayout(sockets, { x: left + K.STEP_ROOM, y: -up * K.STEP, w: tagsWidth(sockets, compact) }, compact);
@@ -301,12 +301,9 @@ export function naturalSize(part: PartInfo): Size {
   const title = Math.max(textW(part.title, K.NAME_FONT) + (part.symbol ? K.SYMBOL + 4 : 0) + 24, textW(part.lean ?? '') + 12);
   if (part.armless) return { w: Math.max(K.ARMLESS_W, tags, titleWidth(part) + badgeW(part) + 24), h: K.TITLE + K.ARMLESS_BODY };
   if (part.shape === 'match') return { w: Math.max(176, tags, titleWidth(part) + badgeW(part) + 24), h: K.HEAD + 46 };
-  // A nameless theorem block identifies itself by the claim on its outlet.
-  const out = !part.title && !part.blueprint ? part.outlets.find(o => o.outlet?.kind === 'out') : undefined;
-  const claim = out ? plugTagW(out, tagText(out), false, !!out.typeSlot) - Math.min(endW(isBoxed(out)), K.SLANT) : 0;
-  const result = part.fullTags && part.outlets.find(q => q.key === 'out');
+  const result = !part.compactTags && part.outlets.find(q => q.key === 'out');
   const resultWidth = result && !part.blueprint ? socketTagW(result, false) : 0;
-  return { w: Math.max(K.BW, title, tags, claim, resultWidth), h: K.BH };
+  return { w: Math.max(K.BW, title, tags, resultWidth), h: K.BH };
 }
 
 // The relative layer each part and input of a zone stands on.

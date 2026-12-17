@@ -1,7 +1,7 @@
 // What the board shows of each node, before geometry: its name, drawing
 // style, and plugs with their labels, types, layers and state. Read from the
 // board and its elaboration only.
-import { armLabel, blockLabel, blockSymbol, shownName } from '../../../core/notation.ts';
+import { armLabel, blockLabel, blockSymbol, isFloorConstant, shownName } from '../../../core/notation.ts';
 import type { Core } from '../../../core/checker.ts';
 import { app, constant, occurs, spine } from '../../../core/terms.ts';
 import { implicitInfo } from '../../../core/lean.ts';
@@ -58,7 +58,7 @@ export interface PartInfo {
   result?: { type: string; level: number }; // a Match's, once inferred
   scrutinee?: string; // the type an arm's Match splits
   armless?: boolean; // a Match on a type with no cases to handle
-  fullTags?: boolean; // a scene can reserve room for its worked example's type labels
+  compactTags?: boolean; // a thumbnail abbreviates long type labels; a board keeps them whole
 }
 
 export interface WireInfo {
@@ -316,7 +316,7 @@ function foldClosedInputTypes(machine: Machine, elab: BoardAnalysis, byId: Map<N
   }
 }
 
-export function readParts(machine: Machine, elab: BoardAnalysis, core: Core, problems: readonly ElabError[], layers: Layers, flat = false, zones: ReadonlyMap<string, string> = new Map(), declared: ReadonlyMap<string, readonly string[]> = new Map()): Parts {
+export function readParts(machine: Machine, elab: BoardAnalysis, core: Core, problems: readonly ElabError[], layers: Layers, flat = false, zones: ReadonlyMap<string, string> = new Map(), declared: ReadonlyMap<string, readonly string[]> = new Map(), titles: ReadonlyMap<string, string> = new Map()): Parts {
   const own = shownInputs(machine, elab, declared.get(machine.name) ?? []);
   const taken = new Set(machine.nodes.flatMap((n) => isZone(n) ? n.ports.map((p) => p.name) : []));
   // A λ zone's input shows its name only where a type on the board mentions it; the board draws no name the player did not give it.
@@ -440,10 +440,11 @@ export function readParts(machine: Machine, elab: BoardAnalysis, core: Core, pro
       const claim = n.kind === 'const' && n.name === 'Eq.refl' && !sockets.some(q => q.wired) && !outs[0].type?.includes('?');
       if (!claim && labels.out !== '?') outs[0].type = labels.out;
     }
-    // A theorem's block has no title: its output shows what it proves.
+    // A theorem's palette words can be its whole statement, so the block of an
+    // earlier job's theorem takes that job's title.
     const theorem = n.kind === 'const' && !zoned && isTheorem(core, n.name);
     byId.set(n.id, {
-      id: n.id, node: n, shape: zone ? 'zone' : n.kind === 'match' ? 'match' : 'block', kind, title: n.kind === 'machine' ? machine.name : theorem ? '' : label,
+      id: n.id, node: n, shape: zone ? 'zone' : n.kind === 'match' ? 'match' : 'block', kind, title: n.kind === 'machine' ? machine.name : theorem && isFloorConstant(n.name) ? titles.get(shownName(n.name)) ?? label : label,
       layer: layerOf(layers, n.id), holder: holderOf(n), sockets, outlets: outs,
       ...(n.kind === 'const' && !zoned && blockSymbol(n.name) ? { symbol: blockSymbol(n.name) } : {}),
       ...(n.kind === 'const' && !theorem && blockLabel(n.name) !== shownName(n.name) ? { lean: shownName(n.name) } : {}),

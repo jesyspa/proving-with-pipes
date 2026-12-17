@@ -494,7 +494,7 @@ function checkJob(shift: Shift, i: number, game?: ReturnType<typeof deferredGame
 
   // All missing parts must fit together with room to drop each a grid step
   // off center. Keep the actual opening's walls, dividers and blocks in place.
-  const parts = readParts(ref, analysis, core, [], layers, game.flat, zoneLabels(shift.zones[i]), shift.declaredNames(i));
+  const parts = readParts(ref, analysis, core, [], layers, game.flat, zoneLabels(shift.zones[i]), shift.declaredNames(i), shift.jobTitles(i));
   const solved = blankPresentation();
   const layout = context(parts, solved, ref.wires);
   arrange(layout, rootOf(ref)!.id, true);

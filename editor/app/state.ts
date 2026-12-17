@@ -278,7 +278,7 @@ export class Game {
     const faults = layerFaults(machine, layers, !!verdict.definition);
     // An unfilled input that is not shown is not the player's to wire.
     const diagnostics = [...problems, ...faults].filter(e => !(this.flat && isGapError(e) && e.at.kind === 'socket' && portLayer(layers, e.at.node, e.at.socket) > 0));
-    const parts = readParts(machine, analysis, result.core, diagnostics, layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i));
+    const parts = readParts(machine, analysis, result.core, diagnostics, layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i), this.shift.jobTitles(this.i));
     const ctx = context(parts, presentation, machine.wires);
     const root = rootOf(machine)!.id;
     if (!layoutReady) settle(ctx, root, this.placed, freshFloor);
@@ -497,7 +497,7 @@ export class Game {
     const supplied = starterParts(start, reference);
     // An author can preview a start that is not yet part of the solution.
     if (!supplied) return true;
-    const parts = readParts(reference, analysis, core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i));
+    const parts = readParts(reference, analysis, core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i), this.shift.jobTitles(this.i));
     return { reference, solution: context(parts, blankPresentation(), reference.wires), supplied };
   }
 
@@ -636,7 +636,7 @@ export class Game {
     if (typeof checked === 'string') return fail(checked);
     const { copy: { machine, presentation }, result, layers } = checked;
     const { analysis } = result.machines.at(-1)!;
-    const ctx = context(readParts(machine, analysis, result.core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i)), presentation, machine.wires);
+    const ctx = context(readParts(machine, analysis, result.core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i), this.shift.jobTitles(this.i)), presentation, machine.wires);
     const carried = moving === undefined ? new Set<NodeId>() : subtree(machine, moving);
     if (this.machine.nodes.some(n => !carried.has(n.id) && layerOf(layers, n.id) !== layerOf(this.layers, n.id))) {
       return fail('This would move another part to a different layer');
@@ -931,7 +931,7 @@ export class Game {
     if (typeof checked === 'string' || !id) return {};
     const { copy: { machine, presentation }, result, layers } = checked;
     const { analysis } = result.machines.at(-1)!;
-    const ctx = context(readParts(machine, analysis, result.core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i)), presentation, machine.wires);
+    const ctx = context(readParts(machine, analysis, result.core, [], layers, this.flat, this.zoneNames, this.shift.declaredNames(this.i), this.shift.jobTitles(this.i)), presentation, machine.wires);
     const aim = this.previewBox(ctx, rootOf(machine)!.id, id, placed);
     const box = aim.box!, out = plugOf(this.fullScene.byId.get(rootOf(machine)!.id), 'socket', portKey({ kind: 'result' }));
     if (out?.pill) {

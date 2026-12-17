@@ -732,7 +732,7 @@ const inkOf = (P: Palette): Ink => ({ ...(P.page === PALETTES.light.page ? INKS.
 interface ValueLook { w: number; h: number; value: string; compact?: boolean; parts?: { piece: Piece; w: number; h: number; svg: string }[] }
 function lookOf(value: string, P: Palette): ValueLook {
   const found = pieces(value);
-  if (!found) return { w: Math.min(180, textW(value, K.NAME_FONT) + 12), h: VALUE_H, value };
+  if (!found) return { w: textW(value, K.NAME_FONT) + 12, h: VALUE_H, value };
   const ink = inkOf(P);
   const parts = found.map((piece) => {
     if ('text' in piece) return { piece, w: textW(piece.text, K.NAME_FONT), h: 0, svg: '' };
@@ -757,11 +757,8 @@ function wireValueSpot(w: WireView, scene: Scene, value: string, P: Palette, roo
     const [run, next] = straightRuns(w.path);
     if (run && !next && Math.abs(run.b.x - run.a.x) + Math.abs(run.b.y - run.a.y)
       <= (run.level ? look.w : look.h) + 2 * (VALUE_GAP + 1)) {
-      const width = textW(value, COMPACT_VALUE_FONT) + 10;
-      if (width <= 180) {
-        look = { value, w: width, h: COMPACT_VALUE_H, compact: true };
-        spot = wireSpot(w.path, look, room, source, fitsFloor);
-      }
+      look = { value, w: textW(value, COMPACT_VALUE_FONT) + 10, h: COMPACT_VALUE_H, compact: true };
+      spot = wireSpot(w.path, look, room, source, fitsFloor);
     }
   }
   if (!spot) return;

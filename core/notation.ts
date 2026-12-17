@@ -29,9 +29,8 @@ export const shownName = (name: string): string => isFloorConstant(name) ? name.
 export const numeral = (name: string) => /^(0|[1-9][0-9]*)$/.test(name);
 
 // The board's words for these constants, with the symbol of the connective
-// they belong to. A theorem is named by its statement, which its palette entry
-// shows; its block on the board has no title, because its output shows what it
-// proves. A constant that Lean users know by a short name (`refl`, `cons`,
+// they belong to. A job's theorem is named by its statement, which its palette entry
+// shows; its block on the board takes the job's title. A constant that Lean users know by a short name (`refl`, `cons`,
 // `map`) keeps that name, and the rest say what they do. Match arms use their constructor's word. A
 // `Classical.em` block shows its proposition, as `q ∨ ¬q`, once one is known.
 // Names without a dot, other than `congrArg`, are jobs, whose finished boards

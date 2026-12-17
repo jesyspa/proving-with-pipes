@@ -115,6 +115,11 @@ export class Shift extends ChapterJobs {
     return new Map(this.defs.slice(0, i + 1).flatMap(({ name }, j) => this.level(j).showNames ? [[name, this.level(j).showNames!] as const] : []));
   }
 
+  // What the blocks of earlier theorem jobs are called on job i's board.
+  jobTitles(i: number): Map<string, string> {
+    return new Map(this.defs.slice(0, i).map(({ name }, j) => [name, this.level(j).title.replaceAll('`', '')]));
+  }
+
   prepare(i: number) {
     if (i < this.length) this.check(i, this.machine(i));
   }
