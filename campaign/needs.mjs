@@ -33,32 +33,51 @@ export function reducedNeeds(shifts, c) {
   return needs.filter((id) => !needs.some((other) => other !== id && closures.get(other)?.has(id)));
 }
 
-/** @typedef {'complete' | 'progress' | 'open' | 'locked'} ShiftState */
+/**
+ * Where a shift or a job stands: solved, begun, not begun with all it builds on
+ * solved, or not begun and still missing some of that. None of them locks it.
+ * @typedef {'done' | 'started' | 'ready' | 'unready'} ProgressState
+ */
+
+/** @typedef {(shift: string, job: string) => boolean} JobTest */
+
+/** @param {Shifted} shift @param {JobTest} solved */
+const complete = (shift, solved) => shift.levels.every((job) => job.star || solved(shift.id, job.id));
 
 /**
- * Where each shift stands, by position: complete, started (some job solved),
- * open (every shift it needs is complete) or locked.
- * @param {readonly Shifted[]} shifts
- * @param {(shift: string, job: string) => boolean} solved
- * @returns {ShiftState[]}
+ * Which shifts have all they build on, by position: every shift they need is
+ * complete, meaning every job without `star` is solved.
+ * @param {readonly Shifted[]} shifts @param {JobTest} solved @returns {boolean[]}
  */
-export function shiftStates(shifts, solved) {
-  const open = openShifts(shifts, solved);
-  return shifts.map((s, c) => s.levels.every((job) => job.star || solved(s.id, job.id)) ? 'complete'
-    : !open[c] ? 'locked' : s.levels.some((job) => solved(s.id, job.id)) ? 'progress' : 'open');
+export function readyShifts(shifts, solved) {
+  const done = new Map(shifts.map((s) => [s.id, complete(s, solved)]));
+  return shifts.map((_, c) => needsOf(shifts, c).every((id) => done.get(id) ?? false));
 }
 
 /**
- * Which shifts are open, by position, given what the player has solved. A shift
- * is open when every shift it needs is complete; a shift is complete when every
- * job without `star` is solved.
- * @param {readonly Shifted[]} shifts
- * @param {(shift: string, job: string) => boolean} solved
- * @returns {boolean[]}
+ * Where each shift stands, by position. A shift with some job solved or started
+ * is started.
+ * @param {readonly Shifted[]} shifts @param {JobTest} solved @param {JobTest} [started] @returns {ProgressState[]}
  */
-export function openShifts(shifts, solved) {
-  const complete = new Map(shifts.map((s) => [s.id, s.levels.every((job) => job.star || solved(s.id, job.id))]));
-  return shifts.map((_, c) => needsOf(shifts, c).every((id) => complete.get(id) ?? false));
+export function shiftStates(shifts, solved, started = () => false) {
+  const ready = readyShifts(shifts, solved);
+  return shifts.map((s, c) => complete(s, solved) ? 'done'
+    : s.levels.some((job) => solved(s.id, job.id) || started(s.id, job.id)) ? 'started' : ready[c] ? 'ready' : 'unready');
+}
+
+/**
+ * Where each job of shift `c` stands. A job builds on the shifts its shift needs
+ * and on the jobs without `star` before it in its shift.
+ * @param {readonly Shifted[]} shifts @param {number} c @param {JobTest} solved @param {JobTest} [started] @returns {ProgressState[]}
+ */
+export function levelStates(shifts, c, solved, started = () => false) {
+  const { id, levels } = shifts[c];
+  let ready = readyShifts(shifts, solved)[c];
+  return levels.map((job) => {
+    const state = solved(id, job.id) ? 'done' : started(id, job.id) ? 'started' : ready ? 'ready' : 'unready';
+    ready &&= !!job.star || solved(id, job.id);
+    return state;
+  });
 }
 
 /**

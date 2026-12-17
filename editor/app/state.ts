@@ -2,7 +2,7 @@
 // it. No DOM here; the interaction code calls these and redraws.
 import { codeRef } from '../../campaign/text.mjs';
 import { zoneLabels } from '../../campaign/container-implementations.mjs';
-import { openShifts } from '../../campaign/needs.mjs';
+import { levelStates, shiftStates } from '../../campaign/needs.mjs';
 import { outlineOf } from '../../campaign/schema.mjs';
 import type { Chapter, ChapterOutline } from '../../campaign/schema.mjs';
 import { numeral } from '../../core/notation.ts';
@@ -188,11 +188,11 @@ export class Game {
     return !!level && this.store.won([shift.id, level.id]);
   };
 
-  // Which shifts the saved progress opens, by position in the outline.
-  openShifts = () => openShifts(this.outline, (shift, job) => this.store.won([shift, job]));
-  // The local test server lets the player open any shift; the map still shows the saved progress.
-  freePlay = false;
-  isOpen = (c: number) => this.freePlay || (this.openShifts()[c] ?? false);
+  private won = (shift: string, job: string) => this.store.won([shift, job]);
+  private begun = (shift: string, job: string) => this.store.started([shift, job]);
+  // Where the saved progress leaves each topic, and each level of topic c.
+  topicStates = () => shiftStates(this.outline, this.won, this.begun);
+  levelStates = (c: number) => levelStates(this.outline, c, this.won, this.begun);
 
   start(layers: ChosenLayers = {}): Machine { return startMachine(this.shift, this.i, layers); }
 
@@ -401,6 +401,7 @@ export class Game {
   }
 
   save() {
+    this.store.start(this.jobId);
     this.store.saveBoard(this.jobId, this.board);
     this.store.visit(this.jobId);
   }

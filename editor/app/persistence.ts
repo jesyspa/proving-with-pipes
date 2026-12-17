@@ -110,6 +110,7 @@ export function decodeBoard(saved: unknown, level: string): Board | undefined {
 export class SaveStore {
   current?: JobId;
   private wins = new Map<string, JobId>();
+  private begun = new Map<string, JobId>();
   private variants = new Map<string, 'full' | 'short'>();
   private intros = new Set<string>();
   private steps = new Set<string>();
@@ -129,6 +130,7 @@ export class SaveStore {
       if (jobId(saved.current)) this.current = saved.current;
       if (Array.isArray(saved.steps)) for (const id of saved.steps) if (text(id)) this.steps.add(id);
       if (Array.isArray(saved.solved)) for (const job of saved.solved) if (jobId(job)) this.win(job);
+      if (Array.isArray(saved.started)) for (const job of saved.started) if (jobId(job)) this.start(job);
     }
   }
 
@@ -137,6 +139,10 @@ export class SaveStore {
 
   won(job: JobId) { return this.wins.has(keyOf(job)); }
   win(job: JobId) { this.wins.set(keyOf(job), job); }
+
+  /** Whether the player has edited `job`'s board. Looking at it does not count. */
+  started(job: JobId) { return this.begun.has(keyOf(job)); }
+  start(job: JobId) { this.begun.set(keyOf(job), job); }
 
   private sceneKey(shift: string, scene: string) { return `${this.prefix}scene:${shift}/${scene}`; }
 
@@ -206,7 +212,7 @@ export class SaveStore {
   }
 
   private saveProgress() {
-    this.write(`${this.prefix}progress`, { current: this.current, solved: [...this.wins.values()], steps: [...this.steps] });
+    this.write(`${this.prefix}progress`, { current: this.current, solved: [...this.wins.values()], started: [...this.begun.values()], steps: [...this.steps] });
   }
 
   loadBoard(job: JobId): Board | undefined {

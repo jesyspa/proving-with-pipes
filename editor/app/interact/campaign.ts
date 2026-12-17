@@ -44,11 +44,10 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
   let request = 0; // the latest load the player asked for; earlier ones are dropped
   const first: Job = [0, 0];
   const jobs = () => game.outline.flatMap((shift, c) => shift.levels.map((_, i): Job => [c, i]));
-  // The job after the open one, unless it starts a shift that is still locked.
+  // The job after the open one.
   const next = (): Job | undefined => {
     const all = jobs();
-    const job = all[all.findIndex(([c, i]) => c === game.c && i === game.i) + 1];
-    return job && (job[0] === game.c || game.isOpen(job[0])) ? job : undefined;
+    return all[all.findIndex(([c, i]) => c === game.c && i === game.i) + 1];
   };
   const star = (c: number, i: number) => files.manifest?.stars && game.outline[c].levels[i].star ? ' ★' : '';
   const label = (c: number, i: number) => `Level ${i + 1}: ${game.outline[c].levels[i].title}${star(c, i)}`;
@@ -88,6 +87,8 @@ export function setupCampaign(ctx: Ctx, files: CampaignFiles, dialog: ReturnType
     dialog.close();
     mapUi?.close();
     hooks.leave();
+    // Going elsewhere gives up the end of the topic just completed.
+    owed = null;
     const shift = files.shift(c)!;
     const scene = replayScene ?? unseen(shift, shift.level(i).id);
     if (scene && skipScenes) game.markScene(shift.chapter.id, scene.id);

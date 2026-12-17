@@ -93,7 +93,7 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 
 ### Topics
 
-- The campaign is a graph of topics. Each topic declares the topics it needs, and the player chooses among the open ones.
+- The campaign is a graph of topics. Each topic declares the topics it needs. Needs order and mark the topics but lock nothing: every topic and level is always playable.
 - Each level in a topic asks for something the earlier levels did not; a level that repeats an earlier move at other types is cut.
 - A topic ends with a level or two that combine its new idea with itself or with earlier topics, such as a Match inside a Match case or a pair inside a sum.
 - Functions teaches that ports give values of various types, that a block's ports have fixed types and the block transforms the values fed into it, and that a zone organizes part of a board or becomes a blueprint to use as a block elsewhere. Its examples use values of several types. It teaches blueprints of zones first, then Apply blocks that take all of a function's inputs or only the first ones, and only after those a single block made a blueprint.
@@ -103,7 +103,16 @@ Add or change a principle only when the operator agrees with it, and fix a probl
 
 A shift may declare `needs`, a list of the ids of the shifts it builds on; `[]` is a shift that builds on none. A shift without `needs` builds on every shift before it in `chapters`, as every shift did before `needs` existed. The manifest's `outline` copies `needs`, so run `node campaign/outline.mjs` after changing it.
 
-`needs.mjs` holds the rules. `openShifts(outline, solved)` says from saved progress which shifts are open: a shift is open when every shift it needs is complete, and a shift is complete when every job without `star` is solved. The [campaign map](#the-campaign-map) shows a shift that is not open as locked, with its jobs unplayable, and the Next job button does not enter it. Tests and the author tools open any job.
+`needs.mjs` holds the rules. A shift is complete when every job without `star` is solved. From saved progress, `shiftStates` puts each shift, and `levelStates` each job, in one of four states:
+
+| state | a shift | a job |
+| --- | --- | --- |
+| done | complete | solved |
+| started | some job solved or edited | edited, not solved |
+| ready | every shift it needs is complete | its shift's needs are complete, and every job without `star` before it in its shift is solved |
+| not ready | otherwise | otherwise |
+
+No state locks anything.
 
 Checks that used to rely on the order of `chapters` use the closure of `needs` (the shifts a shift builds on, directly or through others): a library entry's `from` must be in it, and a board action highlight counts as already introduced only if a shift in it introduced the action. New palette badges follow campaign order instead. The tests also require that `needs` names shifts of the campaign, has no cycle, and that `chapters` lists every shift after the shifts it needs. The author server refuses to save a shift that breaks these.
 
@@ -119,7 +128,7 @@ A shift is one topic: one subject, taught completely, whose jobs build on each o
 
 ## The campaign map
 
-Menu → Jobs opens the campaign map: every shift as a node, laid out from `needs`. A shift stands one column right of the furthest shift it needs, and the map draws an edge only for the needs that no other need implies (`reducedNeeds` in `needs.mjs`). A shift is complete, in progress (some job solved), open or locked (`shiftStates`). The side panel of the chosen shift lists what it needs, what it opens (with the other shifts a locked one still waits for), and its jobs. After the last job of a shift, the map opens on that shift with the shifts it newly opened marked New.
+Menu → Jobs opens the campaign map: every shift as a node, laid out from `needs`. A shift stands one column right of the furthest shift it needs, and the map draws an edge only for the needs that no other need implies (`reducedNeeds` in `needs.mjs`). Each node shows the shift's [state](#shift-dependencies), and a key names the states on screen. The side panel of the chosen shift lists what it needs and its jobs, each with its state. After the last job of a shift, the map opens on that shift; if it is complete, the panel offers the shifts that are now ready, and they are marked New.
 
 An optional shift field `track` is `"programs"` (the default) or `"proofs"`. The map draws the programs track as the upper lane and the proofs track as the lower one; a campaign with only one track shows one lane. The manifest's `outline` copies `track`, so run `node campaign/outline.mjs` after changing it.
 

@@ -30,7 +30,7 @@ test('the goal line, the level panel and the title over the board mark code', ()
   const target = fake(), job = fake(), progress = fake(), intro = fake();
   renderBehavior(target, { goal: 'Take `a`.', claim: '', reading: 'all `b`', examples: [] });
   marked(target.innerHTML, 2);
-  const game = { job: { intro: 'Use `a` with {control:Go}.' }, outline: [{ title: '`T`', levels: [{}] }], c: 0, i: 0, isSolved: () => false } as unknown as Game;
+  const game = { job: { intro: 'Use `a` with {control:Go}.' }, outline: [{ title: '`T`', levels: [{ title: '`L`' }] }], c: 0, i: 0, isSolved: () => false, levelStates: () => ['ready'] } as unknown as Game;
   renderJob(game, job);
   renderProgress(game, progress, true);
   renderIntro(intro, '`Title`', target);
@@ -55,10 +55,12 @@ test('the campaign map marks code in topic, level and scene titles', (t) => {
   const level = { id: 'l', title: '`L`' };
   const outline = [{ id: 'a', title: '`A`', needs: [], levels: [level] },
     { id: 'b', title: '`B`', needs: ['a'], levels: [level], scenes: [{ id: 's', before: 'l', title: '`S`' }] }];
-  const game = { outline, c: 1, i: 0, freePlay: true, isSolved: () => false } as unknown as Game;
+  const game = { outline, c: 1, i: 0, isSolved: () => false, topicStates: () => ['ready', 'unready'], levelStates: () => ['unready'] } as unknown as Game;
   setupMap(game, () => false, { openJob() {}, replay() {}, menu() {} }).show();
   const board = dialog.querySelector('#map-board').innerHTML, side = dialog.querySelector('#map-side').innerHTML;
   marked(board, 2);
   // The topic's heading, the topic it needs, its scene and its level.
   marked(side, 4);
+  // A topic that is not ready still offers its level.
+  assert.ok(side.includes('data-job="1:0"'));
 });

@@ -13,7 +13,7 @@ import { boardActionHighlightProblems, isGoalTask, orderProblems, paletteShapePr
 import { inferable, parseNoInfer } from './no-infer.mjs';
 import { format, manifests, outlined } from './outline.mjs';
 import { readChapter as load, readChapters } from './read.mjs';
-import { needsClosure, needsProblems, openShifts, reducedNeeds, shiftStates } from './needs.mjs';
+import { needsClosure, levelStates, needsProblems, readyShifts, reducedNeeds, shiftStates } from './needs.mjs';
 import { allBeats, outlineOf, parseChapter, parseManifest } from './schema.mjs';
 import { floorOf, parseSolution, parseStatement, requirements } from './solution.mjs';
 
@@ -400,8 +400,8 @@ test('a shift without needs builds on every shift before it, and needs reach thr
   assert.deepEqual([...needsClosure(tree, 2)].sort(), ['a', 'b']);
 });
 
-test('a shift is open once the shifts it needs are complete, and stars are not required', () => {
-  const open = (...done) => openShifts(tree, (shift, id) => done.includes(id));
+test('a shift is ready once the shifts it needs are complete, and stars are not required', () => {
+  const open = (...done) => readyShifts(tree, (shift, id) => done.includes(id));
   assert.deepEqual(open(), [true, false, false, true, false]);
   assert.deepEqual(open('a1'), [true, true, false, true, false], 'a2 is starred');
   assert.deepEqual(open('a1', 'b1'), [true, true, true, true, false]);
@@ -434,9 +434,20 @@ test('the map draws only the needs that other needs do not imply, and shifts sho
   assert.deepEqual(reducedNeeds(tree, 2), ['b'], 'c needs a and b, and b builds on a');
   assert.deepEqual(reducedNeeds(tree, 4), ['c', 'd'], 'e needs everything before it');
   const states = (...done) => shiftStates(tree, (shift, id) => done.includes(id));
-  assert.deepEqual(states(), ['open', 'locked', 'locked', 'open', 'locked']);
-  assert.deepEqual(states('a1', 'b1'), ['complete', 'complete', 'open', 'open', 'locked']);
-  assert.deepEqual(shiftStates([{ id: 'x', levels: [stub('x1'), stub('x2')] }], (_, id) => id === 'x1'), ['progress']);
+  assert.deepEqual(states(), ['ready', 'unready', 'unready', 'ready', 'unready']);
+  assert.deepEqual(states('a1', 'b1'), ['done', 'done', 'ready', 'ready', 'unready']);
+  assert.deepEqual(shiftStates(tree, () => false, (_, id) => id === 'c1')[2], 'started', 'even before it is ready');
+  assert.deepEqual(shiftStates([{ id: 'x', levels: [stub('x1'), stub('x2')] }], (_, id) => id === 'x1'), ['started']);
+});
+
+test('a job is ready once the shifts its shift needs and the jobs before it are solved', () => {
+  const two = [{ id: 'a', needs: [], levels: [stub('a1'), stub('a2', true), stub('a3'), stub('a4')] }, { id: 'b', needs: ['a'], levels: [stub('b1')] }];
+  const states = (c, done, begun = []) => levelStates(two, c, (_, id) => done.includes(id), (_, id) => begun.includes(id));
+  assert.deepEqual(states(0, []), ['ready', 'unready', 'unready', 'unready']);
+  assert.deepEqual(states(0, ['a1']), ['done', 'ready', 'ready', 'unready'], 'a starred job holds nothing up');
+  assert.deepEqual(states(0, [], ['a3']), ['ready', 'unready', 'started', 'unready']);
+  assert.deepEqual(states(1, []), ['unready']);
+  assert.deepEqual(states(1, ['a1', 'a3', 'a4']), ['ready']);
 });
 
 test('a shift may name its track, programs or proofs, and the outline copies it', () => {

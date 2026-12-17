@@ -56,7 +56,6 @@ function main() {
     : new CampaignFiles(campaignId, '/campaign/', 'campaign.json'))) as CampaignFiles;
   // Keep openings and edits responsive: route what fits in a frame, then finish the wires between frames.
   const game = new Game(files, authoring ? null : localStorage, campaignId, 12);
-  game.freePlay = !authoring && !!document.querySelector('meta[name="proving-with-pipes-free-play"]');
   let refining = 0;
   const refine = () => {
     refining = 0;
@@ -313,6 +312,11 @@ function main() {
     openMainMenu: () => location.assign(location.pathname),
     afterOutro: playtest.afterOutro, showPrivacy: playtest.showPrivacy,
   }, $('menu-btn'), $('help-btn'), $('next-level'), $('intro-btn'));
+  // A progress segment opens its level.
+  $('job-progress').addEventListener('click', (event) => {
+    const segment = (event.target as Element).closest<HTMLElement>('[data-level]');
+    if (segment && Number(segment.dataset.level) !== game.i) campaign.open(game.c, Number(segment.dataset.level));
+  });
 
   palette.connect(setupBoard(ctx, selection.renameInput, onBoardValues));
   const examplePicker = $('examples');

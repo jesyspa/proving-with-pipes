@@ -12,7 +12,7 @@ async function lastJob(scenes = [{ id: 'closing', before: 'end', beats: [] }], s
     outline: [{ id: 'a', title: 'A', levels: [level] }, { id: 'b', title: 'B', levels: [level] }],
     c: 0, i: 0, solved: false, shift, job: level,
     open(c: number) { this.c = c; this.solved = false; },
-    isSolved() { return this.solved; }, isOpen: () => true, openShifts: () => [true, true], sawScene: () => saw, sceneVariant: () => undefined, sawIntro: () => false, markScene() {},
+    isSolved() { return this.solved; }, sawScene: () => saw, sceneVariant: () => undefined, sawIntro: () => false, markScene() {},
   };
   const played: string[] = [];
   let choices = new Map<string, () => unknown>();

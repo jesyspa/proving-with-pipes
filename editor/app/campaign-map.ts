@@ -2,6 +2,7 @@
 // programs above proofs, joined by the dependencies the others do not imply.
 // No DOM here; interact/campaign-map.ts draws it.
 import { needsOf, reducedNeeds } from '../../campaign/needs.mjs';
+import type { ProgressState } from '../../campaign/needs.mjs';
 import type { ChapterOutline, Track } from '../../campaign/schema.mjs';
 
 export const NODE_W = 164;
@@ -210,3 +211,6 @@ export function layoutMap(shifts: readonly ChapterOutline[]): MapLayout {
 // The shifts that build on `c` directly, as the map's edges have it.
 export const opensOf = (shifts: readonly ChapterOutline[], c: number): number[] =>
   shifts.flatMap((_, other) => needsOf(shifts, other).includes(shifts[c].id) ? [other] : []);
+
+// A progress state as words, beside its mark.
+export const STATE_WORDS: Record<ProgressState, string> = { done: 'Done', started: 'Started', ready: 'Ready', unready: 'Not ready' };

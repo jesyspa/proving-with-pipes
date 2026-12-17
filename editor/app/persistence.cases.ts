@@ -4,6 +4,17 @@ import { readChapter, readManifest } from '../../campaign/read.mjs';
 import { deferredGame, shiftFixtures } from './game-fixture.ts';
 import { SaveStore } from './persistence.ts';
 
+test('a level counts as started from its first edit, not from being looked at', () => {
+  const saved = new Map<string, string>();
+  const storage = { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => void saved.set(key, value) };
+  const store = new SaveStore(storage, 'c');
+  store.visit(['t', 'looked']);
+  store.start(['t', 'edited']);
+  store.visit(['t', 'edited']);
+  const reopened = new SaveStore(storage, 'c');
+  assert.deepEqual([reopened.started(['t', 'looked']), reopened.started(['t', 'edited'])], [false, true]);
+});
+
 test('the note on ? stays with the job that first showed it', () => {
   const saved = new Map<string, string>();
   const storage = { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => void saved.set(key, value) };
@@ -26,9 +37,11 @@ test('every note on input names is gone once the player edits the board', () => 
     const game = deferredGame([shift]);
     game.open(0, i);
     assert.ok(game.nameNoteShows());
+    assert.notEqual(game.levelStates(0)[i], 'started');
     const block = shift.machine(i, { solution: true }).nodes.find((n) => n.kind === 'const')!;
     assert.equal(game.place({ kind: 'const', name: block.name }, game.machine.nodes[0].id), undefined);
     assert.ok(!game.nameNoteShows());
+    assert.equal(game.levelStates(0)[i], 'started');
     game.undo();
     assert.ok(!game.nameNoteShows());
   }

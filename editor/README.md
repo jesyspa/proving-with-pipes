@@ -73,6 +73,8 @@ Follow these when changing how the board looks or responds to the player.
 - Highlight glows surround pipes, ports and blocks evenly in scenes and levels, in both light and dark themes; overlapping highlights must not intensify one side.
 - Use color sparingly: red marks errors, and Apply and blueprint each pair a color with a second cue.
 - The screen shows where the player is: the topic, the level, and how far through the topic.
+- Lock no topic or level. The map, topic panel and progress bar show where each stands: done, started (from the first edit), ready (what it builds on is solved) or not ready. Each state has its own shape as well as color, a mark shows only when it applies, and its name is in reach on hover.
+- Whatever stands for a level or a step, such as a progress bar segment, a row of the level list or a scene's step dot, goes there on click and names it on hover.
 - Improve the current style step by step, and get a mechanic working before polishing its look.
 
 ### The board

@@ -183,9 +183,15 @@ body:has(#feedback-open) .side { bottom: 60px; }
 #job-progress { margin-bottom: 8px; }
 #job-progress p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; color: var(--quiet); font-size: var(--fs-s); }
 #job-progress div { display: flex; gap: 3px; }
-#job-progress div span { flex: 1; height: 7px; border-radius: 2px; background: var(--line); }
-#job-progress div span.done { background: var(--good); }
-#job-progress div span[aria-current] { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The press area is taller than the bar it shows. */
+#job-progress .segment { flex: 1; min-width: 0; min-height: 0; padding: 4px 0; border: 0; border-radius: 3px; background: none; }
+#job-progress .segment i { display: block; height: 9px; border-radius: 2px; }
+/* Solid, half, ringed and dashed, so that color is not the only cue. */
+#job-progress .done i { background: var(--good); }
+#job-progress .started i { border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 0); }
+#job-progress .ready i { border: 2px solid var(--open); }
+#job-progress .unready i { border: 1px dashed var(--quiet); opacity: .7; }
+#job-progress .segment[aria-current] { outline: 2px solid var(--accent); outline-offset: 0; }
 #job-title { font-size: var(--fs-m); margin: 0 0 6px; }
 #job-target { overflow-wrap: anywhere; }
 #job-target p { margin: 0; font-size: var(--fs-m); line-height: 1.35; }
@@ -492,7 +498,7 @@ dialog.scene.boardless[open] { grid-template-rows: minmax(0, 1fr) auto; }
 .scene-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; background: var(--panel); padding: 8px 16px 12px; }
 /* Send feedback has the corner. */
 dialog.scene:has(> #feedback-open) .scene-controls { padding: 8px 160px 16px 16px; }
-.scene-dots { display: flex; gap: 6px; margin-inline-end: auto; }
+.scene-dots { display: flex; margin-inline-end: auto; }
 @media (min-width: 900px) {
   dialog.scene.tall[open] { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr) auto; }
   /* Its own column: the caption's already clears the controls on the right. */
@@ -501,8 +507,9 @@ dialog.scene:has(> #feedback-open) .scene-controls { padding: 8px 160px 16px 16p
   .tall > .scene-controls { grid-area: 2 / 2; border-left: 1px solid var(--line); flex-wrap: wrap; }
   dialog.scene.tall:has(> #feedback-open) .scene-controls { padding: 8px 16px 64px; }
 }
-.scene-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
-.scene-dots i.current { background: var(--ink); }
+.scene-dots button { min-height: 0; padding: 8px 3px; border: 0; background: none; }
+.scene-dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.scene-dots [aria-current] i { background: var(--ink); }
 :root { --scene: #c2387a; }
 :root[data-theme="dark"] { --scene: #f2a6cc; }
 :is(body, #dialog.aside) > #privacy-notice { position: fixed; z-index: 11; bottom: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 16px); border: 0; border-radius: 8px; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
@@ -541,19 +548,22 @@ dialog.scene:has(> #feedback-open) .scene-controls { padding: 8px 160px 16px 16p
 .node .bar { margin-top: auto; }
 .node { color: var(--ink); }
 #campaign-map .quiet { color: var(--quiet); }
-.node.complete { background: color-mix(in srgb, var(--lane) 16%, var(--panel)); border-color: var(--quiet); }
-.node.open { border: 2px solid var(--open); padding: 5px 7px 5px 13px; }
-.node.progress { border: 2px solid var(--ink); padding: 5px 7px 5px 13px; }
-.node.locked { background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1.5px dashed var(--line); box-shadow: none; color: var(--quiet); }
-.node.locked::before { opacity: .45; }
-.node.locked .name { font-weight: 500; }
+.node.done { background: color-mix(in srgb, var(--lane) 16%, var(--panel)); border-color: var(--quiet); }
+.node.ready { border: 2px solid var(--open); padding: 5px 7px 5px 13px; }
+.node.started { border: 2px solid var(--ink); padding: 5px 7px 5px 13px; }
+.node.unready { background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1.5px dashed var(--line); box-shadow: none; color: var(--quiet); }
+.node.unready::before { opacity: .45; }
+.node.unready .name { font-weight: 500; }
 .node.chosen { outline: 3px solid var(--ink); outline-offset: 2px; }
 .mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; flex: none; }
-.mark.complete { background: var(--ink); color: var(--panel); }
-.mark.complete::before { content: '✓'; }
-.mark.progress { border: 2px solid var(--ink); background: conic-gradient(var(--ink) var(--pct, 40%), transparent 0); }
-.mark.open { border: 2px solid var(--open); }
-.mark.locked { border: 1.5px dashed var(--quiet); }
+.mark.done { background: var(--good); color: var(--panel); }
+.mark.done::before { content: '✓'; }
+.mark.started { border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 0); }
+.mark.ready { border: 2px solid var(--open); }
+.mark.unready { border: 1.5px dashed var(--quiet); }
+#map-key { display: flex; gap: 10px; padding-inline-end: 6px; color: var(--quiet); font-size: var(--fs-s); }
+#map-key > span { display: inline-flex; align-items: center; gap: 4px; }
+#map-key .mark, ol.jobs .mark { width: 14px; height: 14px; font-size: 9px; }
 .bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--line) 60%, transparent); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--ink); }
 .new { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); background: color-mix(in srgb, var(--open) 55%, var(--panel)); border-radius: 3px; padding: 0 5px; }
@@ -567,7 +577,7 @@ dialog.scene:has(> #feedback-open) .scene-controls { padding: 8px 160px 16px 16p
 .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: calc(13px * var(--text-scale)); margin-bottom: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 1px 7px 1px 4px; font-size: inherit; background: transparent; border-radius: 12px; }
 .chip .mark { width: 14px; height: 14px; font-size: 9px; }
-.chip.locked { color: var(--quiet); border-style: dashed; }
+.chip.unready { color: var(--quiet); border-style: dashed; }
 .row { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; background: transparent; padding: 3px 8px; }
 .row .mark { grid-row: span 2; }
 .row .what { font-weight: 600; }
@@ -576,16 +586,14 @@ dialog.scene:has(> #feedback-open) .scene-controls { padding: 8px 160px 16px 16p
 .opened .row { min-height: 40px; background: var(--panel); border: 2px solid var(--open); }
 .jobcount { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin-top: 10px; font-size: calc(13px * var(--text-scale)); color: var(--quiet); font-variant-numeric: tabular-nums; }
 .go { min-height: 40px; font-size: calc(16px * var(--text-scale)); margin-top: 8px; }
-#map-side button.go { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+#map-side button.go.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
 ol.jobs { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-ol.jobs button { width: 100%; text-align: left; background: transparent; border-color: transparent; min-height: 26px; padding: 2px 8px; font-size: var(--fs-m); display: grid; grid-template-columns: 2.8ch 1fr; }
+ol.jobs button { width: 100%; text-align: left; background: transparent; border-color: transparent; min-height: 26px; padding: 2px 8px; font-size: var(--fs-m); display: grid; grid-template-columns: 14px 2.8ch 1fr; column-gap: 6px; align-items: center; }
 ol.jobs button.scene-row { display: block; color: var(--scene); }
 ol.jobs button:hover, ol.jobs button[aria-current] { background: var(--btn); }
 ol.jobs button.done { color: var(--quiet); }
-ol.jobs button.next { box-shadow: inset 0 -3px var(--accent); }
 ol.jobs button[aria-current] { font-weight: 700; border-color: var(--accent); color: var(--ink); }
 ol.jobs .num { font-variant-numeric: tabular-nums; color: var(--quiet); }
-ol.jobs .tick { color: var(--good); font-weight: 400; }
 .complete-card { border-top: 5px solid var(--good); background: color-mix(in srgb, var(--good) 8%, var(--panel)) !important; }
 .complete-card h2 { color: var(--good); }
 .complete-card h2::before { content: '✓'; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-inline-end: .4em; border-radius: 50%; background: var(--good); color: var(--panel); font-size: .85em; }

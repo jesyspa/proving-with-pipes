@@ -22,7 +22,7 @@ node build-browser.mjs
 node author-server.mjs   # --port 8010, --data-dir ~/.local/share/proving-with-pipes/local-playtest
 ```
 
-It serves the game at <http://127.0.0.1:8010/editor/> and the campaign editor at <http://127.0.0.1:8010/author/>, both from this working tree, with every topic and level open. Feedback sent from the game is stored in `--data-dir`; import it into the campaign editor with `node campaign/import-feedback.mjs <events.jsonl>`.
+It serves the game at <http://127.0.0.1:8010/editor/> and the campaign editor at <http://127.0.0.1:8010/author/>, both from this working tree. Feedback sent from the game is stored in `--data-dir`; import it into the campaign editor with `node campaign/import-feedback.mjs <events.jsonl>`.
 
 ## Authoring
 

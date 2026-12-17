@@ -11,7 +11,7 @@ import { drawBoard, sceneLayout } from './draw.ts';
 
 export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
   dialog.innerHTML = `<div class="scene-stage"></div><div class="scene-caption prose" aria-live="polite"></div>
-    <div class="scene-controls"><span class="scene-dots" aria-hidden="true"></span>
+    <div class="scene-controls"><span class="scene-dots" role="group" aria-label="Steps"></span>
       <button type="button" data-step="back">Back</button><button type="button" data-step="skip">Skip</button>
       <button type="button" data-step="next" class="primary"></button></div>`;
   const stage = dialog.querySelector<HTMLElement>('.scene-stage')!;
@@ -48,7 +48,10 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     // so the caption area is the height of the longest and the board keeps its scale.
     caption.innerHTML = scene.beats.map((b, i) => i === beat ? `<div class="scene-line">${prose(text)}</div>`
       : `<div class="scene-line" aria-hidden="true">${prose(b.text)}</div>`).join('');
-    dots.innerHTML = scene.beats.map((_, i) => `<i${i === beat ? ' class="current"' : ''}></i>`).join('');
+    for (const [i, dot] of [...dots.children].entries()) {
+      if (i === beat) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    }
     button('back').disabled = beat === 0;
     button('next').textContent = beat === scene.beats.length - 1 ? last : 'Next';
   }
@@ -71,16 +74,18 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
   }
 
   function step(by: number) {
-    if (!playing) return;
+    if (!playing || !by) return;
     const beat = playing.beat + by;
     if (beat >= playing.scene.beats.length) finish();
     else if (beat >= 0) { playing.beat = beat; show(); }
   }
 
   dialog.addEventListener('click', (event) => {
-    const pressed = (event.target as Element).closest<HTMLElement>('[data-step]')?.dataset.step;
+    const target = event.target as Element;
+    const pressed = target.closest<HTMLElement>('[data-step]')?.dataset.step;
+    const dot = target.closest<HTMLElement>('[data-beat]')?.dataset.beat;
     if (pressed === 'skip') finish();
-    else step(pressed === 'back' ? -1 : 1);
+    else step(dot !== undefined && playing ? Number(dot) - playing.beat : pressed === 'back' ? -1 : 1);
     if (playing) dialog.focus();
   });
   dialog.addEventListener('keydown', (event) => {
@@ -106,6 +111,10 @@ export function setupScenes(dialog: HTMLDialogElement, palette: () => Palette) {
     }
     playing = { shift, number, scene, beat: 0, last, tall, layout, done };
     dialog.setAttribute('aria-label', plain(scene.title ?? shift.chapter.title));
+    dots.innerHTML = scene.beats.map((_, i) => {
+      const name = `Step ${i + 1} of ${scene.beats.length}`;
+      return `<button type="button" data-beat="${i}" data-tip="${name}" aria-label="${name}"><i></i></button>`;
+    }).join('');
     show();
     dialog.showModal();
     dialog.focus();
