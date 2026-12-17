@@ -16,7 +16,7 @@ import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import type { Rect } from './app/board.ts';
 import { MAX_SCALE, PRESET } from './app/camera.ts';
-import { ALIGN_REACH, arrange, context, findSpot, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagOutline, textW } from './app/canvas/geometry.ts';
+import { arrange, context, findSpot, GRID, hasRoom, inside, K, KINK_REACH, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagOutline, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
 import { drawSheet, renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
 import { addPortControl, buildControls, dotCenter, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
@@ -306,10 +306,12 @@ function checkBoardItems(scene: Scene, where: string, controls: BoardItem[] = []
 }
 
 // A pipe that drops from an outlet to an inlet below it and steps sideways by
-// a few pixels reads as a misalignment, not a route. Its ends line up unless
+// up to KINK_REACH reads as a kink, not a route. Its ends line up unless
 // neither can slide: a block slides with its other pipes only if none of them
-// runs straight and it would not run into another part, and a zone's input tag
-// only if no tag beside it is in the way. Results and zone outlets stay put.
+// runs straight and it would keep a half gap from every other part, and a
+// zone's input tag only if it stays clear of the tags beside it, the zone's
+// title and add-port control, and the ends of its rail or step. Results and
+// zone outlets stay put.
 function checkStraightPipes(scene: Scene, where: string) {
   const full = scene.full ?? scene;
   // From the board's pipes, routed or not.
@@ -323,13 +325,22 @@ function checkStraightPipes(scene: Scene, where: string) {
   });
   const straight = (q: Plug) => ends.some(e => (e.a === q || e.b === q) && Math.abs(e.a.at.x - e.b.at.x) < 1e-6);
   const shapes = (v: Part) => [v, ...v.plugs.flatMap(q => q.pill ? [q.pill] : [])];
+  // What a block keeps clear in its row: its outline with all its tags and side ports.
+  const bound = (v: Part) => {
+    const rs = [...shapes(v), ...v.plugs.flatMap(q => !q.pill && (q.side === 'left' || q.side === 'right')
+      ? [{ x: q.side === 'left' ? q.at.x - K.FN_TAG * v.unit : q.at.x, y: q.at.y, w: K.FN_TAG * v.unit, h: 0 }] : [])];
+    const x = Math.min(...rs.map(r => r.x)), y = Math.min(...rs.map(r => r.y));
+    return { x, y, w: Math.max(...rs.map(r => r.x + r.w)) - x, h: Math.max(...rs.map(r => r.y + r.h)) - y };
+  };
   const within = (v: Part, up: Part) => { for (let h = v.holder; h !== undefined; h = full.byId.get(h)?.holder) if (h === up.id) return true; return false; };
   const slides = (v: Part, q: Plug, dx: number) => {
     if (v.shape === 'block') {
       if (v.plugs.some(straight)) return false;
       const moved = shapes(v).map(r => ({ ...r, x: r.x + dx })), up = full.byId.get(v.holder!);
       if (up && (moved[0].x < up.x || moved[0].x + moved[0].w > up.x + up.w)) return false;
-      return !full.nodes.some(o => o !== v && !within(v, o) && !within(o, v) && o.shape !== 'zone' && shapes(o).some(r => moved.some(m => touches(m, r))));
+      if (full.nodes.some(o => o !== v && !within(v, o) && !within(o, v) && o.shape !== 'zone' && shapes(o).some(r => moved.some(m => touches(m, r))))) return false;
+      const gap = K.GAPX / 2 * v.unit, b = bound(v), spaced = { x: b.x + dx - gap, y: b.y, w: b.w + 2 * gap, h: b.h };
+      return !full.nodes.some(o => o !== v && o.holder === v.holder && o.shape !== 'zone' && touches(spaced, bound(o)));
     }
     // A zone's input tag, with the type box on its end.
     const tag = q.outlet?.kind === 'port' ? q : q.socket?.kind === 'type' ? v.plugs.find(t => t.outlet?.kind === 'port' && t.pill && inside(t.pill, q.at)) : undefined;
@@ -337,10 +348,18 @@ function checkStraightPipes(scene: Scene, where: string) {
     const box = v.plugs.find(t => t.socket?.kind === 'type' && inside(tag.pill!, t.at));
     if ([tag, box].some(t => t && t !== q && straight(t))) return false;
     const u = tag.unit ?? 1, moved = { ...tag.pill, x: tag.pill.x + dx - 3 * u, w: tag.pill.w + 6 * u };
+    const title = v.title && v.kind !== 'arm' && v.kind !== 'machine'
+      ? [{ x: v.x, y: v.y, w: (2 * K.TITLE_INSET + textW(v.title, K.NAME_FONT)) * v.unit, h: K.TITLE * v.unit }] : [];
+    const fixed = [...(v.chip ? [v.chip] : []), ...title, ...[addPortControl(v)].filter(r => r !== undefined)];
+    // On a step, it keeps half a margin from the step's left end.
+    const step = v.steps?.find(r => touches(r, tag.pill!) && r.y <= tag.pill!.y && tag.pill!.y < r.y + r.h);
+    const end = step ? { x: step.x + K.PAD * u / 2, w: step.w - K.PAD * u / 2 } : v;
+    if (moved.x + 3 * u < end.x || moved.x + moved.w - 3 * u > end.x + end.w) return false;
+    if (fixed.some(r => touches(moved, r) && r.y < moved.y + moved.h && moved.y < r.y + r.h)) return false;
     return !v.plugs.some(t => t.pill && t !== tag && Math.abs(t.pill.y - tag.pill!.y) < 1e-6 && touches(moved, t.pill));
   };
   for (const { wire, from, to, a, b } of ends) {
-    const dx = b.at.x - a.at.x, reach = ALIGN_REACH * Math.max(a.unit ?? 1, b.unit ?? 1);
+    const dx = b.at.x - a.at.x, reach = KINK_REACH * Math.max(a.unit ?? 1, b.unit ?? 1);
     if (Math.abs(dx) < 1e-6 || Math.abs(dx) > reach) continue;
     // A pipe that must go round a part between its ends has no straight lane.
     const lane = (x: number) => ({ x: x - 1, y: a.at.y, w: 2, h: b.at.y - a.at.y });
