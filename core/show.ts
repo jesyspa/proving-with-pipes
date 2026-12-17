@@ -26,8 +26,8 @@ export interface ShowHooks {
   hiddenPrefix?: (name: string) => number;
   // Use literal notation and show Match arms in worked examples.
   dataNotation?: boolean;
-  // Use literal notation for lists, pairs and options, as Lean writes them,
-  // leaving numerals and Match arms as they are.
+  // Use literal notation for lists, pairs, options and successors, as Lean
+  // writes them, leaving Match arms as they are.
   literals?: boolean;
   // Name constants as the palette does (`boardName`).
   boardNames?: boolean;
@@ -95,7 +95,7 @@ export function show(term: Term, hooks: ShowHooks = {}): string {
       case 'self': return [[selfName, ...t.args.map((a) => sub(a, atom))].join(' '), t.args.length ? call : atom];
       case 'app': {
         const [head, args] = spine(t);
-        const literal = literals && dataLiteral(head, args, sub, dataNotation);
+        const literal = literals && dataLiteral(head, args, sub);
         if (literal) return literal;
         if (head.tag === 'const' && head.name === 'Exists' && args.length === 2) {
           const [domain, pred] = args;
@@ -129,7 +129,7 @@ export function show(term: Term, hooks: ShowHooks = {}): string {
   return pp(normalize(term), new Map())[0];
 }
 
-function dataLiteral(head: Term, args: readonly Term[], sub: (t: Term, min?: number) => string, numerals: boolean): [string, number] | undefined {
+function dataLiteral(head: Term, args: readonly Term[], sub: (t: Term, min?: number) => string): [string, number] | undefined {
   if (head.tag !== 'const') return;
   if (head.name === 'Nat.succ' && args.length === 1) {
     let n = 1n, [h, a] = spine(args[0]);
@@ -137,8 +137,7 @@ function dataLiteral(head: Term, args: readonly Term[], sub: (t: Term, min?: num
       n++;
       [h, a] = spine(a[0]);
     }
-    // Where numerals are not written out, `+1`s on one already written are.
-    if (!numerals && !(h.tag === 'const' && numeral(h.name))) return;
+    // As Lean writes it and as level text reads: `k + 1`, never the block's `+1 k`.
     if (h.tag === 'const' && h.name === 'Nat.zero') return [String(n), atom];
     if (h.tag === 'const' && numeral(h.name)) return [String(n + BigInt(h.name)), atom];
     return [`${sub(app(h, ...a), 65)} + ${n}`, 65];

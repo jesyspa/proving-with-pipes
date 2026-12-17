@@ -748,3 +748,18 @@ test('shows terms as the board writes them: quantifiers, dot projections, hidden
   assert.deepEqual(showDifference(refl(nat, zero), refl(nat, succ(zero)), hooks), ['Eq.refl 0', 'Eq.refl (Nat.succ 0)']);
   assert.deepEqual(showDifference(C('Eq.refl', nat, x), C('Eq.refl', Type, x), hooks), ['Eq.refl Nat x', 'Eq.refl Type x']);
 });
+
+// The board writes a successor the way Lean and the level text do, as adding
+// one, never as the `+1` block applied in front of its input: `Even (2 * +1 k)`
+// reads as a different expression from the `k + 1` the text talks about.
+test('the board writes a successor as adding one, wherever it appears', () => {
+  const core = leanCore(), board: ShowHooks = { ...coreHooks(core), literals: true, boardNames: true };
+  const k = variable('k'), m = variable('m'), one = succ(zero);
+  const plus = (a: Term, b: Term) => C('Nat.add', a, b);
+  for (const [inner, added] of [[k, one], [plus(m, k), one], [k, succ(one)]] as const) {
+    let term: Term = inner;
+    for (let i = 0; i < (added === one ? 1 : 2); i++) term = succ(term);
+    assert.equal(show(term, board), show(plus(inner, added), board));
+  }
+  assert.equal(show(C('Nat.mul', succ(one), succ(k)), board), show(C('Nat.mul', succ(one), plus(k, one)), board));
+});

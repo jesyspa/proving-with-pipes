@@ -98,6 +98,7 @@ Follow these when changing how the board looks or responds to the player.
 - Zooming out removes detail smoothly: at a middle zoom an ordinary block shows its input and output types, and further out only its output.
 - Fit scenes and opening level views at no more than one CSS pixel per board unit at Medium text size, and in proportion at the others, so extra space does not make blocks bulky. If an opening level would shrink into an overview, start at a readable scale on the input row instead; keep the room for future work and let Fit show the whole board. When a scene ends on the same size floor, leave room for the incoming controls and keep the floor in place at the cut. Open a different floor as if the level opened directly.
 - Keep type information whole: substitute resolved unwired arguments into dependent labels, because a binder name would make a known input look open. Boards and scenes never abbreviate a port's type label or a value badge; blocks and frames grow to fit, and a badge with no room is left off. Every block shows a name, a theorem's included.
+- Write a successor in labels, values and level text as adding one, `k + 1`, as Lean does, never as the `+1` block applied to its input. A successor of a numeral is the next numeral.
 - The board uses few text sizes. Blocks on layer 1 and above are drawn smaller on purpose, and their text shrinks with them.
 
 ### Interaction
