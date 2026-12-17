@@ -12,6 +12,13 @@ const walls = ({ x, y, w, h }: Rect): Rect[] => [
   { x: x - 2, y, w: 4, h }, { x: x + w - 2, y, w: 4, h },
 ];
 
+// What a card on the board keeps clear of, in board units: tags, dots,
+// blocks, pipes and the outlines of zones.
+export function boardMarks(scene: Scene): Rect[] {
+  const room = valueRoom(scene);
+  return [...room.taken, ...room.runs.map(r => r.box), ...scene.nodes.slice(1).filter(v => v.shape !== 'block').flatMap(walls)];
+}
+
 export function setupBoardNotes({ game, view, svg, draw }: Ctx, overlay: HTMLElement, picker: HTMLElement) {
   const note = (kind: string, text: string) => {
     const { element, body } = tipCard('note');
@@ -51,8 +58,7 @@ export function setupBoardNotes({ game, view, svg, draw }: Ctx, overlay: HTMLEle
     };
     if (measured !== scene) {
       measured = scene;
-      const room = valueRoom(scene);
-      taken = [...room.taken, ...room.runs.map(r => r.box), ...scene.nodes.slice(1).filter(v => v.shape !== 'block').flatMap(walls)];
+      taken = boardMarks(scene);
     }
     const anchor = (q: Plug) => screen(q.pill ?? { x: q.at.x - 6, y: q.at.y - 6, w: 12, h: 12 });
     const shown = [...document.querySelectorAll('.float, #board :is([data-value], [data-outcome]) > rect:first-child')]

@@ -2,7 +2,8 @@ import type { ScreenBox, Side } from '../tip-card.ts';
 
 // The rotated 10px diamond extends 8px past the card; its center stays
 // at least 12px from the card's corners.
-const notch = 8, corner = 12;
+export const NOTCH = 8;
+const notch = NOTCH, corner = 12;
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 export function noteSpot(target: ScreenBox, { w, h }: { w: number; h: number },

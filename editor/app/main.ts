@@ -289,7 +289,7 @@ function main() {
     localStorage.setItem(textSizeKey, choice);
   };
   const behavior = setupBehavior(game, $('job-target'));
-  const refusal = setupRefusal(game, svg);
+  const refusal = setupRefusal(ctx);
   const problems = setupProblems(ctx, $('problems-box'), $('faults'), true);
   const playtest = setupPlaytest(ctx, campaignId, problems.current, $('corner'));
   const toolbar = setupToolbar(ctx, document, playtest.count);
