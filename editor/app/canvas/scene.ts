@@ -150,7 +150,7 @@ function zonePlugs(ctx: Ctx, part: PartInfo, w: number, h: number): Plug[] {
   const result = part.sockets.find(s => s.key === 'result');
   if (result && floor) {
     const type = part.sockets.find(s => s.key === 'resultType');
-    const text = portText(result), pill = resultPill(part, floor, result), box = tagBox(pill);
+    const text = portText(result), pill = resultPill(part, floor, result, ctx), box = tagBox(pill);
     const boxed = isBoxed(result, resultTyped(part));
     plugs.push({ ...result, at: tagAnchor(pill, 'top', boxed), side: 'top', pill, boxed, text, tag: { result: true, typeSocket: !!type && !type.folded } });
     // Its wire comes from above layer 0. The board's comes down the band beside

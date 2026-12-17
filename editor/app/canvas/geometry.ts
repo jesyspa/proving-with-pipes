@@ -303,9 +303,19 @@ function inputTagLayout(sockets: PlugInfo[], edge: { x: number; y: number; w: nu
   });
 }
 
-export function resultPill(part: PartInfo, floor: Rect, result: PlugInfo): Rect {
-  const w = resultW(part, result);
-  return { x: floor.x + (floor.w - w) / 2 + lean(isBoxed(result, resultTyped(part))), y: floor.y + floor.h - (bordered(part) ? K.PILL / 2 : K.PILL), w, h: K.PILL };
+// An arm's result stands under the input tag that feeds it when it has several
+// inputs, so that their pipe drops straight: the centre of the floor would leave
+// a step beside a tag that the title pushes aside. It stays within its margins.
+export function resultPill(part: PartInfo, floor: Rect, result: PlugInfo, ctx?: Ctx): Rect {
+  const w = resultW(part, result), boxed = isBoxed(result, resultTyped(part));
+  const y = floor.y + floor.h - (bordered(part) ? K.PILL / 2 : K.PILL), pill = { x: floor.x + (floor.w - w) / 2 + lean(boxed), y, w, h: K.PILL };
+  const feeder = ctx && part.kind === 'arm' ? ctx.links.find(l => l.to.node === part.id && l.to.port.kind === 'result' && l.from.node === part.id && l.from.port.kind === 'port') : undefined;
+  const tags = feeder ? zonePortTags(ctx!, part) : [];
+  const tag = feeder && tags.length > 1 ? tags.find(t => t.o.key === portKey(feeder.from.port) && t.o.layer === 0) : undefined;
+  if (!tag) return pill;
+  const x = tag.at.x - tagAnchor({ ...pill, x: 0, y: 0 }, 'top', boxed).x;
+  const margin = resultMargin(part);
+  return x < floor.x + margin || x + w > floor.x + floor.w - margin ? pill : { ...pill, x };
 }
 
 // A block's or Match's own size, from its name and input tags.
@@ -996,7 +1006,7 @@ function alignZone(ctx: Ctx, zone: NodeId, wires: readonly Wire[], uses: Readonl
   const floorTypes = new Set(ctx.links.filter(w => w.from.node === zone && w.to.node === zone &&
     (w.to.port.kind === 'type' || w.to.port.kind === 'resultType')).map(w => portKey(w.from.port)));
   const result = part.sockets.find(s => s.key === 'result' && !s.capped);
-  const goal = result && tagAnchor(resultPill(part, ctx.p.floors[zone], result), 'top', isBoxed(result, resultTyped(part)));
+  const goal = result && tagAnchor(resultPill(part, ctx.p.floors[zone], result, ctx), 'top', isBoxed(result, resultTyped(part)));
   const settled = new Set<NodeId>();
   const lanes: Rect[] = [];
   const inlets = new Map<NodeId, ReturnType<typeof topTagLayout>>();
@@ -1238,10 +1248,11 @@ function standOverBuilds(ctx: Ctx, root: NodeId) {
 
 // A floor input used only inside a zone or Match standing on the floor takes a
 // place beside it, so that its wire drops past the header and turns in once.
-function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wires'>) {
+function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wires'>, widen = false) {
   const holders = (ctx.children.get(root) ?? []).filter(id => ctx.parts.byId.get(id)!.shape !== 'block' && layerOfPart(ctx, id) === 0);
   if (holders.length !== 1) return;
-  const span = extent(ctx, holders[0]), floor = ctx.p.floors[root];
+  let span = extent(ctx, holders[0]);
+  const floor = ctx.p.floors[root];
   const nodes = new Map(board.nodes.map(n => [n.id, n]));
   const direct = new Set<string>(), nested = new Set<string>();
   for (const { from, to } of board.wires) {
@@ -1251,13 +1262,59 @@ function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wi
     (inner ? nested : direct).add(portKey(from.port));
   }
   const tags = zonePortTags(ctx, ctx.parts.byId.get(root)!);
-  for (const { o, at, pill } of tags) {
-    if (o.layer !== 0 || !nested.has(o.key) || direct.has(o.key)) continue;
-    const left = at.x < span.x + span.w / 2 + 1;
-    const x = left ? span.x - FLANK : span.x + span.w + FLANK;
-    // A tag with no room beside the holder stays where it is.
-    const edge = x + pill.x - at.x;
-    if (edge < floor.x + K.TAG_MARGIN || edge + pill.w > floor.x + floor.w - K.TAG_MARGIN) continue;
+  // Tags keep their order, so one that comes before every input the holder
+  // takes directly stands on its left and one after them on its right.
+  const first = tags.findIndex(t => t.o.layer === 0 && direct.has(t.o.key));
+  const last = tags.findLastIndex(t => t.o.layer === 0 && direct.has(t.o.key));
+  const side = (i: number, at: Pt) => first < 0 ? at.x < span.x + span.w / 2 + 1 : i < first ? true : i > last ? false : at.x < span.x + span.w / 2 + 1;
+  // The side its pipes reach, from the middle of the holder: a tag forced to
+  // the far side by the order would only lengthen them.
+  const middle = (id: NodeId) => { let x = 0; for (let n = ctx.parts.byId.get(id); n && n.id !== root; n = ctx.parts.byId.get(n.holder!)) x += ctx.p.boxes[n.id]?.x ?? 0; return x; };
+  const toward = (key: string) => {
+    const xs = board.wires.filter(w => w.from.node === root && portKey(w.from.port) === key).map(w => middle(w.to.node));
+    return xs.length ? Math.min(...xs) < span.x + span.w / 2 : undefined;
+  };
+  const flanking = tags.flatMap((t, i) => {
+    if (t.o.layer !== 0 || !nested.has(t.o.key) || direct.has(t.o.key)) return [];
+    // A tag whose type box is fed from above keeps the column that pipe lines up with.
+    const port = t.o.outlet;
+    if (port?.kind === 'port' && ctx.links.some(w => w.to.node === root && w.to.port.kind === 'type' && w.to.port.port === port.port)) return [];
+    const left = side(i, t.at);
+    return widen && toward(t.o.key) !== left ? [] : [{ ...t, left }];
+  });
+  // Where each tag's pipe drops, as far from the holder's edge as its tag and
+  // the tags between need. A tag's port sits `inside` its left end.
+  const reach = new Map<string, number>();
+  const inside = (t: { at: Pt; pill: Rect }) => t.at.x - t.pill.x, beyond = (t: { at: Pt; pill: Rect }) => t.pill.x + t.pill.w - t.at.x;
+  let out = FLANK;
+  for (const [i, t] of flanking.filter(f => !f.left).entries()) {
+    reach.set(t.o.key, out);
+    out += beyond(t) + 12 + (flanking.filter(f => !f.left)[i + 1] ? inside(flanking.filter(f => !f.left)[i + 1]) : 0);
+  }
+  let near = FLANK;
+  for (const [i, t] of flanking.filter(f => f.left).reverse().entries()) {
+    reach.set(t.o.key, near);
+    const next = flanking.filter(f => f.left).reverse()[i + 1];
+    near += inside(t) + 12 + (next ? beyond(next) : 0);
+  }
+  for (const { o, at, pill, left } of flanking) {
+    const dock = { reach: reach.get(o.key)! };
+    const px = left ? at.x - pill.x : pill.x + pill.w - at.x;
+    // An opening makes room beside the holder for its tags, so a pipe does not
+    // have to wind round the holder's other pipes. Elsewhere a tag with no room
+    // beside the holder stays where it is.
+    if (widen) {
+      const lack = left ? floor.x + K.TAG_MARGIN + px - (span.x - dock.reach) : span.x + span.w + dock.reach + px + K.TAG_MARGIN - floor.x - floor.w;
+      // Both sides grow, so the centred result stays under the holder's output.
+      if (lack > 0) {
+        widenLeft(ctx, root, lack);
+        floor.w += lack; ctx.p.boxes[root].w += lack; for (const r of ctx.p.islands[root] ?? []) r.w += lack;
+        span = extent(ctx, holders[0]);
+      }
+    }
+    const x = left ? span.x - dock.reach : span.x + span.w + dock.reach;
+    const placed = x + pill.x - at.x;
+    if (placed < floor.x + K.TAG_MARGIN || placed + pill.w > floor.x + floor.w - K.TAG_MARGIN) continue;
     const opening = ctx.p.floorInputs ??= { order: (portLayers(ctx, root).get(0) ?? []).map(p => p.key), width: floor.w };
     const limits = left ? opening.approaches ??= {} : opening.beyond ??= {};
     limits[o.key] = x - floor.x;
@@ -1297,7 +1354,7 @@ function alignFloorInputs(ctx: Ctx, root: NodeId) {
   const kids = (ctx.children.get(root) ?? []).filter(id => layerOfPart(ctx, id) === 0);
   // A single Apply in a scene keeps the rail's equal slots across type changes.
   if (ctx.scene && kids.length === 1 && ctx.parts.byId.get(kids[0])?.kind === 'build') return;
-  const bounds = kids.map(id => extent(ctx, id));
+  const bounds = kids.map(id => ({ id, e: extent(ctx, id) }));
   const lateral = (key: string) => groups.get(key)?.length === 1 && groups.get(key)![0].to.port.kind === 'fn';
   for (const key of tags().map(t => t.o.key).sort((a, b) => Number(lateral(b)) - Number(lateral(a)))) {
     const tag = tags().find(t => t.o.key === key)!;
@@ -1307,7 +1364,7 @@ function alignFloorInputs(ctx: Ctx, root: NodeId) {
       const target = ctx.parts.byId.get(to.node)!;
       if (target === part && to.port.kind === 'result') {
         const result = target.sockets.find(s => s.key === 'result')!;
-        return [tagAnchor(resultPill(part, floor, result), 'top', isBoxed(result, resultTyped(part)))];
+        return [tagAnchor(resultPill(part, floor, result, ctx), 'top', isBoxed(result, resultTyped(part)))];
       }
       if (!kids.includes(to.node) || to.port.kind === 'gap') return [];
       const box = ctx.p.boxes[to.node];
@@ -1319,10 +1376,15 @@ function alignFloorInputs(ctx: Ctx, root: NodeId) {
         return [{ x: Math.min(tag.at.x, x - K.FN_APPROACH), y }, { x: x - JOG, y }, { x: x - 12, y }];
       }
       const inlet = topTagLayout(ctx, target, box.w).find(s => !s.s.capped && s.s.key === portKey(to.port));
-      return inlet ? [{ x: box.x + inlet.at.x, y: box.y + inlet.at.y }] : [];
+      return inlet ? [{ x: box.x + inlet.at.x, y: box.y + inlet.at.y, id: to.node }] : [];
     });
     for (const at of candidates.sort((a, b) => Math.abs(a.x - tag.at.x) - Math.abs(b.x - tag.at.x))) {
-      if (at.y <= tag.at.y || bounds.some(e => overlaps(e, { x: at.x - 6, y: tag.at.y, w: 12, h: at.y - tag.at.y - 0.01 }))) continue;
+      // The pipe ends on its target, whose own outline, with the tags that rise above it, is no obstacle.
+      const lane = { x: at.x - 6, y: tag.at.y, w: 12, h: at.y - tag.at.y - 0.01 };
+      if (at.y <= tag.at.y || bounds.some(({ id, e }) => id !== (at as { id?: NodeId }).id && overlaps(e, lane))) continue;
+      // Past the target's own tags, a tag whose type a block on the floor builds keeps its column: that pipe lines up with its type box.
+      const port = tag.o.outlet;
+      if (port?.kind === 'port' && bounds.some(({ e }) => overlaps(e, lane)) && ctx.links.some(w => w.to.node === root && w.to.port.kind === 'type' && ctx.parts.byId.get(w.from.node)?.holder === root && w.to.port.port === port.port)) continue;
       const old = ctx.p.floorInputs;
       ctx.p.floorInputs = { ...(old ?? { width: floor.w, order: tags().map(t => t.o.key) }), columns: { ...old?.columns, [key]: at.x - floor.x } };
       const positions = tags();
@@ -1434,7 +1496,7 @@ export function arrange(ctx: Ctx, root: NodeId, opening?: true | LevelPlan) {
   for (const links of wires.values()) orderLeaves(ctx, links, uses);
   const floorWires = wires.get(root);
   if (simple && floorWires) clearFunctionApproaches(ctx, root, floorWires);
-  if (opening) flankHolders(ctx, root, plan?.reference ?? { nodes: [...ctx.parts.byId.values()].map(p => p.node), wires: [...ctx.links] });
+  if (opening) flankHolders(ctx, root, plan?.reference ?? { nodes: [...ctx.parts.byId.values()].map(p => p.node), wires: [...ctx.links] }, true);
   if (opening) {
     standOverBuilds(ctx, root);
     alignFloorInputs(ctx, root);
@@ -1913,7 +1975,7 @@ function alignedX(ctx: Ctx, id: NodeId, up: NodeId, at: Pt, w: number): number {
   if (holder.shape !== 'zone') return at.x;
   const tags = zonePortTags(ctx, holder);
   const floor = ctx.p.floors[up], result = holder.sockets.find(s => s.key === 'result');
-  const goal = result && floor && tagAnchor(resultPill(holder, floor, result), 'top', isBoxed(result, resultTyped(holder))).x;
+  const goal = result && floor && tagAnchor(resultPill(holder, floor, result, ctx), 'top', isBoxed(result, resultTyped(holder))).x;
   // A part's wire points, from its left edge, in its holder's coordinates.
   const plugs = (node: NodeId, width: number) => {
     const part = ctx.parts.byId.get(node)!, f = factor(ctx, node);
@@ -1974,7 +2036,7 @@ function pipeEnds(ctx: Ctx, zone: NodeId, { from, to }: Wire, ports: ReturnType<
     if (box && at) b = { x: at.x + (box.x + box.w / 2) * f, y: at.y + (box.y + box.h / 2) * f };
   } else if (to.node === zone && to.port.kind === 'result') {
     const result = part.sockets.find(s => s.key === 'result' && !s.capped), floor = ctx.p.floors[zone];
-    if (result && floor) b = tagAnchor(resultPill(part, floor, result), 'top', isBoxed(result, resultTyped(part)));
+    if (result && floor) b = tagAnchor(resultPill(part, floor, result, ctx), 'top', isBoxed(result, resultTyped(part)));
   } else if (ctx.parts.byId.get(to.node)?.holder === zone && ctx.parts.byId.get(to.node)!.shape === 'block' && ctx.p.boxes[to.node]) {
     const box = ctx.p.boxes[to.node], target = ctx.parts.byId.get(to.node)!, f = factor(ctx, to.node);
     const inlet = topTagLayout(ctx, target, box.w).find(t => !t.s.capped && t.s.key === portKey(to.port));

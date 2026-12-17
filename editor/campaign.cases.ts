@@ -334,7 +334,7 @@ function checkBoardItems(scene: Scene, where: string, controls: BoardItem[] = []
 // zone's input tag only if it stays clear of the tags beside it, the zone's
 // title and add-port control, and the ends of its rail or step. Results and
 // zone outlets stay put.
-function checkStraightPipes(scene: Scene, where: string) {
+function checkStraightPipes(scene: Scene, where: string, fresh = true) {
   const full = scene.full ?? scene;
   // From the board's pipes, routed or not.
   const ends = full.ctx.links.flatMap(wire => {
@@ -382,12 +382,65 @@ function checkStraightPipes(scene: Scene, where: string) {
   };
   for (const { wire, from, to, a, b } of ends) {
     const dx = b.at.x - a.at.x, reach = KINK_REACH * Math.max(a.unit ?? 1, b.unit ?? 1);
-    if (Math.abs(dx) < 1e-6 || Math.abs(dx) > reach) continue;
     // A pipe that must go round a part between its ends has no straight lane.
     const lane = (x: number) => ({ x: x - 1, y: a.at.y, w: 2, h: b.at.y - a.at.y });
     const between = (r: Rect) => full.nodes.some(o => o !== from && o !== to && !within(from, o) && !within(to, o) && touches(r, o));
+    // An arm's one input that feeds its own result stands over it, whatever the
+    // distance: the result follows the tag that the title pushed aside, so a
+    // sideways run between the two reads as an avoidable jog. Past the reach,
+    // other pipes are routes the board needs, and only on a fresh board.
+    if (Math.abs(dx) > reach) {
+      const arm = fresh && from === to && from.kind === 'arm' && wire.to.port.kind === 'result';
+      assert.ok(!arm, `${where}: ${wire.id} steps ${Math.abs(dx).toFixed(2)} sideways between an arm's input and its result`);
+      continue;
+    }
+    if (Math.abs(dx) < 1e-6) continue;
     if (between(lane(a.at.x)) && between(lane(b.at.x))) continue;
     assert.ok(!slides(from, a, dx) && !slides(to, b, -dx), `${where}: ${wire.id} steps ${Math.abs(dx).toFixed(2)} sideways where its ends could line up`);
+  }
+}
+
+// The supplied block's own tags rise above its top: they are no obstacle to the
+// input that feeds it, which slides over the free lane to drop straight in.
+test('a floor input slides to the supplied block it feeds, past the block\'s own tags', () => {
+  const shift = new Shift(readChapter('lists_and_trees.json'));
+  const game = deferredGame([shift]);
+  game.open(0, shift.index.get('two_list')!, true);
+  const scene = game.scene.full!, root = rootOf(game.machine)!.id;
+  const feeds = scene.ctx.links.filter(l => l.from.node === root && l.from.port.kind === 'port' && l.to.node !== root);
+  assert.equal(feeds.length, 1);
+  const [{ from, to }] = feeds;
+  const a = plugOf(scene.byId.get(from.node), 'outlet', portKey(from.port))!, b = plugOf(scene.byId.get(to.node), 'socket', portKey(to.port))!;
+  assert.ok(Math.abs(a.at.x - b.at.x) < 1e-6);
+});
+
+// A floor input that feeds only the result of one of a Match's arms stands beside
+// the Match, outside its frame, wherever the order of the inputs allows: before
+// every input the board takes directly on its left, after them on its right, on
+// the side of the arm it feeds. Its pipe then drops past the Match and turns in
+// once, instead of winding through the gutter between the arms.
+function checkFlankedInputs(game: LayoutGame, where: string) {
+  const scene = game.scene.full ?? game.scene, root = rootOf(game.machine)!.id, board = scene.byId.get(root)!;
+  const holders = scene.nodes.filter(v => v.holder === root && v.shape !== 'block');
+  if (holders.length !== 1) return;
+  const [holder] = holders, middle = holder.x + holder.w / 2;
+  const links = scene.ctx.links.filter(l => l.from.node === root && l.from.port.kind === 'port' && l.to.port.kind !== 'type' && l.to.port.kind !== 'resultType');
+  const nested = (l: typeof links[number]) => l.to.node !== root && (l.to.port.kind === 'result' || scene.byId.get(l.to.node)?.holder !== root);
+  const keys = board.plugs.filter(q => q.outlet?.kind === 'port' && q.pill).toSorted((p, q) => p.at.x - q.at.x).map(q => q.key);
+  const used = (key: string) => links.filter(l => portKey(l.from.port) === key);
+  const direct = keys.flatMap((key, i) => used(key).some(l => !nested(l)) ? [i] : []);
+  if (!direct.length) return;
+  for (const [i, key] of keys.entries()) {
+    const uses = used(key);
+    if (!uses.length || !uses.every(l => l.to.port.kind === 'result' && nested(l))) continue;
+    if (scene.ctx.links.some(l => l.to.node === root && l.to.port.kind === 'type' && portKey({ kind: 'port', port: l.to.port.port }) === key)) continue;
+    const left = i < direct[0], right = i > direct.at(-1)!;
+    for (const l of uses) {
+      const arm = scene.byId.get(l.to.node)!;
+      if (!(left && arm.x + arm.w / 2 < middle) && !(right && arm.x + arm.w / 2 > middle)) continue;
+      const { path } = scene.wires.find(w => w.wire.id === l.id)!;
+      assert.ok(path.length - 2 <= 2, `${where}: ${l.id} winds with ${path.length - 2} bends, where it could drop beside the Match`);
+    }
   }
 }
 
@@ -551,13 +604,14 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       const route = process.env.PIPES_ALL_LAYOUTS === '1' || !!job.allows.numerals
         || game.scene.nodes.some(v => game.buildSteps(v.id));
       checkBoardClear(game, `${name} opening`, route);
+      if (route) checkFlankedInputs(game, `${name} opening`);
       game.arrange();
       checkBoardClear(game, `${name} tidied`, route);
       game.load(game.referenceBoard(game.machine));
       checkInferredLabels(game.scene, names, `${name} solved`);
       checkTagRoom(game.scene, `${job.id} solved`);
       checkTagText(game.scene, `${name} solved`);
-      checkStraightPipes(game.scene, `${name} solved`);
+      checkStraightPipes(game.scene, `${name} solved`, false);
     }
     for (const scene of shift.chapter.scenes ?? []) {
       const checked = new Set<ReturnType<typeof stageBoard>>();
