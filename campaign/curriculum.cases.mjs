@@ -32,6 +32,17 @@ test('the curriculum check finds story words, unmet game words and unnamed types
   for (const kind of ['story-word cutter', 'unmet-term proof', 'unnamed-type Prod']) assert.ok(kinds.includes(kind), kind);
 });
 
+// The Products structure is called by the name the board shows on it. “Copies”
+// is a different idea, how many times a value repeats, so calling the
+// structure that leaves the player looking for something the board does not
+// show.
+test('Products text never calls its structure copies', () => {
+  const products = curriculum(chapters).find(({ id }) => id === 'Products');
+  assert.ok(products);
+  const said = products.steps.flatMap(({ text }) => text).filter(({ text }) => /\bcop(?:y|ies)\b/i.test(text)).map(({ where }) => where);
+  assert.deepEqual(said, []);
+});
+
 test('the curriculum lists each topic in play order, with scenes before their levels', () => {
   const model = curriculum(chapters);
   assert.deepEqual(model.map(({ id }) => id), chapters.map(({ id }) => id));

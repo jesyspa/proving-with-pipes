@@ -95,12 +95,12 @@ function levelText(chapter, level) {
     ...(level.exampleLabels ?? []).map((label) => /** @type {const} */ (['exampleLabels', label])), ['outro', level.outro],
   ].filter(([, text]) => text).map(([field, text]) => ({ where: `${at}/${field}`, text: String(text) }));
 }
-/** @param {Chapter} chapter @param {Scene} scene @returns {Said[]} */
+/** The player text of a scene, both versions: either may be the one the player sees. @param {Chapter} chapter @param {Scene} scene @returns {Said[]} */
 function sceneText(chapter, scene) {
   const at = `${chapter.id}/${scene.id}`;
   return [
     ...(scene.title ? [{ where: `${at}/title`, text: scene.title }] : []),
-    ...scene.beats.flatMap((beat) => [
+    ...[...scene.beats, ...scene.short ?? []].flatMap((beat) => [
       { where: `${at}/${beat.id}`, text: beat.text },
       ...(beat.subject?.callout ? [{ where: `${at}/${beat.id}/callout`, text: beat.subject.callout }] : []),
     ]),

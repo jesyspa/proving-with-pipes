@@ -61,7 +61,7 @@ Gaps:
 
 - New scene before `tag_batch`: a pair inside a pair. Show three values (a color, a shape, a count) with a pair that has only two ports, then a pair whose first part is a pair. This is the first board with nested `×`.
 - Scene `opening` (Named fields) compares a nested pair with a structure the player has never met. Rebuild it from what the player knows: the nested pair from `tag_batch`, opened by two Matches, then a structure that names each part, built by its block, then a field block that reads one part.
-- The structure `Order` and its levels (`order_part`, `recolor_order`, `merge_orders`) carry the workshop story (customer, print run, order). Give the structure a name that says what it holds, update its labels in `core/notation.ts`, and retitle and reword the three levels in game terms. Their entries in the pending list of `curriculum.cases.mjs` go with that rewrite.
+- The structure `Order` and its levels (`order_part`, `recolor_order`, `merge_orders`) carry the workshop story (customer, print run, order). Give the structure a name that says what it holds, never “Copies”, and have the text use the name the board then shows, update its labels in `core/notation.ts`, and retitle and reword the three levels in game terms. Their entries in the pending list of `curriculum.cases.mjs` go with that rewrite.
 - `merge_orders` places `+` for the first time in the campaign's needs order; check that the text says what `+` does.
 
 ### Sums
