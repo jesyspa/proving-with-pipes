@@ -96,10 +96,30 @@ export function children(t: Term): readonly Term[] {
     default: return [];
   }
 }
-export const anyTerm = (t: Term, test: (t: Term) => boolean): boolean => test(t) || children(t).some((c) => anyTerm(c, test));
+export function anyTerm(t: Term, test: (t: Term) => boolean): boolean {
+  if (test(t)) return true;
+  switch (t.tag) {
+    case 'sorry': return anyTerm(t.type, test);
+    case 'pi': case 'lam': return anyTerm(t.domain, test) || anyTerm(t.body, test);
+    case 'app':
+      if (anyTerm(t.fn, test)) return true;
+      // Falls through to the argument walk.
+    case 'self':
+      for (const arg of t.args) if (anyTerm(arg, test)) return true;
+      return false;
+    case 'match':
+      if (anyTerm(t.scrutinee, test) || anyTerm(t.motive, test)) return true;
+      for (const index of t.indices) if (anyTerm(index, test)) return true;
+      for (const a of t.arms) if (anyTerm(a.body, test)) return true;
+      return false;
+    default: return false;
+  }
+}
 export const occurs = (v: Var, t: Term) => anyTerm(t, (x) => x === v);
 
 export function spine(term: Term): [Term, Term[]] {
+  if (term.tag !== 'app') return [term, []];
+  if (term.fn.tag !== 'app') return [term.fn, term.args.slice()];
   const chunks: (readonly Term[])[] = [];
   while (term.tag === 'app') {
     chunks.push(term.args);

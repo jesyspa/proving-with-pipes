@@ -188,12 +188,28 @@ export function prepareWorkspace(prerequisites: Workspace): (own: Machine) => Wo
   for (const machine of prerequisites.machines) append(prefix, machine, false, rules(machine));
   return (own) => {
     const core = prefix.core.fork();
-    const machines = prefix.machines.map(({ analysis: { metas, ...analysis }, ...report }) => {
-      const [store, copy] = metas.fork(core, { analysis, ...report });
-      return { ...copy, analysis: { ...copy.analysis, metas: store } };
-    });
+    const machines = [...prefix.machines];
     const state = { ...prefix, core, machines, mentioned: new Set(prefix.mentioned) };
     append(state, own, true, rules(own));
-    return finish(state, own);
+    const result = finish(state, own);
+    // Exports are assembled above from the stored verdicts. Only a caller
+    // inspecting an earlier board needs its own report and metavariables.
+    for (let i = 0; i < prefix.machines.length; i++) {
+      const cache = (value: MachineResult) => Object.defineProperty(machines, i, {
+        value, enumerable: true, configurable: true, writable: true,
+      });
+      Object.defineProperty(machines, i, {
+        enumerable: true, configurable: true,
+        get() {
+          const { analysis: { metas, ...analysis }, ...report } = prefix.machines[i];
+          const [store, copy] = metas.fork(core, { analysis, ...report });
+          const value = { ...copy, analysis: { ...copy.analysis, metas: store } };
+          cache(value);
+          return value;
+        },
+        set: cache,
+      });
+    }
+    return result;
   };
 }

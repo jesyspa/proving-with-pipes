@@ -15,6 +15,7 @@ import { checkLean } from '../core/run-lean.ts';
 import { parseChapter } from '../campaign/schema.mjs';
 import { leanAccepts } from '../core/lean-batch.ts';
 import { Shift } from './level.ts';
+import { prepareWorkspace } from './workspace.ts';
 
 const core = leanCore();
 const arity = (name: string) => {
@@ -46,6 +47,34 @@ test('fills unwired inferable inputs and keeps wired values', () => {
   assert.equal(info(e, refl, { kind: 'arg', index: 1 }).filled, undefined);
   assert.equal(show(info(e, refl, { kind: 'arg', index: 1 }).expected!), 'Nat');
   assert.ok(e.definition);
+});
+
+test('prepared workspaces keep earlier board reports isolated without losing their local types', () => {
+  const earlier = reflMachine();
+  const check = prepareWorkspace({ machines: [earlier] });
+  const own = { ...reflMachine(), name: 'own' };
+  const first = check(own), second = check(own);
+  assert.ok(first.lean);
+  assert.ok(first.machines.at(-1)!.verdict.definition);
+  const report = first.machines[0];
+  const { metas } = report.analysis;
+  assert.equal(first.machines[0], report);
+  assert.equal(metas.core, first.core);
+  assert.ok(report.verdict.definition);
+  assert.ok(metas.types.size);
+  metas.types.clear();
+  report.analysis.sockets.clear();
+  delete report.verdict.definition;
+
+  const next = second.machines[0];
+  assert.equal(next.analysis.metas.core, second.core);
+  const input = wireInto(earlier, reflNode(earlier).id, { kind: 'arg', index: 1 }).from;
+  const value = next.analysis.outlets.get(input.node)?.find(o => portKey(o.outlet) === portKey(input.port))?.value;
+  assert.ok(value && next.analysis.metas.isLocal(value));
+  assert.deepEqual(next.analysis.metas.types.get(value), nat);
+  assert.ok(info(next.analysis, reflNode(earlier).id, { kind: 'arg', index: 0 }).filled);
+  assert.ok(next.verdict.definition);
+  assert.equal(second.lean, first.lean);
 });
 
 test('a wire into an inferable input that disagrees is the error, on that wire', () => {

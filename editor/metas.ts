@@ -9,7 +9,7 @@
 // every copy of the term through ?n.
 import type { Core } from '../core/checker.ts';
 import { anyTerm, children, app, instantiate as instantiateBinder, lam as rawLam, pi as rawPi, spine, substitute as rawSubstitute, variable } from '../core/terms.ts';
-import type { Binder, Term, Var } from '../core/terms.ts';
+import type { Arm, Binder, Term, Var } from '../core/terms.ts';
 import { alphaEqual } from '../core/alpha-equal.ts';
 import { coreHooks, show, showDifference, sortOf } from '../core/show.ts';
 import type { ShowHooks } from '../core/show.ts';
@@ -137,42 +137,56 @@ export class Metas {
   // Fills in solved metavariables, β-reducing where a solution is a λ.
   // `overrides` replace metavariables without assigning them.
   // An override met again inside its own value reads the solution instead.
-  instantiate(t: Term, overrides?: ReadonlyMap<Var, Term>, active: ReadonlySet<Var> = new Set()): Term {
-    const go = (x: Term) => this.instantiate(x, overrides, active);
+  instantiate(t: Term, overrides?: ReadonlyMap<Var, Term>, active?: ReadonlySet<Var>): Term {
     switch (t.tag) {
       case 'var': {
         const o = overrides?.get(t);
-        if (o && !active.has(t)) return this.instantiate(o, overrides, new Set(active).add(t));
+        if (o && !active?.has(t)) return this.instantiate(o, overrides, new Set(active).add(t));
         const s = this.#metas.get(t)?.solution;
-        return s ? go(s) : t;
+        return s ? this.instantiate(s, overrides, active) : t;
       }
       case 'sorry': {
-        const type = go(t.type);
+        const type = this.instantiate(t.type, overrides, active);
         return type === t.type ? t : { ...t, type };
       }
       case 'pi': case 'lam': {
-        const domain = go(t.domain), body = go(t.body);
+        const domain = this.instantiate(t.domain, overrides, active), body = this.instantiate(t.body, overrides, active);
         return domain === t.domain && body === t.body ? t : { ...t, domain, body };
       }
       case 'app': {
-        const fn = go(t.fn), args = t.args.map(go);
-        if (fn === t.fn && args.every((a, i) => a === t.args[i])) return t;
+        const fn = this.instantiate(t.fn, overrides, active), args = this.#instantiateArgs(t.args, overrides, active);
+        if (fn === t.fn && args === t.args) return t;
         // fn and args are instantiated already, and so is what β-reduction makes.
         if (fn.tag === 'lam' && fn !== t.fn) return this.#beta(fn, args);
-        return app(fn, ...args);
+        return args.length ? { ...t, fn, args } : fn;
       }
       case 'self': {
-        const args = t.args.map(go);
-        return args.every((a, i) => a === t.args[i]) ? t : { ...t, args };
+        const args = this.#instantiateArgs(t.args, overrides, active);
+        return args === t.args ? t : { ...t, args };
       }
       case 'match': {
-        const scrutinee = go(t.scrutinee), indices = t.indices.map(go), motive = go(t.motive), bodies = t.arms.map((a) => go(a.body));
-        if (scrutinee === t.scrutinee && motive === t.motive && indices.every((x, i) => x === t.indices[i]) &&
-          bodies.every((x, i) => x === t.arms[i].body)) return t;
-        return { ...t, scrutinee, indices, motive, arms: t.arms.map((a, i) => ({ ...a, body: bodies[i] })) };
+        const scrutinee = this.instantiate(t.scrutinee, overrides, active);
+        const indices = this.#instantiateArgs(t.indices, overrides, active);
+        const motive = this.instantiate(t.motive, overrides, active);
+        let arms: Arm[] | undefined;
+        for (let i = 0; i < t.arms.length; i++) {
+          const arm = t.arms[i], body = this.instantiate(arm.body, overrides, active);
+          if (body !== arm.body) (arms ??= t.arms.slice())[i] = { ...arm, body };
+        }
+        if (scrutinee === t.scrutinee && indices === t.indices && motive === t.motive && !arms) return t;
+        return { ...t, scrutinee, indices, motive, arms: arms ?? t.arms };
       }
       default: return t;
     }
+  }
+
+  #instantiateArgs(args: readonly Term[], overrides?: ReadonlyMap<Var, Term>, active?: ReadonlySet<Var>): readonly Term[] {
+    let changed: Term[] | undefined;
+    for (let i = 0; i < args.length; i++) {
+      const a = this.instantiate(args[i], overrides, active);
+      if (a !== args[i]) (changed ??= args.slice())[i] = a;
+    }
+    return changed ?? args;
   }
 
   // Overrides that make m read as w in every term, including terms where
