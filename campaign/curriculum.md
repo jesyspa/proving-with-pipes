@@ -50,12 +50,12 @@ Gaps:
 - tag_batch: places `Prod.mk`
 - scene open_pair: says case
 - swap: places `match:Prod`
-- scene opening: shows `Row`; says field, structure
-- paint_row: places `Row.shape`
-- recolor_row: places `Row.count`
-- join_rows: places `Nat.add`
+- scene opening: shows `Bundle`; says field, structure
+- paint_bundle: places `Bundle.shape`
+- recolor_bundle: places `Bundle.count`
+- join_bundles: places `Nat.add`
 
-Gaps: none open. The structure is `Row`, a row of some number of shapes in one color; `join_rows` says what `+` does.
+Gaps: none open.
 
 ### Sums
 

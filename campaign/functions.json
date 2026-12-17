@@ -392,7 +392,7 @@
         { "f": "fun c s => Image.stack (Image.paint c s) (Image.paint c (Shape.turn s))", "c": "Color.blue" }
       ],
       "toolValues": ["Shape.arrow"],
-      "intro": "The input label `Color → (Shape → Image)` is the long spelling of `Color → Shape → Image`: a function that takes a `Color` and gives a `Shape → Image` function. The `Apply` block already has that function and a color.",
+      "intro": "The input label `Color → (Shape → Image)` makes the grouping explicit: after a color, the result is a `Shape → Image` function. The `Apply` block already has the input function and a color.",
       "spelledOut": true,
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
       "solution": "f c",
@@ -483,7 +483,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "This board makes three images, two of them from one shape, before and after a turn. The frame labeled `Zone` holds the blocks for those two, apart from the rest of the board.",
+          "text": "This board makes three images. The first two need the same shape, before and after a turn. A zone keeps the blocks for those two apart from the blocks for the third.",
           "board": {
             "statement": "(c : Color) (s t : Shape) : Image",
             "term": "Image.stack ((fun x => Image.stack (Image.paint c x) (Image.paint c (Shape.turn x))) s) (Image.paint c t)",

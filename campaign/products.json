@@ -20,7 +20,7 @@
       "signature": ": Type",
       "constructors": { "paint": "(c : Color) (s : Shape) : Image", "stack": "(top bottom : Image) : Image" }
     },
-    { "name": "Row", "signature": ": Type", "fields": { "color": "Color", "shape": "Shape", "count": "Nat" } }
+    { "name": "Bundle", "signature": ": Type", "fields": { "color": "Color", "shape": "Shape", "count": "Nat" } }
   ],
   "matchFamilies": ["Prod"],
   "levels": [
@@ -54,7 +54,7 @@
       "id": "paint_pair",
       "title": "Painted pair",
       "kind": "def",
-      "intro": "The output needs an image of the pair’s shape in its color. Inside the case, the pair’s color already reaches `paint`.",
+      "intro": "Inside the case, the pair’s color already reaches `paint`.",
       "statement": "(x : Color × Shape) : Image",
       "allows": { "constants": ["Image.paint"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "hideBlocks": true,
@@ -118,49 +118,49 @@
       "solution": "match x with\n  | Prod.mk p n => match p with\n    | Prod.mk c s => s"
     },
     {
-      "id": "paint_row",
+      "id": "paint_bundle",
       "title": "Paint from fields",
       "kind": "def",
-      "intro": "The `color` block already reads the color from the `Row` value and feeds it to `paint`. The shape still has to reach `paint`.",
-      "statement": "(o : Row) : Image",
-      "allows": { "constants": ["Row.color", "Row.shape", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "intro": "The `color` block already reads the color from the `Bundle` value and feeds it to `paint`. The `Shape` port is still open.",
+      "statement": "(o : Bundle) : Image",
+      "allows": { "constants": ["Bundle.color", "Bundle.shape", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
-        { "o": "Row.mk Color.red Shape.arrow 3" },
-        { "o": "Row.mk Color.red Shape.arrow 6" },
-        { "o": "Row.mk Color.blue Shape.triangle 1" }
+        { "o": "Bundle.mk Color.red Shape.arrow 3" },
+        { "o": "Bundle.mk Color.red Shape.arrow 6" },
+        { "o": "Bundle.mk Color.blue Shape.triangle 1" }
       ],
-      "start": "Image.paint (Row.color o) _",
-      "solution": "Image.paint (Row.color o) (Row.shape o)",
-      "leanNote": "Lean calls a function that reads one field a projection. For a `Row` value `o`, `o.shape` is short for `Row.shape o`."
+      "start": "Image.paint (Bundle.color o) _",
+      "solution": "Image.paint (Bundle.color o) (Bundle.shape o)",
+      "leanNote": "Lean calls a function that reads one field a projection. For a `Bundle` value `o`, `o.shape` is short for `Bundle.shape o`."
     },
     {
-      "id": "recolor_row",
+      "id": "recolor_bundle",
       "title": "New color",
       "kind": "def",
-      "intro": "The result is a `Row` value with the shape and count of the `Row` input and the color from the `Color` input. The `row` block already takes that color.",
-      "statement": "(o : Row) (c : Color) : Row",
-      "allows": { "constants": ["Row.mk", "Row.color", "Row.shape", "Row.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "intro": "The `bundle` block already takes the new color from the `Color` input. Its `Shape` and `Nat` ports are still open.",
+      "statement": "(o : Bundle) (c : Color) : Bundle",
+      "allows": { "constants": ["Bundle.mk", "Bundle.color", "Bundle.shape", "Bundle.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
-        { "o": "Row.mk Color.yellow Shape.triangle 2", "c": "Color.blue" },
-        { "o": "Row.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
+        { "o": "Bundle.mk Color.yellow Shape.triangle 2", "c": "Color.blue" },
+        { "o": "Bundle.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
       ],
-      "start": "Row.mk c _ _",
-      "solution": "Row.mk c (Row.shape o) (Row.count o)"
+      "start": "Bundle.mk c _ _",
+      "solution": "Bundle.mk c (Bundle.shape o) (Bundle.count o)"
     },
     {
-      "id": "join_rows",
+      "id": "join_bundles",
       "title": "Combined count",
       "kind": "def",
-      "intro": "The result needs the color from `first`, the shape from `second`, and the total of their counts. The color from `first` is already piped in. The `+` block adds two `Nat` values.",
-      "statement": "(first : Row) (second : Row) : Row",
+      "intro": "The `bundle` block already gets the color from `first`. The `+` block adds two `Nat` values.",
+      "statement": "(first : Bundle) (second : Bundle) : Bundle",
       "showNames": ["first", "second"],
-      "allows": { "constants": ["Row.mk", "Row.color", "Row.shape", "Row.count", "Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Bundle.mk", "Bundle.color", "Bundle.shape", "Bundle.count", "Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
-        { "first": "Row.mk Color.red Shape.arrow 3", "second": "Row.mk Color.blue Shape.square 2" },
-        { "first": "Row.mk Color.yellow Shape.triangle 1", "second": "Row.mk Color.red Shape.arrow 6" }
+        { "first": "Bundle.mk Color.red Shape.arrow 3", "second": "Bundle.mk Color.blue Shape.square 2" },
+        { "first": "Bundle.mk Color.yellow Shape.triangle 1", "second": "Bundle.mk Color.red Shape.arrow 6" }
       ],
-      "start": "Row.mk (Row.color first) _ _",
-      "solution": "Row.mk (Row.color first) (Row.shape second) (Row.count first + Row.count second)"
+      "start": "Bundle.mk (Bundle.color first) _ _",
+      "solution": "Bundle.mk (Bundle.color first) (Bundle.shape second) (Bundle.count first + Bundle.count second)"
     }
   ],
   "scenes": [
@@ -197,7 +197,7 @@
       "beats": [
         {
           "id": "two_ports",
-          "text": "Red, the arrow and 3 arrive on three pipes, but a `pair` block has only two inputs. Red and the arrow fill this one, and 3 has nowhere to go.",
+          "text": "Red and the arrow already fill both ports on `pair`, so the 3 at the `Nat` input has nowhere to go.",
           "board": {
             "statement": "(c : Color) (s : Shape) (n : Nat) : Color × Shape",
             "term": "Prod.mk c s",
@@ -207,7 +207,7 @@
         },
         {
           "id": "whole_pair",
-          "text": "A second `pair` block takes the whole red-and-arrow pair as its first part and the 3 from the `Nat` port as its second.",
+          "text": "Now the `Nat` port has somewhere to send 3: a second `pair` block takes the whole red-and-arrow pair at its first port and 3 at its second.",
           "board": {
             "statement": "(c : Color) (s : Shape) (n : Nat) : (Color × Shape) × Nat",
             "term": "Prod.mk (Prod.mk c s) n",
@@ -232,8 +232,8 @@
           "id": "s1",
           "text": "The `Shape` port in the `Match` case gives the arrow from the pair on its own.",
           "board": {
-            "statement": "(x : Color × Shape) : Shape",
-            "term": "match x with\n  | Prod.mk c s => s",
+            "statement": "(x : Color × Shape) : Image",
+            "term": "match x with\n  | Prod.mk c s => Image.paint c _",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
           "subject": { "at": "s" }
@@ -245,14 +245,19 @@
           "text": "The `Color × Shape` input port gives red and the arrow together, but `paint` takes them separately.",
           "board": {
             "statement": "(x : Color × Shape) : Image",
-            "term": "match x with\n  | Prod.mk c s => Image.paint c _",
+            "term": "Image.paint _ _",
             "values": { "x": "Prod.mk Color.red Shape.arrow" }
           },
           "subject": { "at": "x" }
         },
         {
           "id": "case",
-          "text": "The `Shape` port in the `Match` block’s only case gives the arrow on its own.",
+          "text": "A `Match` opens the pair in one case. The case’s `Shape` port gives the arrow on its own.",
+          "board": {
+            "statement": "(x : Color × Shape) : Image",
+            "term": "match x with\n  | Prod.mk c s => Image.paint c _",
+            "values": { "x": "Prod.mk Color.red Shape.arrow" }
+          },
           "subject": { "at": "s" }
         },
         {
@@ -264,7 +269,7 @@
     },
     {
       "id": "opening",
-      "before": "paint_row",
+      "before": "paint_bundle",
       "title": "Named fields",
       "beats": [
         {
@@ -272,7 +277,7 @@
           "text": "The `(Color × Shape) × Nat` input holds red and the arrow in its inner pair, with 3 as the other part.",
           "board": {
             "statement": "(x : (Color × Shape) × Nat) (rc : Color) (rs : Shape) (rn : Nat) : Color × Color",
-            "term": "Prod.mk (match x with | Prod.mk p n => match p with | Prod.mk c s => c) (Row.color (Row.mk rc rs rn))",
+            "term": "Prod.mk (match x with | Prod.mk p n => match p with | Prod.mk c s => c) (Bundle.color (Bundle.mk rc rs rn))",
             "values": {
               "x": "Prod.mk (Prod.mk Color.red Shape.arrow) 3",
               "rc": "Color.red",
@@ -289,17 +294,17 @@
         },
         {
           "id": "b2",
-          "text": "Two `Match` blocks to reach one color is a long way round. The `row` block keeps red, the arrow and 3 together as one `Row` value instead: a row of 3 red arrows.",
-          "subject": { "at": "Row.mk" }
+          "text": "The `bundle` block keeps the same three parts together as one `Bundle` value: red, the arrow, and a count of 3.",
+          "subject": { "at": "Bundle.mk" }
         },
         {
           "id": "fields",
-          "text": "A `Row` is a structure: each of its parts has a name, called a field. Its fields are color, shape and count."
+          "text": "A `Bundle` is a structure: it gives each part a name, called a field. Its fields are `color`, `shape`, and `count`."
         },
         {
           "id": "field",
-          "text": "The `color` block reads the color field straight from the `Row` value, without any `Match` blocks.",
-          "subject": { "at": "Row.color" }
+          "text": "The `color` block reads the color field straight from the `Bundle` value, without any `Match` blocks.",
+          "subject": { "at": "Bundle.color" }
         }
       ]
     }

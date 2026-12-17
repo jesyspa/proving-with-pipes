@@ -32,12 +32,12 @@ test('only whole values of the three types are pictures', () => {
   assert.equal(pieces('(3, 4)'), undefined);
 });
 
-test('pictures inside a pair, an order and a sum are drawn in place', () => {
+test('pictures inside a pair, a bundle and a sum are drawn in place', () => {
   const shape = (value: string) => (pieces(value) ?? []).map((o) => 'picture' in o ? pictureWords(o.picture) : `"${o.text}"`);
   assert.deepEqual(shape('(red, arrow)'), ['"("', 'red', '", "', 'arrow', '")"']);
   assert.deepEqual(shape('left arrow'), ['"left "', 'arrow']);
   assert.deepEqual(shape('right (paint red (turn arrow))'), ['"right ("', 'paint red (turn arrow)', '")"']);
-  assert.deepEqual(shape('order red arrow 3'), ['"order "', 'red', '" "', 'arrow', '" 3"']);
+  assert.deepEqual(shape('bundle red arrow 3'), ['"bundle "', 'red', '" "', 'arrow', '" 3"']);
   assert.deepEqual(shape('(paint red arrow, 3)'), ['"("', 'paint red arrow', '", 3)"']);
 });
 

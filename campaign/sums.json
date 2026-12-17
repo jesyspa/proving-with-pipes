@@ -152,7 +152,7 @@
       "beats": [
         {
           "id": "b0",
-          "text": "The input gives yellow at a `Color` port. What type could an output have if it needs to give either a color or a shape?"
+          "text": "Products put a shape and a color together on one pipe. What if the pipe needs to carry either one of them, but not both?"
         },
         {
           "id": "b1",
@@ -166,7 +166,7 @@
         },
         {
           "id": "b2",
-          "text": "To make that sum from yellow, the `right` block puts it on the right, where `Shape ⊕ Color` says `Color`.",
+          "text": "The `right` block puts yellow on the right of the sum, where `Shape ⊕ Color` says `Color`.",
           "subject": { "at": "Sum.inr", "callout": "`right`" }
         }
       ]
@@ -272,13 +272,13 @@
       "beats": [
         {
           "id": "b1",
-          "text": "So far each case has had a value to give. If an output sometimes has no shape, what could the left side of its sum carry to mean “no shape”?",
+          "text": "A `Bool` case can have no port, but each side of a sum must carry a value. If the right side carries a shape, what could the left side carry to mean “no shape”?",
           "board": { "statement": ": Unit ⊕ Shape", "term": "_", "values": {} },
           "subject": { "at": "output" }
         },
         {
           "id": "unit_value",
-          "text": "The `unit` block gives the only value of type `Unit`. It carries no shape and leaves nothing to choose, so it is enough to mean “no shape.”",
+          "text": "`Unit` is a type with just one value. The `unit` block gives that value: it has no parts and carries no shape.",
           "board": { "statement": ": Unit ⊕ Shape", "term": "Sum.inl Unit.unit", "values": {} },
           "subject": { "at": "Unit.unit" }
         },
@@ -296,7 +296,7 @@
       "beats": [
         {
           "id": "input",
-          "text": "Each sum so far had two types, one a side, but this input lists three without parentheses. `Shape ⊕ Color ⊕ Nat` means `Shape ⊕ (Color ⊕ Nat)`.",
+          "text": "A sum has two sides, but this input lists three types without parentheses. `Shape ⊕ Color ⊕ Nat` means `Shape ⊕ (Color ⊕ Nat)`.",
           "board": {
             "statement": "(x : Shape ⊕ (Color ⊕ Nat)) : (Shape ⊕ Color) ⊕ Nat",
             "term": "match x with\n  | Sum.inl s => Sum.inl (Sum.inl s)\n  | Sum.inr y => _",

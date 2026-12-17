@@ -68,15 +68,15 @@
         { "id": "uncurry", "title": "Pair input" },
         { "id": "curry", "title": "Separate inputs" },
         { "id": "batch_shape", "title": "Shape inside" },
-        { "id": "paint_row", "title": "Paint from fields", "marks": ["Row.shape"] },
-        { "id": "recolor_row", "title": "New color", "marks": ["Row.count"] },
-        { "id": "join_rows", "title": "Combined count", "marks": ["Nat.add"] }
+        { "id": "paint_bundle", "title": "Paint from fields", "marks": ["Bundle.shape"] },
+        { "id": "recolor_bundle", "title": "New color", "marks": ["Bundle.count"] },
+        { "id": "join_bundles", "title": "Combined count", "marks": ["Nat.add"] }
       ],
       "scenes": [
         { "id": "pairs", "before": "pack" },
         { "id": "nested_pair", "before": "tag_batch", "title": "Pair in a pair" },
         { "id": "open_pair", "before": "paint_pair", "title": "Opening a pair" },
-        { "id": "opening", "before": "paint_row", "title": "Named fields" }
+        { "id": "opening", "before": "paint_bundle", "title": "Named fields" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "parts": 0, "blocks": 1, "size-part": 2, "rename-input": 4, "build": 4, "step-count": 4, "blueprint": 4 }
     },

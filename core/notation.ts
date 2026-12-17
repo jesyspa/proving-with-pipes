@@ -59,7 +59,7 @@ const words: ReadonlyMap<string, [word: string, symbol?: string]> = new Map<stri
   ['Vec.cons', ['cons']], ['Vec.nil', ['empty']],
   ['Tree.leaf', ['leaf']], ['Tree.node', ['branch']],
   ['Point.mk', ['point']], ['Point.x', ['x']], ['Point.y', ['y']],
-  ['Row.mk', ['row']], ['Row.color', ['color']], ['Row.shape', ['shape']], ['Row.count', ['count']],
+  ['Bundle.mk', ['bundle']], ['Bundle.color', ['color']], ['Bundle.shape', ['shape']], ['Bundle.count', ['count']],
   ['Counter.mk', ['counter']], ['Counter.start', ['start']], ['Counter.step', ['step']],
   ['State.mk', ['state']], ['State.run', ['run']],
 

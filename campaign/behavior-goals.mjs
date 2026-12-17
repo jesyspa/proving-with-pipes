@@ -67,9 +67,9 @@ const goals = {
     uncurry: 'Make a function that takes the color and shape as a pair and gives the same image as the original function.',
     curry: 'Make a function that takes the color and shape separately and gives the same image as the original function.',
     batch_shape: 'Pick the shape from inside the pair.',
-    paint_row: 'Paint the `Row` value’s shape in its color.',
-    recolor_row: 'Change the `Row` value’s color without changing its shape or count.',
-    join_rows: 'Make an `Row` value with the color from `first`, the shape from `second`, and the sum of their counts.',
+    paint_bundle: 'Paint the `Bundle` value’s shape in its color.',
+    recolor_bundle: 'Change the `Bundle` value’s color without changing its shape or count.',
+    join_bundles: 'Make a `Bundle` value with the color from `first`, the shape from `second`, and the sum of their counts.',
   },
   Records: records,
   Sums: {
