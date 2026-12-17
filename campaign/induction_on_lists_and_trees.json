@@ -178,7 +178,7 @@
         },
         {
           "id": "b3",
-          "text": "The `Match` on `xs` gives one case where it’s empty and one where it has a first value. The case result labels show what `join` gets in place of `xs`: `[]` or `h :: t`."
+          "text": "The `Match` takes the `List α` pipe, the list that `xs` names in the formulas, and gives one case where it’s empty and one where it has a first value. The case result labels show what `join` gets in place of `xs`: `[]` or `h :: t`."
         }
       ]
     },

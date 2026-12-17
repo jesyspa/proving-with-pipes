@@ -18,10 +18,12 @@ export function setupRefusal(game: Game, svg: SVGSVGElement) {
   document.body.append(note, preview.element);
   let pointer: { x: number; y: number } | undefined, byKey = false, timer = 0;
   let previewMessage: string | undefined;
+  // Where the refused part last showed, so the note beside it can stay off the part itself.
+  let lastAt: ScreenBox | undefined;
   const hide = () => { note.hidden = true; clearTimeout(timer); };
   const follow = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
   addEventListener('pointerup', follow, true);
-  addEventListener('pointerdown', (e) => { follow(e); byKey = false; hide(); }, true);
+  addEventListener('pointerdown', (e) => { follow(e); byKey = false; lastAt = undefined; hide(); }, true);
   addEventListener('keydown', () => { byKey = true; hide(); }, true);
   const spot = () => {
     if (!byKey && pointer) return pointer;
@@ -31,6 +33,7 @@ export function setupRefusal(game: Game, svg: SVGSVGElement) {
   };
   return {
     moved(message?: string, at?: ScreenBox) {
+      if (message && at) lastAt = at;
       preview.element.hidden = !message || !at || !note.hidden;
       if (preview.element.hidden) return;
       if (previewMessage !== message) preview.body.innerHTML = inline(previewMessage = message!);
@@ -45,7 +48,9 @@ export function setupRefusal(game: Game, svg: SVGSVGElement) {
       // Clear of the notes already on the board, which say what still needs doing.
       const avoid = [...document.querySelectorAll('.tip-card:not([hidden])')].filter(card => card !== note && card !== preview.element)
         .map(card => card.getBoundingClientRect());
-      placeTip(note, new DOMRect(x, y, 0, 0), { gap: GAP, sides: ['above', 'below', 'right', 'left'], avoid });
+      const part = lastAt && !byKey && x >= lastAt.left - GAP && x <= lastAt.right + GAP && y >= lastAt.top - GAP && y <= lastAt.bottom + GAP ? lastAt : undefined;
+      lastAt = undefined;
+      placeTip(note, part ?? new DOMRect(x, y, 0, 0), { gap: GAP, sides: ['above', 'below', 'right', 'left'], avoid });
       clearTimeout(timer);
       timer = window.setTimeout(hide, SHOWN_MS);
     },

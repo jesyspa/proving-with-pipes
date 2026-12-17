@@ -222,7 +222,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
 
   // An equation that must wrap breaks before its `=`, and each side stays whole where it fits.
   const sides = (label: string) => label.includes(' = ')
-    ? label.split(/ (?== )/).map(side => `<span class="side">${esc(side)}</span>`).join(' ') : esc(label);
+    ? label.split(/ (?== )/).map(side => `<span class="eq-side">${esc(side)}</span>`).join(' ') : esc(label);
   const plain = (i: Item) => i.symbol ? `${i.symbol} ${i.label}` : i.label;
   const shown = (i: Item) => i.symbol ? esc(plain(i)) : sides(i.label);
   // The shape and color the board gives the block an entry places.
