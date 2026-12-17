@@ -12,7 +12,9 @@ export function merging(a: number, from: Lead, b: number, to: Lead) {
   return (a + b + spread) / 2 + 1;
 }
 interface Room extends Rect { floor?: Rect }
-interface Lane { rims: Rect[]; walls: Rect[]; margins: Rect[]; work?: Rect; sides: Rect[]; along: Track[]; across: Track[]; corridor?: Rect[] }
+// The boxes a lane meets, each as its span along the lane: flat pairs of
+// start and end, so the search's innermost loop reads numbers only.
+interface Lane { blocks: number[]; margins: number[]; work?: number[]; sides: number[]; along: Track[]; across: Track[]; corridor?: Rect[] }
 // A zero-width obstacle, such as a wall, is only kept clear of, never blocked by.
 // A rim is a drawn border or frame, given as a box of any width, zero included:
 // wires cross it but never run along its longer side.
@@ -378,14 +380,14 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
     const within = (box: Rect) => axis
       ? lane > box.x + epsilon && lane < box.x + box.w - epsilon
       : lane > box.y + epsilon && lane < box.y + box.h - epsilon;
+    const spans = (list: Rect[]) => list.flatMap(box => axis ? [box.y, box.y + box.h] : [box.x, box.x + box.w]);
     return {
-      rims: rims.filter(box => onRim(axis, lane, box)),
-      walls: walls.filter(within),
-      margins: margins.filter(within),
-      work: keepClear && within(keepClear) ? keepClear : undefined,
-      sides: margins.filter(box => axis
+      blocks: spans([...walls.filter(within), ...rims.filter(box => onRim(axis, lane, box))]),
+      margins: spans(margins.filter(within)),
+      work: keepClear && within(keepClear) ? spans([keepClear]) : undefined,
+      sides: spans(margins.filter(box => axis
         ? Math.abs(lane - box.x) <= epsilon || Math.abs(lane - box.x - box.w) <= epsilon
-        : Math.abs(lane - box.y) <= epsilon || Math.abs(lane - box.y - box.h) <= epsilon),
+        : Math.abs(lane - box.y) <= epsilon || Math.abs(lane - box.y - box.h) <= epsilon)),
       along: tracks.filter(t => t.axis === axis && Math.abs(t.lane - lane) < Math.max(separation(width, t.width), merging(width, a, t.width, t.source)) - epsilon),
       across: tracks.filter(t => {
         if (t.axis === axis || t.source === a) return false;
@@ -404,19 +406,19 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
     if (known !== -1) return known;
     const lo = axis ? y[j] : x[i], hi = axis ? y[j + 1] : x[i + 1];
     const lane = axis ? x[i] : y[j];
-    const { rims, walls, margins, work, sides, along, across, corridor } = laneAt(axis, axis ? i : j);
+    const { blocks, margins, work, sides, along, across, corridor } = laneAt(axis, axis ? i : j);
     // Corridor boundaries are grid lines, so an edge in the corridor fits one box.
     if (corridor && !corridor.some(r => axis ? covers(lo, hi, r.y, r.h) : covers(lo, hi, r.x, r.w))) {
       return edges[axis][k] = Infinity;
     }
-    const inside = (box: Rect) => axis ? overlap(lo, hi, box.y, box.y + box.h) : overlap(lo, hi, box.x, box.x + box.w);
-    for (const box of [...walls, ...rims]) if (inside(box) > epsilon) return edges[axis][k] = Infinity;
+    for (let n = 0; n < blocks.length; n += 2) if (overlap(lo, hi, blocks[n], blocks[n + 1]) > epsilon) return edges[axis][k] = Infinity;
     for (const t of leads) if (t.axis === axis && t.lane === lane && overlap(lo, hi, t.lo, t.hi) > epsilon) return edges[axis][k] = Infinity;
+    // No overlap is longer than the edge, so a full one ends the search for the longest.
     let margin = 0, side = 0;
-    for (const box of margins) margin = Math.max(margin, inside(box));
-    for (const box of sides) side = Math.max(side, inside(box));
+    for (let n = 0; n < margins.length && margin < hi - lo; n += 2) margin = Math.max(margin, overlap(lo, hi, margins[n], margins[n + 1]));
+    for (let n = 0; n < sides.length && side < hi - lo; n += 2) side = Math.max(side, overlap(lo, hi, sides[n], sides[n + 1]));
     let c = hi - lo + 1.5 * margin - SIDE_RATE * side;
-    if (work) c += 6 * inside(work);
+    if (work) c += 6 * overlap(lo, hi, work[0], work[1]);
     let shared = 0;
     for (const t of along) {
       const together = overlap(lo, hi, t.lo, t.hi), d = Math.abs(t.lane - lane);
@@ -480,6 +482,7 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
     }
     const i = index % nx, j = (index - i) / nx;
     const remaining = Math.abs(end.x - x[i]) + Math.abs(end.y - y[j]);
+    let crowded: boolean | undefined;
     for (let next = 0; next < 4; next++) {
       if (next === (entered ^ 1)) continue;
       const u = i + dxs[next], v = j + dys[next];
@@ -497,7 +500,7 @@ function* search(start: Pt, end: Pt, a: Lead, b: Lead, width: number, boxes: Pad
       // skip a crossing. A local repair can try a short return around a track.
       const rise = next === 2 && end.y > start.y ? (repair ? 1 : 12) * (y[j] - y[v]) : 0;
       const approach = next === into && (next < 2 ? hy : hx) <= epsilon ? finalTurn(remaining + inlet) : 0;
-      const turn = next === entered ? 0 : BEND_COST + approach + (crowdsBend(i, j) ? crossingCost : 0);
+      const turn = next === entered ? 0 : BEND_COST + approach + ((crowded ??= crowdsBend(i, j)) ? crossingCost : 0);
       const c = cost + edgeCost(next >> 1, Math.min(i, u), Math.min(j, v)) + backtrack + rise + turn;
       const k = dest * 4 + next;
       if (c >= best[k]) continue;
