@@ -1,7 +1,7 @@
 // What the board shows of each node, before geometry: its name, drawing
 // style, and plugs with their labels, types, layers and state. Read from the
 // board and its elaboration only.
-import { armLabel, blockLabel, blockSymbol, isFloorConstant, shownName } from '../../../core/notation.ts';
+import { armLabel, blockLabel, blockSymbol, shownName } from '../../../core/notation.ts';
 import type { Core } from '../../../core/checker.ts';
 import { app, constant, occurs, spine } from '../../../core/terms.ts';
 import { implicitInfo } from '../../../core/lean.ts';
@@ -444,7 +444,7 @@ export function readParts(machine: Machine, elab: BoardAnalysis, core: Core, pro
     // earlier job's theorem takes that job's title.
     const theorem = n.kind === 'const' && !zoned && isTheorem(core, n.name);
     byId.set(n.id, {
-      id: n.id, node: n, shape: zone ? 'zone' : n.kind === 'match' ? 'match' : 'block', kind, title: n.kind === 'machine' ? machine.name : theorem && isFloorConstant(n.name) ? titles.get(shownName(n.name)) ?? label : label,
+      id: n.id, node: n, shape: zone ? 'zone' : n.kind === 'match' ? 'match' : 'block', kind, title: n.kind === 'machine' ? machine.name : theorem ? titles.get(shownName(n.name)) ?? label : label,
       layer: layerOf(layers, n.id), holder: holderOf(n), sockets, outlets: outs,
       ...(n.kind === 'const' && !zoned && blockSymbol(n.name) ? { symbol: blockSymbol(n.name) } : {}),
       ...(n.kind === 'const' && !theorem && blockLabel(n.name) !== shownName(n.name) ? { lean: shownName(n.name) } : {}),

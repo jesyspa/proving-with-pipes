@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Shift } from '../../level.ts';
 import { shiftFixtures } from '../game-fixture.ts';
 import { makeBoard } from '../board.ts';
 import { assignLayers } from '../layers.ts';
@@ -92,4 +93,18 @@ test('a flat board writes out an input whose socket it leaves out, even a value 
   const b = block('(a b : Nat) (h : a = b) : Nat.succ a = Nat.succ b', 'congrArg (fun x => Nat.succ (Nat.succ x)) h', 'congrArg', true);
   assert.deepEqual(named(b), []);
   assert.ok(!words(b.out.type).includes('f'));
+});
+
+test('a level board writes long port types whole and titles an earlier theorem’s block', () => {
+  const allows = { constants: ['pair_up', 'Prod.mk'] };
+  const shift = new Shift({ id: 'whole', title: 'Whole', intro: '', levels: [
+    { id: 'pair_up', title: 'Pair up', kind: 'theorem', statement: '(n : Nat) : n = n', solution: 'Eq.refl n', allows: { constants: ['Eq.refl'] } },
+    { id: 'use', title: 'Use', kind: 'def', statement: '(f : Nat → List (Nat × Nat) → Option (List Nat)) (n : Nat) : Nat', solution: 'n', allows,
+      start: { detached: 'let p := pair_up n; let q := Prod.mk f p; n' } },
+  ] });
+  const game = new Game([shift]);
+  game.open(0, 1, true);
+  const theorem = game.scene.nodes.find(v => v.node.kind === 'const' && v.node.name !== 'Prod.mk' && v.shape === 'block')!;
+  assert.ok(theorem.title);
+  assert.ok(!renderScene(game.scene, 1, { P: PALETTES.light, selected: null }).replace(/ data-tip="[^"]*"/g, '').includes('…'));
 });
