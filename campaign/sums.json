@@ -1,7 +1,7 @@
 {
   "id": "Sums",
   "title": "Sums",
-  "intro": "One port can carry either a shape or a color when its type is the sum `Shape ⊕ Color`.",
+  "intro": "A pipe can carry either a shape or a color when its port’s type is the sum `Shape ⊕ Color`.",
   "needs": ["Functions"],
   "layers": false,
   "types": [
@@ -27,7 +27,7 @@
       "id": "wrap",
       "title": "Color on the right",
       "kind": "def",
-      "intro": "The ports have different types: the input gives a `Color`, and the output needs that same color on the right of a `Shape ⊕ Color` value.",
+      "intro": "The output takes a `Shape ⊕ Color` value, but the board has only a `Color` input.",
       "statement": "(c : Color) : Shape ⊕ Color",
       "allows": { "constants": ["Sum.inr"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "Sum.inr c",
@@ -63,7 +63,7 @@
       "id": "turn_if",
       "title": "A turn if true",
       "kind": "def",
-      "intro": "The board has a `Shape` input and a separate `Bool` input. The output needs a quarter turn of that shape for `true` and the original shape for `false`.",
+      "intro": "A `Bool` carries no shape, so both results come from the separate `Shape` input: a quarter turn of its shape, or the shape as it arrives.",
       "statement": "(b : Bool) (s : Shape) : Shape",
       "allows": { "constants": ["Shape.turn"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "solution": "match b with\n  | Bool.false => s\n  | Bool.true => Shape.turn s",
@@ -74,7 +74,7 @@
       "title": "Both true",
       "kind": "def",
       "statement": "(a b : Bool) : Bool",
-      "intro": "One `Bool` input already feeds the `Match`, and the other is still free. The output needs to tell whether both inputs are `true`.",
+      "intro": "One `Bool` input already feeds the `Match`, and the other is still free.",
       "allows": { "constants": ["Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match a with\n  | Bool.false => _\n  | Bool.true => _",
       "solution": "match a with\n  | Bool.false => Bool.false\n  | Bool.true => b",
@@ -89,7 +89,7 @@
       "id": "swap_red_blue",
       "title": "Red and blue",
       "kind": "def",
-      "intro": "This `Match` has one case for each `Color` value. Red already gives blue and yellow stays yellow; blue still needs to give red.",
+      "intro": "This `Match` has one case for each `Color` value. The `red` case already gives `blue`, and `yellow` stays `yellow`; the `blue` case still needs to give `red`.",
       "statement": "(c : Color) : Color",
       "allows": { "constants": ["Color.red", "Color.blue", "Color.yellow"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match c with\n  | Color.red => Color.blue\n  | Color.blue => _\n  | Color.yellow => Color.yellow",
@@ -101,7 +101,7 @@
       "title": "No shape",
       "kind": "def",
       "statement": "(b : Bool) (s : Shape) : Unit ⊕ Shape",
-      "intro": "The `true` case already gives the shape on the right of `Unit ⊕ Shape`. For `false`, the output needs a value on the left to mean “no shape.”",
+      "intro": "The `true` case already gives the shape on the right of `Unit ⊕ Shape`. In the `false` case, the `left` block still needs a value that means “no shape.”",
       "allows": { "constants": ["Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match b with\n  | Bool.false => Sum.inl _\n  | Bool.true => Sum.inr s",
       "solution": "match b with\n  | Bool.false => Sum.inl Unit.unit\n  | Bool.true => Sum.inr s",
@@ -131,7 +131,7 @@
       "title": "Same side?",
       "kind": "def",
       "statement": "(x y : Shape ⊕ Color) : Bool",
-      "intro": "The board takes two `Shape ⊕ Color` values. It needs to give `true` when the sides agree and `false` when they differ; red and yellow, for example, are both on the right.",
+      "intro": "The `Match` already opens one `Shape ⊕ Color` input, and the other is still free. Only the side counts: red and yellow, for example, are both on the right.",
       "allows": { "constants": ["Bool.true", "Bool.false"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match x with\n  | Sum.inl s => _\n  | Sum.inr c => _",
       "solution": "match x with\n  | Sum.inl s =>\n    match y with\n    | Sum.inl t => Bool.true\n    | Sum.inr d => Bool.false\n  | Sum.inr c =>\n    match y with\n    | Sum.inl t => Bool.false\n    | Sum.inr d => Bool.true",
@@ -166,7 +166,7 @@
         },
         {
           "id": "b2",
-          "text": "The `right` block puts yellow on the right of the sum, where the output type says `Color`.",
+          "text": "To make that sum from yellow, the `right` block puts it on the right, where `Shape ⊕ Color` says `Color`.",
           "subject": { "at": "Sum.inr", "callout": "`right`" }
         }
       ]
@@ -241,7 +241,7 @@
       "beats": [
         {
           "id": "b2",
-          "text": "Sometimes the input only needs to pick a case, here the one that gives blue or the one that gives red. The `Bool` input carries either `false` or `true`.",
+          "text": "Each case of a sum hands out a value, but picking between blue and red takes no value from inside a case. The `Bool` input carries either `false` or `true`.",
           "board": {
             "statement": "(b : Bool) : Color",
             "term": "match b with\n  | Bool.false => Color.blue\n  | Bool.true => Color.red",
@@ -251,11 +251,11 @@
         },
         {
           "id": "no_ports",
-          "text": "A `Bool` picks a case without carrying another value inside. There is no port at the top of either case."
+          "text": "Neither case has a port at the top: a `Bool` picks a case and carries nothing inside it."
         },
         {
           "id": "b3",
-          "text": "The `false` case gave blue. Now that the input is `true`, the output gives red.",
+          "text": "With `false`, the output got blue. Now the input is `true`, so the output gets red.",
           "board": {
             "statement": "(b : Bool) : Color",
             "term": "match b with\n  | Bool.false => Color.blue\n  | Bool.true => Color.red",
@@ -272,17 +272,19 @@
       "beats": [
         {
           "id": "b1",
-          "text": "If the right side of a sum is for a shape, what could the left side carry to mean “no shape”?"
+          "text": "So far each case has had a value to give. If an output sometimes has no shape, what could the left side of its sum carry to mean “no shape”?",
+          "board": { "statement": ": Unit ⊕ Shape", "term": "_", "values": {} },
+          "subject": { "at": "output" }
         },
         {
           "id": "unit_value",
-          "text": "The `unit` block gives the only value of type `Unit`. There is nothing else to choose, so it is enough to mean “no shape.”",
+          "text": "The `unit` block gives the only value of type `Unit`. It carries no shape and leaves nothing to choose, so it is enough to mean “no shape.”",
           "board": { "statement": ": Unit ⊕ Shape", "term": "Sum.inl Unit.unit", "values": {} },
           "subject": { "at": "Unit.unit" }
         },
         {
           "id": "b2",
-          "text": "The `Unit ⊕ Shape` output gives `unit` on the left to mean “no shape”; a shape would go on the right.",
+          "text": "Now the `Unit ⊕ Shape` output gets `unit` on the left, meaning “no shape”; a shape would go on the right.",
           "subject": { "at": "output" }
         }
       ]
@@ -294,7 +296,7 @@
       "beats": [
         {
           "id": "input",
-          "text": "The input lists three types without parentheses, but a sum has only two sides. `Shape ⊕ Color ⊕ Nat` means `Shape ⊕ (Color ⊕ Nat)`.",
+          "text": "Each sum so far had two types, one a side, but this input lists three without parentheses. `Shape ⊕ Color ⊕ Nat` means `Shape ⊕ (Color ⊕ Nat)`.",
           "board": {
             "statement": "(x : Shape ⊕ (Color ⊕ Nat)) : (Shape ⊕ Color) ⊕ Nat",
             "term": "match x with\n  | Sum.inl s => Sum.inl (Sum.inl s)\n  | Sum.inr y => _",

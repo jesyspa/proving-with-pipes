@@ -69,14 +69,9 @@ Gaps: none open. The structure is `Row`, a row of some number of shapes in one c
 - swap_red_blue: places `Color.red`
 - scene unit: shows `Unit`
 - nothing: places `Unit.unit`
+- scene nested_sums: shows how `⊕` groups
 - regroup: places `match:Sum`
 - same_side: places `Bool.true`
-
-Gaps:
-
-- New scene before `regroup`: how `⊕` groups. `Shape ⊕ Color ⊕ Nat` means `Shape ⊕ (Color ⊕ Nat)`, so a Match on it has two cases and the right one holds another sum. `regroup` then turns it into `(Shape ⊕ Color) ⊕ Nat`, and its text describes only what the board shows.
-- `mirror` marks Match new although `fill_part` already used it: pre-place `left` and `right` and let the player place the Match, or move the mark to the level where the player first places it.
-- Scene `unit` starts without a link to the scene before: its first caption says why a sum needs a side that carries nothing (a value with no shape) before it shows `Unit`.
 
 ### Inductive types
 
