@@ -33,12 +33,12 @@ export function stepRuns(scene: Scene, idle: ReadonlySet<string> = new Set()): {
   return wires.map((wire) => ({ wire, step: stepOf(wire.wire.from, new Set()) }));
 }
 
-// Each wire on the floor lights up in its step, one after another.
+// Each wire on the floor lights up in its step, one after another. A step fades
+// as one group: fading each wire alone would brighten the trunk they share.
 function steps(scene: Scene, P: Palette, idle?: ReadonlySet<string>) {
-  return stepRuns(scene, idle).map(({ wire, step }) => {
-    const delay = START + step * RUN;
-    const d = 'M' + wire.path.map((p) => `${n(p.x)} ${n(p.y)}`).join('L');
-    return `<path class="scene-lit" d="${d}" fill="none" stroke="${P.belt}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="${timed(delay)}"/>`;
+  return [...Map.groupBy(stepRuns(scene, idle), (r) => r.step)].map(([step, runs]) => {
+    const paths = runs.map(({ wire }) => `<path d="M${wire.path.map((p) => `${n(p.x)} ${n(p.y)}`).join('L')}"/>`).join('');
+    return `<g class="scene-lit" fill="none" stroke="${P.belt}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="${timed(START + step * RUN)}">${paths}</g>`;
   }).join('');
 }
 

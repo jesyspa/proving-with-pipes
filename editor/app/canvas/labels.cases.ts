@@ -108,3 +108,15 @@ test('a level board writes long port types whole and titles an earlier theorem�
   assert.ok(theorem.title);
   assert.ok(!renderScene(game.scene, 1, { P: PALETTES.light, selected: null }).replace(/ data-tip="[^"]*"/g, '').includes('…'));
 });
+
+test('a Match arm writes a long split type whole', () => {
+  const shift = new Shift({ id: 'split', title: 'Split', intro: '', levels: [
+    { id: 'use', title: 'Use', kind: 'def', statement: '(v : List (Nat × Nat × Nat × Nat × Nat × Nat)) : Nat', solution: '0', allows: { constants: [] },
+      start: { detached: 'let m := match v with\n  | List.nil => _\n  | List.cons x xs => _; _' } },
+  ] });
+  const game = new Game([shift]);
+  game.open(0, 0, true);
+  const svg = renderScene(game.scene, 3, { P: PALETTES.light, selected: null }).replace(/ data-tip="[^"]*"/g, '');
+  assert.match(svg, /class="arm-label">(?:(?!<\/g>).)*List/);
+  assert.ok(!svg.includes('…'));
+});

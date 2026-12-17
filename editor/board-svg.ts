@@ -13,7 +13,7 @@ import { Game } from './app/state.ts';
 import { Shift } from './level.ts';
 
 // The parts of the editor's stylesheet that change what a still board shows.
-const style = '.context{opacity:.82}.layer-above{opacity:.12}.layer-below{opacity:.32}.flow{display:none}.resize-edge{fill:none;stroke:none}.resize-grip{display:none}';
+const style = '.context{opacity:.82}.layer-above{opacity:.12}.layer-below{opacity:.32;filter:brightness(.42)}.flow{display:none}.resize-edge{fill:none;stroke:none}.resize-grip{display:none}';
 
 function standaloneSvg(viewBox: string, palette: Palette, draw: (scale: number) => string) {
   const [x, y, w, h] = viewBox.split(' ').map(Number);

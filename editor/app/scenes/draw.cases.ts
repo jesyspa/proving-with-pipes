@@ -352,8 +352,9 @@ test('a converted zone and a Match shown before and after the type layer keep th
   }
 });
 
-const steps = (animation: string) => [...animation.matchAll(/class="scene-lit" d="([^"]*)"[^>]*style="--delay:([\d.]+)s/g)]
-  .map(([, d, delay]) => ({ d, delay: +delay }));
+const lit = (animation: string) => [...animation.matchAll(/<g class="scene-lit"[^>]*style="--delay:([\d.]+)s[^>]*>(.*?)<\/g>/g)];
+const steps = (animation: string) => lit(animation)
+  .flatMap(([, delay, paths]) => [...paths.matchAll(/ d="([^"]*)"/g)].map(([, d]) => ({ d, delay: +delay })));
 // The step that ends lowest is the one that reaches the output.
 const delivery = (run: ReturnType<typeof steps>) => run.reduce((a, b) => points(b.d).at(-1)![1] > points(a.d).at(-1)![1] ? b : a);
 
@@ -382,6 +383,12 @@ test('deliver lights its wire and run lights a block’s output after what feeds
   assert.equal(run.length, 2);
   assert.ok(input.delay < out.delay);
   assert.ok(points(input.d).at(-1)![1] < points(out.d)[0][1]);
+});
+
+test('wires that light in the same step fade as one, so a shared trunk stays even', () => {
+  const { animation } = draw({ statement: '(n : Nat) : Nat', term: 'Nat.add n n', play: 'run' });
+  assert.equal(steps(animation).length, 3);
+  assert.equal(lit(animation).length, 2);
 });
 
 test('a run goes past a blueprint, not through it', () => {

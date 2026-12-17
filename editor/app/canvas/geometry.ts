@@ -82,9 +82,9 @@ export const pillW = (s: string) => tagTextW(s) + K.TAG_PAD;
 export const portText = (p: PlugInfo) => p.showName && p.label ? `${p.label} : ${p.type ?? '?'}` : p.type ?? '?';
 export const tagText = (p: PlugInfo) => p.bare ? '' : portText(p);
 // An arm's label has room for its constructor and, zoomed in, the split type.
-const SPLIT_CHARS = 22;
 // Zoomed in, "case" stands on the constructor's line; zoomed out, above it.
-export const chipW = (part: PartInfo) => Math.max(textW(`case ${part.title}`, K.NAME_FONT), textW([...part.scrutinee ?? ''].slice(0, SPLIT_CHARS).join(''))) + 12;
+export const chipW = (part: PartInfo) => Math.max(textW(`case ${part.title}`, K.NAME_FONT), textW(splitText(part))) + 12;
+const splitText = (part: PartInfo) => part.compactTags ? [...part.scrutinee ?? ''].slice(0, K.TAG_LABEL_CHARS).join('') : part.scrutinee ?? '';
 export const titleWidth = (part: PartInfo) => part.kind === 'arm' ? chipW(part) + K.CHIP_GAP : textW(part.title, K.NAME_FONT) + 2 * K.TITLE_INSET;
 export const badgeText = (part: PartInfo) => part.result?.type ?? '?';
 export const badgeW = (part: PartInfo) => 30 + Math.min(tagTextW(badgeText(part)), part.compactTags ? tagTextW('m') * K.TAG_LABEL_CHARS : Infinity);
