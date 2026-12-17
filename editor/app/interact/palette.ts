@@ -220,9 +220,11 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
   // No menu over the rest of the screen while a drag is held.
   addEventListener('contextmenu', (e) => { if (e.buttons & 1) e.preventDefault(); });
 
-  // An equation that must wrap breaks before its `=`.
-  const unbroken = (label: string) => label.includes(' = ') ? label.replace(/ (?!=)/g, '\u00a0') : label;
-  const shown = (i: Item) => esc(i.symbol ? `${i.symbol} ${i.label}` : unbroken(i.label));
+  // An equation that must wrap breaks before its `=`, and each side stays whole where it fits.
+  const sides = (label: string) => label.includes(' = ')
+    ? label.split(/ (?== )/).map(side => `<span class="side">${esc(side)}</span>`).join(' ') : esc(label);
+  const plain = (i: Item) => i.symbol ? `${i.symbol} ${i.label}` : i.label;
+  const shown = (i: Item) => i.symbol ? esc(plain(i)) : sides(i.label);
   // The shape and color the board gives the block an entry places.
   const drawnAs = ({ template: t }: Item) => {
     if (t.kind !== 'const') return t.kind === 'map' || t.kind === 'bind' ? 'lambda' : t.kind;
@@ -250,7 +252,7 @@ export function setupPalette(ctx: Ctx, el: HTMLElement, bar: HTMLElement) {
     bar.innerHTML = '<span class="hotbar-label">Hotkeys</span>' + slots.map((key, i) => {
       const item = key ? items.get(key) : undefined;
       return item
-        ? `<button type="button" data-slot="${i}"${/\S{9}/.test(shown(item)) ? ' class="long"' : ''} data-item="${esc(item.key)}" aria-keyshortcuts="${SLOT_KEYS[i]}" data-tip="${esc(codeRef(item.label))}" data-tip-key="${SLOT_KEYS[i]}"><kbd>${SLOT_KEYS[i]}</kbd><span>${shown(item)}</span></button>`
+        ? `<button type="button" data-slot="${i}"${/\S{9}/.test(plain(item)) ? ' class="long"' : ''} data-item="${esc(item.key)}" aria-keyshortcuts="${SLOT_KEYS[i]}" data-tip="${esc(codeRef(item.label))}" data-tip-key="${SLOT_KEYS[i]}"><kbd>${SLOT_KEYS[i]}</kbd><span>${esc(plain(item))}</span></button>`
         : `<span data-slot="${i}" class="empty"><kbd>${SLOT_KEYS[i]}</kbd></span>`;
     }).join('');
     // A job with no blocks to place has no bar.
