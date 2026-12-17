@@ -610,17 +610,26 @@ export function zonePortTags(ctx: Ctx, part: PartInfo) {
         left = tag.pill.x + tag.pill.w + gapAfter(i);
       }
     }
-    if (step) {
-      // Let a tag meet a nearby inlet on its own step without moving any
+    // The opening rail's own alignments and approach limits come first.
+    const fixed = (key: string) => opening?.columns?.[key] !== undefined || opening?.approaches?.[key] !== undefined || opening?.beyond?.[key] !== undefined;
+    if (tags.length) {
+      // Let a tag meet a nearby inlet on its own row without moving any
       // type-building block out of the left-hand column or reordering tags.
+      // Off a step, it stays clear of the title and the frame's end.
       const floor = ctx.p.floors[part.id];
       const last = tags.at(-1)!.pill;
-      const spare = Math.max(0, floor.x + floor.w - last.x - last.w - addPortSpace(part));
-      let left = tags[0].pill.x - K.PAD * u / 2;
+      const end = step ? floor.x + floor.w - addPortSpace(part) : rail.x + rail.w - Math.max(K.TAG_MARGIN * u, addPortSpace(part));
+      const spare = Math.max(0, end - last.x - last.w);
+      const titled = part.kind === 'arm' ? r === chipLayer(ctx, part) : topWall && part.kind !== 'machine';
+      const reach = step ? K.PAD * u / 2 : ALIGN_REACH * u;
+      let left = step ? tags[0].pill.x - reach : Math.min(tags[0].pill.x, rail.x + (titled ? titleWidth(part) : K.TAG_MARGIN * u));
+      // Tags already closer than the usual gap, as aligned columns are, keep theirs.
+      const gaps = tags.map((tag, i) => Math.min(4 * u, (tags[i + 1]?.pill.x ?? Infinity) - tag.pill.x - tag.pill.w));
+      const out = ctx.links.filter(w => w.from.node === part.id), typed = ctx.links.filter(w => w.to.node === part.id && w.to.port.kind === 'type');
       for (const [i, tag] of tags.entries()) {
         let nearest = Infinity;
-        for (const wire of ctx.links) {
-          if (wire.from.node !== part.id || portKey(wire.from.port) !== tag.o.key) continue;
+        for (const wire of out) {
+          if (portKey(wire.from.port) !== tag.o.key) continue;
           const to = ctx.parts.byId.get(wire.to.node), box = ctx.p.boxes[wire.to.node];
           if (to?.holder !== part.id || to.shape !== 'block' || !box) continue;
           const socket = blockTagLayout(to, box.w).find(q => q.s.key === portKey(wire.to.port));
@@ -628,10 +637,22 @@ export function zonePortTags(ctx: Ctx, part: PartInfo) {
           const dx = box.x + socket.at.x * factor(ctx, to.id) - tag.at.x;
           if (Math.abs(dx) < Math.abs(nearest)) nearest = dx;
         }
-        let want = Math.abs(nearest) < K.PAD * u / 2 ? nearest : 0;
+        // A type built on this row drops into the tag's type box.
+        for (const wire of tag.boxed ? typed : []) {
+          const port = tag.o.outlet;
+          if (wire.to.node !== part.id || wire.to.port.kind !== 'type' || port?.kind !== 'port' || wire.to.port.port !== port.port || wire.from.port.kind !== 'out') continue;
+          const source = ctx.parts.byId.get(wire.from.node), box = ctx.p.boxes[wire.from.node];
+          const outlet = source?.holder === part.id && box && outletPill(source, box.w, box.h);
+          if (!outlet || outlet.side !== 'bottom' || !source || box.y > tag.pill.y) continue;
+          const typeBox = tagBox(tag.pill, u);
+          const dx = box.x + tagAnchor(outlet.rect, 'bottom', outlet.boxed).x * factor(ctx, source.id) - typeBox.x - typeBox.w / 2;
+          if (Math.abs(dx) < Math.abs(nearest)) nearest = dx;
+        }
+        if (fixed(tag.o.key)) nearest = Infinity;
+        let want = Math.abs(nearest) <= reach ? nearest : 0;
         // If a type already comes sideways from the step above, give its short
         // run room to turn rather than moving the type block over this tag.
-        if (above && tag.boxed && Math.abs(nearest) >= K.PAD * u / 2) {
+        if (step && above && tag.boxed && Math.abs(nearest) > reach) {
           const port = tag.o.outlet;
           const wire = ctx.links.find(w => w.to.node === part.id && w.to.port.kind === 'type' && port?.kind === 'port'
             && w.to.port.port === port.port && w.from.port.kind === 'out');
@@ -642,12 +663,12 @@ export function zonePortTags(ctx: Ctx, part: PartInfo) {
             if (Math.abs(gap) >= JOG - 4 * u && Math.abs(gap) < JOG) want = gap - Math.sign(gap) * JOG;
           }
         }
-        const next = tags[i + 1]?.pill, right = next ? next.x - 4 * u - tag.pill.w : tag.pill.x + spare;
+        const next = tags[i + 1]?.pill, right = next ? next.x - gaps[i] - tag.pill.w : tag.pill.x + spare;
         const x = Math.max(left, Math.min(right, tag.pill.x + want));
         const dx = x - tag.pill.x;
         tag.pill.x = x;
         tag.at.x += dx;
-        left = x + tag.pill.w + 4 * u;
+        left = x + tag.pill.w + gaps[i];
       }
     }
     return tags;
@@ -1357,6 +1378,9 @@ export function arrange(ctx: Ctx, root: NodeId, opening?: true | LevelPlan) {
   }
   widenForTags(ctx, root);
   terrace(ctx);
+  // Earlier passes align what they can; zones that grew since moved the tags
+  // and docks some of those pipes end on.
+  straightenPipes(ctx, id => !ctx.p.moved[id]);
 }
 
 // Tags moved along a floor, to drop their pipes clear, can pass its end: widen
@@ -1402,12 +1426,13 @@ function placementShapes(ctx: Ctx, id: NodeId, b: Rect): Rect[] {
 }
 
 // The free regions where a part on layer r of a zone may stand, and what is in the way.
-function region(ctx: Ctx, zone: NodeId, r: number, skip: NodeId): { area: Rect; blocked: Rect[] } {
+function region(ctx: Ctx, zone: NodeId, r: number, skip: NodeId | ReadonlySet<NodeId>): { area: Rect; blocked: Rect[] } {
   const part = ctx.parts.byId.get(zone)!;
   const box = ctx.p.boxes[zone];
   const blocked: Rect[] = [];
+  const skipped = (id: NodeId) => typeof skip === 'string' ? id === skip : skip.has(id);
   for (const id of ctx.children.get(zone) ?? []) {
-    if (id !== skip && ctx.p.boxes[id]) blocked.push(...placementShapes(ctx, id, ctx.p.boxes[id]));
+    if (!skipped(id) && ctx.p.boxes[id]) blocked.push(...placementShapes(ctx, id, ctx.p.boxes[id]));
   }
   if (part.shape !== 'zone') return { area: { x: 10, y: K.HEAD, w: box.w - 20, h: box.h - K.HEAD - 10 }, blocked };
   const area = clone(layerRect(ctx, zone, r) ?? ctx.p.floors[zone]);
@@ -1809,8 +1834,10 @@ export function heldCorner(placed: Placed, { w, h }: Size): Pt | undefined {
   if ('center' in placed) return snapped({ x: placed.center.x - w / 2, y: placed.center.y - h / 2 });
 }
 
-// How far a hand-placed part reaches to put a wire point over another.
-const ALIGN = 12;
+// A pipe that steps sideways by no more than this reads as a misalignment,
+// not as a route: its ends could line up. A hand-placed part reaches this far
+// to put a wire point over another.
+export const ALIGN_REACH = 12;
 
 // Moves a hand-placed corner sideways so that a wire to or from the part runs
 // straight.
@@ -1847,8 +1874,115 @@ function alignedX(ctx: Ctx, id: NodeId, up: NodeId, at: Pt, w: number): number {
   // Unwired, it takes the column of a dock it is within the grid of.
   const docks = [goal, ...tags.map(t => t.at.x)].filter(x => x !== undefined);
   const near = (offsets: number[], reach: number) => offsets.filter(d => Math.abs(d) <= reach).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
-  const dx = near(wired, ALIGN) ?? near(own.flatMap(p => docks.map(x => x - p.x - at.x)), GRID);
+  const dx = near(wired, ALIGN_REACH) ?? near(own.flatMap(p => docks.map(x => x - p.x - at.x)), GRID);
   return at.x + (dx ?? 0);
+}
+
+// Where a pipe inside `zone` leaves and arrives, in the zone's coordinates, when
+// it drops from a bottom outlet or an input tag onto a top socket or the result.
+// `node` is the block at that end, absent for the zone's own tag.
+type PipeEnd = { node?: NodeId; x: number; y: number };
+function pipeEnds(ctx: Ctx, zone: NodeId, { from, to }: Wire, ports: ReturnType<typeof zonePortTags>): [PipeEnd, PipeEnd] | undefined {
+  const part = ctx.parts.byId.get(zone)!;
+  let a: PipeEnd | undefined, b: PipeEnd | undefined;
+  if (from.node === zone && from.port.kind === 'port') {
+    const tag = ports.find(t => t.o.key === portKey(from.port));
+    if (tag) a = { x: tag.at.x, y: tag.at.y };
+  } else if (from.port.kind === 'out' && ctx.parts.byId.get(from.node)?.holder === zone && ctx.p.boxes[from.node]) {
+    const box = ctx.p.boxes[from.node], out = outletPill(ctx.parts.byId.get(from.node)!, box.w, box.h);
+    const f = factor(ctx, from.node);
+    if (out?.side === 'bottom') {
+      const at = tagAnchor(out.rect, 'bottom', out.boxed);
+      a = { node: from.node, x: box.x + at.x * f, y: box.y + at.y * f };
+    }
+  }
+  const typeBox = (owner: NodeId, port: string) => {
+    const tag = (owner === zone ? ports : zonePortTags(ctx, ctx.parts.byId.get(owner)!)).find(t => t.o.outlet?.kind === 'port' && t.o.outlet.port === port);
+    return tag?.boxed ? tagBox(tag.pill, tag.u) : undefined;
+  };
+  if (to.port.kind === 'type' && (to.node === zone || ctx.parts.byId.get(to.node)?.holder === zone) && ctx.parts.byId.get(to.node)!.shape === 'zone') {
+    // A type into a zone's input tag, its own or a zone's standing in it.
+    const box = typeBox(to.node, to.port.port), own = to.node === zone;
+    const at = own ? { x: 0, y: 0 } : ctx.p.boxes[to.node], f = own ? 1 : factor(ctx, to.node);
+    if (box && at) b = { x: at.x + (box.x + box.w / 2) * f, y: at.y + (box.y + box.h / 2) * f };
+  } else if (to.node === zone && to.port.kind === 'result') {
+    const result = part.sockets.find(s => s.key === 'result' && !s.capped), floor = ctx.p.floors[zone];
+    if (result && floor) b = tagAnchor(resultPill(part, floor, result), 'top', isBoxed(result, resultTyped(part)));
+  } else if (ctx.parts.byId.get(to.node)?.holder === zone && ctx.parts.byId.get(to.node)!.shape === 'block' && ctx.p.boxes[to.node]) {
+    const box = ctx.p.boxes[to.node], target = ctx.parts.byId.get(to.node)!, f = factor(ctx, to.node);
+    const inlet = topTagLayout(ctx, target, box.w).find(t => !t.s.capped && t.s.key === portKey(to.port));
+    if (inlet) b = { node: to.node, x: box.x + inlet.at.x * f, y: box.y + inlet.at.y * f };
+  }
+  return a && b && b.y > a.y ? [a, b] : undefined;
+}
+
+const STRAIGHT = 1e-6;
+
+// Lines up pipes inside each zone whose ends are within ALIGN_REACH of each
+// other, by moving a block sideways together with the blocks it is already
+// piped straight to. A part the player owns or that is not `free` stays put,
+// as do other parts and pipes: a move is refused if the column would overlap
+// anything or leave its layer, or if it would put a small step into another
+// pipe. `only` limits the work to these pipes, such as those just connected.
+export function straightenPipes(ctx: Ctx, free: (id: NodeId) => boolean, only?: ReadonlySet<string>) {
+  const zoneOf = (w: Wire) => {
+    const holder = w.from.port.kind === 'port' ? w.from.node : ctx.parts.byId.get(w.from.node)?.holder;
+    const target = w.to.port.kind === 'result' || (w.to.port.kind === 'type' && w.to.node === holder) ? w.to.node : ctx.parts.byId.get(w.to.node)?.holder;
+    return holder !== undefined && holder === target && ctx.p.floors[holder] ? holder : undefined;
+  };
+  const byZone = Map.groupBy(ctx.links.filter(w => zoneOf(w) !== undefined), w => zoneOf(w)!);
+  for (const zone of ctx.parts.order) {
+    const links = byZone.get(zone);
+    if (!links || ctx.parts.byId.get(zone)?.shape !== 'zone') continue;
+    // Input tags follow the inlets they nearly meet, so read them afresh after a move.
+    let ports = zonePortTags(ctx, ctx.parts.byId.get(zone)!);
+    const ends = () => new Map(links.flatMap(w => { const e = pipeEnds(ctx, zone, w, ports); return e ? [[w, e] as const] : []; }));
+    for (const wire of links.filter(w => !only || only.has(w.id))) {
+      const pipe = pipeEnds(ctx, zone, wire, ports);
+      if (!pipe) continue;
+      const dx = pipe[0].x - pipe[1].x;
+      if (Math.abs(dx) <= STRAIGHT || Math.abs(dx) > ALIGN_REACH) continue;
+      const now = ends();
+      // As on a fresh board, a source with one use moves to its inlet, which
+      // then stays free to line up below; a shared source keeps its place.
+      const uses = links.filter(w => w.from.node === wire.from.node && portKey(w.from.port) === portKey(wire.from.port)).length;
+      const order = [[pipe[0], -dx], [pipe[1], dx]] as const;
+      for (const [end, by] of uses === 1 ? order : order.toReversed()) {
+        if (end.node === undefined || !shiftColumn(ctx, zone, end.node, by, now, free)) continue;
+        ports = zonePortTags(ctx, ctx.parts.byId.get(zone)!);
+        break;
+      }
+    }
+  }
+}
+
+function shiftColumn(ctx: Ctx, zone: NodeId, start: NodeId, dx: number, ends: ReadonlyMap<Wire, [PipeEnd, PipeEnd]>, free: (id: NodeId) => boolean): boolean {
+  // The blocks piped straight to `start`, in either direction.
+  const column = new Set([start]);
+  for (const id of column) {
+    for (const [, [a, b]] of ends) {
+      if (Math.abs(a.x - b.x) > STRAIGHT || (a.node !== id && b.node !== id)) continue;
+      const other = a.node === id ? b : a;
+      if (other.node === undefined) return false;
+      column.add(other.node);
+    }
+  }
+  if ([...column].some(id => !free(id) || ctx.parts.byId.get(id)?.shape !== 'block')) return false;
+  for (const id of column) {
+    const r = layerOfPart(ctx, id), { area, blocked } = region(ctx, zone, r, column);
+    for (const shape of placementShapes(ctx, id, { ...ctx.p.boxes[id], x: ctx.p.boxes[id].x + dx })) {
+      if (shape.x < area.x - STRAIGHT || shape.x + shape.w > area.x + area.w + STRAIGHT || blocked.some(b => overlaps(b, shape))) return false;
+    }
+  }
+  // Pipes leaving the column keep their step, or step by at least the reach.
+  for (const [, [a, b]] of ends) {
+    const ma = a.node !== undefined && column.has(a.node), mb = b.node !== undefined && column.has(b.node);
+    if (ma === mb) continue;
+    const before = Math.abs(a.x - b.x), after = Math.abs(a.x + (ma ? dx : 0) - b.x - (mb ? dx : 0));
+    if (after > STRAIGHT && after <= ALIGN_REACH && !(before > STRAIGHT && before <= ALIGN_REACH && after < before)) return false;
+  }
+  for (const id of column) ctx.p.boxes[id].x += dx;
+  return true;
 }
 
 // A board stored before zones were terraced had each step above layer 1 in the

@@ -15,12 +15,12 @@ import { chapterProgram, goldenDir, goldens } from '../test-support/lean-goldens
 import { nightlyTest } from '../test-support/nightly.ts';
 import { blankPresentation } from './app/board.ts';
 import type { Rect } from './app/board.ts';
-import { MAX_SCALE } from './app/camera.ts';
-import { arrange, context, findSpot, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagOutline, textW } from './app/canvas/geometry.ts';
+import { MAX_SCALE, PRESET } from './app/camera.ts';
+import { ALIGN_REACH, arrange, context, findSpot, GRID, hasRoom, inside, K, layerOfPart, layerRect, numberControls, passesThrough, tagAnchor, tagOutline, textW } from './app/canvas/geometry.ts';
 import { readParts } from './app/canvas/parts.ts';
-import { renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
+import { drawSheet, renderScene, valueRoom, valueTag, portValueTags } from './app/canvas/render.ts';
 import { addPortControl, buildControls, dotCenter, plugOf, stepsOf, wireUnit } from './app/canvas/scene.ts';
-import type { Part, Scene } from './app/canvas/scene.ts';
+import type { Part, Plug, Scene } from './app/canvas/scene.ts';
 import { remember, trackConflict, wireWidth } from './app/canvas/routing.ts';
 import { PALETTES } from './app/canvas/theme.ts';
 import { deferredGame, shiftFixtures } from './app/game-fixture.ts';
@@ -219,6 +219,26 @@ test('a blueprint keeps its port tags inside its frame', () => {
   for (const q of tags) assert.ok(q.pill!.y >= zone.y - 1e-6 && q.pill!.y + q.pill!.h <= zone.y + zone.h + 1e-6, `a ${q.key} tag crosses the frame`);
 });
 
+// A blueprint's folded corner is a second cue beside its colour. The fold
+// stays inside the sheet's margin, so that its crease never runs along the
+// border of the zone it is a blueprint of.
+test('a blueprint sheet folds its corner clear of the zone border', () => {
+  const shift = new Shift({ id: 'blueprint_fold', title: 'Blueprint fold', intro: '', levels: [{
+    id: 'twice', title: 'Twice', kind: 'def', statement: '(n : Nat) : Nat',
+    solution: 'let f := fun x => Nat.add x x; f n', allows: { constants: ['Nat.add'], blueprint: true, lambda: true, build: true },
+  }] });
+  const game = deferredGame([shift]);
+  game.open(0, 0, true);
+  game.load(game.referenceBoard(game.machine));
+  const zone = game.scene.full!.nodes.find(v => v.kind === 'lambda' && v.blueprint)!;
+  const crease = drawSheet(zone, { P: PALETTES.light, selected: null }).match(/<path d="M([\d.]+) ([\d.]+)V([\d.]+)H([\d.]+)" fill="none"/);
+  assert.ok(crease, 'the sheet draws a fold');
+  const [left, top, bottom, right] = crease.slice(1).map(Number);
+  const sheet = zone.sheet!, inner = { x: zone.x + zone.w, y: zone.y };
+  assert.ok(Math.abs(top - sheet.y) < 0.1 && Math.abs(right - sheet.x - sheet.w) < 0.1, 'the fold is at the top right corner');
+  assert.ok(inner.y - bottom >= 4 * zone.unit && left - inner.x >= 4 * zone.unit, 'the crease keeps clear of the zone border');
+});
+
 // A port tag past the end of its frame sticks out, and the frame's edge then
 // reads as a pipe. Every frame holds its rows of tags with a margin to spare.
 function checkTagRoom(scene: Scene, where: string) {
@@ -284,6 +304,51 @@ function checkBoardItems(scene: Scene, where: string, controls: BoardItem[] = []
   return { items, clear };
 }
 
+// A pipe that drops from an outlet to an inlet below it and steps sideways by
+// a few pixels reads as a misalignment, not a route. Its ends line up unless
+// neither can slide: a block slides with its other pipes only if none of them
+// runs straight and it would not run into another part, and a zone's input tag
+// only if no tag beside it is in the way. Results and zone outlets stay put.
+function checkStraightPipes(scene: Scene, where: string) {
+  const full = scene.full ?? scene;
+  // From the board's pipes, routed or not.
+  const ends = full.ctx.links.flatMap(wire => {
+    const from = full.byId.get(wire.from.node), to = full.byId.get(wire.to.node);
+    const a = plugOf(from, 'outlet', portKey(wire.from.port)), b = plugOf(to, 'socket', portKey(wire.to.port));
+    // Within one zone: a pipe into a nested zone crosses its border where it can.
+    const zone = wire.from.port.kind === 'port' ? from?.id : from?.holder;
+    const into = wire.to.port.kind === 'result' || wire.to.node === zone ? to?.id : to?.holder;
+    return from && to && a && b && zone === into && a.side === 'bottom' && b.side === 'top' && b.at.y > a.at.y ? [{ wire, from, to, a, b }] : [];
+  });
+  const straight = (q: Plug) => ends.some(e => (e.a === q || e.b === q) && Math.abs(e.a.at.x - e.b.at.x) < 1e-6);
+  const shapes = (v: Part) => [v, ...v.plugs.flatMap(q => q.pill ? [q.pill] : [])];
+  const within = (v: Part, up: Part) => { for (let h = v.holder; h !== undefined; h = full.byId.get(h)?.holder) if (h === up.id) return true; return false; };
+  const slides = (v: Part, q: Plug, dx: number) => {
+    if (v.shape === 'block') {
+      if (v.plugs.some(straight)) return false;
+      const moved = shapes(v).map(r => ({ ...r, x: r.x + dx })), up = full.byId.get(v.holder!);
+      if (up && (moved[0].x < up.x || moved[0].x + moved[0].w > up.x + up.w)) return false;
+      return !full.nodes.some(o => o !== v && !within(v, o) && !within(o, v) && o.shape !== 'zone' && shapes(o).some(r => moved.some(m => touches(m, r))));
+    }
+    // A zone's input tag, with the type box on its end.
+    const tag = q.outlet?.kind === 'port' ? q : q.socket?.kind === 'type' ? v.plugs.find(t => t.outlet?.kind === 'port' && t.pill && inside(t.pill, q.at)) : undefined;
+    if (!tag?.pill) return false;
+    const box = v.plugs.find(t => t.socket?.kind === 'type' && inside(tag.pill!, t.at));
+    if ([tag, box].some(t => t && t !== q && straight(t))) return false;
+    const u = tag.unit ?? 1, moved = { ...tag.pill, x: tag.pill.x + dx - 3 * u, w: tag.pill.w + 6 * u };
+    return !v.plugs.some(t => t.pill && t !== tag && Math.abs(t.pill.y - tag.pill!.y) < 1e-6 && touches(moved, t.pill));
+  };
+  for (const { wire, from, to, a, b } of ends) {
+    const dx = b.at.x - a.at.x, reach = ALIGN_REACH * Math.max(a.unit ?? 1, b.unit ?? 1);
+    if (Math.abs(dx) < 1e-6 || Math.abs(dx) > reach) continue;
+    // A pipe that must go round a part between its ends has no straight lane.
+    const lane = (x: number) => ({ x: x - 1, y: a.at.y, w: 2, h: b.at.y - a.at.y });
+    const between = (r: Rect) => full.nodes.some(o => o !== from && o !== to && !within(from, o) && !within(to, o) && touches(r, o));
+    if (between(lane(a.at.x)) && between(lane(b.at.x))) continue;
+    assert.ok(!slides(from, a, dx) && !slides(to, b, -dx), `${where}: ${wire.id} steps ${Math.abs(dx).toFixed(2)} sideways where its ends could line up`);
+  }
+}
+
 function checkBoardClear(game: LayoutGame, where: string, route = true, requiredBadge?: string) {
   if (route) game.refineRoutes();
   const scene = game.scene.full ?? game.scene;
@@ -334,6 +399,43 @@ function checkBoardClear(game: LayoutGame, where: string, route = true, required
   }
 }
 
+// Blocks placed by hand rarely line up to the pixel. Connecting them moves a
+// block sideways, with what is piped straight to it, so that a pipe whose ends
+// nearly line up runs straight; a pipe that steps further is a route and
+// moves nothing.
+test('connecting two nearly aligned blocks straightens the pipe between them', () => {
+  const shift = new Shift({ id: 'aligned', title: 'Aligned', intro: '', levels: [{
+    id: 'twice', title: 'Twice', kind: 'def', statement: '(n : Nat) : Nat',
+    solution: 'Nat.succ (Nat.succ n)', allows: { constants: ['Nat.succ'] },
+  }] });
+  const place = (game: LayoutGame, at: { x: number; y: number }) => {
+    const root = rootOf(game.machine)!;
+    return game.exactLanding({ kind: 'const', name: 'Nat.succ' }, { zone: root.id, layer: 0 }).commit({ kind: 'click', at }).id!;
+  };
+  const ends = (game: LayoutGame, upper: string, lower: string) => {
+    const scene = game.scene.full!;
+    return [plugOf(scene.byId.get(upper), 'outlet', 'out')!.at.x, plugOf(scene.byId.get(lower), 'socket', 'arg:0')!.at.x];
+  };
+  for (const [offset, straight] of [[7, true], [-5, true], [40, false]] as const) {
+    const game = deferredGame([shift]);
+    game.open(0, 0, true);
+    const floor = game.scene.full!.byId.get(rootOf(game.machine)!.id)!.floor!;
+    const x = floor.x + floor.w / 3, y = floor.y + floor.h / 3;
+    const upper = place(game, { x, y }), lower = place(game, { x: x + offset, y: y + 120 });
+    const [a, b] = ends(game, upper, lower);
+    assert.ok(Math.abs(a - b) > 1e-6, 'the fixture starts with a step');
+    const boxes = structuredClone(game.presentation.boxes);
+    assert.equal(game.wire({ node: upper, port: { kind: 'out' } }, { node: lower, port: { kind: 'arg', index: 0 } }), undefined);
+    const [a2, b2] = ends(game, upper, lower);
+    if (straight) assert.ok(Math.abs(a2 - b2) < 1e-6, `a step of ${offset} stays`);
+    else assert.deepEqual(game.presentation.boxes, boxes);
+    // Nothing moves up or down, and only one block moves.
+    assert.equal(game.presentation.boxes[upper].y, boxes[upper].y);
+    assert.equal(game.presentation.boxes[lower].y, boxes[lower].y);
+    assert.ok(game.presentation.boxes[upper].x === boxes[upper].x || game.presentation.boxes[lower].x === boxes[lower].x);
+  }
+});
+
 test('a Number refuses to land on a pipe and can land elsewhere without reflow', () => {
   const shift = new Shift({ id: 'step_room', title: 'Steps', intro: '', levels: [{
     id: 'more', title: 'More', kind: 'def', statement: '(n : Nat) : Nat', start: 'Nat.add n 0',
@@ -366,10 +468,12 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       game.open(c, i, true);
       const name = `${shift.chapter.id}/${job.id}`;
       checkTagRoom(game.scene, `${name} opening`);
+      checkStraightPipes(game.scene, `${name} opening`);
       // Sample the start, middle and end of each chapter, and the reported board.
       if (name === 'products/swap') game.refineRoutes();
       if (i === 0 || i === Math.floor(shift.chapter.levels.length / 2) || i === shift.chapter.levels.length - 1 || name === 'products/swap') {
         checkLandingWash(game, name);
+        checkDocksAcrossZoom(game, name);
       }
       // The deep audit drains the router twice on every board. Nightly keeps
       // the full route check for jobs with Number or Build controls.
@@ -380,6 +484,7 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       checkBoardClear(game, `${name} tidied`, route);
       game.load(game.referenceBoard(game.machine));
       checkTagRoom(game.scene, `${job.id} solved`);
+      checkStraightPipes(game.scene, `${name} solved`);
     }
     for (const scene of shift.chapter.scenes ?? []) {
       const checked = new Set<ReturnType<typeof stageBoard>>();
@@ -391,12 +496,26 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
           const layout = boardGeometry(shift, shift.anchor(scene.before), board, { route: false }).scene;
           const where = `${shift.chapter.id}/${scene.id} ${beat.id}`;
           checkTagRoom(layout, where);
+          checkStraightPipes(layout, where);
           checkBoardItems(layout.full ?? layout, where);
         }
       }
     }
   }
 });
+
+// A port sits at the same place on its tag at every zoom: zooming changes
+// what a tag shows, never where it or its dot is drawn.
+function checkDocksAcrossZoom(game: LayoutGame, name: string) {
+  const marks = (scale: number) => {
+    const svg = renderScene(game.scene, scale, { P: PALETTES.light, selected: null, core: game.result.core });
+    // Plug dots, not the open zoom's diagram of a block's types.
+    const plugs = svg.replace(/<g class="signature-inset".*?<\/g>/gs, '');
+    return [...plugs.matchAll(/<circle cx="[^"]+" cy="[^"]+" r="4"|<path data-plug-hit="" d="[^"]+"/g)].map(([m]) => m).sort();
+  };
+  const home = marks(PRESET.closed);
+  for (const scale of [PRESET.far, PRESET.open, MAX_SCALE]) assert.deepEqual(marks(scale), home, `${name} at ${scale}x`);
+}
 
 function checkLandingWash(game: ReturnType<typeof deferredGame>, name: string) {
   const view = { placing: { kind: 'lambda' }, feeding: null, camera: { x: 0, y: 0, scale: 1 } } as View;

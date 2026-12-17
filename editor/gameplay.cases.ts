@@ -207,7 +207,8 @@ test('a blueprint input takes a wire after the blueprint is made', () => {
   const { x, y } = game.presentation.boxes[to.node];
   assert.equal(game.wire(colour, to), undefined);
   assert.ok(game.machine.wires.some((w) => w.to.node === to.node && w.to.port.kind === 'arg' && w.to.port.index === 0));
-  // Routing takes the player-placed Apply as given, not as room to straighten a pipe.
+  // Routing takes the player-placed Apply as given. Only a pipe inside one zone
+  // lines up on connection, and this one crosses into the blueprint.
   const after = game.presentation.boxes[to.node];
   assert.deepEqual({ x: after.x, y: after.y }, { x, y });
 });

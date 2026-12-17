@@ -23,7 +23,7 @@ import type { ChosenLayers, Layers } from './layers.ts';
 import { Shift, startMachine } from '../level.ts';
 import type { WorkspaceResult } from '../workspace.ts';
 import { readParts } from './canvas/parts.ts';
-import { context, dividerRange, factor, landingRegion, layerOfPart, leastFrom, prepareLandingPart, resizeTo, setLandingBox, settle, tradeArmWidth } from './canvas/geometry.ts';
+import { context, dividerRange, factor, landingRegion, layerOfPart, leastFrom, prepareLandingPart, resizeTo, setLandingBox, settle, straightenPipes, tradeArmWidth } from './canvas/geometry.ts';
 import type { Ctx, LevelPlan, Placed, Sides } from './canvas/geometry.ts';
 import { shows, visibleScene } from './canvas/visible.ts';
 import type { Range } from './canvas/visible.ts';
@@ -65,7 +65,7 @@ const landingMessage: Record<LandingRefusal, string> = {
 
 type PlacementEdit = { id: NodeId; zoneBody?: NodeId } | { error: string };
 type Edit = (m: Machine, p: Presentation) => string | undefined | void;
-type CheckedEdit = { copy: Board; result: WorkspaceResult; layers: Layers };
+type CheckedEdit = { copy: Board; result: WorkspaceResult; layers: Layers; joined: ReadonlySet<string> };
 
 // Whether a value of `type` can go into a socket with no expected type: a
 // type socket takes a type, a Build a function, a Match a value of an
@@ -266,8 +266,8 @@ export class Game {
 
   private recompute(board = this.board, result = this.checkMachine(board.machine),
     layers = this.assign(board.machine, result.machines.at(-1)!.analysis, board.presentation.layers),
-    { layoutReady = false, opening = false, freshFloor }: {
-      layoutReady?: boolean; opening?: boolean; freshFloor?: true | LevelPlan;
+    { layoutReady = false, opening = false, freshFloor, joined }: {
+      layoutReady?: boolean; opening?: boolean; freshFloor?: true | LevelPlan; joined?: ReadonlySet<string>;
     } = {}) {
     const { machine, presentation } = board;
     const { analysis, problems, verdict } = result.machines.at(-1)!;
@@ -282,6 +282,10 @@ export class Game {
     const ctx = context(parts, presentation, machine.wires);
     const root = rootOf(machine)!.id;
     if (!layoutReady) settle(ctx, root, this.placed, freshFloor);
+    // A new pipe whose ends nearly line up runs straight: a block that is not
+    // supplied moves sideways, with what is piped straight to it, if it has room.
+    // An exact landing stays where its preview showed it.
+    if (!layoutReady && joined?.size) straightenPipes(ctx, id => !parts.byId.get(id)?.locked, joined);
     this.placed = undefined;
     this.board = board;
     this.placementFitsCache = undefined;
@@ -420,7 +424,7 @@ export class Game {
     const layers = this.assign(copy.machine, analysis, copy.presentation.layers);
     const remaining = new Set(copy.machine.wires);
     const layerFault = this.wireLayerRefusal(copy.machine, analysis, layers, added.filter(w => remaining.has(w)));
-    return layerFault ?? { copy, result, layers };
+    return layerFault ?? { copy, result, layers, joined: new Set(added.filter(w => remaining.has(w)).map(w => w.id)) };
   }
 
   // Runs an edit on a copy. A refusal leaves everything as it was.
@@ -435,7 +439,7 @@ export class Game {
   private commitEdit(checked: CheckedEdit, layoutReady = false) {
     this.message = '';
     const prior = this.layers;
-    this.recompute(checked.copy, checked.result, checked.layers, { layoutReady });
+    this.recompute(checked.copy, checked.result, checked.layers, { layoutReady, joined: checked.joined });
     this.revealEdited(prior);
     this.history.push(this.board);
     this.save();
