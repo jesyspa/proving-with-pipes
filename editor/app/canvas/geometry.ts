@@ -1276,9 +1276,10 @@ function flankHolders(ctx: Ctx, root: NodeId, board: Pick<Machine, 'nodes' | 'wi
   };
   const flanking = tags.flatMap((t, i) => {
     if (t.o.layer !== 0 || !nested.has(t.o.key) || direct.has(t.o.key)) return [];
-    // A tag whose type box is fed from above keeps the column that pipe lines up with.
+    // A tag whose type box a drawn pipe feeds from above keeps the column that
+    // pipe lines up with. A type folded into the tag draws no pipe.
     const port = t.o.outlet;
-    if (port?.kind === 'port' && ctx.links.some(w => w.to.node === root && w.to.port.kind === 'type' && w.to.port.port === port.port)) return [];
+    if (port?.kind === 'port' && ctx.links.some(w => w.to.node === root && w.to.port.kind === 'type' && w.to.port.port === port.port && ctx.parts.byId.has(w.from.node))) return [];
     const left = side(i, t.at);
     return widen && toward(t.o.key) !== left ? [] : [{ ...t, left }];
   });

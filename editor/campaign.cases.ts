@@ -433,7 +433,9 @@ function checkFlankedInputs(game: LayoutGame, where: string) {
   for (const [i, key] of keys.entries()) {
     const uses = used(key);
     if (!uses.length || !uses.every(l => l.to.port.kind === 'result' && nested(l))) continue;
-    if (scene.ctx.links.some(l => l.to.node === root && l.to.port.kind === 'type' && portKey({ kind: 'port', port: l.to.port.port }) === key)) continue;
+    // A drawn pipe into its type box holds the tag in that pipe's column; a type
+    // folded into the tag draws none.
+    if (scene.ctx.links.some(l => l.to.node === root && l.to.port.kind === 'type' && scene.byId.has(l.from.node) && portKey({ kind: 'port', port: l.to.port.port }) === key)) continue;
     const left = i < direct[0], right = i > direct.at(-1)!;
     for (const l of uses) {
       const arm = scene.byId.get(l.to.node)!;
