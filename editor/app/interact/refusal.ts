@@ -42,7 +42,10 @@ export function setupRefusal(game: Game, svg: SVGSVGElement) {
       body.innerHTML = inline(game.message);
       game.message = '';
       const { x, y } = spot();
-      placeTip(note, new DOMRect(x, y, 0, 0), { gap: GAP, sides: ['above', 'below'] });
+      // Clear of the notes already on the board, which say what still needs doing.
+      const avoid = [...document.querySelectorAll('.tip-card:not([hidden])')].filter(card => card !== note && card !== preview.element)
+        .map(card => card.getBoundingClientRect());
+      placeTip(note, new DOMRect(x, y, 0, 0), { gap: GAP, sides: ['above', 'below', 'right', 'left'], avoid });
       clearTimeout(timer);
       timer = window.setTimeout(hide, SHOWN_MS);
     },
