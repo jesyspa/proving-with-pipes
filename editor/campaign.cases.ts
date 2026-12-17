@@ -30,6 +30,7 @@ import { placementOutcome, placementWash } from './app/interact/placement.ts';
 import type { View } from './app/view.ts';
 import { assignLayers, layerOf } from './app/layers.ts';
 import { boardGeometry, drawBoard, stageBoard } from './app/scenes/draw.ts';
+import { shownName } from '../core/notation.ts';
 import { portKey, rootOf, samePort } from './graph.ts';
 import { exampleInputs, wireValues } from './values.ts';
 import { addBlock, addWire, freshName } from './edit.ts';
@@ -460,6 +461,19 @@ test('a Number refuses to land on a pipe and can land elsewhere without reflow',
   checkBoardClear(game, 'after tidying', true, input.id);
 });
 
+// An inferred argument is not a new local variable. Unless the job declares
+// its name, no socket should introduce a binder to stand for its known value.
+function checkInferredLabels(scene: Scene, declared: ReadonlyMap<string, readonly string[]>, where: string) {
+  for (const { id, node, sockets } of scene.ctx.parts.byId.values()) {
+    if (node.kind !== 'const' && node.kind !== 'self' && node.kind !== 'build') continue;
+    const names = declared.get(node.kind === 'const' ? shownName(node.name) : node.kind === 'self' ? scene.nodes[0].title : '') ?? [];
+    for (const q of sockets) {
+      if (q.socket?.kind !== 'arg' || q.filled === undefined || q.capped || q.error || names.includes(q.label)) continue;
+      assert.ok(!q.showName, `${where}: resolved argument ${id}/${q.key} still stands for ${q.label}`);
+    }
+  }
+}
+
 nightlyTest('campaign boards keep their tags in frame and their work clear', () => {
   const shifts = shiftFixtures(...readManifest().chapters, ...readManifest('sandbox/').chapters.map(file => `sandbox/${file}`));
   const game = deferredGame(shifts);
@@ -467,6 +481,8 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
     for (const [i, job] of shift.chapter.levels.entries()) {
       game.open(c, i, true);
       const name = `${shift.chapter.id}/${job.id}`;
+      const names = shift.declaredNames(i);
+      checkInferredLabels(game.scene, names, `${name} opening`);
       checkTagRoom(game.scene, `${name} opening`);
       checkStraightPipes(game.scene, `${name} opening`);
       // Sample the start, middle and end of each chapter, and the reported board.
@@ -483,6 +499,7 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
       game.arrange();
       checkBoardClear(game, `${name} tidied`, route);
       game.load(game.referenceBoard(game.machine));
+      checkInferredLabels(game.scene, names, `${name} solved`);
       checkTagRoom(game.scene, `${job.id} solved`);
       checkStraightPipes(game.scene, `${name} solved`);
     }
@@ -493,8 +510,10 @@ nightlyTest('campaign boards keep their tags in frame and their work clear', () 
           const board = stageBoard(beats, b);
           if (!board || checked.has(board)) continue;
           checked.add(board);
-          const layout = boardGeometry(shift, shift.anchor(scene.before), board, { route: false }).scene;
+          const i = shift.anchor(scene.before);
+          const layout = boardGeometry(shift, i, board, { route: false }).scene;
           const where = `${shift.chapter.id}/${scene.id} ${beat.id}`;
+          checkInferredLabels(layout, shift.declaredNames(i), where);
           checkTagRoom(layout, where);
           checkStraightPipes(layout, where);
           checkBoardItems(layout.full ?? layout, where);

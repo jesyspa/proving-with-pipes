@@ -112,6 +112,9 @@ async function play(page, origin) {
   await button('Continue').press('Enter');
   assert.equal(await fontSize(page.locator('#menu-btn')), 12);
   near(await zoom(), zoomed * 12 / 16); // The open board keeps its size beside the text, Large to Small.
+  const beforeFit = await zoom();
+  await page.locator('#fit-board').click();
+  assert.ok(await zoom() > beforeFit, 'the Fit button reframes the board');
   const [from, to] = await Promise.all([
     center(page.locator('#board [data-outlet*="|port:"] circle')),
     center(page.locator('#board [data-socket$="|result"] circle')),

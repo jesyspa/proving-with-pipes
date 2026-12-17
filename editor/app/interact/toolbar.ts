@@ -3,7 +3,7 @@ import type { Camera, Framed } from '../camera.ts';
 import type { Scene } from '../canvas/scene.ts';
 import type { Ctx } from '../view.ts';
 import type { PlaytestCount } from './playtest.ts';
-import { FIT_EDGE, floorBounds, floorCamera, visibleFloor } from '../canvas/framing.ts';
+import { FIT_EDGE, floorBounds, floorCamera, openingCamera, visibleFloor } from '../canvas/framing.ts';
 import type { BoardPose } from '../canvas/framing.ts';
 import { zoomPreset } from './drag.ts';
 
@@ -36,11 +36,13 @@ export function setupToolbar(ctx: Ctx, root: ParentNode, count: (key: PlaytestCo
     const clear = clearOf();
     const rect = from && svg.getBoundingClientRect();
     const aim = from && rect && { ...from, center: { x: from.center.x - rect.left - clear.left, y: from.center.y - rect.top - clear.top } };
-    const camera = floorCamera(game.scene, width - clear.left - clear.right, height - clear.top - clear.bottom, aim, most);
+    const w = width - clear.left - clear.right, h = height - clear.top - clear.bottom;
+    const camera = most === undefined ? openingCamera(game.scene, w, h, aim) : floorCamera(game.scene, w, h, aim, most);
     view.camera = { ...camera, x: camera.x - clear.left / camera.scale, y: camera.y - clear.top / camera.scale };
     pendingFit = width && height ? undefined : { camera: view.camera, from, most };
   };
   const fit = () => { count('fitFloorPresses'); frame(undefined, CLOSED_END); ctx.draw(); };
+  button('fit-board').onclick = () => { fit(); svg.focus({ preventScroll: true }); };
   // The board as last shown, to follow it when an edit grows it out of view.
   let shown: (Framed & { job: string }) | undefined;
   const follow = () => {

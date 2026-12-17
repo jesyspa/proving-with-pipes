@@ -30,6 +30,23 @@ test('opening fits smaller frames but never magnifies a board to fill a large fr
   assert.ok(right > 380 && right < 400, 'the board uses the narrow frame without clipping');
 });
 
+test('a dense opening keeps the floor entrance readable, while Fit shows the full board', () => {
+  const { toolbar, view, scene } = board(850, 700);
+  const root = scene.nodes[0];
+  Object.assign(root, { w: 2400, h: 1800 });
+  root.plugs.push({ layer: 0, outlet: { kind: 'port', port: 'p' }, pill: { x: 1430, y: 30, w: 100, h: 20 } } as typeof root.plugs[number]);
+  toolbar.frame();
+  const open = view.camera;
+  assert.ok(open.scale > 0.8);
+  assert.deepEqual(toScreen(open, 1480, root.y), { x: 425, y: 8 });
+  toolbar.fit();
+  assert.ok(view.camera.scale < open.scale);
+  for (const [x, y] of [[root.x, root.y], [root.x + root.w, root.y + root.h]]) {
+    const p = toScreen(view.camera, x, y);
+    assert.ok(p.x >= 0 && p.x <= 850 && p.y >= 0 && p.y <= 700);
+  }
+});
+
 test('changing the viewport does not reframe a fitted board', () => {
   const { toolbar, svg, view } = board(820, 600);
   toolbar.frame();

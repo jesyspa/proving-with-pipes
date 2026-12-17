@@ -1,5 +1,5 @@
 // Cameras that frame the board or a place in it.
-import { fit } from '../camera.ts';
+import { CLOSED_START, fit } from '../camera.ts';
 import type { Camera } from '../camera.ts';
 import type { Pt, Rect } from '../board.ts';
 import type { Scene } from './scene.ts';
@@ -50,6 +50,27 @@ export function floorCamera(scene: Scene, w: number, h: number, from?: BoardPose
   // Margin gives way before tags shrink below their own size.
   const scale = Math.max(fitted(m), Math.min(openingScale(), fitted(edge)));
   return { scale, x: b.x + (b.w - w / scale) / 2, y: b.y + (b.h - h / scale) / 2 };
+}
+
+// A floor that would open in the overview tier starts at its input row instead.
+// Keep Fit separate: it always returns the whole floor, even at overview scale.
+export function openingCamera(scene: Scene, w: number, h: number, from?: BoardPose): Camera {
+  const camera = floorCamera(scene, w, h, from);
+  const root = scene.nodes[0];
+  const floor = visibleFloor(root);
+  if (camera.scale >= CLOSED_START * textScale() || w <= 2 * FIT_EDGE || h <= 2 * FIT_EDGE
+    || (from && sameFloor(floor, from.floor))) return camera;
+  const bounds = floorBounds(scene);
+  const inputs = root.plugs.flatMap(q => q.outlet?.kind === 'port' && q.layer === 0 && q.pill ? [q.pill] : []);
+  const left = Math.min(...inputs.map(p => p.x)), right = Math.max(...inputs.map(p => p.x + p.w));
+  const center = inputs.length ? (left + right) / 2 : floor.x + floor.w / 2;
+  const scale = .85 * openingScale(), width = (w - 2 * FIT_EDGE) / scale, height = (h - 2 * FIT_EDGE) / scale;
+  const origin = (aim: number, start: number, size: number, room: number) => size <= room
+    ? start + (size - room) / 2 : Math.max(start, Math.min(aim, start + size - room));
+  return { scale,
+    x: origin(center - width / 2, bounds.x, bounds.w, width) - FIT_EDGE / scale,
+    y: origin(Math.min(floor.y, ...inputs.map(p => p.y)), bounds.y, bounds.h, height) - FIT_EDGE / scale,
+  };
 }
 
 // Keep a point and its surroundings together when leaving an overview.

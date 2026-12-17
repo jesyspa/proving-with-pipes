@@ -88,7 +88,7 @@ body:has(dialog.aside[open]) #next-level { visibility: hidden; }
 .float.examples { position: fixed; display: flex; flex-wrap: wrap; justify-content: center; width: max-content; padding: 4px 6px; }
 .float.examples[hidden] { display: none; }
 .examples-label { width: 12ch; color: var(--quiet); font-size: var(--fs-s); line-height: calc(13 / 12); text-align: right; }
-#examples button { font-family: var(--mono); white-space: nowrap; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+#examples button { font-family: var(--mono); white-space: normal; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 #carry-layer { min-width: 6ch; text-align: center; font-variant-numeric: tabular-nums; }
 /* The left column: the palette at the top; the selection and the layer range
    stand in the bottom corner. */

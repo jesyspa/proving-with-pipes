@@ -220,11 +220,10 @@ function isNamed(elab: BoardAnalysis, core: Core, value: Term): boolean {
   } catch { return false; }
 }
 
-// The labels of a block that applies a function: its signature's types, with
-// each input the board names put in. The other inputs keep the signature's own
-// names, and `referenced` says which of those some label writes. A type letter
-// the board `taken` for its own gets a prime. A socket a flat board leaves out
-// cannot show a name, so its input is written with whatever is known of it.
+// Instantiate the signature with resolved unwired arguments, named pipe values
+// and function bodies. Keep binder names for open, capped or unwritten ports;
+// `referenced` says which of those a label uses. A hidden socket cannot name a
+// value, so write it out instead.
 function signatureLabels(elab: BoardAnalysis, core: Core, n: Node, sockets: readonly PlugInfo[], taken: ReadonlySet<string>, flat: boolean) {
   const M = elab.metas;
   let type: Term | undefined = elab.signatures.get(n.id);
@@ -241,8 +240,9 @@ function signatureLabels(elab: BoardAnalysis, core: Core, n: Node, sockets: read
     if (binder.tag !== 'pi') break;
     const info = elab.sockets.get(n.id)?.find(s => samePort(s.socket, socket));
     const hidden = flat && plug.layer > 0;
-    const value = plug.capped || plug.missing || plug.error ? undefined : info?.fed ?? info?.filled ?? (hidden ? info?.value : undefined);
-    const written = !!value && (hidden ? !M.isUnsolved(M.instantiate(value)) : isNamed(elab, core, value));
+    const value = plug.capped || plug.missing || plug.error ? undefined : info?.filled ?? info?.fed ?? (hidden ? info?.value : undefined);
+    const resolved = value && M.instantiate(value);
+    const written = resolved && (info?.filled || resolved.tag === 'lam' || (hidden ? !M.isUnsolved(resolved) : isNamed(elab, core, resolved)));
     let name = (plug.capped && abstractedName(n, socket)) || binder.v.hint;
     if (!plug.capped && M.whnf(binder.domain).tag === 'sort') while (taken.has(name)) name += '′';
     // A marker stands for the name while printing, so that a use of it is told
@@ -250,7 +250,7 @@ function signatureLabels(elab: BoardAnalysis, core: Core, n: Node, sockets: read
     const own = written ? undefined : M.local(`\u0001${inputs.length}\u0001`, binder.domain);
     if (own && plug.capped) caps.push(own);
     inputs.push({ plug, name, domain: binder.domain });
-    type = M.instantiateBinder(binder, own ?? M.instantiate(value!));
+    type = M.instantiateBinder(binder, own ?? resolved!);
   }
   const referenced = new Set<number>();
   const write = (t: Term) => M.show(t).replace(/\u0001(\d+)\u0001/g, (_, i) => {
