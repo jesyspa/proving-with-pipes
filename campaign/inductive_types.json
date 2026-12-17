@@ -36,7 +36,7 @@
       "id": "add_on_top",
       "title": "One more shape",
       "kind": "def",
-      "intro": "The shape already comes out of `paint` in the given color. The task is to put it above the whole image from the `Image` input.",
+      "intro": "The shape already comes out of `paint` in its input color. The other `Image` input stays whole, even when it contains a stack.",
       "statement": "(c : Color) (s : Shape) (i : Image) : Image",
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "Image.stack (Image.paint c s) _",
@@ -54,7 +54,7 @@
       "id": "swap_stack",
       "title": "Swapped stack",
       "kind": "def",
-      "intro": "The `paint` case already leaves a painted shape unchanged. The task is to swap the two images of a stack without changing either image.",
+      "intro": "The `paint` case already returns the original painted shape. The two images from the `stack` case each stay whole, even when one is itself a stack.",
       "statement": "(i : Image) : Image",
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
@@ -72,7 +72,7 @@
       "id": "two_inks",
       "title": "Two colors",
       "kind": "def",
-      "intro": "A `Design` holds a shape and its colors without painting it. The task is to make a `duo`: a `Design` with a shape and both colors, named `upper` and `lower` on the board.",
+      "intro": "A `Design` holds the shape and its colors separately; it is not a painted `Image`. The two `Color` inputs are named `upper` and `lower` so they can be told apart.",
       "statement": "(upper lower : Color) (s : Shape) : Design",
       "showNames": ["upper", "lower"],
       "allows": { "constants": ["Design.duo"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -86,7 +86,7 @@
       "id": "print_design",
       "title": "Design to image",
       "kind": "def",
-      "intro": "The first three `Design` examples hold the same arrow with zero, one, or two colors. The task is to paint the shape in `fallback` when there is no color, or in the given color when there is one. When there are two, the result puts the shape in `upper` above the same shape in `lower`.",
+      "intro": "The first three `Design` examples hold the same arrow with zero, one, or two colors. The separate `fallback` input supplies a color only for the `plain` case.",
       "statement": "(d : Design) (fallback : Color) : Image",
       "showNames": ["fallback"],
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -102,7 +102,7 @@
       "id": "packing_trays",
       "title": "Stack part count",
       "kind": "def",
-      "intro": "The board already counts the images on the `top` side. The task is to count the images after splitting the outer stack and the stacks directly inside it, leaving any deeper stack whole. A single painted shape counts as one.",
+      "intro": "The `paint` case already gives 1, and the board already counts the images on the `top` side of a stack. A stack deeper than those two splits still counts as a single image.",
       "statement": "(i : Image) : Nat",
       "allows": { "constants": ["Nat.add"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false, "numerals": true },
       "start": "match i with\n  | Image.paint c s => 1\n  | Image.stack top bottom => Nat.add (match top with | Image.paint tc ts => 1 | Image.stack tt tb => 2) _",
@@ -127,11 +127,11 @@
       "beats": [
         {
           "id": "definition",
-          "text": "The result needs a yellow arrow above the red square and blue triangle, without splitting the stack that holds them."
+          "text": "`paint` can make the yellow arrow, but the result needs it above a stack that already holds a red square and a blue triangle."
         },
         {
           "id": "paint",
-          "text": "`paint` makes the yellow arrow from a color and a shape.",
+          "text": "`paint` gives one `Image`: the yellow arrow.",
           "board": {
             "statement": "(c : Color) (s : Shape) (i : Image) : Image",
             "term": "Image.stack (Image.paint c s) _",
@@ -149,7 +149,7 @@
         },
         {
           "id": "combine",
-          "text": "`stack` puts the whole image from its first input above the whole image from its second.",
+          "text": "Because both are `Image` values, `stack` can put the yellow arrow above the existing stack without opening it.",
           "subject": { "at": "Image.stack" }
         },
         {
@@ -179,11 +179,11 @@
         },
         {
           "id": "paint_ports",
-          "text": "In the `paint` case, the `Color` and `Shape` ports give the parts of the painted arrow."
+          "text": "The `paint` case has a `Color` and a `Shape` port, so it can return the same painted arrow."
         },
         {
           "id": "stack_case",
-          "text": "When the input is a stack, the `top` port in the `stack` case gives its upper image: the red arrow here.",
+          "text": "The `stack` case gives whole images instead: its `top` port gives the red arrow.",
           "board": {
             "statement": "(i : Image) : Image",
             "term": "match i with\n  | Image.paint c s => Image.paint c s\n  | Image.stack top bottom => _",
@@ -195,7 +195,7 @@
         },
         {
           "id": "stack_bottom",
-          "text": "The `bottom` port gives the yellow square and blue triangle as one `Image`, still stacked together.",
+          "text": "The `bottom` port gives the yellow square and blue triangle as one `Image`. The `Match` opens only the outer stack.",
           "subject": { "at": "bottom" }
         }
       ]
@@ -207,36 +207,37 @@
       "beats": [
         {
           "id": "input",
-          "text": "The `Design` input carries a `duo` like the one from the last level.",
+          "text": "The `Design` input carries a `duo` like the one from the last level. The same port can also carry a `Design` with fewer colors.",
           "board": {
-            "statement": "(d : Design) : Image",
+            "statement": "(d : Design) (fallback : Color) : Image",
             "term": "match d with\n  | Design.plain shape => _\n  | Design.solid color shape => _\n  | Design.duo upper lower shape => _",
-            "values": { "d": "Design.duo Color.blue Color.red Shape.arrow" }
+            "values": { "d": "Design.duo Color.blue Color.red Shape.arrow", "fallback": "Color.yellow" }
           },
           "subject": { "at": "d" }
         },
         {
           "id": "duo",
-          "text": "The `duo` case gives the two colors at separate ports: `upper` gives blue and `lower` gives red."
+          "text": "The `Match` gives each constructor its own case. The `duo` case has two `Color` ports: `upper` gives blue and `lower` gives red."
         },
         {
           "id": "solid",
-          "text": "The `solid` case needs only one `Color` port: here it gives blue.",
+          "text": "With a one-color `Design`, the `solid` case has a single `Color` port: `color` gives blue.",
           "board": {
-            "statement": "(d : Design) : Image",
+            "statement": "(d : Design) (fallback : Color) : Image",
             "term": "match d with\n  | Design.plain shape => _\n  | Design.solid color shape => _\n  | Design.duo upper lower shape => _",
-            "values": { "d": "Design.solid Color.blue Shape.arrow" }
+            "values": { "d": "Design.solid Color.blue Shape.arrow", "fallback": "Color.yellow" }
           },
           "subject": { "at": "color" }
         },
         {
           "id": "plain",
-          "text": "The `plain` case has no `Color` port at all, so the color to paint the shape must come from outside the `Design`.",
+          "text": "The `plain` case gives a shape but no color. For that case, the board’s separate `Color` input supplies yellow.",
           "board": {
-            "statement": "(d : Design) : Image",
+            "statement": "(d : Design) (fallback : Color) : Image",
             "term": "match d with\n  | Design.plain shape => _\n  | Design.solid color shape => _\n  | Design.duo upper lower shape => _",
-            "values": { "d": "Design.plain Shape.arrow" }
-          }
+            "values": { "d": "Design.plain Shape.arrow", "fallback": "Color.yellow" }
+          },
+          "subject": { "at": "fallback" }
         }
       ]
     }

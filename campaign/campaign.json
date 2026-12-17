@@ -146,7 +146,8 @@
       "scenes": [
         { "id": "counting", "before": "two", "title": "How counts are made" },
         { "id": "opening", "before": "pred", "title": "Opening a number" },
-        { "id": "self", "before": "double", "title": "As many turns as needed" }
+        { "id": "self", "before": "double", "title": "As many turns as needed" },
+        { "id": "one_less", "before": "try_sub", "title": "Zero or no number" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "size-part": 1, "build": 5, "step-count": 5 }
     },
@@ -159,12 +160,12 @@
         "Sums"
       ],
       "levels": [
-        { "id": "pair_types", "title": "Two layers", "marks": ["Bool"] },
-        { "id": "pair_values", "title": "The values below" },
+        { "id": "pair_types", "title": "Pair types", "marks": ["Bool"] },
+        { "id": "pair_values", "title": "Pair values" },
         { "id": "switch", "title": "Switch" },
         { "id": "independent", "title": "Two switches", "marks": ["switch"] },
         { "id": "whole_pair", "title": "One switch", "marks": ["Prod"] },
-        { "id": "batch", "title": "Copies of a shape" },
+        { "id": "batch", "title": "Shape copies" },
         { "id": "batch_switch", "title": "Two sizes", "marks": ["Nat"] }
       ],
       "scenes": [

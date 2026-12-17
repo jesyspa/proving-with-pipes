@@ -17,7 +17,7 @@
       "id": "two",
       "title": "Two",
       "kind": "def",
-      "intro": "The result port needs 2, one more than the `+1` block on the board gives.",
+      "intro": "The two blocks on the board already make 1, but the result needs one more.",
       "statement": ": Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": { "detached": "Nat.succ Nat.zero" },
@@ -28,7 +28,7 @@
       "id": "pred",
       "title": "One back",
       "kind": "def",
-      "intro": "The result needs the number one smaller than the input. The `0` case already gives 0, since there is no smaller `Nat`.",
+      "intro": "The `0` case already gives 0. Only the `+1` case still needs a result.",
       "statement": "(n : Nat) : Nat",
       "allows": { "constants": ["Nat.zero"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
@@ -38,7 +38,7 @@
     {
       "id": "try_pred",
       "title": "Maybe one back",
-      "intro": "This time the result port must distinguish no number from the number 0. Its `Unit ⊕ Nat` type has room for no number on the left or the number one smaller on the right.",
+      "intro": "This time an input of 1 needs a result different from an input of 0. In `Unit ⊕ Nat`, `unit` on the left means no number, while 0 on the right is a number.",
       "kind": "def",
       "statement": "(n : Nat) : Unit ⊕ Nat",
       "allows": { "constants": ["Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -49,7 +49,7 @@
       "id": "double",
       "title": "Double",
       "kind": "def",
-      "intro": "The result needs twice the input. The `0` case already gives 0. The two `+1` blocks in the other case are in place, but the first still needs an input.",
+      "intro": "The `0` case already gives 0. The `+1` case has its last two increases in place, but no number feeds them yet.",
       "statement": "(n : Nat) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
@@ -63,7 +63,7 @@
       "id": "add",
       "title": "Addition",
       "kind": "def",
-      "intro": "The result needs the sum of `m` and `n`. When `n` is 0, the board already gives `m`, with nothing added.",
+      "intro": "The case for `n` equal to 0 already gives `m`, with nothing added.",
       "statement": "(m n : Nat) : Nat",
       "allows": { "constants": ["Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0", "Self 1"],
@@ -77,7 +77,7 @@
       "id": "iterate",
       "title": "Repeat",
       "kind": "def",
-      "intro": "The result needs `x` with the `Nat → Nat` function applied `n` times. The `0` case already gives `x` unchanged, and the other case has its last `Apply` in place.",
+      "intro": "The `Nat → Nat` input is a function that takes a number and gives a number. The `0` case already gives `x` unchanged, and the other case has its final `Apply` in place.",
       "statement": "(f : Nat → Nat) (n x : Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Self 0", "Self 1", "Self 2", "Build 0"],
@@ -94,7 +94,7 @@
       "id": "half",
       "title": "Half",
       "kind": "def",
-      "intro": "The result needs half the input, rounded down: 5 needs to give 2. The `0` case already gives 0.",
+      "intro": "Inputs 4 and 5 both need to give 2, and input 1 needs to give 0. The `0` case already gives 0.",
       "statement": "(n : Nat) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
@@ -106,7 +106,7 @@
       "id": "try_sub",
       "title": "Maybe subtract",
       "kind": "def",
-      "intro": "The result needs `m` minus `n` on the right or no number on the left if `n` is bigger. The `0` case for `n` already sends `m` to `right`.",
+      "intro": "In `Unit ⊕ Nat`, a difference of 0 is a number on the right, but no number goes on the left. The `0` case for `n` already gives `m` on the right.",
       "statement": "(m n : Nat) : Unit ⊕ Nat",
       "allows": { "constants": ["try_pred", "Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0", "Self 1"],
@@ -124,13 +124,13 @@
       "beats": [
         {
           "id": "b0",
-          "text": "A `Nat` is a whole number: 0, 1, 2 and so on. The `0` block gives the smallest one.",
+          "text": "The board needs to make a `Nat` without a number at its input. The `0` block gives the smallest `Nat`.",
           "board": { "statement": ": Nat", "term": "Nat.succ Nat.zero", "values": {} },
           "subject": { "at": "Nat.zero" }
         },
         {
           "id": "b1",
-          "text": "Starting from 0, the `+1` block gives the next number, 1.",
+          "text": "The `+1` block takes that 0 and gives the next number, 1.",
           "subject": { "at": "Nat.succ" }
         }
       ]
@@ -142,7 +142,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "The board needs to go one number back. There is no `Nat` before 0, so the `0` case of the `Match` has no port for a smaller number.",
+          "text": "The board needs to go one number back instead of forward. There is no `Nat` before 0, so the `0` case of the `Match` has no port for a smaller number.",
           "board": {
             "statement": "(n : Nat) : Nat",
             "term": "match n with\n  | Nat.zero => Nat.zero\n  | Nat.succ k => _",
@@ -178,7 +178,7 @@
       "beats": [
         {
           "id": "b1",
-          "text": "With 3 at the number input, `turn` needs an arrow that has already turned twice.",
+          "text": "The board needs to turn the arrow as many times as the input says. With 3 at the input, `turn` needs an arrow that has already turned twice.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self _)",
@@ -188,7 +188,7 @@
         },
         {
           "id": "b2",
-          "text": "`Self` runs the same board with 2 from the `+1` case and sends the twice-turned arrow to `turn`.",
+          "text": "Instead of adding more `turn` blocks for bigger inputs, `Self` runs this same board on the smaller number. Here it gets 2 from the `+1` case.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
@@ -198,7 +198,7 @@
         },
         {
           "id": "b4",
-          "text": "At 0, the `arrow` block supplies the unturned arrow, so the board doesn’t run `Self` again.",
+          "text": "Repeated calls on smaller numbers eventually reach 0. There the `arrow` block supplies the unturned arrow, without another call.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
@@ -208,7 +208,7 @@
         },
         {
           "id": "b6",
-          "text": "At 1, `Self` runs the board at 0 and gives back that same unturned arrow.",
+          "text": "So at 1, `Self` gives back that unturned arrow from the `0` case.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
@@ -218,7 +218,7 @@
         },
         {
           "id": "b8",
-          "text": "At 2, `Self` runs the board at 1 and gives back an arrow that has turned once.",
+          "text": "That lets `turn` give the arrow one turn at 1. At 2, `Self` brings back that once-turned arrow.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
@@ -228,13 +228,32 @@
         },
         {
           "id": "b7",
-          "text": "Back at 3, `turn` gives the arrow from `Self` its third turn.",
+          "text": "At 3, the arrow from `Self` has now turned twice. The last `turn` gives it its third turn.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
             "values": { "n": "3" }
           },
           "subject": { "at": "Shape.turn" }
+        }
+      ]
+    },
+    {
+      "id": "one_less",
+      "before": "try_sub",
+      "title": "Zero or no number",
+      "beats": [
+        {
+          "id": "none",
+          "text": "Subtracting one from 0 leaves no `Nat`. The `−1 if possible` block gives `unit` on the left, just like the result in Maybe one back.",
+          "board": { "statement": "(n : Nat) : Unit ⊕ Nat", "term": "try_pred n", "values": { "n": "0" } },
+          "subject": { "at": "try_pred" }
+        },
+        {
+          "id": "zero",
+          "text": "Subtracting one from 1 does give a number. The same `−1 if possible` block gives 0 on the right, so the two results are distinct.",
+          "board": { "statement": "(n : Nat) : Unit ⊕ Nat", "term": "try_pred n", "values": { "n": "1" } },
+          "subject": { "at": "try_pred" }
         }
       ]
     }
