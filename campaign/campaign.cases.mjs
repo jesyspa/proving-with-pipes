@@ -153,11 +153,9 @@ test('a caption names a lit earlier-job block by the title it shows', () => {
   }
 });
 
-// An example button cuts its label at 24ch with an ellipsis (#examples in
-// editor/app/style.css), leaving about 20 characters, so a level's labels
-// must differ within those or the player cannot tell the examples apart.
-const VISIBLE_LABEL = 20;
-test('a level’s example labels differ within what their buttons show', () => {
+// Lead with the difference so examples are easy to scan even when they wrap.
+const LABEL_LEAD = 20;
+test('a level’s example labels lead with what distinguishes each choice', () => {
   for (const chapter of chapters) {
     const shift = new Shift(chapter);
     for (let i = 0; i < shift.length; i++) {
@@ -165,7 +163,7 @@ test('a level’s example labels differ within what their buttons show', () => {
       if (values.length < 2) continue;
       const core = shift.check(i, shift.machine(i, { solution: true })).core;
       const shown = readableRows(shift, i, statement, core)
-        .map((k) => pickedExampleLabel(shift, i, statement, values[k], k, core).replaceAll('`', '').slice(0, VISIBLE_LABEL));
+        .map((k) => pickedExampleLabel(shift, i, statement, values[k], k, core).replaceAll('`', '').slice(0, LABEL_LEAD));
       assert.equal(new Set(shown).size, shown.length, `${chapter.id}/${id}: ${shown.join(' | ')}`);
     }
   }
