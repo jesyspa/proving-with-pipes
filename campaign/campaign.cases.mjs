@@ -134,6 +134,24 @@ test('every scene subject resolves and each callout fits with a clear arrow', ()
   }
 });
 
+// A theorem block from an earlier job shows that job's title, so a caption
+// that lights one names it by that title rather than by what it proves: the
+// player matches the caption to the block by the name they can see.
+test('a caption names a lit earlier-job block by the title it shows', () => {
+  for (const chapter of chapters) {
+    if (!chapter.scenes?.length) continue;
+    const shift = new Shift(chapter);
+    const theorems = new Set([...chapter.library ?? [], ...chapter.levels].filter(({ kind }) => kind === 'theorem').map(({ id }) => id));
+    for (const scene of chapter.scenes) {
+      const titles = shift.jobTitles(shift.anchor(scene.before));
+      for (const beat of allBeats(scene)) {
+        const title = theorems.has(beat.subject?.at) && titles.get(beat.subject.at);
+        if (title) assert.ok(beat.text.includes(`\`${title}\``), `${chapter.id}/${scene.id}/${beat.id}`);
+      }
+    }
+  }
+});
+
 test('a broken scene fails at the field that broke it', () => {
   const read = () => JSON.parse(readFileSync(new URL('fixtures/scenes.json', import.meta.url), 'utf8'));
   const fails = (change, error) => {

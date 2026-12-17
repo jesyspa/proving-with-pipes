@@ -164,7 +164,7 @@
         },
         {
           "id": "smaller",
-          "text": "`0 + +1 k` gives `+1 (0 + k)`, so the block that turns `a = b` into `+1 a = +1 b` can finish this case once it has a proof of `0 + k = k`.",
+          "text": "`0 + +1 k` gives `+1 (0 + k)`, so `+1 both sides`, which turns `a = b` into `+1 a = +1 b`, can finish this case once it has a proof of `0 + k = k`.",
           "subject": { "at": "succ_congr" }
         },
         {
@@ -227,7 +227,7 @@
         },
         {
           "id": "b1",
-          "text": "The block that proves `b + c = c + b` says nothing about the `5`.",
+          "text": "`Swapped sum` proves `b + c = c + b` and says nothing about the `5`.",
           "subject": { "at": "add_comm" }
         },
         {
