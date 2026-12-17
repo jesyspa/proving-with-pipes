@@ -19,7 +19,7 @@
     {
       "id": "add_succ",
       "title": "One more",
-      "intro": "The output compares adding one to the second input with adding one to the sum. The proof has to work even when neither input is known.",
+      "intro": "The output needs a proof that adding one to `n` before `+` gives the same as adding one to the sum, whatever `m` and `n` are.",
       "kind": "theorem",
       "statement": "(m n : Nat) : m + Nat.succ n = Nat.succ (m + n)",
       "allows": { "constants": ["Eq.refl"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -74,7 +74,7 @@
     {
       "id": "mul_one",
       "title": "Times one",
-      "intro": "The `*` block takes the unknown `n` and one. The output asks for a proof that this gives back `n`.",
+      "intro": "The `*` block takes the unknown `n` and `1`. The output asks for a proof that this gives back `n`.",
       "kind": "theorem",
       "statement": "(n : Nat) : n * 1 = n",
       "allows": { "constants": ["Eq.refl", "zero_add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -125,7 +125,11 @@
           "text": "Both calculations start with 4 and 2. On the left, `+1` changes the 2 before `+`; on the right, `+1` changes the result of `+`.",
           "board": { "statement": ": Nat × Nat", "term": "Prod.mk (4 + Nat.succ 2) (Nat.succ (4 + 2))", "values": {} }
         },
-        { "id": "step", "text": "Both calculations send 7 into `pair`.", "subject": { "at": "Prod.mk" } }
+        {
+          "id": "step",
+          "text": "Both send 7 into `pair`, so here it makes no difference whether `+1` comes before `+` or after it.",
+          "subject": { "at": "Prod.mk" }
+        }
       ]
     },
     {
@@ -135,36 +139,37 @@
       "beats": [
         {
           "id": "stalled",
-          "text": "The output asks for a proof of `0 + n = n`, but `+` cannot take a step with an unknown second input.",
-          "board": {
-            "statement": "(n : Nat) : 0 + n = n",
-            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Self _)",
-            "upper": true
-          },
+          "text": "The output asks for a proof of `0 + n = n`. Like `both true` with an unknown first input, `+` gives no result until it knows whether `n`, its second input, is `0` or `+1`.",
+          "board": { "statement": "(n : Nat) : 0 + n = n", "term": "_", "upper": true },
           "subject": { "at": "output" }
         },
         {
           "id": "b1",
-          "text": "With the `Match` on `n`, the sum can now take a step in each case: its second input is either zero or one more than a smaller number."
+          "text": "A `Match` on `n` settles that: in each case the second input is either `0` or `+1` of a smaller number, so `+` can work.",
+          "board": {
+            "statement": "(n : Nat) : 0 + n = n",
+            "term": "match n with\n  | Nat.zero => Eq.refl _\n  | Nat.succ k => succ_congr _ _ (Self _)",
+            "upper": true
+          }
         },
         {
           "id": "at_zero",
-          "text": "In the `0` case, `refl` fits because `0 + 0` gives 0.",
+          "text": "In the `0` case, `refl` fits because `0 + 0` gives `0`.",
           "subject": { "at": "Eq.refl" }
         },
         {
           "id": "one_more",
-          "text": "In the `+1` case, the port `k` gives the number one smaller than `n`.",
+          "text": "The `+1` case is harder because `n` is still unknown: it is one more than the number the port `k` gives.",
           "subject": { "at": "k" }
         },
         {
           "id": "smaller",
-          "text": "The `+1 both sides` block needs the smaller equality `0 + k = k` before it can add one to both sides.",
+          "text": "`0 + +1 k` gives `+1 (0 + k)`, so the `+1 both sides` block can finish this case once it has a proof of `0 + k = k`.",
           "subject": { "at": "succ_congr", "callout": "`+1 both sides`" }
         },
         {
           "id": "why_self",
-          "text": "Just as in `Double`, `Self` gives the level’s result for a smaller input. Here that result is a proof: at `k`, it proves `0 + k = k`.",
+          "text": "That smaller proof can come from `Self`: as in `Double`, it gives this level’s result for a smaller input, so at `k` it proves `0 + k = k`.",
           "subject": { "at": "Self" }
         }
       ]
@@ -176,13 +181,13 @@
       "beats": [
         {
           "id": "left_first",
-          "text": "On the left of the output equality, `2 + 3 + 4` means `(2 + 3) + 4`: the first two numbers group together.",
+          "text": "The output writes one sum as `2 + 3 + 4`, without parentheses: it means `(2 + 3) + 4`, so the first two numbers are added first.",
           "board": { "statement": ": (2 + 3) + 4 = 2 + (3 + 4)", "term": "_", "upper": true },
           "subject": { "at": "output" }
         },
         {
           "id": "right_first",
-          "text": "On the right of that equality, the parentheses in `2 + (3 + 4)` group the last two numbers instead.",
+          "text": "On the right of that equality, the parentheses in `2 + (3 + 4)` add the last two numbers first instead.",
           "subject": { "at": "output" }
         }
       ]
@@ -194,13 +199,13 @@
       "beats": [
         {
           "id": "none",
-          "text": "The second input to `*` says how many copies of the first number to add. At `4 * 1`, that is one copy of 4.",
+          "text": "The next proof is about multiplying. The second input to `*` says how many times to add the first number, so `4 * 1` adds one `4`.",
           "board": { "statement": ": Nat × Nat", "term": "Prod.mk (4 * 1) (0 + 4)", "values": {} },
           "subject": { "at": "Nat.mul" }
         },
         {
           "id": "one",
-          "text": "Adding that one copy to zero is the calculation on the right. Both calculations send 4 into `pair`.",
+          "text": "`*` starts from `0`, so adding that one `4` is the calculation beside it, `0 + 4`: both send `4` into `pair`.",
           "subject": { "at": "Prod.mk" }
         }
       ]
@@ -212,7 +217,7 @@
       "beats": [
         {
           "id": "fixed_first",
-          "text": "The output needs a proof that swaps `b` and `c` without changing the 5 on either side.",
+          "text": "The output needs a proof that `5 + (b + c)` equals `5 + (c + b)`: `b` and `c` swap while the `5` stays put.",
           "board": {
             "statement": "(b c : Nat) : 5 + (b + c) = 5 + (c + b)",
             "term": "congrArg (fun x => 5 + x) (add_comm b c)",
@@ -222,17 +227,17 @@
         },
         {
           "id": "b1",
-          "text": "`Swapped sum` proves that `b + c` equals `c + b`, without the 5.",
+          "text": "`Swapped sum` already proves that `b + c` equals `c + b`, but it says nothing about the `5`.",
           "subject": { "at": "add_comm", "callout": "`Swapped sum`" }
         },
         {
           "id": "add_five",
-          "text": "The blueprint takes a number and adds it to 5. This keeps 5 first whichever sum it gets.",
+          "text": "The blueprint describes what surrounds each sum: it takes a number and gives `5` plus that number.",
           "subject": { "at": "zone:x" }
         },
         {
           "id": "same_first",
-          "text": "`congrArg` takes the proof and the blueprint and gives a proof of the same swap with 5 added on both sides.",
+          "text": "`congrArg` applies that blueprint to both sides of the proof, which gives the output’s equality.",
           "subject": { "at": "congrArg", "callout": "`congrArg`" }
         }
       ]

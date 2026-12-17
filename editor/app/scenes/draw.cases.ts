@@ -138,7 +138,7 @@ test('a scene shows indexed rows with their items drawn as values', () => {
 
 test('a scene shows the name of the earlier proof job it refers to', () => {
   const [chapter] = shiftFixtures('induction_on_numbers.json');
-  const beat = chapter.chapter.scenes!.find(s => s.id === 'self_proof')!.beats[0];
+  const beat = chapter.chapter.scenes!.find(s => s.id === 'self_proof')!.beats.find(b => b.id === 'b1')!;
   const i = chapter.anchor('succ_add');
   const { scene } = boardGeometry(chapter, i, beat.board!);
   const congruence = scene.nodes.find(p => p.node.kind === 'const' && p.node.name === chapter.blockName(i, 'succ_congr'))!;

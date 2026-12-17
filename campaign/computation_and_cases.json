@@ -61,11 +61,10 @@
     {
       "id": "use_the_result",
       "title": "From the result",
-      "intro": "The output needs a proof that `a` is `true` from the equality at `h`: `both true` gives `true` for `a` and `b`.",
+      "intro": "The input proof says `both true` gives `true` for `a` and `b`. The output needs a proof that `a` itself is `true`.",
       "kind": "theorem",
       "statement": "(a b : Bool) (h : both_true a b = Bool.true) : a = Bool.true",
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
-      "showNames": ["h"],
       "start": "match a with\n  | Bool.false => _\n  | Bool.true => Eq.refl _",
       "solution": "match a with\n  | Bool.false => h\n  | Bool.true => Eq.refl _"
     }
@@ -83,10 +82,14 @@
           "board": { "statement": ": 2 + 3 = 5", "term": { "detached": "Eq.refl 5" }, "upper": true },
           "subject": { "at": "output" }
         },
-        { "id": "b3", "text": "The `+` block adds `2` and `3` to give `5`.", "subject": { "at": "Nat.add" } },
+        {
+          "id": "b3",
+          "text": "`refl` needs the same value on both sides, so what counts is what the `+` block gives: `2` and `3` make `5`.",
+          "subject": { "at": "Nat.add" }
+        },
         {
           "id": "fits",
-          "text": "The `refl` block proves `5 = 5`, which fits the output now that both sides give `5`.",
+          "text": "The `refl` block proves `5 = 5`, which fits the output because its left side gives `5`.",
           "board": { "statement": ": 2 + 3 = 5", "term": "Eq.refl 5", "upper": true },
           "subject": { "at": "Eq.refl" }
         }
@@ -132,7 +135,7 @@
         },
         {
           "id": "split",
-          "text": "With a `Match`, the equality uses `false` in place of `b` in one case and `true` in place of `b` in the other.",
+          "text": "A `Match` on `b` gets past this, because each case knows `b`: the equality to prove has `false` in place of `b` in one and `true` in the other.",
           "board": {
             "statement": "(b : Bool) : both_true b b = b",
             "term": "match b with | Bool.false => Eq.refl Bool.false | Bool.true => _",

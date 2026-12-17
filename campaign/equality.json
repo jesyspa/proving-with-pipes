@@ -20,7 +20,7 @@
     {
       "id": "substitute",
       "title": "Substitution",
-      "intro": "The result port needs a proof that `Fits` holds for `b`. The input proof says it holds for `a`, and the `Match` already has the proof that the two values are equal.",
+      "intro": "The result port needs a proof that `Fits` holds for `b`. One input proves it for `a`, and the `Match` already has the other, a proof that `a = b`.",
       "kind": "theorem",
       "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
       "allows": { "constants": ["Eq.refl"], "match": true, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -72,7 +72,7 @@
     {
       "id": "congruence",
       "title": "Equal outputs",
-      "intro": "The result port needs a proof that `boxes` gives equal results for `a` and `b`. The proof already piped to `congrArg` is about the inputs, `a = b`, not the results.",
+      "intro": "The result port needs a proof that `boxes` gives equal results for `a` and `b`. The supplied block, `congrArg`, turns a proof that two values are equal into a proof that one function gives equal results for them; it has the proof of `a = b` but no function.",
       "kind": "theorem",
       "statement": "(boxes : Nat → Nat) (a b : Nat) (h : a = b) : boxes a = boxes b",
       "allows": { "constants": ["congrArg"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -84,7 +84,7 @@
     {
       "id": "congr_chain",
       "title": "Through a function",
-      "intro": "The result port needs a proof of `g a = c`. The `trans` block already has a proof of `g b = c`, but the other input proof is about `a` and `b`, not the results of `g`.",
+      "intro": "The result port needs a proof of `g a = c`. The block already on the board has the input proof of `g b = c`.",
       "kind": "theorem",
       "statement": "(α : Type) (g : α → α) (a b c : α) (h : a = b) (k : g b = c) : g a = c",
       "allows": { "constants": ["Eq.symm", "Eq.trans", "congrArg"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -126,12 +126,12 @@
         },
         {
           "id": "claim",
-          "text": "The `Eq` block gives the result port its label: it takes two numbers and makes the proposition that they’re equal.",
+          "text": "That label comes from the `Eq` block: it takes two numbers and makes the proposition that they’re equal.",
           "subject": { "at": "Eq" }
         },
         {
           "id": "b2",
-          "text": "The `refl` block can prove this equality because both sides are the same. It takes one number and gives a proof that the number equals itself.",
+          "text": "The `refl` block can supply that proof because both sides are the same. It takes one number and gives a proof that the number equals itself.",
           "subject": { "at": "Eq.refl" }
         }
       ]
@@ -148,11 +148,11 @@
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
             "term": { "detached": "_" }
           },
-          "subject": { "at": "ha", "callout": "`Fits a`" }
+          "subject": { "at": "ha" }
         },
         {
           "id": "b2",
-          "text": "The proof from the `a = b` input feeds a `Match` whose only case, `refl`, treats `a` and `b` as the same value.",
+          "text": "The other input, a proof of `a = b`, can close that gap: a `Match` on it has one case, `refl`, where `a` and `b` are the same value.",
           "board": {
             "statement": "(Fits : Nat → Prop) (a b : Nat) (h : a = b) (ha : Fits a) : Fits b",
             "term": "match h with | Eq.refl _ => _"

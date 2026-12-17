@@ -224,9 +224,7 @@ Gaps:
 
 Gaps:
 
-- `symmetric` places a Match on `=` and `refl` together. `reflexive` supplies `refl`: let the player place it there, so `symmetric` adds only the Match.
-- Scene `same` makes two points (an equality is evidence; `Eq` takes two values while `refl` takes one): fold the second into the `refl` beat.
-- `congruence` introduces `congrArg` in text only: say what it does for the two sides.
+- No gap found.
 
 ### Computation and cases
 
@@ -245,8 +243,7 @@ Gaps:
 
 Gaps:
 
-- `zero_add` refers to "the waiting block", which nothing defines: name the block.
-- `mul_one` explains `*` in text only: say what the `*` block does where the board first shows it.
+- No gap found.
 
 ### Induction on lists and trees
 
