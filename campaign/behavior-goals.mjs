@@ -61,15 +61,15 @@ const only = (table, ...ids) => Object.fromEntries(ids.map((id) => [id, table[id
 const goals = {
   Products: {
     pack: 'Pair the color and shape, with the color first.',
-    tag_batch: 'Pair the color-and-shape pair with the count, with the pair first.',
+    tag_batch: 'Pair the color-and-shape pair with the number, with the pair first.',
     paint_pair: 'Paint the pair’s shape in its color.',
     swap: 'Swap the two values so the shape comes first.',
     uncurry: 'Make a function that takes the color and shape as a pair and gives the same image as the original function.',
     curry: 'Make a function that takes the color and shape separately and gives the same image as the original function.',
     batch_shape: 'Pick the shape from inside the pair.',
-    order_part: 'Paint the `Order` value’s shape in its color.',
-    recolor_order: 'Change the `Order` value’s color without changing its shape or count.',
-    merge_orders: 'Make an `Order` value with the color from `first`, the shape from `second`, and the sum of their counts.',
+    paint_row: 'Paint the `Row` value’s shape in its color.',
+    recolor_row: 'Change the `Row` value’s color without changing its shape or count.',
+    join_rows: 'Make an `Row` value with the color from `first`, the shape from `second`, and the sum of their counts.',
   },
   Records: records,
   Sums: {

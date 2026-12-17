@@ -20,7 +20,7 @@
       "signature": ": Type",
       "constructors": { "paint": "(c : Color) (s : Shape) : Image", "stack": "(top bottom : Image) : Image" }
     },
-    { "name": "Order", "signature": ": Type", "fields": { "color": "Color", "shape": "Shape", "count": "Nat" } }
+    { "name": "Row", "signature": ": Type", "fields": { "color": "Color", "shape": "Shape", "count": "Nat" } }
   ],
   "matchFamilies": ["Prod"],
   "levels": [
@@ -41,7 +41,7 @@
       "id": "tag_batch",
       "title": "Pair in a pair",
       "kind": "def",
-      "intro": "The color and shape already arrive as one pair. The output needs that whole pair together with the count.",
+      "intro": "The color and shape already arrive as one pair. The output needs that whole pair together with the number.",
       "statement": "(art : Color × Shape) (n : Nat) : (Color × Shape) × Nat",
       "allows": { "constants": ["Prod.mk"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
@@ -118,49 +118,49 @@
       "solution": "match x with\n  | Prod.mk p n => match p with\n    | Prod.mk c s => s"
     },
     {
-      "id": "order_part",
+      "id": "paint_row",
       "title": "Paint from fields",
       "kind": "def",
-      "intro": "The output needs the `Order` value’s shape painted in its color. The `color` block already feeds the color to `paint`.",
-      "statement": "(o : Order) : Image",
-      "allows": { "constants": ["Order.color", "Order.shape", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "intro": "The `color` block already reads the color from the `Row` value and feeds it to `paint`. The shape still has to reach `paint`.",
+      "statement": "(o : Row) : Image",
+      "allows": { "constants": ["Row.color", "Row.shape", "Image.paint"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
-        { "o": "Order.mk Color.red Shape.arrow 3" },
-        { "o": "Order.mk Color.red Shape.arrow 6" },
-        { "o": "Order.mk Color.blue Shape.triangle 1" }
+        { "o": "Row.mk Color.red Shape.arrow 3" },
+        { "o": "Row.mk Color.red Shape.arrow 6" },
+        { "o": "Row.mk Color.blue Shape.triangle 1" }
       ],
-      "start": "Image.paint (Order.color o) _",
-      "solution": "Image.paint (Order.color o) (Order.shape o)",
-      "leanNote": "Lean calls a function that reads one field a projection. For an `Order` value `o`, `o.shape` is short for `Order.shape o`."
+      "start": "Image.paint (Row.color o) _",
+      "solution": "Image.paint (Row.color o) (Row.shape o)",
+      "leanNote": "Lean calls a function that reads one field a projection. For a `Row` value `o`, `o.shape` is short for `Row.shape o`."
     },
     {
-      "id": "recolor_order",
+      "id": "recolor_row",
       "title": "New color",
       "kind": "def",
-      "intro": "The result needs the input’s shape and count with a new color. The `order` block already takes that color from the `Color` port.",
-      "statement": "(o : Order) (c : Color) : Order",
-      "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "intro": "The result is a `Row` value with the shape and count of the `Row` input and the color from the `Color` input. The `row` block already takes that color.",
+      "statement": "(o : Row) (c : Color) : Row",
+      "allows": { "constants": ["Row.mk", "Row.color", "Row.shape", "Row.count"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
-        { "o": "Order.mk Color.yellow Shape.triangle 2", "c": "Color.blue" },
-        { "o": "Order.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
+        { "o": "Row.mk Color.yellow Shape.triangle 2", "c": "Color.blue" },
+        { "o": "Row.mk Color.red Shape.arrow 5", "c": "Color.yellow" }
       ],
-      "start": "Order.mk c _ _",
-      "solution": "Order.mk c (Order.shape o) (Order.count o)"
+      "start": "Row.mk c _ _",
+      "solution": "Row.mk c (Row.shape o) (Row.count o)"
     },
     {
-      "id": "merge_orders",
+      "id": "join_rows",
       "title": "Combined count",
       "kind": "def",
       "intro": "The result needs the color from `first`, the shape from `second`, and the total of their counts. The color from `first` is already piped in. The `+` block adds two `Nat` values.",
-      "statement": "(first : Order) (second : Order) : Order",
+      "statement": "(first : Row) (second : Row) : Row",
       "showNames": ["first", "second"],
-      "allows": { "constants": ["Order.mk", "Order.color", "Order.shape", "Order.count", "Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
+      "allows": { "constants": ["Row.mk", "Row.color", "Row.shape", "Row.count", "Nat.add"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "values": [
-        { "first": "Order.mk Color.red Shape.arrow 3", "second": "Order.mk Color.blue Shape.square 2" },
-        { "first": "Order.mk Color.yellow Shape.triangle 1", "second": "Order.mk Color.red Shape.arrow 6" }
+        { "first": "Row.mk Color.red Shape.arrow 3", "second": "Row.mk Color.blue Shape.square 2" },
+        { "first": "Row.mk Color.yellow Shape.triangle 1", "second": "Row.mk Color.red Shape.arrow 6" }
       ],
-      "start": "Order.mk (Order.color first) _ _",
-      "solution": "Order.mk (Order.color first) (Order.shape second) (Order.count first + Order.count second)"
+      "start": "Row.mk (Row.color first) _ _",
+      "solution": "Row.mk (Row.color first) (Row.shape second) (Row.count first + Row.count second)"
     }
   ],
   "scenes": [
@@ -197,17 +197,17 @@
       "beats": [
         {
           "id": "two_ports",
-          "text": "The `Nat` port gives a count, but neither input of the `pair` block that takes red and the arrow is free.",
+          "text": "Red, the arrow and 3 arrive on three pipes, but a `pair` block has only two inputs. Red and the arrow fill this one, and 3 has nowhere to go.",
           "board": {
-            "statement": "(c : Color) (s : Shape) (n : Nat) : (Color × Shape) × Nat",
-            "term": "Prod.mk (Prod.mk c s) _",
+            "statement": "(c : Color) (s : Shape) (n : Nat) : Color × Shape",
+            "term": "Prod.mk c s",
             "values": { "c": "Color.red", "s": "Shape.arrow", "n": "3" }
           },
           "subject": { "at": "n" }
         },
         {
           "id": "whole_pair",
-          "text": "The count from the `Nat` port goes into a second `pair` block beside the whole red-and-arrow pair.",
+          "text": "A second `pair` block takes the whole red-and-arrow pair as its first part and the 3 from the `Nat` port as its second.",
           "board": {
             "statement": "(c : Color) (s : Shape) (n : Nat) : (Color × Shape) × Nat",
             "term": "Prod.mk (Prod.mk c s) n",
@@ -264,38 +264,42 @@
     },
     {
       "id": "opening",
-      "before": "order_part",
+      "before": "paint_row",
       "title": "Named fields",
       "beats": [
         {
           "id": "b1",
           "text": "The `(Color × Shape) × Nat` input holds red and the arrow in its inner pair, with 3 as the other part.",
           "board": {
-            "statement": "(p : (Color × Shape) × Nat) (c : Color) (s : Shape) (n : Nat) : Color × Color",
-            "term": "Prod.mk (match p with | Prod.mk art count => match art with | Prod.mk hue form => hue) (Order.color (Order.mk c s n))",
+            "statement": "(x : (Color × Shape) × Nat) (rc : Color) (rs : Shape) (rn : Nat) : Color × Color",
+            "term": "Prod.mk (match x with | Prod.mk p n => match p with | Prod.mk c s => c) (Row.color (Row.mk rc rs rn))",
             "values": {
-              "p": "Prod.mk (Prod.mk Color.red Shape.arrow) 3",
-              "c": "Color.red",
-              "s": "Shape.arrow",
-              "n": "3"
+              "x": "Prod.mk (Prod.mk Color.red Shape.arrow) 3",
+              "rc": "Color.red",
+              "rs": "Shape.arrow",
+              "rn": "3"
             }
           },
-          "subject": { "at": "p" }
+          "subject": { "at": "x" }
         },
         {
           "id": "two_in",
           "text": "The inner case’s `Color` port gives red on its own, two `Match` blocks away from the original pair.",
-          "subject": { "at": "hue" }
+          "subject": { "at": "c" }
         },
         {
           "id": "b2",
-          "text": "The `order` block keeps the same values together as a structure instead: one `Order` value with named fields for color, shape, and count.",
-          "subject": { "at": "Order.mk" }
+          "text": "Two `Match` blocks to reach one color is a long way round. The `row` block keeps red, the arrow and 3 together as one `Row` value instead: a row of 3 red arrows.",
+          "subject": { "at": "Row.mk" }
+        },
+        {
+          "id": "fields",
+          "text": "A `Row` is a structure: each of its parts has a name, called a field. Its fields are color, shape and count."
         },
         {
           "id": "field",
-          "text": "The `color` block reads the color field directly from the `Order` value, without any `Match` blocks.",
-          "subject": { "at": "Order.color" }
+          "text": "The `color` block reads the color field straight from the `Row` value, without any `Match` blocks.",
+          "subject": { "at": "Row.color" }
         }
       ]
     }

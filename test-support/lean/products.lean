@@ -15,7 +15,7 @@ inductive Image : Type where
   | paint (c : Color) (s : Shape) : Image
   | stack (top : Image) (bottom : Image) : Image
 
-structure Order : Type where
+structure Row : Type where
   color : Color
   shape : Shape
   count : Nat
@@ -46,13 +46,13 @@ def batch_shape (x : (Color × Shape) × Nat) : Shape :=
   | Prod.mk p _ => match p with
     | Prod.mk _ s => s
 
-def order_part (o : Order) : Image :=
+def paint_row (o : Row) : Image :=
   Image.paint o.color o.shape
 
-def recolor_order (o : Order) (c : Color) : Order :=
-  Order.mk c o.shape o.count
+def recolor_row (o : Row) (c : Color) : Row :=
+  Row.mk c o.shape o.count
 
-def merge_orders (first : Order) (second : Order) : Order :=
-  Order.mk first.color second.shape (first.count + second.count)
+def join_rows (first : Row) (second : Row) : Row :=
+  Row.mk first.color second.shape (first.count + second.count)
 
 end Floors

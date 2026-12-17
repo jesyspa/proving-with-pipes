@@ -213,8 +213,8 @@ const stackBoth = fn(colorType, (c) => fn(shapeType, (s) => stack(paint(c, s), p
 const paintAnyFn = fn(colorType, (c) => fn(shapeType, (s) => paint(c, s), 's'), 'c');
 const choicePairs = [[pair(nat, nat, three, one)], [pair(nat, nat, zero, four)]];
 /** @param {Term} c @param {Term} s @param {Term} n */
-const order = (c, s, n) => call('Order.mk', c, s, n);
-const orders = [[order(red, arrow, three)], [order(blue, turn(triangle), zero)]];
+const row = (c, s, n) => call('Row.mk', c, s, n);
+const rows = [[row(red, arrow, three)], [row(blue, turn(triangle), zero)]];
 const paintPairType = pairType(colorType, shapeType);
 const paintInputs = [[red, arrow], [blue, turn(square)]];
 const paintPairs = paintInputs.map(([c, s]) => [pair(colorType, shapeType, c, s)]);
@@ -360,10 +360,10 @@ const suiteTable = {
     uncurry: paintPairs.flatMap(([p]) => examples([[paintAnyFn], [stackBoth]], (f) => app(f, p))),
     curry: paintInputs.flatMap((xs) => examples(pairPainters.map(painter => [painter]), (f) => app(f, ...xs))),
     batch_shape: examples(paintPairs.map(([p], i) => [pair(paintPairType, nat, p, i === 0 ? three : zero)])),
-    order_part: examples(orders),
-    recolor_order: examples([[order(yellow, arrow, two), blue], [order(blue, turn(square), five), red]]),
-    merge_orders: examples([[order(red, arrow, three), order(blue, square, one)],
-      [order(yellow, turn(triangle), two), order(red, arrow, five)]]),
+    paint_row: examples(rows),
+    recolor_row: examples([[row(yellow, arrow, two), blue], [row(blue, turn(square), five), red]]),
+    join_rows: examples([[row(red, arrow, three), row(blue, square, one)],
+      [row(yellow, turn(triangle), two), row(red, arrow, five)]]),
   },
   Records: records,
 
