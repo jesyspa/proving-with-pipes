@@ -286,6 +286,7 @@
         { "id": "or_not_to_not_and", "title": "Not both", "marks": ["And.left"] },
         { "id": "and_or", "title": "Distribute" },
         { "id": "sensor_rule", "title": "Both directions", "marks": ["Iff.intro"] },
+        { "id": "read_back", "title": "Backwards", "marks": ["Iff.mpr"] },
         { "id": "not_iff", "title": "Both negations", "marks": ["Iff.mp"] }
       ],
       "scenes": [
@@ -302,7 +303,7 @@
         { "id": "any_proposition", "before": "double_negation", "title": "Not not" },
         { "id": "false", "before": "explosion", "title": "No cases" },
         { "id": "both_ways", "before": "sensor_rule", "title": "If and only if" },
-        { "id": "directions", "before": "not_iff", "title": "Which direction?" }
+        { "id": "directions", "before": "read_back", "title": "Which direction?" }
       ],
       "controls": { "pipe": 0, "hint": 0, "view": 0, "undo": 0, "blocks": 0, "parts": 0, "build": 0, "step-count": 0, "size-part": 5, "rename-input": 6, "blueprint": 6 }
     },

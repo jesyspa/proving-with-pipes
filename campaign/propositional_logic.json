@@ -194,6 +194,16 @@
       "leanNote": "Lean calls `both ways` `Iff.intro`. Its inputs are implications in opposite directions."
     },
     {
+      "id": "read_back",
+      "title": "Backwards",
+      "intro": "The function to `Stacked` needs a proof of `Red`, but the board’s direct proof is of `Turned`.",
+      "kind": "theorem",
+      "statement": "(Red Turned Stacked : Prop) (sensor : Red ↔ Turned) (lit : Turned) (gate : Red → Stacked) : Stacked",
+      "allows": { "constants": ["Iff.mp", "Iff.mpr"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false },
+      "start": "gate _",
+      "solution": "gate (Iff.mpr sensor lit)"
+    },
+    {
       "id": "not_iff",
       "title": "Both negations",
       "kind": "theorem",
@@ -376,7 +386,8 @@
         { "id": "b2", "text": "The blueprint’s result port inside the frame needs a proof of `Turned ∧ Stacked`." },
         {
           "id": "whole",
-          "text": "The right port of the blueprint delivers the function itself, a proof of `Red → (Turned ∧ Stacked)`, not the result inside the frame."
+          "text": "The right port of the blueprint delivers the function itself, a proof of `Red → (Turned ∧ Stacked)`, not the result inside the frame.",
+          "subject": { "at": "zone:arrow" }
         }
       ]
     },
@@ -544,7 +555,7 @@
     },
     {
       "id": "directions",
-      "before": "not_iff",
+      "before": "read_back",
       "title": "Which direction?",
       "beats": [
         {

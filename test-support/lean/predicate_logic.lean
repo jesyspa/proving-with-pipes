@@ -1,6 +1,6 @@
 namespace Floors
 
-theorem pick_claim (Q : Nat → Prop) (h : ∀ n, Q n) : Q 3 :=
+theorem pick_claim (Stable : Nat → Prop) (h : ∀ n, Stable n) : Stable 3 :=
   h 3
 
 theorem generalize (Q : Nat → Prop) (B : Nat → Prop) (h : ∀ n, Q n) : ∀ n, Q n ∨ B n :=
@@ -9,7 +9,7 @@ theorem generalize (Q : Nat → Prop) (B : Nat → Prop) (h : ∀ n, Q n) : ∀ 
 theorem forall_trans (α : Type) (P : α → Prop) (Q : α → Prop) (h : ∀ x, P x → Q x) (hp : ∀ x, P x) : ∀ x, Q x :=
   fun (x : α) => h x (hp x)
 
-theorem some_number (Q : Nat → Prop) (h : ∀ n, Q n) : ∃ n, Q n :=
+theorem some_number (Stable : Nat → Prop) (h : ∀ n, Stable n) : ∃ n, Stable n :=
   Exists.intro 7 (h 7)
 
 theorem witness (α : Type) (P : α → Prop) (Q : α → Prop) (a : α) (b : α) (ha : P a) (hb : P b) (dry : Q b) : ∃ x, P x ∧ Q x :=

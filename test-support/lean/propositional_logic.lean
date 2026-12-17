@@ -62,6 +62,9 @@ theorem and_or (p : Prop) (q : Prop) (r : Prop) (h : p ∧ (q ∨ r)) : p ∧ q 
 theorem sensor_rule (Red : Prop) (Turned : Prop) (sensor : Red → Turned) (onlyRed : Turned → Red) : Red ↔ Turned :=
   Iff.intro sensor onlyRed
 
+theorem read_back (Red : Prop) (Turned : Prop) (Stacked : Prop) (sensor : Red ↔ Turned) (lit : Turned) (gate : Red → Stacked) : Stacked :=
+  gate (Iff.mpr sensor lit)
+
 theorem not_iff (Red : Prop) (Turned : Prop) (sensor : Red ↔ Turned) : ¬Red ↔ ¬Turned :=
   Iff.intro (fun (other : ¬Red) => fun (lit : Turned) => other (Iff.mpr sensor lit)) (fun (off : ¬Turned) => fun (red : Red) => off (Iff.mp sensor red))
 

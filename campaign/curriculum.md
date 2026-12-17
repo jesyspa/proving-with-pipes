@@ -167,14 +167,12 @@ Gaps:
 - or_not_to_not_and: places `And.left`
 - and_or: places `match:And`, `match:Or`
 - scene both_ways: shows `Iff`
+- read_back: places `Iff.mpr`
 - not_iff: places `Iff.mp`
 
 Gaps:
 
-- `and_or` is the first level whose Match opens `∧` and `∨`; until then only scenes opened them. Its intro says how each case opens.
-- Scene `claims` makes two points (a proposition is the type of its proofs; `→` is a function): name `Prop` in its first beats and keep `→` as the second scene's point or a separate scene.
-- Scene `two_reasons` shows `let`, which the player has never met: show two Apply blocks chained instead, and split its Match-on-`∧` point into its own scene before `from_curried`.
-- Scene `or` adds reading `(A ∨ B) ∧ (C ∨ D)` in groups: move that to `both_panels`.
+- No gap found.
 
 ### Predicate logic
 
@@ -185,10 +183,7 @@ Gaps:
 
 Gaps:
 
-- `match_exists` places a Match on `∃` and the witness block together. `witness` supplies the witness block: let the player place it there, so `match_exists` adds only the Match.
-- Scene `claim_from_number` makes four points: keep the predicate and `∀` as a Π zone with its blueprint; move using a `∀` at 2 into `pick_claim` and cut "one 2 is not all".
-- Scenes `every_part` and `values` each add a second point (any type α; one proof feeding many Apply blocks): cut those to one sentence or move them to the level text.
-- Scene `some_value` names one block two ways (the Exists block, the witness block): use one name.
+- No gap found.
 
 ### Classical logic
 
@@ -198,7 +193,7 @@ Gaps:
 
 Gaps:
 
-- Scene `statements` adds the `Not` block to its point about `∀` propositions: cut the `fault` beat, since `forall_em` marks the block.
+- No gap found.
 
 ### Equality
 

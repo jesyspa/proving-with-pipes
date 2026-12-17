@@ -9,14 +9,14 @@
     {
       "id": "pick_claim",
       "title": "At 3",
-      "intro": "The input proof covers every number, but this board needs only a proof of `Q 3`.",
+      "intro": "The input proof covers stacks of every height, but this board needs only a proof of `Stable 3`.",
       "kind": "theorem",
-      "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : Q 3",
+      "statement": "(Stable : Nat → Prop) (h : ∀ n, Stable n) : Stable 3",
       "allows": { "constants": [], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
       "noInfer": ["Build 0"],
       "start": "h _",
       "solution": "h 3",
-      "leanNote": "A function that takes a value and returns a proposition about it is called a predicate. Here `Q` is a predicate on numbers."
+      "leanNote": "A function that takes a value and returns a proposition about it is called a predicate. Here `Stable` is a predicate on numbers."
     },
     {
       "id": "generalize",
@@ -44,7 +44,7 @@
       "title": "At least one number",
       "intro": "The `witness` block already has `7`, but its proof port is still open.",
       "kind": "theorem",
-      "statement": "(Q : Nat → Prop) (h : ∀ n, Q n) : ∃ n, Q n",
+      "statement": "(Stable : Nat → Prop) (h : ∀ n, Stable n) : ∃ n, Stable n",
       "allows": { "constants": ["Exists.intro"], "match": false, "self": false, "blueprint": false, "build": true, "lambda": false, "numerals": true },
       "solution": "Exists.intro 7 (h 7)",
       "start": "Exists.intro 7 _",
@@ -85,7 +85,7 @@
       "id": "not_exists",
       "title": "No such value",
       "kind": "theorem",
-      "intro": "To prove that `P` holds for no value, the blueprint needs a proof of `False` when given a proof that `P` holds for some value.",
+      "intro": "The blueprint receives a proof that `P` holds for some value, and its result is a proof of `False`.",
       "statement": "(α : Type) (P : α → Prop) (h : ∀ x, ¬P x) : ¬∃ x, P x",
       "allows": { "constants": [], "match": true, "self": false, "blueprint": true, "build": true, "lambda": true },
       "start": "fun he => _",
@@ -121,23 +121,27 @@
       "beats": [
         {
           "id": "predicate",
-          "text": "The input proof has type `Q 2`. The function `Q` gives a proposition about a number, so this proof is about `2`.",
-          "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : ∀ n, Q n", "term": "fun x => _" },
+          "text": "`Stable 2` says that a stack of 2 shapes is stable, and the input proof has that type. The function `Stable` gives such a proposition for any number.",
+          "board": {
+            "upper": true,
+            "statement": "(Stable : Nat → Prop) (h : Stable 2) : ∀ n, Stable n",
+            "term": "fun x => _"
+          },
           "subject": { "at": "h" }
         },
         {
           "id": "pi",
-          "text": "The output asks for a proof about every number instead: `∀ n, Q n` means that `Q n` holds for every number `n`.",
+          "text": "The output asks for a proof about every number instead: `∀ n, Stable n` means that a stack of `n` shapes is stable for every number `n`.",
           "subject": { "at": "output" }
         },
         {
           "id": "pi_result",
-          "text": "On {canvasLevel:1}, the `Π` zone makes that proposition. Its bottom port receives `Q n`, and its right port sends out the whole proposition `∀ n, Q n`.",
+          "text": "On {canvasLevel:1}, the `Π` zone makes that proposition. Its bottom port receives `Stable n`, and its right port sends out the whole proposition `∀ n, Stable n`.",
           "subject": { "at": "zone:n" }
         },
         {
           "id": "blueprint",
-          "text": "The blueprint below makes the proof, not the proposition. When its bottom port has a proof of `Q x` for its input `x`, its right port sends out the function that proves `∀ n, Q n`.",
+          "text": "The blueprint below makes the proof, not the proposition. When its bottom port has a proof of `Stable x` for its input `x`, its right port sends out the function that proves `∀ n, Stable n`.",
           "subject": { "at": "zone:x" }
         }
       ]
@@ -181,18 +185,22 @@
       "beats": [
         {
           "id": "b1",
-          "text": "This time the output asks for a proof about at least one number, not every number. `∃ n, Q n` means there is a number `n` for which `Q n` holds.",
-          "board": { "upper": true, "statement": "(Q : Nat → Prop) (h : Q 2) : ∃ n, Q n", "term": "Exists.intro 2 h" },
+          "text": "This time the output asks for a proof about at least one number, not every number. `∃ n, Stable n` means there is a number `n` for which a stack of `n` shapes is stable.",
+          "board": {
+            "upper": true,
+            "statement": "(Stable : Nat → Prop) (h : Stable 2) : ∃ n, Stable n",
+            "term": "Exists.intro 2 h"
+          },
           "subject": { "at": "output" }
         },
         {
           "id": "b2",
-          "text": "On {canvasLevel:1}, the `Exists` block makes that proposition. Its `Nat → Prop` input receives the function that gives `Q n` for each `n`.",
+          "text": "On {canvasLevel:1}, the `Exists` block makes that proposition. Its `Nat → Prop` input receives the function that gives `Stable n` for each `n`.",
           "subject": { "at": "Exists" }
         },
         {
           "id": "proof",
-          "text": "The `witness` block below proves that proposition by taking a number and a proof about that same number. Here it takes `2` and a proof of `Q 2`.",
+          "text": "The `witness` block below proves that proposition by taking a number and a proof about that same number. Here it takes `2` and a proof of `Stable 2`.",
           "subject": { "at": "Exists.intro" }
         }
       ]

@@ -211,10 +211,10 @@ const readings = {
     not_iff: 'not `Red` if and only if not `Turned`',
   },
   PredicateLogic: {
-    pick_claim: '`Q` holds for 3',
+    pick_claim: 'a stack of 3 shapes is stable',
     generalize: 'for every number `n`, `Q n` or `B n` holds',
     forall_trans: '`Q` holds for every value',
-    some_number: '`Q` holds for at least one number',
+    some_number: 'a stack of some number of shapes is stable',
     witness: '`P` and `Q` both hold for at least one value',
     match_exists: '`P` holds for at least one value',
     not_exists: '`P` holds for no value',

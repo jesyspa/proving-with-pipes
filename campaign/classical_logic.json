@@ -141,13 +141,14 @@
         {
           "id": "need_proposition",
           "text": "The `Nat → Prop` input gives a proposition about one number at a time. The board needs one proposition about all the numbers together.",
-          "board": { "upper": true, "statement": "(P : Nat → Prop) : Prop", "term": "∀ (n : Nat), P n" },
+          "board": { "upper": true, "statement": "(P : Nat → Prop) : Prop", "term": "_" },
           "subject": { "at": "P" }
         },
         {
           "id": "b1",
           "text": "The `Π` zone turns the proposition inside it into one that says it holds for every number.",
-          "subject": { "at": "zone:n" }
+          "subject": { "at": "zone:n" },
+          "board": { "upper": true, "statement": "(P : Nat → Prop) : Prop", "term": "∀ (n : Nat), P n" }
         },
         {
           "id": "inside",
