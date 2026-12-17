@@ -49,7 +49,7 @@
       "id": "double",
       "title": "Double",
       "kind": "def",
-      "intro": "The `0` case already gives 0. The `+1` case has its last two increases in place, but no number feeds them yet.",
+      "intro": "The `0` case already gives 0. The `+1` case already has two `+1` blocks in a row, but no number feeds them yet.",
       "statement": "(n : Nat) : Nat",
       "allows": { "constants": ["Nat.zero", "Nat.succ"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0"],
@@ -77,7 +77,7 @@
       "id": "iterate",
       "title": "Repeat",
       "kind": "def",
-      "intro": "The `Nat → Nat` input is a function that takes a number and gives a number. The `0` case already gives `x` unchanged, and the other case has its final `Apply` in place.",
+      "intro": "The `Nat → Nat` input is a function that takes a number and gives a number. The `0` case already gives `x` unchanged, and the `+1` case has its final `Apply` in place.",
       "statement": "(f : Nat → Nat) (n x : Nat) : Nat",
       "allows": { "constants": [], "match": true, "self": true, "blueprint": false, "build": true, "lambda": false },
       "noInfer": ["Self 0", "Self 1", "Self 2", "Build 0"],
@@ -106,7 +106,7 @@
       "id": "try_sub",
       "title": "Maybe subtract",
       "kind": "def",
-      "intro": "In `Unit ⊕ Nat`, a difference of 0 is a number on the right, but no number goes on the left. The `0` case for `n` already gives `m` on the right.",
+      "intro": "A difference of 0 is still a number, so it goes on the right of `Unit ⊕ Nat`; the left side means there is no number. The `0` case for `n` already gives `m` on the right.",
       "statement": "(m n : Nat) : Unit ⊕ Nat",
       "allows": { "constants": ["try_pred", "Sum.inl", "Sum.inr", "Unit.unit"], "match": true, "self": true, "blueprint": false, "build": false, "lambda": false },
       "noInfer": ["Self 0", "Self 1"],
@@ -132,6 +132,10 @@
           "id": "b1",
           "text": "The `+1` block takes that 0 and gives the next number, 1.",
           "subject": { "at": "Nat.succ" }
+        },
+        {
+          "id": "b2",
+          "text": "Every `Nat` is either 0 or one more than another `Nat`, so `0` and `+1` are its constructors."
         }
       ]
     },
@@ -198,7 +202,7 @@
         },
         {
           "id": "b4",
-          "text": "Repeated calls on smaller numbers eventually reach 0. There the `arrow` block supplies the unturned arrow, without another call.",
+          "text": "`Self` keeps running the board on smaller numbers until it reaches 0. There the `arrow` block supplies the unturned arrow, and `Self` is not needed.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
@@ -218,7 +222,7 @@
         },
         {
           "id": "b8",
-          "text": "That lets `turn` give the arrow one turn at 1. At 2, `Self` brings back that once-turned arrow.",
+          "text": "At 2, `Self` brings back the arrow that `turn` turned once at 1.",
           "board": {
             "statement": "(n : Nat) : Shape",
             "term": "match n with\n  | Nat.zero => Shape.arrow\n  | Nat.succ k => Shape.turn (Self k)",
@@ -245,13 +249,13 @@
       "beats": [
         {
           "id": "none",
-          "text": "Subtracting one from 0 leaves no `Nat`. The `−1 if possible` block gives `unit` on the left, just like the result in Maybe one back.",
+          "text": "“Maybe one back” is now a block, `−1 if possible`. Subtracting one from 0 leaves no `Nat`, so the block gives `unit` on the left.",
           "board": { "statement": "(n : Nat) : Unit ⊕ Nat", "term": "try_pred n", "values": { "n": "0" } },
           "subject": { "at": "try_pred" }
         },
         {
           "id": "zero",
-          "text": "Subtracting one from 1 does give a number. The same `−1 if possible` block gives 0 on the right, so the two results are distinct.",
+          "text": "Subtracting one from 1 does give a number: the same block gives 0 on the right, so the two results stay distinct.",
           "board": { "statement": "(n : Nat) : Unit ⊕ Nat", "term": "try_pred n", "values": { "n": "1" } },
           "subject": { "at": "try_pred" }
         }

@@ -36,7 +36,7 @@
       "id": "add_on_top",
       "title": "One more shape",
       "kind": "def",
-      "intro": "The shape already comes out of `paint` in its input color. The other `Image` input stays whole, even when it contains a stack.",
+      "intro": "The painted shape from `paint` already feeds `stack`. The image below it stays whole, even when it is itself a stack.",
       "statement": "(c : Color) (s : Shape) (i : Image) : Image",
       "allows": { "constants": ["Image.paint", "Image.stack"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
       "start": "Image.stack (Image.paint c s) _",
@@ -72,7 +72,7 @@
       "id": "two_inks",
       "title": "Two colors",
       "kind": "def",
-      "intro": "A `Design` holds the shape and its colors separately; it is not a painted `Image`. The two `Color` inputs are named `upper` and `lower` so they can be told apart.",
+      "intro": "The `duo` block makes a `Design`: a shape and two colors, not yet painted as an `Image`. The names `upper` and `lower` say which color is which.",
       "statement": "(upper lower : Color) (s : Shape) : Design",
       "showNames": ["upper", "lower"],
       "allows": { "constants": ["Design.duo"], "match": false, "self": false, "blueprint": false, "build": false, "lambda": false },
@@ -221,7 +221,7 @@
         },
         {
           "id": "solid",
-          "text": "With a one-color `Design`, the `solid` case has a single `Color` port: `color` gives blue.",
+          "text": "A `Design` with one color is `solid`, and its case has a single `Color` port: `color` gives blue.",
           "board": {
             "statement": "(d : Design) (fallback : Color) : Image",
             "term": "match d with\n  | Design.plain shape => _\n  | Design.solid color shape => _\n  | Design.duo upper lower shape => _",

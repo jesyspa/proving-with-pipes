@@ -67,7 +67,7 @@
     {
       "id": "independent",
       "title": "Two switches",
-      "intro": "One `switch` already sends the chosen color to `pair`. The separate `useArrow` input controls the shape without affecting the color.",
+      "intro": "“Switch” is now a block, `switch`, and one already sends the chosen color to `pair`. The separate `useArrow` input controls the shape without affecting the color.",
       "kind": "def",
       "statement": "(useRed useArrow : Bool) : Color × Shape",
       "showNames": ["useRed", "useArrow"],
@@ -110,7 +110,7 @@
     {
       "id": "batch",
       "title": "Shape copies",
-      "intro": "The result is labeled `Batch n` because its count comes from the `n` input. The separate `Batch 5` input has a fixed count and does not supply the result.",
+      "intro": "The result port is labeled `Batch n`, so its count is the number from the `n` input. The `Batch 5` input always has five copies, so it cannot feed that port.",
       "kind": "def",
       "statement": "(n : Nat) (s : Shape) (stock : Batch 5) : Batch n",
       "hideBlocks": true,
@@ -195,7 +195,7 @@
         },
         {
           "id": "alpha",
-          "text": "The type input `α` (alpha) gives all three ports their type together. With `Shape` at `α`, the same `true` case sends the arrow instead of red.",
+          "text": "The type input `α` (alpha) gives all three ports their type together. When `α` is `Shape`, the same `true` case sends the arrow instead of red.",
           "board": {
             "upper": true,
             "statement": "(α : Type) (b : Bool) (yes no : α) : α",
@@ -246,7 +246,7 @@
       "beats": [
         {
           "id": "label",
-          "text": "A `Batch 3` and a `Batch 5` need differently labeled ports. A `Box` can hold either value together with its count, without putting the count in the result label.",
+          "text": "A `Batch 3` and a `Batch 5` need differently labeled ports. A `Box` can hold either value together with its count, without putting the count in the result label. The `box` block makes one from a count and a `Batch`.",
           "board": {
             "upper": true,
             "statement": "(s : Shape) (other : Batch 5) : Box",
