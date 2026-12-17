@@ -4,15 +4,20 @@ import { readChapter, readManifest } from '../../campaign/read.mjs';
 import { deferredGame, shiftFixtures } from './game-fixture.ts';
 import { SaveStore } from './persistence.ts';
 
-test('a level counts as started from its first edit, not from being looked at', () => {
+// A saved board is the record of an edit, so saves from before the progress marks count too.
+test('a level counts as started from its first edit, not from being looked at or restarted', () => {
   const saved = new Map<string, string>();
   const storage = { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => void saved.set(key, value) };
-  const store = new SaveStore(storage, 'c');
-  store.visit(['t', 'looked']);
-  store.start(['t', 'edited']);
-  store.visit(['t', 'edited']);
-  const reopened = new SaveStore(storage, 'c');
-  assert.deepEqual([reopened.started(['t', 'looked']), reopened.started(['t', 'edited'])], [false, true]);
+  const [shift] = shiftFixtures(readManifest().chapters[0]);
+  const game = deferredGame([shift], storage);
+  game.open(0, 0);
+  game.restart();
+  assert.notEqual(game.levelStates(0)[0], 'started');
+  game.arrange();
+  const reopened = deferredGame([shift], storage);
+  reopened.open(0, 0);
+  reopened.restart();
+  assert.equal(reopened.levelStates(0)[0], 'started');
 });
 
 test('the note on ? stays with the job that first showed it', () => {

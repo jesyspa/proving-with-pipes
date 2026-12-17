@@ -80,10 +80,11 @@ export function setupMap(game: Game, stars: () => boolean, hooks: MapHooks) {
     const complete = states.filter((s) => s === 'done').length;
     count.textContent = `${complete} / ${outline.length} topics`;
     // The key explains the marks now on screen, and no others.
-    const shown = new Set([...states, ...game.levelStates(chosen)]);
+    const ending = view.landing !== undefined && view.chosen === undefined;
+    const shown = new Set([...states, ...ending ? [] : game.levelStates(chosen)]);
     key.innerHTML = (Object.keys(STATE_WORDS) as ProgressState[]).filter((s) => shown.has(s))
       .map((s) => `<span>${mark(s)}${STATE_WORDS[s]}</span>`).join('');
-    side.innerHTML = view.landing !== undefined && view.chosen === undefined ? landing(view.landing, states) : panel(chosen, states);
+    side.innerHTML = ending ? landing(view.landing!, states) : panel(chosen, states);
     for (const b of dialog.querySelectorAll<HTMLButtonElement>('[data-shift]')) b.onclick = () => choose(Number(b.dataset.shift));
     for (const b of side.querySelectorAll<HTMLButtonElement>('[data-job]')) {
       const [c, i] = b.dataset.job!.split(':').map(Number);
@@ -132,7 +133,7 @@ export function setupMap(game: Game, stars: () => boolean, hooks: MapHooks) {
       + `<div class="jobcount"><span>${done} / ${total} levels</span><span class="bar"><i style="width:${100 * done / total}%"></i></span></div>`
       + `<div class="list">${jobs}</div>`
       // A topic not ready yet is playable, but is not the suggested move.
-      + (go ? `<button class="${s === 'unready' ? '' : 'primary '}go" data-job="${c}:${target}">${go}</button>` : '') + '</section>';
+      + (go ? `<button class="${s === 'unready' ? '' : 'primary '}go" data-job="${c}:${target}" data-tip="${named(shift.levels[target].title, levels[target])}">${go}</button>` : '') + '</section>';
   }
 
   return {

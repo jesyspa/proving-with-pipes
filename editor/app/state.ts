@@ -221,7 +221,7 @@ export class Game {
     this.setRange(range);
     this.history = new History(this.board);
     // Opening a fallback floor must not replace an unreadable saved board.
-    if (restored || fresh) this.store.saveBoard(this.jobId, this.board);
+    if (restored || fresh) this.store.saveBoard(this.jobId, this.board, !this.store.started(this.jobId));
     if (visit) this.store.visit(this.jobId);
   }
 
@@ -401,7 +401,6 @@ export class Game {
   }
 
   save() {
-    this.store.start(this.jobId);
     this.store.saveBoard(this.jobId, this.board);
     this.store.visit(this.jobId);
   }

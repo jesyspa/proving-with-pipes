@@ -110,7 +110,8 @@ export function decodeBoard(saved: unknown, level: string): Board | undefined {
 export class SaveStore {
   current?: JobId;
   private wins = new Map<string, JobId>();
-  private begun = new Map<string, JobId>();
+  // Boards saved on this visit, which may have no storage to read back.
+  private edited = new Set<string>();
   private variants = new Map<string, 'full' | 'short'>();
   private intros = new Set<string>();
   private steps = new Set<string>();
@@ -130,7 +131,6 @@ export class SaveStore {
       if (jobId(saved.current)) this.current = saved.current;
       if (Array.isArray(saved.steps)) for (const id of saved.steps) if (text(id)) this.steps.add(id);
       if (Array.isArray(saved.solved)) for (const job of saved.solved) if (jobId(job)) this.win(job);
-      if (Array.isArray(saved.started)) for (const job of saved.started) if (jobId(job)) this.start(job);
     }
   }
 
@@ -140,9 +140,11 @@ export class SaveStore {
   won(job: JobId) { return this.wins.has(keyOf(job)); }
   win(job: JobId) { this.wins.set(keyOf(job), job); }
 
-  /** Whether the player has edited `job`'s board. Looking at it does not count. */
-  started(job: JobId) { return this.begun.has(keyOf(job)); }
-  start(job: JobId) { this.begun.set(keyOf(job), job); }
+  /** Whether the player has edited `job`'s board: any saved board not marked untouched. */
+  started(job: JobId) {
+    const saved = this.edited.has(keyOf(job)) || this.read(this.boardKey(job));
+    return record(saved) ? !saved.untouched : saved !== undefined;
+  }
 
   private sceneKey(shift: string, scene: string) { return `${this.prefix}scene:${shift}/${scene}`; }
 
@@ -212,14 +214,20 @@ export class SaveStore {
   }
 
   private saveProgress() {
-    this.write(`${this.prefix}progress`, { current: this.current, solved: [...this.wins.values()], started: [...this.begun.values()], steps: [...this.steps] });
+    this.write(`${this.prefix}progress`, { current: this.current, solved: [...this.wins.values()], steps: [...this.steps] });
   }
+
+  private boardKey(job: JobId) { return `${this.prefix}m:${keyOf(job)}`; }
 
   loadBoard(job: JobId): Board | undefined {
-    return decodeBoard(this.read(`${this.prefix}m:${keyOf(job)}`), job[1]);
+    return decodeBoard(this.read(this.boardKey(job)), job[1]);
   }
 
-  saveBoard(job: JobId, board: Board) { this.write(`${this.prefix}m:${keyOf(job)}`, { ...board, layoutVersion: LAYOUT_VERSION }); }
+  /** `untouched` marks a board saved without any edit of the player's. */
+  saveBoard(job: JobId, board: Board, untouched = false) {
+    if (!untouched) this.edited.add(keyOf(job));
+    this.write(this.boardKey(job), { ...board, layoutVersion: LAYOUT_VERSION, ...untouched && { untouched } });
+  }
 
   private read(key: string): unknown {
     try {
